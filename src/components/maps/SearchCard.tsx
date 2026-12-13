@@ -10,7 +10,7 @@ import { Skeleton } from "../ui/LoadingSkeleton";
 import { useMapsFourPerRow } from "../../store";
 import { MapPreviewButton, type MapPreviewAudio, type MapPreviewTrack } from "./MapPreviewAudio";
 import { starRatingColor, starSpectrumGradient, starTextColor, StarRatingBadge } from "../ui/StarRating";
-import { DAN_SKILLSET_META, PATTERN_RATING_META } from "../../lib/skill-axes";
+import { DAN_SKILLSET_META, collapseLnSkillsets, PATTERN_RATING_META } from "../../lib/skill-axes";
 import { usesPrism } from "#dan/prism/switch";
 import { resolveShownMsd } from "../../lib/shown-msd";
 import { msdColor } from "../../lib/msd-color";
@@ -237,7 +237,7 @@ export function isLnSkillsetTag(tag: string): boolean {
 
 export function lnSkillTiles(entry: LiveMapSearchEntry): string[] {
   if (entry.dan?.family !== "ln") return [];
-  return (entry.patternTags ?? []).filter(isLnSkillsetTag);
+  return collapseLnSkillsets((entry.patternTags ?? []).filter(isLnSkillsetTag));
 }
 
 // osu! diff names often lead with their keymode ("[4K] Hard", "7K Another");

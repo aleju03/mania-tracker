@@ -42,7 +42,7 @@ import {
 } from "#/lib/live-backend";
 import type { MyDataSkillMode } from "#/lib/my-data";
 import { formatAccuracy, formatAccuracyAgainst, formatPP, formatTimeAgo, formatTimeAgoTooltip } from "#/lib/format";
-import { DAN_SKILLSET_META, OVERALL_AXIS_META, skillModeEntries, type SkillAxisMeta } from "#/lib/skill-axes";
+import { DAN_SKILLSET_META, collapseLnSkillsets, OVERALL_AXIS_META, skillModeEntries, type SkillAxisMeta } from "#/lib/skill-axes";
 import { beatmapStatusPill } from "#/lib/beatmap-status";
 import { formatDanValue } from "#/lib/dan-images";
 import { Skeleton } from "#/components/ui/LoadingSkeleton";
@@ -1404,7 +1404,7 @@ function DanPlaysList({
  */
 function DanSkillsetBadge({ skillsets }: { skillsets: string[] | undefined }) {
   const { i18n } = useLingui();
-  const known = (skillsets ?? []).map((id) => DAN_SKILLSET_META[id]).filter((meta) => meta != null);
+  const known = collapseLnSkillsets(skillsets ?? []).map((id) => DAN_SKILLSET_META[id]).filter((meta) => meta != null);
   if (known.length === 0) return null;
   return (
     <span

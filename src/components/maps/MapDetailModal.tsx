@@ -31,7 +31,7 @@ import { hasLnAxis } from "#dan/ln-axis-keymodes";
 import { usesPrism } from "#dan/prism/switch";
 import { useNoDans, useWholeMapDans } from "../../store";
 import { useMapDanLabel } from "../../lib/use-map-dan-label";
-import { DAN_SKILLSET_META, msdSkillsetMeta } from "../../lib/skill-axes";
+import { DAN_SKILLSET_META, collapseLnSkillsets, msdSkillsetMeta } from "../../lib/skill-axes";
 import { FamilyPatternChip, SubPatternChip, entryDiffs, osuBeatmapUrl, osuDirectUrl, oszDownloadUrl, subPatternTags, chartFamily, isLnSkillsetTag, lnSkillTiles, skillTiles, mapBannerUrl } from "./SearchCard";
 import { HoverTip } from "../ui/HoverTip";
 import { ChartLabelSection } from "./ChartLabelReport";
@@ -990,7 +990,7 @@ export function MapDetailModal({
   const lnSkillTags = familyTags[0] === "ln" ? allSubTags.filter(isLnSkillsetTag) : [];
   const subTags = lnSkillTags.length > 0 ? allSubTags.filter((tag) => !isLnSkillsetTag(tag)) : allSubTags;
   const primaryChipText = lnSkillTags.length > 0
-    ? `${i18n._(DAN_SKILLSET_META.ln.labelMsg)} ${lnSkillTags.map((tag) => i18n._(DAN_SKILLSET_META[tag].labelMsg)).join("/")}`
+    ? `${i18n._(DAN_SKILLSET_META.ln.labelMsg)} ${collapseLnSkillsets(lnSkillTags).map((tag) => i18n._(DAN_SKILLSET_META[tag].labelMsg)).join("/")}`
     : undefined;
 
   // Chart-analysis detail per diff, fetched lazily so the modal can show the

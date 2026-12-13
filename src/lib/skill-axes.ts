@@ -109,6 +109,16 @@ export const DAN_SKILLSET_META: Record<string, { label: string; labelMsg: Messag
   lnspeed: { label: "Speed", labelMsg: msg`Speed`, color: "#5ab2f2" },
 };
 
+// A 7K LN chart filed under all four of its LN skillsets reads as one name
+// instead of the full "General/Tech/Inverse/Release" list.
+const SEVEN_K_LN_SKILLSETS = ["lngeneral", "lntech", "lninverse", "lnrelease"];
+
+export function collapseLnSkillsets(ids: string[]): string[] {
+  return SEVEN_K_LN_SKILLSETS.every((id) => ids.includes(id))
+    ? ["lnhybrid", ...ids.filter((id) => !SEVEN_K_LN_SKILLSETS.includes(id))]
+    : ids;
+}
+
 // The aggregate rating, kept out of MSD_SKILLSET_META on purpose: it is not a
 // skill to plot next to the others (a radar with an Overall spoke would just
 // draw the average of its own arms), but it IS an axis a leaderboard can rank,
