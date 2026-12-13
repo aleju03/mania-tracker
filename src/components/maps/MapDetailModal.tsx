@@ -32,7 +32,7 @@ import { usesPrism } from "#dan/prism/switch";
 import { useNoDans, useWholeMapDans } from "../../store";
 import { useMapDanLabel } from "../../lib/use-map-dan-label";
 import { DAN_SKILLSET_META, msdSkillsetMeta } from "../../lib/skill-axes";
-import { FamilyPatternChip, SubPatternChip, entryDiffs, osuBeatmapUrl, osuDirectUrl, oszDownloadUrl, subPatternTags, isLnSkillsetTag, lnSkillTiles, skillTiles, mapBannerUrl } from "./SearchCard";
+import { FamilyPatternChip, SubPatternChip, entryDiffs, osuBeatmapUrl, osuDirectUrl, oszDownloadUrl, subPatternTags, chartFamily, isLnSkillsetTag, lnSkillTiles, skillTiles, mapBannerUrl } from "./SearchCard";
 import { HoverTip } from "../ui/HoverTip";
 import { ChartLabelSection } from "./ChartLabelReport";
 import { useAuth } from "../../lib/auth-context";
@@ -977,7 +977,10 @@ export function MapDetailModal({
   // of them: the modal is the exhaustive view, unlike the cards' capped strip.
   // Just the primary family.
   // A stub has no pattern, which would leave an empty chip.
-  const familyTags = useMemo(() => (active?.primaryPattern ? [active.primaryPattern] : []), [active]);
+  const familyTags = useMemo(() => {
+    const family = active ? chartFamily(active) : "";
+    return family ? [family] : [];
+  }, [active]);
   const allSubTags = useMemo(
     () => (active ? subPatternTags([active], familyTags, Infinity) : []),
     [active, familyTags],

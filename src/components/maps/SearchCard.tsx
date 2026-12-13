@@ -10,7 +10,8 @@ import { Skeleton } from "../ui/LoadingSkeleton";
 import { useMapsFourPerRow } from "../../store";
 import { MapPreviewButton, type MapPreviewAudio, type MapPreviewTrack } from "./MapPreviewAudio";
 import { starRatingColor, starSpectrumGradient, starTextColor, StarRatingBadge } from "../ui/StarRating";
-import { DAN_SKILLSET_META } from "../../lib/skill-axes";
+import { DAN_SKILLSET_META, PATTERN_RATING_META } from "../../lib/skill-axes";
+import { usesPrism } from "#dan/prism/switch";
 import { resolveShownMsd } from "../../lib/shown-msd";
 import { msdColor } from "../../lib/msd-color";
 
@@ -98,7 +99,45 @@ export { oszDownloadUrl } from "../../lib/beatmap-mirrors";
 // other families at the "has this pattern" bar. Shared by the card and the
 // detail modal so the two never disagree on what a chart is.
 export function familyPatternTags(entry: LiveMapSearchEntry): string[] {
-  return [entry.primaryPattern, ...secondaryPatterns(entry)];
+  const family = chartFamily(entry);
+  return [...(family ? [family] : []), ...secondaryPatterns(entry)];
+}
+
+// Prism (6K-8K) files its skillsets in MinaCalc's slots; these are the pattern
+// ids the site names them by. The 4K families the pattern analyzer also scores
+// on those keymodes (jumpstream, handstream, stamina, chordjack) name nothing
+// there, so they never reach a 6K-8K card.
+const PRISM_MIX_SKILLSETS: ReadonlyArray<readonly [slot: string, pattern: string]> = [
+  ["Jumpstream", "chordstream"], ["Handstream", "bracket"], ["Chordjack", "jack"], ["Speed", "delay"], ["Technical", "tech"],
+];
+const FOUR_KEY_ONLY_FAMILIES = new Set(["jumpstream", "handstream", "stamina", "chordjack"]);
+const PRISM_PATTERN_COLOR: Record<string, string> = Object.fromEntries(PATTERN_RATING_META.map((meta) => [meta.key, meta.color]));
+
+// Each Prism skillset against the chart's strongest, cut and spread as the 4K
+// mix is (below 0.6 of the top is background; Prism floors a missing pattern
+// there anyway).
+function prismWeights(entry: LiveMapSearchEntry): Map<string, number> {
+  const weights = new Map<string, number>();
+  const values = PRISM_MIX_SKILLSETS.map(([slot, pattern]) => [pattern, Number(entry.msd?.[slot] ?? 0)] as const);
+  const top = Math.max(0, ...values.map(([, value]) => value));
+  if (!(top > 0)) return weights;
+  for (const [pattern, value] of values) {
+    const weight = Math.max(0, (value / top - 0.6) / 0.4) ** 2.2;
+    if (weight > 0.03) weights.set(pattern, weight);
+  }
+  return weights;
+}
+
+/** The family that names a chart: the analyzer's primary pattern, except on
+ *  6K-8K, where it is LN for an LN chart and otherwise Prism's strongest
+ *  skillset. Empty when nothing names it. */
+export function chartFamily(entry: LiveMapSearchEntry): string {
+  if (!usesPrism(entry.keyCount)) return entry.primaryPattern;
+  if (entry.primaryPattern === "ln" || entry.dan?.family === "ln") return "ln";
+  let best = "";
+  let bestWeight = 0;
+  for (const [pattern, weight] of prismWeights(entry)) if (weight > bestWeight) [best, bestWeight] = [pattern, weight];
+  return best || (FOUR_KEY_ONLY_FAMILIES.has(entry.primaryPattern) ? "" : entry.primaryPattern);
 }
 
 // Filled family chip: the primary reads as the chart's identity, the rest as
@@ -119,6 +158,7 @@ export function FamilyPatternChip({ pattern, primary, text }: { pattern: string;
 }
 
 function secondaryPatterns(entry: LiveMapSearchEntry): string[] {
+  if (usesPrism(entry.keyCount)) return [];
   return Object.entries(entry.patterns)
     .filter(([key, value]) => key !== entry.primaryPattern && value >= 0.5)
     .sort((a, b) => b[1] - a[1])
@@ -131,8 +171,9 @@ function secondaryPatterns(entry: LiveMapSearchEntry): string[] {
 export function setPatterns(diffs: LiveMapSearchEntry[]): string[] {
   const counts = new Map<string, number>();
   for (const diff of diffs) {
-    if (!PATTERN_LABEL[diff.primaryPattern]) continue;
-    counts.set(diff.primaryPattern, (counts.get(diff.primaryPattern) ?? 0) + 1);
+    const family = chartFamily(diff);
+    if (!PATTERN_LABEL[family]) continue;
+    counts.set(family, (counts.get(family) ?? 0) + 1);
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([key]) => key);
 }
@@ -148,8 +189,9 @@ const MAX_CARD_SUB_TAGS = 2;
 export function subPatternTags(diffs: LiveMapSearchEntry[], familyTags: string[], max = MAX_CARD_SUB_TAGS): string[] {
   const counts = new Map<string, number>();
   for (const diff of diffs) {
+    const prism = usesPrism(diff.keyCount);
     for (const tag of diff.patternTags ?? []) {
-      if (!PATTERN_LABEL[tag] || familyTags.includes(tag)) continue;
+      if (!PATTERN_LABEL[tag] || familyTags.includes(tag) || (prism && FOUR_KEY_ONLY_FAMILIES.has(tag))) continue;
       counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
   }
@@ -279,16 +321,20 @@ const MIX_FAMILIES = ["stream", "jumpstream", "handstream", "stamina", "jack", "
    cut there and squared apart until the bar reads like a mix rather than
    seven equal slices. Holds join as LN once they are 15% of the notes. The
    primary pattern always leads, so the bar never disagrees with the chips
-   and filters that name the chart. */
-export function patternMix(entry: LiveMapSearchEntry): Array<{ pattern: string; share: number }> {
-  const weights = new Map<string, number>();
-  for (const family of MIX_FAMILIES) {
-    const weight = Math.max(0, ((entry.patterns?.[family] ?? 0) - 0.6) / 0.4) ** 2.2;
-    if (weight > 0.03) weights.set(family, weight);
+   and filters that name the chart. On 6K-8K the families are Prism's
+   skillsets, in their own colors. */
+export function patternMix(entry: LiveMapSearchEntry): Array<{ pattern: string; share: number; color: string }> {
+  const prism = usesPrism(entry.keyCount);
+  const weights = prism ? prismWeights(entry) : new Map<string, number>();
+  if (!prism) {
+    for (const family of MIX_FAMILIES) {
+      const weight = Math.max(0, ((entry.patterns?.[family] ?? 0) - 0.6) / 0.4) ** 2.2;
+      if (weight > 0.03) weights.set(family, weight);
+    }
   }
   const lnShare = entry.lnShare ?? 0;
   if (lnShare >= 0.15) weights.set("ln", lnShare * 1.2);
-  const primary = entry.primaryPattern;
+  const primary = chartFamily(entry);
   if (PATTERN_LABEL[primary]) {
     const top = Math.max(0, ...weights.values());
     weights.set(primary, Math.max(weights.get(primary) ?? 0, top || 1));
@@ -296,7 +342,11 @@ export function patternMix(entry: LiveMapSearchEntry): Array<{ pattern: string; 
   const total = [...weights.values()].reduce((sum, weight) => sum + weight, 0);
   if (total <= 0) return [];
   return [...weights.entries()]
-    .map(([pattern, weight]) => ({ pattern, share: weight / total }))
+    .map(([pattern, weight]) => ({
+      pattern,
+      share: weight / total,
+      color: (prism ? PRISM_PATTERN_COLOR[pattern] : undefined) ?? PATTERN_COLOR[pattern] ?? "#cfcfe6",
+    }))
     .sort((a, b) => b.share - a.share || (a.pattern === primary ? -1 : b.pattern === primary ? 1 : 0));
 }
 
@@ -338,11 +388,11 @@ function MixLine({ model }: { model: CardModel }) {
   const label = usePatternLabel();
   return (
     <span className="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap text-[12.5px] font-semibold leading-none">
-      {model.mix.slice(0, 3).map(({ pattern, share }, index) => (
+      {model.mix.slice(0, 3).map(({ pattern, share, color }, index) => (
         <span key={pattern} className="inline-flex items-center gap-2">
           {index > 0 ? <Hairline /> : null}
           <span className={`inline-flex items-baseline gap-1 ${index === 0 ? "font-extrabold" : ""}`}>
-            <span style={{ color: PATTERN_COLOR[pattern] ?? "#cfcfe6" }}>{label(pattern)}</span>
+            <span style={{ color }}>{label(pattern)}</span>
             <span className="text-[11px] font-semibold tabular-nums text-osu-f1/80">{Math.round(share * 100)}%</span>
           </span>
         </span>
@@ -363,8 +413,8 @@ function MixLine({ model }: { model: CardModel }) {
 function MixSeam({ model }: { model: CardModel }) {
   return (
     <div aria-hidden="true" className="flex h-1">
-      {model.mix.map(({ pattern, share }) => (
-        <span key={pattern} style={{ flex: share, background: PATTERN_COLOR[pattern] ?? "#cfcfe6" }} />
+      {model.mix.map(({ pattern, share, color }) => (
+        <span key={pattern} style={{ flex: share, background: color }} />
       ))}
     </div>
   );
