@@ -1591,8 +1591,11 @@ differs:
 
 - **Account link.** The profile link is `osu.ppy.sb/user/@<handle>`,
   `/user/<id>` or `/users/<id>`; the handle goes to `get_player_info` without
-  its `@`, which the API turns down. The site saves the userpage as HTML into
-  `userpage_content`, where the code is looked for.
+  its `@`, which the API turns down. The code is looked for in
+  `userpage_content`, then, since osu.ppy.sb keeps userpages in a table the
+  API never reads (it answers null), in the site's `user.userpage` tRPC query
+  (`osu.ppy.sb/api/trpc/user.userpage`, one more request; its devalue answer
+  is searched as text from `profile:` on, never evaluated).
 - **Score links.** Plays have pages, so a pasted `osu.ppy.sb/score/<id>` link
   is one `get_score_info` request, and an added play links back to its page.
 - **Stable only.** There is no lazer API, so no play is read as a lazer one
@@ -1605,9 +1608,10 @@ differs:
 
 ## Torii plays
 
-"Add a missing score" also takes plays from Torii, a private osu! server that
-runs its own copy of the osu! website (`https://torii-web.shikkesora.com`,
-`TORII_WEB_ORIGIN`, empty turns it off). A play becomes a manual entry under
+"Add a missing score" also takes plays from Torii, a private osu! server whose
+site answers an osu!-shaped API under `/api/v2` (`https://toriinova.com`,
+`TORII_WEB_ORIGIN`, empty turns it off; requests carry `x-api-version` for
+lazer's score shape). Links on the old `shikkesora.com` domain still parse. A play becomes a manual entry under
 the account's `torii` installation with provenance `torii`, the same way as a
 Mamestagram play; rows carry Torii's logo and the details line reads "via
 Torii".
@@ -1615,22 +1619,26 @@ Torii".
 - **Account link.** The account is the one the owner's Torii profile link
   names (`user_server_links`, `/users/<id or name>`). The backend hands out a
   code (`companella_torii_links`), the owner puts it on their Torii userpage,
-  and the profile page (`/users/<account>/mania`, the `profile-page`
-  element's `data-initial-data`) must show it in `user.page`. One Torii
+  and the API's user (`/api/v2/users/<account>/mania`) must show it in
+  `page.raw` or `page.html`. One Torii
   account links to one osu! account. Unlinking keeps the plays already
   added. Link routes: `/api/torii/link/<userId>`, bridge token only.
-- **Adding.** Torii plays have pages, so a pasted `/scores/<id>` link is
-  read as JSON from that page (one request): osu!'s beatmap id and md5,
-  lazer's judgement counts (`perfect`, `great`, `good`, `ok`, `meh`, `miss`)
-  and mods with their settings. `POST /api/torii/scores` with `scoreId` or
+- **Adding.** The API shows no play by its id without a login, so a pasted
+  `/scores/<id>` link is looked for among the paster's linked account's best
+  and latest plays (two requests at most, cached), which carry osu!'s beatmap
+  id, lazer's judgement counts (`perfect`, `great`, `good`, `ok`, `meh`,
+  `miss`) and mods with their settings. A play on another account is not
+  found. The lists leave out the chart's md5, so it is read from
+  `/api/v2/beatmaps/<id>` (one request per chart, cached). `POST /api/torii/scores` with `scoreId` or
   `link`, on the score-submission rate buckets. Fails, other modes, converts,
   automated or contradictory mods and a chart whose current osu! file differs
   from the one played are refused. A play with a `legacy_score_id` was set
   on stable and is stored as a stable play without lazer's Classic mod. The
   idempotency key is `torii:<score id>`. Torii's pp is not shown.
 - **Picking a play.** `GET /api/torii/plays?userId=&list=best|recent` lists
-  a linked account's best 100 or latest 100 passes (the website's
-  `/users/<id>/scores/best|recent`), cached for 10 minutes with the plays in
+  a linked account's best 100 or latest 100 passes
+  (`/api/v2/users/<id>/scores/best|recent`; key counts from the site's own
+  beatmap rows), cached for 10 minutes with the plays in
   them.
 - **Requests.** The same limiter as Mamestagram's, its own instance: one at
   a time, at least a second apart, at most `TORII_REQUESTS_PER_MINUTE`
