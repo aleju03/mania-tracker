@@ -7,6 +7,7 @@ pub mod json;
 pub mod lean;
 pub mod leoblack;
 pub mod ln_low_end;
+pub mod ln_low_end_7k;
 pub mod msd;
 
 pub use analysis::{analyze_chart, rate_verdict, ChartAnalysisColumns, ChartInputs, PipelineError, RateVerdictColumns};

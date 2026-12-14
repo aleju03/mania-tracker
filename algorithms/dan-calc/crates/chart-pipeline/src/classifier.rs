@@ -19,6 +19,7 @@ use leoblack_patterns::{analyze_pattern_from_text, detect_longjack_vibro_at_rate
 use ln_skill::{resolve_chart_ln_identity, LnIdentityOptions, LnMap};
 
 use crate::ln_low_end::{ln_low_end_dan, ln_table_reads_low_end};
+use crate::ln_low_end_7k::{ln_low_end_7k_dan, ln_table_7k_reads_low_end};
 use crate::leoblack::{
     debug_sunny_numeric, match_tier, parse_leoblack_ln_half, parse_leoblack_rc_half, resolve_played_od, run_leoblack_mixed,
     run_leoblack_sunny, JsThrow, LbOptions, ParsedDanPart, PlayedOd,
@@ -485,6 +486,27 @@ fn to_half(parsed: &ParsedDanPart, kind: &'static str, source: &'static str, est
     }
 }
 
+const LADDER_FIRST_LEVEL_7K_LN: f64 = 0.0;
+
+fn ln_7k_label_parts(raw_dan: f64) -> Option<(String, Option<&'static str>)> {
+    let levels = table_levels(dan_index(7.0)?.ln_default?);
+    if levels.is_empty() {
+        return None;
+    }
+    let first = jsmath::min(levels[0].1, LADDER_FIRST_LEVEL_7K_LN);
+    let level = jsmath::min(levels[levels.len() - 1].1, jsmath::max(first, jsmath::round(raw_dan) + 0.0));
+    let entry = levels.iter().find(|(_, candidate)| *candidate == level);
+    if entry.is_none() && level >= levels[0].1 {
+        return None;
+    }
+    let offset = jsmath::max(-0.5, jsmath::min(0.5, raw_dan - level));
+    let label = match entry {
+        Some((base, _)) => table_label_for_base(base),
+        None => format!("{}", level as i64),
+    };
+    Some((label, dan_core::labels::dan_variant_for_offset(offset)))
+}
+
 const TABLE_TIERS: [&str; 5] = ["low", "mid/low", "mid/high", "mid", "high"];
 
 fn table_levels(table: &'static [IntervalRow]) -> &'static [(String, f64)] {
@@ -694,6 +716,26 @@ pub fn classify_chart(ctx: &ChartContext, input: &ClassifyInput) -> Result<Chart
                 boundary: None,
                 raw: table.raw.clone(),
             });
+        }
+    }
+    if kc == 7 {
+        if let Some(table) = ln_from_tables.as_ref().filter(|h| ln_table_7k_reads_low_end(h.raw_dan, h.boundary)) {
+            let od = resolve_played_od(map.od, input.od_flag);
+            let raw_dan = ln_low_end_7k_dan(&LnMap { notes: &map.notes, key_count: kc, od: map.od }, rate, od);
+            if let Some((raw_dan, (label, variant))) = raw_dan.and_then(|value| Some((value, ln_7k_label_parts(value)?))) {
+                ln = Some(DanVerdictHalf {
+                    kind: "ln",
+                    source: "ln-skill-line",
+                    display_name: format!("{}{}", label, variant.unwrap_or("")),
+                    label,
+                    variant,
+                    raw_dan,
+                    estimated_sr: sunny_sr.unwrap_or(0.0),
+                    confidence: 0.55,
+                    boundary: None,
+                    raw: table.raw.clone(),
+                });
+            }
         }
     }
     if ln.is_none() && kc == 4 && !ln_from_tables.as_ref().is_some_and(|h| h.boundary.is_none()) {

@@ -371,16 +371,29 @@ pub fn calculate_sunny_with_spread_limit(
         }
         (pts, cumsum, values)
     };
-    let ln_sum = |a: f64, b: f64| -> f64 {
-        let i = bisect_right(&ln_points, a) as isize - 1;
-        let j = bisect_right(&ln_points, b) as isize - 1;
-        if i == j {
-            return (b - a) * at(&ln_values, i);
+    let ln_sum = |t_start: f64, t_end: f64| -> f64 {
+        let value = |i: isize| -> f64 {
+            let v = at(&ln_values, i);
+            if v.is_nan() || v == 0.0 { 0.0 } else { v }
+        };
+        if t_end <= t_start {
+            return 0.0;
         }
-        let mut total = 0.0f64;
-        total += (at(&ln_points, i + 1) - a) * at(&ln_values, i);
+        let first = at(&ln_points, 0);
+        let last = at(&ln_points, ln_points.len() as isize - 1);
+        if t_end <= first || t_start >= last {
+            return 0.0;
+        }
+        let s = jsmath::max(t_start, first);
+        let e = jsmath::min(t_end, last);
+        let i = (bisect_right(&ln_points, s) as isize - 1).max(0);
+        let j = (bisect_right(&ln_points, e) as isize - 1).max(0);
+        if i == j {
+            return (e - s) * value(i);
+        }
+        let mut total = (at(&ln_points, i + 1) - s) * value(i);
         total += at(&ln_cumsum, j) - at(&ln_cumsum, i + 1);
-        total += (b - at(&ln_points, j)) * at(&ln_values, j);
+        total += (e - at(&ln_points, j)) * value(j);
         total
     };
 
