@@ -9423,6 +9423,7 @@ msgid "dan"
 msgstr "段位"
 
 #: src/components/companella/SubmissionDetail.tsx
+#: src/components/maps/MapSearchSection.tsx
 #: src/components/me/GoalsPanel.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
 #: src/components/player/FeaturedPlays.tsx

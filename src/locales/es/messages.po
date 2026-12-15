@@ -9411,6 +9411,7 @@ msgid "dan"
 msgstr "dan"
 
 #: src/components/companella/SubmissionDetail.tsx
+#: src/components/maps/MapSearchSection.tsx
 #: src/components/me/GoalsPanel.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
 #: src/components/player/FeaturedPlays.tsx

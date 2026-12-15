@@ -69,6 +69,7 @@ const SORT_OPTIONS = [
   { id: "playcount", label: msg`Most played` },
   { id: "stars", label: msg`Difficulty` },
   { id: "msd", label: msg`Rating` },
+  { id: "dan", label: msg`Dan` },
   { id: "bpm", label: msg`BPM` },
   { id: "length", label: msg`Length` },
   { id: "date", label: msg`Newest` },
