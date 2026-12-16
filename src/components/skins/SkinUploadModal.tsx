@@ -1671,10 +1671,6 @@ const DEAD_WEIGHT_LABELS = {
   copy: msg`Copies of files`,
 } as const;
 
-function formatEntrySize(bytes: number): string {
-  return bytes < 100 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : formatSkinFileSize(bytes);
-}
-
 // Files in the .osk that osu! never loads: one line with what they cost, the
 // button that uploads a copy without them, and the files grouped by reason.
 function SkinDeadWeightNotice({
@@ -1728,13 +1724,13 @@ function SkinDeadWeightNotice({
             <div key={group.kind} className="pb-1.5">
               <div className="flex justify-between gap-3 py-0.5 font-bold text-osu-l2">
                 <span>{i18n._(DEAD_WEIGHT_LABELS[group.kind])}</span>
-                <span className="shrink-0 tabular-nums">{formatEntrySize(group.bytes)}</span>
+                <span className="shrink-0 tabular-nums">{formatSkinFileSize(group.bytes)}</span>
               </div>
               <ul className="text-osu-f1">
                 {group.files.map((entry) => (
                   <li key={entry.path} className="flex justify-between gap-3 py-px">
                     <span className="min-w-0 truncate" title={entry.path}>{entry.path}</span>
-                    <span className="shrink-0 tabular-nums">{formatEntrySize(entry.bytes)}</span>
+                    <span className="shrink-0 tabular-nums">{formatSkinFileSize(entry.bytes)}</span>
                   </li>
                 ))}
               </ul>

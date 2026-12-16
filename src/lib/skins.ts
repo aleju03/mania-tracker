@@ -1806,6 +1806,7 @@ export function skinOskFileUrl(skin: Pick<SkinSummary, "id" | "oskUrl">): string
 
 export function formatSkinFileSize(bytes: number | null | undefined): string {
   if (!bytes || bytes <= 0) return "";
+  if (bytes < 100 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   const mb = bytes / (1024 * 1024);
   return mb >= 10 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
 }
