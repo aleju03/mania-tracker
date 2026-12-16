@@ -478,6 +478,8 @@ export function buildPlayerLoaderData(snapshot: LivePlayerProfileSnapshot | null
 }
 
 const PROFILE_SUPPORTER_LOOK_LOADER_TIMEOUT_MS = 300;
+/* How long the insight cards stay a skeleton for a look that has not answered. */
+const PROFILE_SUPPORTER_LOOK_WAIT_MS = 2_500;
 
 function withProfileLoaderBudget<T>(promise: Promise<T>, timeoutMs: number): Promise<T | null> {
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
@@ -1239,9 +1241,11 @@ export function PlayerProfilePage({
     const value = seedLiveSupporterLook(profileUserId, raw);
     return { userId: profileUserId, frame: value.frame, nameStyle: value.nameStyle, nameFont: value.nameFont, nameOutline: value.nameOutline, profileTheme: value.profileTheme, profileThemeOptions: value.profileThemeOptions, customTheme: value.customTheme, profileStats: value.profileStats, profileSkillKeys: value.profileSkillKeys, profileStatsData: value.profileStatsData, profilePlays: value.profilePlays, companion: value.companion, runStartedAt: value.runStartedAt, rankPinned: value.rankPinned, renewing: value.renewing, patron: value.patron, shownRank: value.shownRank, rankFire: value.rankFire, supporter: value.runStartedAt !== null };
   });
+  const [lookWaitOverFor, setLookWaitOverFor] = useState(0);
   useEffect(() => {
     if (!profileUserId) return;
     let alive = true;
+    const waitTimer = window.setTimeout(() => setLookWaitOverFor(profileUserId), PROFILE_SUPPORTER_LOOK_WAIT_MS);
     const known = peekLiveSupporterFrame(profileUserId);
     if (known !== undefined) {
       setSupporterFrame({
@@ -1272,8 +1276,12 @@ export function PlayerProfilePage({
     });
     return () => {
       alive = false;
+      window.clearTimeout(waitTimer);
     };
   }, [profileUserId]);
+  /* The insight cards and the two plays under them can be the supporter's own
+     picks, so they wait for the look rather than show the usual ones first. */
+  const supporterLookPending = profileUserId > 0 && supporterFrame?.userId !== profileUserId && lookWaitOverFor !== profileUserId;
   const heroFrame = supporterFrame?.userId === profileUserId ? supporterFrame.frame : null;
   /* Wings and other wide frames take most of a phone's width beside the
      avatar: the name keeps that spot and the links go full width under both. */
@@ -2943,7 +2951,7 @@ export function PlayerProfilePage({
 
           {/* Profile insights */}
           <div className="py-5">
-            {loadingInsights || restrictedPpPending ? (
+            {loadingInsights || restrictedPpPending || supporterLookPending ? (
               <InsightsSkeleton />
             ) : insightsError ? (
               <div className="rounded-xl border border-osu-b3/20 bg-osu-b4 px-4 py-3 text-sm text-osu-f1">
