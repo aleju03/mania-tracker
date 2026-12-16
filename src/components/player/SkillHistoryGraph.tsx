@@ -233,7 +233,8 @@ export function SkillHistoryGraph({ userId, keyCount, height = 200 }: { userId: 
         onPointerLeave={() => setHover(null)}
       >
         {width > 0 ? (
-          <svg width={width} height={HEIGHT} className="block overflow-visible" role="img" aria-label={t`${keyCount}K Overall over time`}>
+          // Sized in measured px: the inline width keeps the UI Scaling zoom for attribute-sized svgs off it.
+          <svg width={width} height={HEIGHT} style={{ width, height: HEIGHT }} className="block overflow-visible" role="img" aria-label={t`${keyCount}K Overall over time`}>
             {ticks.map((tick) => (
               <line key={`grid:${tick}`} x1={PAD.left} x2={PAD.left + plotW} y1={y(tick)} y2={y(tick)} stroke="#fff" strokeOpacity={0.05} />
             ))}

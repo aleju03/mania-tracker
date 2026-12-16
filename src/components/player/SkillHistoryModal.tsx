@@ -122,7 +122,7 @@ export function SkillHistoryModal({ userId, keyCount, onClose }: {
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>
-        <div role="group" aria-label={t`View`} className="flex shrink-0 gap-5 border-b border-osu-b3/40 px-4">
+        <div role="group" aria-label={t`View`} className="flex shrink-0 flex-wrap gap-x-5 border-b border-osu-b3/40 px-4">
           {(["history", "changes", "graph"] as const).map((value) => (
             <button
               key={value}

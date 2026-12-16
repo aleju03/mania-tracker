@@ -675,9 +675,12 @@ export function SkillModePanel({
                     style={{ width: `${Math.max(4, (entry.value / max) * 100)}%`, backgroundColor: entry.color }}
                   />
                 </span>
-                <span className="w-[44px] shrink-0 text-right text-[11px] text-osu-l2 tabular-nums">{entry.value.toFixed(2)}</span>
-                <span className="w-[52px] shrink-0 text-right text-[10px] text-osu-f1 tabular-nums">
-                  {percentile ? t`top ${topSharePercent(percentile)}%` : ""}
+                {/* On a row too narrow for both columns (a phone at a large UI Scaling) the percentile drops under the value. */}
+                <span className="flex min-w-0 flex-wrap items-center justify-end gap-x-2">
+                  <span className="w-[44px] text-right text-[11px] text-osu-l2 tabular-nums">{entry.value.toFixed(2)}</span>
+                  <span className="w-[52px] max-w-full whitespace-nowrap text-right text-[10px] text-osu-f1 tabular-nums">
+                    {percentile ? t`top ${topSharePercent(percentile)}%` : ""}
+                  </span>
                 </span>
               </>
             );

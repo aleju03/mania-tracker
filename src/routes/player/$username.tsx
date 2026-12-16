@@ -3051,7 +3051,7 @@ export function PlayerProfilePage({
                         </div>
                         {profileInsights.ppRange ? (
                           <>
-                            <div className="mt-2 flex items-baseline gap-1.5">
+                            <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
                               <span className="text-[26px] font-black leading-none tabular-nums text-osu-pink-light">{Math.round(profileInsights.ppRange.top)}</span>
                               <span className="text-[11px] text-osu-f1">{t`to`}</span>
                               <span className="text-[26px] font-black leading-none tabular-nums text-white">{Math.round(profileInsights.ppRange.bottom)}</span>
@@ -3087,7 +3087,7 @@ export function PlayerProfilePage({
                     hairlines so this reads as a single object, not four boxes. */}
                 <div className={INSIGHT_PANEL_CLASS}>
                   {profileStatSlots.map((stat, slot) => (
-                    <div key={`${slot}:${stat}`} className="group/stat relative grid">
+                    <div key={`${slot}:${stat}`} className="group/stat relative grid min-w-0 grid-cols-[minmax(0,1fr)]">
                       {renderStatCell(stat)}
                       {canSwapStats && (
                         <ProfileStatPicker
