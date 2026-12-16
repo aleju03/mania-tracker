@@ -547,7 +547,7 @@ type DanBadgeVerdict = { label: string; family: string; rawDan: number };
 
 // isUnrateableExclusion in #dan/vibro-sections, kept here so the modal does not
 // pull the detector into the client bundle.
-const UNRATEABLE_REASONS: ReadonlySet<string> = new Set(["jumptrill", "stacked_heads", "flam_chords", "mash", "quads_only", "hand_blocks"]);
+const UNRATEABLE_REASONS: ReadonlySet<string> = new Set(["jumptrill", "stacked_heads", "flam_chords", "mash", "quads_only", "hand_blocks", "chord_spam", "too_short"]);
 function isUnrateableExclusion(analysis: VibroAnalysis): boolean {
   const reasons = Object.keys(analysis.reasonShares ?? {});
   return analysis.status === "excluded" && reasons.length > 0
