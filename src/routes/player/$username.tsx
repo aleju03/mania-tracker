@@ -2193,10 +2193,15 @@ export function PlayerProfilePage({
   // Navigation first renders without a user. Keep both rating hooks above
   // the loading/error returns so the resolved snapshot cannot add hooks.
   const showRecentRatings = useRecentPlayRatings() && tab === "recent";
+  // Read for the visible rows on both lists even with the column off: one
+  // batch per page that the play card then opens with, instead of a read per
+  // card. Only the column keeps following pending plays.
+  const readRowRatings = tab === "recent" || tab === "best";
   const recentRatings = useRecentPlayRatingLookup(
     user?.id,
-    showRecentRatings ? visibleRows.flatMap((row) => (row.kind === "score" ? [row.score] : [])) : [],
-    showRecentRatings,
+    readRowRatings ? visibleRows.flatMap((row) => (row.kind === "score" ? [row.score] : [])) : [],
+    readRowRatings,
+    { follow: showRecentRatings },
   );
   const livePresence = usePlayerPresence(user?.id);
   const isStreaming = usePlayerStreaming(user?.id);

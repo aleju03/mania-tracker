@@ -143,6 +143,9 @@ export interface MapDetailPlayContext {
   /** Absent for a play no skill list rated, which leaves the score without a side panel. */
   rating?: number;
   ratingExcluded?: boolean;
+  /** A better play holds this chart and rate, so this one's own numbers are greyed.
+   *  "loading" while they are calculated: the panel keeps its size with empty bars. */
+  uncounted?: true | "loading";
   ratingExclusionReason?: "msd_floor" | "pending_calibration" | "unverifiable_revision" | "chart_disabled";
   ratingLabel: string;
   ratingColor: string;
@@ -257,6 +260,10 @@ function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyC
   const headline = top
     ? { label: skillsetLabel(i18n, top.name, keyCount), value: top.value, color: msdSkillsetMeta(keyCount).find(({ key }) => key === top.name)?.color ?? play.ratingColor }
     : { label: play.ratingLabel, value: play.rating ?? 0, color: play.ratingColor };
+  const uncounted = play.uncounted != null;
+  const loading = play.uncounted === "loading";
+  // Unnamed while loading: they sort by value once the numbers land.
+  const rows = loading ? msdSkillsetsFor(keyCount).map((name) => ({ name, value: 0 })) : skills;
   return (
     <div className="flex flex-col gap-4 border-t border-white/[0.07] pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
       <div className="flex items-center justify-between gap-3">
@@ -264,7 +271,15 @@ function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyC
           <div className="text-[10px] font-bold uppercase tracking-wide text-osu-f1/60"><Trans>Skill rating</Trans></div>
           <div className="mt-1 text-xs text-osu-l2">{headline.label}</div>
         </div>
-        {!play.ratingExcluded && <span className="text-[30px] font-black tabular-nums leading-none" style={{ color: headline.color }}>{headline.value.toFixed(2)}</span>}
+        {!play.ratingExcluded && !(uncounted && !(headline.value > 0)) && (
+          <span
+            className={`text-[30px] font-black tabular-nums leading-none ${uncounted ? "text-osu-f1/60" : ""}`}
+            style={uncounted ? undefined : { color: headline.color }}
+            title={uncounted ? t`Does not count toward the skill rating` : undefined}
+          >
+            {headline.value.toFixed(2)}
+          </span>
+        )}
       </div>
       {play.ratingExcluded ? (
         <p className="text-xs text-osu-red-light">{play.ratingExclusionReason === "pending_calibration" ? t`Skill rating recalculation pending`
@@ -272,17 +287,17 @@ function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyC
           : play.ratingExclusionReason === "chart_disabled" ? t`Not counted for now`
           : play.ratingExclusionReason === "msd_floor" ? t`Accuracy below skill rating range` : play.unrateable ? t`Unrateable chart` : t`Vibro detected`}</p>
       ) : (
-        <div className="flex flex-1 flex-col justify-center gap-2.5" aria-label={t`Skill breakdown`}>
-          {skills.map(({ name, value }) => (
+        <div className="flex flex-1 flex-col justify-center gap-2.5" aria-label={t`Skill breakdown`} aria-busy={loading || undefined}>
+          {rows.map(({ name, value }) => (
             <HoverTip key={name} className="grid grid-cols-[5rem_1fr_2.5rem] items-center gap-2" tip={halvesTip(i18n, name, keyCount, play.skillRatings)}>
-              <span className="text-[10px] text-osu-l2">{skillsetLabel(i18n, name, keyCount)}</span>
+              <span className="text-[10px] text-osu-l2">{loading ? "\u00a0" : skillsetLabel(i18n, name, keyCount)}</span>
               <span className="h-1.5 overflow-hidden rounded-full bg-white/5">
-                <span className={`block h-full rounded-full ${floored.has(name) ? "bg-white/15" : "bg-osu-pink/70"}`} style={{ width: `${value / max * 100}%` }} />
+                <span className={`block h-full rounded-full transition-[width] duration-300 ${uncounted || floored.has(name) ? "bg-white/15" : "bg-osu-pink/70"}`} style={{ width: `${value / max * 100}%` }} />
               </span>
-              <span className={`text-right text-[11px] font-semibold tabular-nums ${floored.has(name) ? "text-osu-f1/45" : "text-osu-l1"}`}>{value.toFixed(2)}</span>
+              <span className={`text-right text-[11px] font-semibold tabular-nums ${uncounted ? "text-osu-f1/60" : floored.has(name) ? "text-osu-f1/45" : "text-osu-l1"}`}>{loading ? "\u00a0" : value.toFixed(2)}</span>
             </HoverTip>
           ))}
-          {skills.length === 0 && <p className="text-[11px] text-osu-f1/70"><Trans>Skill breakdown unavailable</Trans></p>}
+          {rows.length === 0 && <p className="text-[11px] text-osu-f1/70"><Trans>Skill breakdown unavailable</Trans></p>}
         </div>
       )}
     </div>

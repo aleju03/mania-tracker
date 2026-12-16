@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLingui } from "@lingui/react/macro";
-import { isLocalChartId, loadLiveMapSearchEntry, peekLiveMapSearchEntry, type LiveMapSearchEntry } from "../../lib/live-backend";
+import { isLocalChartId, loadLiveMapSearchEntry, peekLiveMapSearchEntry, type LiveMapSearchEntry, type LiveRecentPlayRating, type LiveUncountedPlayRating } from "../../lib/live-backend";
 import {
   getBeatmapKeyCount,
   getModDisplayList,
@@ -19,6 +19,8 @@ import type { OsuScore } from "../../lib/types";
 import { MapDetailModal, type MapDetailPlayContext } from "../maps/MapDetailModal";
 import { rateModFor } from "./SkillPlaysModal";
 import { sentThrough as sentThroughOf } from "../ui/CompanellaMark";
+import { loadRecentPlayRating, loadUncountedPlayRating, peekRecentPlayRating, peekUncountedPlayRating, recentPlayRatingKey } from "./recent-play-ratings";
+import { OVERALL_AXIS_META } from "../../lib/skill-axes";
 
 type MapStatus = "ready" | "pending" | "missing" | "error";
 
@@ -62,6 +64,69 @@ function difficultyAdjustOd(score: OsuScore): number | null {
   return null;
 }
 
+// The play's skill breakdown, from the same per-play rating read the Recent
+// tab's MSD column uses. A profile list reads its rows in one batch while it
+// renders, so a card opened from it usually finds the answer already here;
+// anywhere else the card asks for its one play.
+function usePlayRating(score: OsuScore): LiveRecentPlayRating | null {
+  const userId = score.user_id ?? score.user?.id ?? 0;
+  const key = `${userId}:${recentPlayRatingKey(score)}`;
+  const imported = score.companella != null;
+  // Read on the first render, so a card whose list already holds the answer
+  // opens with its panel instead of growing one a frame later.
+  const peek = () => (userId > 0 && !imported ? peekRecentPlayRating(userId, score) : undefined);
+  const [found, setFound] = useState<{ key: string; rating: LiveRecentPlayRating | null } | null>(() => {
+    const rating = peek();
+    return rating ? { key, rating } : null;
+  });
+  // The score object can be rebuilt on every parent render (snipes builds it
+  // from the event); only a different play should start another read.
+  const scoreRef = useRef(score);
+  scoreRef.current = score;
+
+  useEffect(() => {
+    if (!(userId > 0) || imported) return;
+    const controller = new AbortController();
+    loadRecentPlayRating(userId, scoreRef.current, controller.signal)
+      .then((rating) => { if (!controller.signal.aborted) setFound((current) => current?.key === key && current.rating === rating ? current : { key, rating }); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [key, userId, imported]);
+
+  if (found?.key === key) return found.rating;
+  return peek() ?? null;
+}
+
+// A play a better one outranks on its chart and rate has no stored rating, so
+// its card asks for one. Undefined while it is on its way, null when there is none.
+function useUncountedRating(score: OsuScore, enabled: boolean): LiveUncountedPlayRating | null | undefined {
+  const userId = score.user_id ?? score.user?.id ?? 0;
+  const key = `${userId}:${recentPlayRatingKey(score)}`;
+  const [found, setFound] = useState<{ key: string; rating: LiveUncountedPlayRating | null } | null>(null);
+  const scoreRef = useRef(score);
+  scoreRef.current = score;
+
+  useEffect(() => {
+    if (!enabled) return;
+    const controller = new AbortController();
+    loadUncountedPlayRating(userId, scoreRef.current, controller.signal)
+      .catch(() => null)
+      .then((rating) => { if (!controller.signal.aborted) setFound({ key, rating }); });
+    return () => controller.abort();
+  }, [enabled, key, userId]);
+
+  if (!enabled) return undefined;
+  return found?.key === key ? found.rating : peekUncountedPlayRating(userId, score);
+}
+
+// Why a play the pool keeps has no MSD, in the side panel's own terms. Other
+// misses (a play still waiting, one whose score is no longer stored) leave no panel.
+const PANEL_EXCLUSIONS: Partial<Record<string, MapDetailPlayContext["ratingExclusionReason"]>> = {
+  below_floor: "msd_floor",
+  chart_disabled: "chart_disabled",
+  chart_changed: "unverifiable_revision",
+};
+
 /** A profile play opened as the map card's Score tab, with the map behind the
  *  second tab, the way the skill play lists open theirs. */
 export function ScorePlayDetailModal({
@@ -76,7 +141,7 @@ export function ScorePlayDetailModal({
   /** Opened from the map's own Scores tab, which is still open underneath. */
   scoreOnly?: boolean;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   // An import of a local copy (a rate edit) has no id of its own; the card
   // opens the official chart the backend matched it to, at the copy's rate.
   const reference = !(score.beatmap?.id) ? score.companella?.reference : undefined;
@@ -119,6 +184,11 @@ export function ScorePlayDetailModal({
   const playedAt = getScoreTimestamp(score);
   const imported = score.companella ?? score.companellaTimed;
   const sentThrough = sentThroughOf(imported?.app, imported != null);
+  const rating = usePlayRating(score);
+  const exclusion = rating?.msd == null ? PANEL_EXCLUSIONS[rating?.missing?.msd ?? ""] : undefined;
+  const isUncounted = rating?.uncounted === true;
+  const uncounted = useUncountedRating(score, isUncounted);
+  const rated = rating?.msd != null || exclusion != null || isUncounted;
 
   const play: MapDetailPlayContext = {
     beatmapId,
@@ -148,8 +218,14 @@ export function ScorePlayDetailModal({
       rank: display.rank,
       scoreUrl: getScoreUrl(score),
     },
-    ratingLabel: "",
-    ratingColor: "",
+    ...(rated ? {
+      skillRatings: isUncounted ? uncounted?.skills : rating?.skills,
+      rating: (isUncounted ? uncounted?.msd : rating?.msd) ?? 0,
+      ...(exclusion ? { ratingExcluded: true, ratingExclusionReason: exclusion } : {}),
+      ...(isUncounted ? { uncounted: uncounted === undefined ? "loading" as const : true as const } : {}),
+    } : {}),
+    ratingLabel: rated ? i18n._(OVERALL_AXIS_META.labelMsg) : "",
+    ratingColor: rated ? OVERALL_AXIS_META.color : "",
   };
 
   return (

@@ -2485,6 +2485,10 @@ export async function fetchLivePlayerUnratedPlaysDirect(
 /** A recent play's own MSD (null unless the skill pool rated it) and the dan it credits under the clear rules. */
 export interface LiveRecentPlayRating {
   msd: number | null;
+  /** The play's own skillset SSRs (no Overall, that is `msd`); present with `msd`. */
+  skills?: Record<string, number>;
+  /** Beside a `not_retained` MSD: the play can still be rated on its own (fetchLiveUncountedPlayRating). */
+  uncounted?: true;
   /** What the play adds to its keymode's Overall rating, present with `msd`. */
   gain?: number;
   dan: { rawDan: number; side: "rc" | "ln"; label: string | null } | null;
@@ -2508,6 +2512,24 @@ export interface LiveRecentPlayRatingRequest {
   passed?: boolean;
 }
 
+function recentPlayRatingParam(play: LiveRecentPlayRatingRequest): string {
+  return [play.scoreId, play.beatmapId, play.keyCount, Math.round(play.rate * 100), play.mods.join("+"), play.playedAt ?? 0, play.passed === false ? 0 : 1].join(".");
+}
+
+export interface LiveUncountedPlayRating { msd: number; skills: Record<string, number> }
+
+/** The rating of one play that does not count toward the skill rating (a better one holds its
+ *  chart and rate). The backend calculates it on request, so ask only for a card that is open. */
+export async function fetchLiveUncountedPlayRating(
+  userId: number,
+  play: LiveRecentPlayRatingRequest,
+  signal?: AbortSignal,
+): Promise<LiveUncountedPlayRating | null> {
+  const query = new URLSearchParams({ plays: recentPlayRatingParam(play), calc: "1" });
+  const page = await fetchLiveJson<{ uncounted?: LiveUncountedPlayRating | null }>(`/api/profiles/${userId}/recent-ratings?${query.toString()}`, signal ? { signal } : {});
+  return page.uncounted ?? null;
+}
+
 /** `items` keyed by the requested score id, `imports` by Companella import id; at most 100 of each per call. */
 export async function fetchLiveRecentPlayRatingsDirect(
   userId: number,
@@ -2520,7 +2542,7 @@ export async function fetchLiveRecentPlayRatingsDirect(
   const query = new URLSearchParams();
   if (plays.length > 0) {
     query.set("plays", plays.slice(0, 100)
-      .map((play) => [play.scoreId, play.beatmapId, play.keyCount, Math.round(play.rate * 100), play.mods.join("+"), play.playedAt ?? 0, play.passed === false ? 0 : 1].join("."))
+      .map(recentPlayRatingParam)
       .join(","));
   }
   if (importIds.length > 0) query.set("imports", importIds.slice(0, 100).join(","));

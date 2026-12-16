@@ -10159,6 +10159,10 @@ msgstr "does not count"
 #~ msgid "Does not count for dan."
 #~ msgstr "Does not count for dan."
 
+#: src/components/maps/MapDetailModal.tsx
+msgid "Does not count toward the skill rating"
+msgstr "Does not count toward the skill rating"
+
 #: src/lib/supporter-companions.ts
 msgid "Don-chan"
 msgstr "Don-chan"

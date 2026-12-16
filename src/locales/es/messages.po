@@ -10132,6 +10132,10 @@ msgstr "no cuenta"
 #~ msgid "Does not count for dan."
 #~ msgstr "No cuenta para dan."
 
+#: src/components/maps/MapDetailModal.tsx
+msgid "Does not count toward the skill rating"
+msgstr "No cuenta para el rating de skill"
+
 #: src/lib/supporter-companions.ts
 msgid "Don-chan"
 msgstr "Don-chan"

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   fetchLiveRecentPlayRatingsDirect,
+  fetchLiveUncountedPlayRating,
   isLiveBackendConfigured,
   openLiveEventSource,
   type LiveRecentPlayRating,
   type LiveRecentPlayRatingRequest,
+  type LiveUncountedPlayRating,
 } from "#/lib/live-backend";
 import { DEFAULT_COUNTRY_CODE } from "#/lib/country";
 import { getScoreRate, getScoreTimeMs } from "#/lib/score";
@@ -15,6 +17,9 @@ type Entry = { rating: LiveRecentPlayRating; at: number };
 // Answers with and without the rating gain are kept apart, so the dialog
 // never reuses a Recent tab answer that lacks it.
 const ratingsByUser = new Map<string, Map<string, Entry>>();
+// Batches in flight, by `${userId}:${key}`, so a card opened before its
+// list's batch lands waits for it instead of asking again.
+const inFlight = new Map<string, Promise<unknown>>();
 const BATCH_SIZE = 100;
 const MAX_USERS = 20;
 const MAX_RATINGS_PER_USER = 500;
@@ -64,14 +69,64 @@ function toAsk(score: OsuScore): Ask {
     playedAt: getScoreTimeMs(score), passed: score.passed !== false && score.rank !== "F" } };
 }
 
+/** The answer this browser already holds for a play, without asking. */
+export function peekRecentPlayRating(userId: number, score: OsuScore): LiveRecentPlayRating | undefined {
+  const key = recentPlayRatingKey(score);
+  return ratingsByUser.get(String(userId))?.get(key)?.rating ?? ratingsByUser.get(`${userId}:gain`)?.get(key)?.rating;
+}
+
+/** What this browser already knows about a play, or waits for an in-flight
+ *  batch to say. Only asks for the one play when neither has it. */
+export async function loadRecentPlayRating(userId: number, score: OsuScore, signal?: AbortSignal): Promise<LiveRecentPlayRating | null> {
+  const ask = toAsk(score);
+  if ("unavailable" in ask || !isLiveBackendConfigured()) return null;
+  const known = () => peekRecentPlayRating(userId, score);
+  if (known()) return known()!;
+  const pending = inFlight.get(`${userId}:${ask.key}`);
+  if (pending) {
+    await pending.catch(() => {});
+    if (known()) return known()!;
+  }
+  const found = await fetchLiveRecentPlayRatingsDirect(userId, "play" in ask ? [ask.play] : [], "importId" in ask ? [ask.importId] : [], { signal });
+  const rating = ("play" in ask ? found.items[ask.key] : "importId" in ask ? found.imports[ask.importId] : null) ?? null;
+  if (rating) {
+    const slot = userRatings(userId, false);
+    slot.set(ask.key, { rating, at: Date.now() });
+    while (slot.size > MAX_RATINGS_PER_USER) slot.delete(slot.keys().next().value!);
+  }
+  return rating;
+}
+
+const uncountedRatings = new Map<string, LiveUncountedPlayRating | null>();
+
+/** The rating this browser already holds for a play that does not count; null when it cannot be rated. */
+export function peekUncountedPlayRating(userId: number, score: OsuScore): LiveUncountedPlayRating | null | undefined {
+  return uncountedRatings.get(`${userId}:${recentPlayRatingKey(score)}`);
+}
+
+/** Asks the backend to rate a play its batch marked `uncounted`. */
+export async function loadUncountedPlayRating(userId: number, score: OsuScore, signal?: AbortSignal): Promise<LiveUncountedPlayRating | null> {
+  const known = peekUncountedPlayRating(userId, score);
+  if (known !== undefined) return known;
+  const ask = toAsk(score);
+  if (!("play" in ask)) return null;
+  const rating = await fetchLiveUncountedPlayRating(userId, ask.play, signal);
+  uncountedRatings.set(`${userId}:${ask.key}`, rating);
+  while (uncountedRatings.size > MAX_RATINGS_PER_USER) uncountedRatings.delete(uncountedRatings.keys().next().value!);
+  return rating;
+}
+
 /** Undefined cells are loading; absent ratings and failed requests are explicit. */
 export function useRecentPlayRatingLookup(
   userId: number | undefined,
   scores: OsuScore[],
   enabled: boolean,
-  options: { gain?: boolean } = {},
+  options: { gain?: boolean; follow?: boolean } = {},
 ): Map<string, RecentPlayRatingView> {
   const gain = options.gain === true;
+  // Off when nothing on screen shows the numbers (they only feed the play
+  // card): one read, no event stream and no rechecks for pending plays.
+  const follow = options.follow !== false;
   const [result, setResult] = useState<{ userId: number; lookup: Map<string, RecentPlayRatingView> }>();
   const signature = enabled ? JSON.stringify(scores.map(toAsk)) : "[]";
 
@@ -115,7 +170,7 @@ export function useRecentPlayRatingLookup(
     };
     const schedule = () => {
       clearTimeout(timer);
-      if (controller.signal.aborted || document.visibilityState !== "visible") return;
+      if (!follow || controller.signal.aborted || document.visibilityState !== "visible") return;
       const due = Math.min(...asks.map(({ key }) => known.has(key) ? nextCheck(known.get(key)!, key) : Infinity));
       if (Number.isFinite(due)) timer = setTimeout(() => void read("updates"), Math.max(1, due - Date.now()));
     };
@@ -147,7 +202,11 @@ export function useRecentPlayRatingLookup(
           const importIds = batch.flatMap((ask) => ("importId" in ask ? [ask.importId] : []));
           try {
             const fresh = mode !== "list" || batch.some((ask) => known.has(ask.key));
-            const found = await fetchLiveRecentPlayRatingsDirect(userId, plays, importIds, { signal: controller.signal, fresh, gain });
+            const request = fetchLiveRecentPlayRatingsDirect(userId, plays, importIds, { signal: controller.signal, fresh, gain });
+            for (const ask of batch) inFlight.set(`${userId}:${ask.key}`, request);
+            const found = await request.finally(() => {
+              for (const ask of batch) if (inFlight.get(`${userId}:${ask.key}`) === request) inFlight.delete(`${userId}:${ask.key}`);
+            });
             if (controller.signal.aborted) return;
             const at = Date.now();
             for (const ask of batch) {
@@ -179,7 +238,7 @@ export function useRecentPlayRatingLookup(
     };
 
     const connect = () => {
-      if (source || !isLiveBackendConfigured() || !asks.some((ask) => !("unavailable" in ask))) return;
+      if (!follow || source || !isLiveBackendConfigured() || !asks.some((ask) => !("unavailable" in ask))) return;
       // job_status reaches every country. Reuse the shell's passive stream.
       source = openLiveEventSource(DEFAULT_COUNTRY_CODE, { observe: true });
       source?.addEventListener("job_status", (event) => {
@@ -221,7 +280,7 @@ export function useRecentPlayRatingLookup(
       source?.close();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [enabled, userId, signature, gain]);
+  }, [enabled, userId, signature, gain, follow]);
 
   return enabled && result && result.userId === userId ? result.lookup : EMPTY_LOOKUP;
 }

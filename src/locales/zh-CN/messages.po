@@ -10144,6 +10144,10 @@ msgstr "不计入"
 #~ msgid "Does not count for dan."
 #~ msgstr "不计入段位。"
 
+#: src/components/maps/MapDetailModal.tsx
+msgid "Does not count toward the skill rating"
+msgstr "不计入技能评分"
+
 #: src/lib/supporter-companions.ts
 msgid "Don-chan"
 msgstr "小咚"
