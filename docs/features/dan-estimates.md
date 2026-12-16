@@ -59,11 +59,11 @@ The hybrid badge is defined in [chart-analysis.md](chart-analysis.md#hybrids). F
 
 ## Chart families
 
-`features/chart-families.ts` groups verified reuploads in `beatmap_chart_families`: rate edits and copies with a few notes padded in. Head/tail note hashes find candidates; `sameChart` then requires every head and hold end to agree under one time scale and offset, with at most `paddingAllowance` extra notes. A changed, moved or removed note makes a different chart. Titles, ids, difficulty names and declared rates never establish a match. Unverified charts fall back to beatmap-id grouping.
+`features/chart-families.ts` groups verified reuploads in `beatmap_chart_families`: rate edits and copies with a few notes padded in. Head/tail note hashes find candidates; `sameChart` then requires every head and hold end to agree under one time scale and offset, with at most `paddingAllowance` extra notes. A changed or moved note makes a different chart. A copy that only lost its ending is the same chart (`isCutCopy`): rate tools drop the notes past the original song's length, so a slowed copy stops early. Up to 15% of the notes may be missing there and the rest must match exactly; charts that repeat one short pattern are left out, since they match every longer one. Titles, ids, difficulty names and declared rates never establish a match. Unverified charts fall back to beatmap-id grouping.
 
 When a cached `.osu` is overwritten by an edit that left the notes alone (`sameChartRevision`), the old md5 is appended to `beatmap_osu_files.same_chart_md5s`, so older plays still match.
 
-Fresh analyses register families; `recompute_chart_family_sweep` backfills from cached files only. The skillset registry charts are fingerprinted at boot (`ensureDanSkillsetRegistrySeeded`).
+Fresh analyses register families; `recompute_chart_family_sweep` backfills from cached files only. `relink_chart_families` (`features/chart-family-relink.ts`) is the one-time pass that joins copies stored apart before cut endings counted, or because they were analyzed at the same moment, then folds the players holding plays on two of them. The skillset registry charts are fingerprinted at boot (`ensureDanSkillsetRegistrySeeded`).
 
 ## Course clears
 
