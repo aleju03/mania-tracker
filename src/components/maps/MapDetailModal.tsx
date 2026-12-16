@@ -143,9 +143,10 @@ export interface MapDetailPlayContext {
   /** Absent for a play no skill list rated, which leaves the score without a side panel. */
   rating?: number;
   ratingExcluded?: boolean;
-  /** A better play holds this chart and rate, so this one's own numbers are greyed.
-   *  "loading" while they are calculated: the panel keeps its size with empty bars. */
-  uncounted?: true | "loading";
+  /** A better play holds this chart and rate, so this one's own numbers are greyed. */
+  uncounted?: boolean;
+  /** The numbers are being calculated: the panel keeps its size with empty bars. */
+  ratingLoading?: boolean;
   ratingExclusionReason?: "msd_floor" | "pending_calibration" | "unverifiable_revision" | "chart_disabled";
   ratingLabel: string;
   ratingColor: string;
@@ -260,8 +261,8 @@ function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyC
   const headline = top
     ? { label: skillsetLabel(i18n, top.name, keyCount), value: top.value, color: msdSkillsetMeta(keyCount).find(({ key }) => key === top.name)?.color ?? play.ratingColor }
     : { label: play.ratingLabel, value: play.rating ?? 0, color: play.ratingColor };
-  const uncounted = play.uncounted != null;
-  const loading = play.uncounted === "loading";
+  const uncounted = play.uncounted === true;
+  const loading = play.ratingLoading === true;
   // Unnamed while loading: they sort by value once the numbers land.
   const rows = loading ? msdSkillsetsFor(keyCount).map((name) => ({ name, value: 0 })) : skills;
   return (
@@ -271,7 +272,7 @@ function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyC
           <div className="text-[10px] font-bold uppercase tracking-wide text-osu-f1/60"><Trans>Skill rating</Trans></div>
           <div className="mt-1 text-xs text-osu-l2">{headline.label}</div>
         </div>
-        {!play.ratingExcluded && !(uncounted && !(headline.value > 0)) && (
+        {!play.ratingExcluded && !loading && !(play.ratingLoading != null && !(headline.value > 0)) && (
           <span
             className={`text-[30px] font-black tabular-nums leading-none ${uncounted ? "text-osu-f1/60" : ""}`}
             style={uncounted ? undefined : { color: headline.color }}

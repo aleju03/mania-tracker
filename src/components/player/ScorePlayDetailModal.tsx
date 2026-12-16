@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useLingui } from "@lingui/react/macro";
-import { isLocalChartId, loadLiveMapSearchEntry, peekLiveMapSearchEntry, type LiveMapSearchEntry, type LiveRecentPlayRating, type LiveUncountedPlayRating } from "../../lib/live-backend";
+import { isLocalChartId, loadLiveMapSearchEntry, peekLiveMapSearchEntry, type LiveMapSearchEntry, type LiveRecentPlayRating, type LiveCalculatedPlayRating } from "../../lib/live-backend";
 import {
   getBeatmapKeyCount,
   getModDisplayList,
@@ -19,7 +19,7 @@ import type { OsuScore } from "../../lib/types";
 import { MapDetailModal, type MapDetailPlayContext } from "../maps/MapDetailModal";
 import { rateModFor } from "./SkillPlaysModal";
 import { sentThrough as sentThroughOf } from "../ui/CompanellaMark";
-import { loadRecentPlayRating, loadUncountedPlayRating, peekRecentPlayRating, peekUncountedPlayRating, recentPlayRatingKey } from "./recent-play-ratings";
+import { loadRecentPlayRating, loadCalculatedRating, peekRecentPlayRating, peekCalculatedRating, recentPlayRatingKey } from "./recent-play-ratings";
 import { OVERALL_AXIS_META } from "../../lib/skill-axes";
 
 type MapStatus = "ready" | "pending" | "missing" | "error";
@@ -97,30 +97,30 @@ function usePlayRating(score: OsuScore): LiveRecentPlayRating | null {
   return peek() ?? null;
 }
 
-// A play a better one outranks on its chart and rate has no stored rating, so
-// its card asks for one. Undefined while it is on its way, null when there is none.
-function useUncountedRating(score: OsuScore, enabled: boolean): LiveUncountedPlayRating | null | undefined {
+// A play set moments ago, or outranked by a better one on its chart and rate,
+// has no stored rating, so its card asks for one. Undefined while it is on its way, null when there is none.
+function useCalculatedRating(score: OsuScore, enabled: boolean): LiveCalculatedPlayRating | null | undefined {
   const userId = score.user_id ?? score.user?.id ?? 0;
   const key = `${userId}:${recentPlayRatingKey(score)}`;
-  const [found, setFound] = useState<{ key: string; rating: LiveUncountedPlayRating | null } | null>(null);
+  const [found, setFound] = useState<{ key: string; rating: LiveCalculatedPlayRating | null } | null>(null);
   const scoreRef = useRef(score);
   scoreRef.current = score;
 
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    loadUncountedPlayRating(userId, scoreRef.current, controller.signal)
+    loadCalculatedRating(userId, scoreRef.current, controller.signal)
       .catch(() => null)
       .then((rating) => { if (!controller.signal.aborted) setFound({ key, rating }); });
     return () => controller.abort();
   }, [enabled, key, userId]);
 
   if (!enabled) return undefined;
-  return found?.key === key ? found.rating : peekUncountedPlayRating(userId, score);
+  return found?.key === key ? found.rating : peekCalculatedRating(userId, score);
 }
 
 // Why a play the pool keeps has no MSD, in the side panel's own terms. Other
-// misses (a play still waiting, one whose score is no longer stored) leave no panel.
+// misses (a chart not analyzed yet, a score no longer stored) leave no panel.
 const PANEL_EXCLUSIONS: Partial<Record<string, MapDetailPlayContext["ratingExclusionReason"]>> = {
   below_floor: "msd_floor",
   chart_disabled: "chart_disabled",
@@ -186,9 +186,9 @@ export function ScorePlayDetailModal({
   const sentThrough = sentThroughOf(imported?.app, imported != null);
   const rating = usePlayRating(score);
   const exclusion = rating?.msd == null ? PANEL_EXCLUSIONS[rating?.missing?.msd ?? ""] : undefined;
-  const isUncounted = rating?.uncounted === true;
-  const uncounted = useUncountedRating(score, isUncounted);
-  const rated = rating?.msd != null || exclusion != null || isUncounted;
+  const onRequest = rating?.msd == null && rating?.onRequest != null;
+  const calculated = useCalculatedRating(score, onRequest);
+  const rated = rating?.msd != null || exclusion != null || onRequest;
 
   const play: MapDetailPlayContext = {
     beatmapId,
@@ -219,10 +219,10 @@ export function ScorePlayDetailModal({
       scoreUrl: getScoreUrl(score),
     },
     ...(rated ? {
-      skillRatings: isUncounted ? uncounted?.skills : rating?.skills,
-      rating: (isUncounted ? uncounted?.msd : rating?.msd) ?? 0,
+      skillRatings: onRequest ? calculated?.skills : rating?.skills,
+      rating: (onRequest ? calculated?.msd : rating?.msd) ?? 0,
       ...(exclusion ? { ratingExcluded: true, ratingExclusionReason: exclusion } : {}),
-      ...(isUncounted ? { uncounted: uncounted === undefined ? "loading" as const : true as const } : {}),
+      ...(onRequest ? { ratingLoading: calculated === undefined, uncounted: rating?.onRequest === "retry" } : {}),
     } : {}),
     ratingLabel: rated ? i18n._(OVERALL_AXIS_META.labelMsg) : "",
     ratingColor: rated ? OVERALL_AXIS_META.color : "",

@@ -2487,8 +2487,9 @@ export interface LiveRecentPlayRating {
   msd: number | null;
   /** The play's own skillset SSRs (no Overall, that is `msd`); present with `msd`. */
   skills?: Record<string, number>;
-  /** Beside a `not_retained` MSD: the play can still be rated on its own (fetchLiveUncountedPlayRating). */
-  uncounted?: true;
+  /** Beside a missing MSD: the play can be rated on its own (fetchLivePlayRating). "new" has not been
+   *  folded into the ratings yet, "retry" never counts (a play at least as good holds its chart and rate). */
+  onRequest?: "new" | "retry";
   /** What the play adds to its keymode's Overall rating, present with `msd`. */
   gain?: number;
   dan: { rawDan: number; side: "rc" | "ln"; label: string | null } | null;
@@ -2516,18 +2517,17 @@ function recentPlayRatingParam(play: LiveRecentPlayRatingRequest): string {
   return [play.scoreId, play.beatmapId, play.keyCount, Math.round(play.rate * 100), play.mods.join("+"), play.playedAt ?? 0, play.passed === false ? 0 : 1].join(".");
 }
 
-export interface LiveUncountedPlayRating { msd: number; skills: Record<string, number> }
+export interface LiveCalculatedPlayRating { msd: number; skills: Record<string, number> }
 
-/** The rating of one play that does not count toward the skill rating (a better one holds its
- *  chart and rate). The backend calculates it on request, so ask only for a card that is open. */
-export async function fetchLiveUncountedPlayRating(
+/** The rating of one play the stored ratings do not hold (`onRequest`). The backend calculates it on request, so ask only for a card that is open. */
+export async function fetchLivePlayRating(
   userId: number,
   play: LiveRecentPlayRatingRequest,
   signal?: AbortSignal,
-): Promise<LiveUncountedPlayRating | null> {
+): Promise<LiveCalculatedPlayRating | null> {
   const query = new URLSearchParams({ plays: recentPlayRatingParam(play), calc: "1" });
-  const page = await fetchLiveJson<{ uncounted?: LiveUncountedPlayRating | null }>(`/api/profiles/${userId}/recent-ratings?${query.toString()}`, signal ? { signal } : {});
-  return page.uncounted ?? null;
+  const page = await fetchLiveJson<{ rating?: LiveCalculatedPlayRating | null }>(`/api/profiles/${userId}/recent-ratings?${query.toString()}`, signal ? { signal } : {});
+  return page.rating ?? null;
 }
 
 /** `items` keyed by the requested score id, `imports` by Companella import id; at most 100 of each per call. */

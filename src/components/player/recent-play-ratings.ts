@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   fetchLiveRecentPlayRatingsDirect,
-  fetchLiveUncountedPlayRating,
+  fetchLivePlayRating,
   isLiveBackendConfigured,
   openLiveEventSource,
   type LiveRecentPlayRating,
   type LiveRecentPlayRatingRequest,
-  type LiveUncountedPlayRating,
+  type LiveCalculatedPlayRating,
 } from "#/lib/live-backend";
 import { DEFAULT_COUNTRY_CODE } from "#/lib/country";
 import { getScoreRate, getScoreTimeMs } from "#/lib/score";
@@ -97,22 +97,22 @@ export async function loadRecentPlayRating(userId: number, score: OsuScore, sign
   return rating;
 }
 
-const uncountedRatings = new Map<string, LiveUncountedPlayRating | null>();
+const calculatedRatings = new Map<string, LiveCalculatedPlayRating | null>();
 
-/** The rating this browser already holds for a play that does not count; null when it cannot be rated. */
-export function peekUncountedPlayRating(userId: number, score: OsuScore): LiveUncountedPlayRating | null | undefined {
-  return uncountedRatings.get(`${userId}:${recentPlayRatingKey(score)}`);
+/** The calculated rating this browser already holds for a play; null when it cannot be rated. */
+export function peekCalculatedRating(userId: number, score: OsuScore): LiveCalculatedPlayRating | null | undefined {
+  return calculatedRatings.get(`${userId}:${recentPlayRatingKey(score)}`);
 }
 
-/** Asks the backend to rate a play its batch marked `uncounted`. */
-export async function loadUncountedPlayRating(userId: number, score: OsuScore, signal?: AbortSignal): Promise<LiveUncountedPlayRating | null> {
-  const known = peekUncountedPlayRating(userId, score);
+/** Asks the backend to rate a play its batch marked `onRequest`. */
+export async function loadCalculatedRating(userId: number, score: OsuScore, signal?: AbortSignal): Promise<LiveCalculatedPlayRating | null> {
+  const known = peekCalculatedRating(userId, score);
   if (known !== undefined) return known;
   const ask = toAsk(score);
   if (!("play" in ask)) return null;
-  const rating = await fetchLiveUncountedPlayRating(userId, ask.play, signal);
-  uncountedRatings.set(`${userId}:${ask.key}`, rating);
-  while (uncountedRatings.size > MAX_RATINGS_PER_USER) uncountedRatings.delete(uncountedRatings.keys().next().value!);
+  const rating = await fetchLivePlayRating(userId, ask.play, signal);
+  calculatedRatings.set(`${userId}:${ask.key}`, rating);
+  while (calculatedRatings.size > MAX_RATINGS_PER_USER) calculatedRatings.delete(calculatedRatings.keys().next().value!);
   return rating;
 }
 
