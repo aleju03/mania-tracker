@@ -9,6 +9,7 @@ import { UsernameText } from "../ui/UsernameText";
 import { ModBadge } from "../ui/ModBadge";
 import { Skeleton } from "../ui/LoadingSkeleton";
 import { DanMark } from "../player/DanMark";
+import { UnratedPlayDetail } from "./UnratedPlayDetail";
 import { rateModFor } from "../player/SkillPlaysModal";
 import { loadUnratedBoard, peekUnratedBoard } from "../../lib/skill-leaderboard-cache";
 import { beatmapStatusPill } from "../../lib/beatmap-status";
@@ -51,6 +52,7 @@ export function UnratedPlaysBoard({
   const snapshot = cached ?? (fetched?.request === request ? fetched.snapshot : null);
   const [error, setError] = useState<{ request: typeof request; message: string } | null>(null);
   const loading = !snapshot && error?.request !== request;
+  const [opened, setOpened] = useState<UnratedPlayEntry | null>(null);
   // The keymodes this scope has plays on, kept from the last board that
   // landed: the picker must not collapse to "All" for the length of a fetch,
   // or every flip re-lays the whole control row out.
@@ -191,7 +193,7 @@ export function UnratedPlaysBoard({
             </div>
           ))
         ) : (
-          rows.map((entry) => <UnratedPlayCard key={`${entry.user.id}:${entry.beatmapId}:${entry.rate}`} entry={entry} sort={servedSort} />)
+          rows.map((entry) => <UnratedPlayCard key={`${entry.user.id}:${entry.beatmapId}:${entry.rate}`} entry={entry} sort={servedSort} onOpen={setOpened} />)
         )}
       </div>
       )}
@@ -253,7 +255,7 @@ export function UnratedPlaysBoard({
               ))
             ) : (
               rows.map((entry, index) => (
-                <UnratedPlayTableRow key={`${entry.user.id}:${entry.beatmapId}:${entry.rate}`} entry={entry} sort={servedSort} striped={index % 2 === 1} />
+                <UnratedPlayTableRow key={`${entry.user.id}:${entry.beatmapId}:${entry.rate}`} entry={entry} sort={servedSort} striped={index % 2 === 1} onOpen={setOpened} />
               ))
             )}
           </tbody>
@@ -268,6 +270,8 @@ export function UnratedPlaysBoard({
           onPageChange={(next) => onNavigate({ page: next + 1 })}
         />
       )}
+
+      {opened ? <UnratedPlayDetail entry={opened} sort={servedSort} onClose={() => setOpened(null)} /> : null}
     </div>
   );
 }
@@ -294,13 +298,13 @@ function ValueCell({ entry, axis, sort }: { entry: UnratedPlayEntry; axis: Unrat
 }
 
 function MapCell({ entry }: { entry: UnratedPlayEntry }) {
-  const { t, i18n } = useLingui();
+  const { i18n } = useLingui();
   const locale = useLocale();
   const status = entry.beatmapStatus ? beatmapStatusPill(entry.beatmapStatus) : null;
   const rateMod = rateModFor(entry.rate, entry.rateMod);
   const mods = entry.mods && entry.mods.length > 0 ? entry.mods : rateMod ? [rateMod.acronym] : [];
-  const body = (
-    <>
+  return (
+    <div className="flex min-w-0 items-center gap-3">
       <div className="relative h-10 w-16 shrink-0 overflow-hidden rounded-md bg-osu-b3/35">
         {entry.coverUrl ? (
           <img
@@ -337,37 +341,27 @@ function MapCell({ entry }: { entry: UnratedPlayEntry }) {
           ) : null}
         </div>
       </div>
-    </>
-  );
-  // A local chart (negative id) is not on /maps.
-  if (!(entry.beatmapId > 0)) return <div className="flex min-w-0 items-center gap-3">{body}</div>;
-  return (
-    <Link
-      to="/maps"
-      search={{ map: entry.beatmapId } as never}
-      className="flex min-w-0 items-center gap-3"
-      title={t`View map details`}
-      onClick={(event) => event.stopPropagation()}
-    >
-      {body}
-    </Link>
+    </div>
   );
 }
 
 // Rows are memoized so a re-render of the board for its controls alone (a
 // keymode list landing, a hidden user) does not rebuild fifty of them.
-const UnratedPlayTableRow = memo(function UnratedPlayTableRow({ entry, sort, striped }: { entry: UnratedPlayEntry; sort: UnratedPlaysSort; striped: boolean }) {
+const UnratedPlayTableRow = memo(function UnratedPlayTableRow({ entry, sort, striped, onOpen }: { entry: UnratedPlayEntry; sort: UnratedPlaysSort; striped: boolean; onOpen: (entry: UnratedPlayEntry) => void }) {
   return (
     <tr
-      className="border-t border-osu-b3/20 hover:bg-osu-b4/80 transition-colors duration-[120ms]"
+      className="border-t border-osu-b3/20 hover:bg-osu-b4/80 transition-colors duration-[120ms] cursor-pointer"
       style={{ background: striped ? "rgba(255,255,255,0.015)" : "transparent" }}
+      onClick={() => onOpen(entry)}
     >
       <td className="py-2.5 px-3 text-sm font-bold text-osu-f1">#{entry.rank}</td>
       <td className="py-2.5 px-3">
         <Link
           to="/player/$username"
           params={{ username: entry.user.username }}
-          className="flex items-center gap-2.5 min-w-0"
+          onClick={(event) => event.stopPropagation()}
+          // Only as wide as the avatar and name, so the rest of the cell opens the play.
+          className="inline-flex max-w-full items-center gap-2.5 min-w-0 align-middle"
         >
           <Avatar url={entry.user.avatar_url} userId={entry.user.id} size={30} />
           <CountryFlag code={entry.user.country_code} size="sm" className="flex-shrink-0" />
@@ -378,7 +372,11 @@ const UnratedPlayTableRow = memo(function UnratedPlayTableRow({ entry, sort, str
           />
         </Link>
       </td>
-      <td className="py-2.5 px-3"><MapCell entry={entry} /></td>
+      <td className="py-2.5 px-3">
+        <button type="button" className="block w-full min-w-0 cursor-pointer text-left">
+          <MapCell entry={entry} />
+        </button>
+      </td>
       <td className="py-2.5 px-3 text-right"><ValueCell entry={entry} axis="pp" sort={sort} /></td>
       <td className="py-2.5 px-3 text-right"><ValueCell entry={entry} axis="msd" sort={sort} /></td>
       <td className="py-2.5 px-3 text-right"><ValueCell entry={entry} axis="dan" sort={sort} /></td>
@@ -386,26 +384,33 @@ const UnratedPlayTableRow = memo(function UnratedPlayTableRow({ entry, sort, str
   );
 });
 
-const UnratedPlayCard = memo(function UnratedPlayCard({ entry, sort }: { entry: UnratedPlayEntry; sort: UnratedPlaysSort }) {
+const UnratedPlayCard = memo(function UnratedPlayCard({ entry, sort, onOpen }: { entry: UnratedPlayEntry; sort: UnratedPlaysSort; onOpen: (entry: UnratedPlayEntry) => void }) {
   const { t } = useLingui();
   const others = (["pp", "msd", "dan"] as const).filter((axis) => axis !== sort);
   return (
-    <div className="rounded-lg bg-osu-b4/50 p-3">
+    <div className="cursor-pointer rounded-lg bg-osu-b4/50 p-3 transition-colors hover:bg-osu-b4" onClick={() => onOpen(entry)}>
       <div className="flex items-center gap-3">
         <span className="w-8 text-sm font-bold text-osu-f1">#{entry.rank}</span>
-        <Link to="/player/$username" params={{ username: entry.user.username }} className="flex min-w-0 flex-1 items-center gap-2">
-          <Avatar url={entry.user.avatar_url} userId={entry.user.id} size={28} />
-          <CountryFlag code={entry.user.country_code} size="sm" className="flex-shrink-0" />
-          <UsernameText
-            username={entry.user.username}
-            avatarUrl={entry.user.avatar_url}
-            className="text-sm font-semibold truncate min-w-0"
-          />
-        </Link>
+        <div className="flex min-w-0 flex-1">
+          <Link
+            to="/player/$username"
+            params={{ username: entry.user.username }}
+            onClick={(event) => event.stopPropagation()}
+            className="flex min-w-0 max-w-full items-center gap-2"
+          >
+            <Avatar url={entry.user.avatar_url} userId={entry.user.id} size={28} />
+            <CountryFlag code={entry.user.country_code} size="sm" className="flex-shrink-0" />
+            <UsernameText
+              username={entry.user.username}
+              avatarUrl={entry.user.avatar_url}
+              className="text-sm font-semibold truncate min-w-0"
+            />
+          </Link>
+        </div>
         <span className="flex-shrink-0 text-right"><ValueCell entry={entry} axis={sort} sort={sort} /></span>
       </div>
       <div className="mt-2 flex items-center gap-3">
-        <div className="min-w-0 flex-1"><MapCell entry={entry} /></div>
+        <button type="button" className="min-w-0 flex-1 cursor-pointer text-left"><MapCell entry={entry} /></button>
         <div className="flex shrink-0 flex-col items-end gap-1 text-right">
           {others.map((axis) => (
             <span key={axis} className="flex items-center gap-1.5">
