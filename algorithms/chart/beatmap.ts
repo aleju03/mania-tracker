@@ -141,6 +141,37 @@ function buildManiaScrollVelocities(
   return output;
 }
 
+interface LegacySliderTiming {
+  time: number;
+  beatLength: number;
+  green: boolean;
+}
+
+export function legacyManiaSliderEndTime(
+  startTime: number,
+  length: number,
+  spanCount: number,
+  sliderMultiplier: number,
+  timing: readonly LegacySliderTiming[],
+): number {
+  let redBeatLength: number | null = null;
+  let velocityBeatLength: number | null = null;
+  for (const point of timing) {
+    if (point.time > startTime) break;
+    if (point.green) {
+      velocityBeatLength = point.beatLength;
+    } else {
+      redBeatLength = point.beatLength;
+      velocityBeatLength = null;
+    }
+  }
+  const timingBeatLength = redBeatLength ?? timing.find((point) => !point.green)?.beatLength ?? DEFAULT_BEAT_LENGTH;
+  const multiplier = velocityBeatLength != null
+    ? Math.min(Math.max(Math.fround(-velocityBeatLength), 10), 10000) / 100
+    : 1;
+  return Math.floor(startTime + length * timingBeatLength * multiplier * spanCount * 0.01 / sliderMultiplier);
+}
+
 export function parseManiaBeatmap(content: string): ManiaBeatmap {
   const lines = content.split("\n").map((l) => l.trim());
 
@@ -160,6 +191,9 @@ export function parseManiaBeatmap(content: string): ManiaBeatmap {
   const timingPoints: TimingPoint[] = [];
   const controlPoints: ParsedControlPoint[] = [];
   let controlPointOrder = 0;
+  const sliderTiming: LegacySliderTiming[] = [];
+  let sliderMultiplier = 1.4;
+  const pendingSliders: Array<{ note: ManiaNote; length: number; spanCount: number }> = [];
 
   for (const line of lines) {
     if (line.startsWith("[") && line.endsWith("]")) {
@@ -200,6 +234,10 @@ export function parseManiaBeatmap(content: string): ManiaBeatmap {
     if (section === "Difficulty") {
       if (line.startsWith("CircleSize:")) circleSize = parseFloat(line.split(":")[1].trim());
       if (line.startsWith("OverallDifficulty:")) overallDifficulty = parseFloat(line.split(":")[1].trim());
+      if (line.startsWith("SliderMultiplier:")) {
+        const parsed = parseFloat(line.split(":")[1].trim());
+        if (Number.isFinite(parsed)) sliderMultiplier = Math.min(Math.max(parsed, 0.4), 3.6);
+      }
     }
 
     if (section === "TimingPoints" && line.includes(",")) {
@@ -208,6 +246,9 @@ export function parseManiaBeatmap(content: string): ManiaBeatmap {
         const time = parseFloat(parts[0]);
         const beatLength = parseFloat(parts[1]);
         const uninherited = parts.length < 7 || parts[6].trim() !== "0";
+        if (Number.isFinite(time) && Number.isFinite(beatLength) && beatLength !== 0) {
+          sliderTiming.push({ time, beatLength, green: beatLength < 0 });
+        }
         if (beatLength > 0 && uninherited) {
           timingPoints.push({ time, beatLength });
           controlPoints.push({ kind: "timing", order: controlPointOrder++, time, beatLength });
@@ -234,15 +275,40 @@ export function parseManiaBeatmap(content: string): ManiaBeatmap {
 
         const column = Math.floor((x * keyCount) / 512);
 
-        const isHold = (type & 128) !== 0;
+        let isHold = (type & 128) !== 0;
         let endTime = time;
 
         if (isHold && parts.length >= 6) {
           const extras = parts[5].split(":");
           endTime = parseInt(extras[0], 10) || time;
+        } else if (type & 8) {
+          const spinnerEnd = parseInt(parts[5] ?? "", 10);
+          if (Number.isFinite(spinnerEnd) && spinnerEnd > time) {
+            isHold = true;
+            endTime = spinnerEnd;
+          }
         }
 
-        notes.push({ column: Math.min(column, keyCount - 1), time, endTime, isHold });
+        const note: ManiaNote = { column: Math.min(column, keyCount - 1), time, endTime, isHold };
+        if (!isHold && (type & 2) && parts.length >= 8) {
+          const repeats = parseInt(parts[6], 10);
+          const length = parseFloat(parts[7]);
+          if (Number.isFinite(length) && length > 0) {
+            pendingSliders.push({ note, length, spanCount: Math.max(1, Number.isFinite(repeats) ? repeats : 1) });
+          }
+        }
+        notes.push(note);
+      }
+    }
+  }
+
+  if (pendingSliders.length > 0) {
+    sliderTiming.sort((a, b) => a.time - b.time);
+    for (const { note, length, spanCount } of pendingSliders) {
+      const endTime = legacyManiaSliderEndTime(note.time, length, spanCount, sliderMultiplier, sliderTiming);
+      if (endTime > note.time) {
+        note.endTime = endTime;
+        note.isHold = true;
       }
     }
   }
