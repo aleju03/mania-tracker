@@ -2,6 +2,7 @@
 // run through the lazer/stable convert algorithm in mania-convert.ts so the
 // resulting chart matches what a player actually plays in mania.
 
+import { legacyManiaSliderEndTime } from "#dan/beatmap-parser.ts";
 import {
   convertStdBeatmapToMania,
   getConvertColumnCount,
@@ -426,6 +427,8 @@ export function parseManiaBeatmap(content: string, options: ParseManiaBeatmapOpt
   let hpDrainRate: number | null = null;
   let approachRate: number | null = null;
   let sliderMultiplier: number | null = null;
+  const sliderTiming: Array<{ time: number; beatLength: number; green: boolean }> = [];
+  const pendingSliders: Array<{ index: number; length: number; spanCount: number }> = [];
   let beatmapsetId: number | null = null;
   let audioFilename = "";
   let previewTime = 0;
@@ -519,6 +522,9 @@ export function parseManiaBeatmap(content: string, options: ParseManiaBeatmapOpt
             volume: Number.isFinite(sampleVolume) ? Math.max(0, Math.min(100, sampleVolume)) : 100,
           });
         }
+        if (Number.isFinite(time) && Number.isFinite(beatLength) && beatLength !== 0) {
+          sliderTiming.push({ time, beatLength, green: beatLength < 0 });
+        }
         if (beatLength > 0 && uninherited) {
           timingPoints.push({ time, beatLength });
           controlPoints.push({ kind: "timing", order: controlPointOrder++, time, beatLength });
@@ -571,14 +577,29 @@ export function parseManiaBeatmap(content: string, options: ParseManiaBeatmapOpt
         // Check if it's a hold note (type bit 7 = 128)
         const isHold = (type & 128) !== 0;
         let endTime = time;
+        // Old mania files write some holds as sliders or spinners, which
+        // stable plays as holds (end times resolved after the loop).
+        const isSlider = !isHold && (type & 2) !== 0;
+        const isSpinner = !isHold && !isSlider && (type & 8) !== 0;
 
         // Extras field: `bank:additionBank:index:volume:filename` for taps,
         // `endTime:bank:additionBank:index:volume:filename` for holds.
-        const extraFields = parts.length >= 6 ? parts[5].split(":") : [];
+        const extraFields = parts.length >= 6 && !isSlider ? parts[5].split(":") : [];
         if (isHold && extraFields.length > 0) {
           endTime = parseInt(extraFields[0], 10) || time;
         }
-        const sampleFields = isHold ? extraFields.slice(1) : extraFields;
+        if (isSpinner) {
+          const spinnerEnd = parseInt(parts[5] ?? "", 10);
+          if (Number.isFinite(spinnerEnd) && spinnerEnd > time) endTime = spinnerEnd;
+        }
+        if (isSlider && parts.length >= 8) {
+          const repeats = parseInt(parts[6], 10);
+          const length = parseFloat(parts[7]);
+          if (Number.isFinite(length) && length > 0) {
+            pendingSliders.push({ index: notes.length, length, spanCount: Math.max(1, Number.isFinite(repeats) ? repeats : 1) });
+          }
+        }
+        const sampleFields = isHold ? extraFields.slice(1) : isSlider ? (parts[10] ?? "").split(":") : isSpinner ? (parts[6] ?? "").split(":") : extraFields;
         const rawBank = parseInt(sampleFields[0] ?? "", 10);
         const rawAdditionBank = parseInt(sampleFields[1] ?? "", 10);
         const rawIndex = parseInt(sampleFields[2] ?? "", 10);
@@ -594,7 +615,22 @@ export function parseManiaBeatmap(content: string, options: ParseManiaBeatmapOpt
           filename: rawFilename ? rawFilename.replace(/\\/g, "/") : undefined,
         });
 
-        notes.push({ column: Math.min(Math.max(column, 0), keyCount - 1), time, endTime, isHold });
+        notes.push({ column: Math.min(Math.max(column, 0), keyCount - 1), time, endTime, isHold: isHold || endTime > time });
+      }
+    }
+  }
+
+  if (mode !== 0 && pendingSliders.length > 0) {
+    sliderTiming.sort((a, b) => a.time - b.time);
+    const multiplier = sliderMultiplier != null && Number.isFinite(sliderMultiplier)
+      ? Math.min(Math.max(sliderMultiplier, 0.4), 3.6)
+      : 1.4;
+    for (const { index, length, spanCount } of pendingSliders) {
+      const note = notes[index];
+      const endTime = legacyManiaSliderEndTime(note.time, length, spanCount, multiplier, sliderTiming);
+      if (endTime > note.time) {
+        note.endTime = endTime;
+        note.isHold = true;
       }
     }
   }

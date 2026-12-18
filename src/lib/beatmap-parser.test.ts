@@ -417,4 +417,35 @@ abc,192,1000,1,0,0:0:0:0:
       expect(Number.isFinite(note.column)).toBe(true);
     }
   });
+
+  it("reads sliders and spinners in old mania files as holds, as stable plays them", () => {
+    const beatmap = parseManiaBeatmap(`osu file format v12
+
+[General]
+Mode: 3
+
+[Difficulty]
+CircleSize:7
+OverallDifficulty:7
+SliderMultiplier:1.4
+
+[TimingPoints]
+0,500,4,2,0,100,1,0
+1000,-50,4,2,0,100,0,0
+
+[HitObjects]
+36,352,500,2,0,L|36:272,1,70
+36,352,1000,2,0,L|36:272,1,70
+36,352,2000,2,0,L|36:272,2,70
+256,192,3000,12,0,3400
+36,192,4000,1,0,0:0:0:0:
+`);
+    expect(beatmap.notes.map((note) => [note.time, note.endTime, note.isHold])).toEqual([
+      [500, 750, true],
+      [1000, 1125, true],
+      [2000, 2250, true],
+      [3000, 3400, true],
+      [4000, 4000, false],
+    ]);
+  });
 });

@@ -72,7 +72,7 @@ describe("stable ScoreV2 replays", () => {
     expect(events.at(-1)).toMatchObject({ part: "note", judgment: 1, time: 2300 });
   });
 
-  it("consumes a recovery press for a missed head before judging the following note", () => {
+  it("consumes a recovery press for a missed head, without capping its tail, before judging the following note", () => {
     const ruleset = getManiaReplayRuleset(false, ["SV2"]);
     const { events } = simulateManiaReplayJudgements(
       [hold, { column: 0, time: 2025, endTime: 2025, isHold: false }],
@@ -80,7 +80,7 @@ describe("stable ScoreV2 replays", () => {
       1, getManiaReplayHitWindows(5, ruleset), ruleset.accuracyMode,
     );
     expect(events.map(({ part, judgment }) => [part, judgment])).toEqual([
-      ["hold-head", 6], ["hold-tail", 5], ["note", 1],
+      ["hold-head", 6], ["hold-tail", 1], ["note", 1],
     ]);
   });
 
@@ -174,5 +174,61 @@ describe("stable ScoreV2 replays", () => {
     const stats = { count_geki: 2762, count_300: 2746, count_katu: 1712, count_100: 633, count_50: 142, count_miss: 182 };
     expect(getManiaAccuracyFromCounts(stats, false, ["DT", "SV2"]) * 100).toBeCloseTo(83.360966, 6);
     expect(getManiaAccuracyFromCounts(stats, false) * 100).toBeCloseTo(84.187355, 6);
+  });
+  // Cases below were played back in osu!stable (4K OD8, V2+NF, frame-exact
+  // replay) and match its judgement counters.
+  const sv2Od8 = () => {
+    const ruleset = getManiaReplayRuleset(false, ["SV2"]);
+    return { ruleset, windows: getManiaReplayHitWindows(8, ruleset) };
+  };
+  const judge = (notes: ManiaNote[], segments: Array<{ start: number; end: number }>) => {
+    const { ruleset, windows } = sv2Od8();
+    const { events } = simulateManiaReplayJudgements(notes, [segments], 1, windows, ruleset.accuracyMode);
+    return events.filter((event) => event.judgment != null)
+      .sort((a, b) => a.noteIndex - b.noteIndex || (a.part === "hold-tail" ? 1 : 0) - (b.part === "hold-tail" ? 1 : 0))
+      .map(({ noteIndex, part, judgment }) => [noteIndex, part, judgment]);
+  };
+
+  it("does not cap a tail for a late-missed head", () => {
+    expect(judge([{ column: 0, time: 1000, endTime: 1400, isHold: true }], [{ start: 1110, end: 1400 }]))
+      .toEqual([[0, "hold-head", 6], [0, "hold-tail", 1]]);
+    expect(judge([{ column: 0, time: 1000, endTime: 1069, isHold: true }], [{ start: 1108, end: 1202 }]))
+      .toEqual([[0, "hold-head", 6], [0, "hold-tail", 4]]);
+  });
+
+  it("hits a head with an early press in the miss window", () => {
+    expect(judge([{ column: 0, time: 1000, endTime: 1400, isHold: true }], [{ start: 860, end: 900 }, { start: 1100, end: 1400 }]))
+      .toEqual([[0, "hold-head", 6], [0, "hold-tail", 5]]);
+  });
+
+  it("lets a head missed by an early press take one regrab before the next note", () => {
+    expect(judge(
+      [{ column: 0, time: 1000, endTime: 1200, isHold: true }, { column: 0, time: 1300, endTime: 1500, isHold: true }],
+      [{ start: 860, end: 900 }, { start: 1150, end: 1190 }, { start: 1300, end: 1500 }],
+    )).toEqual([[0, "hold-head", 6], [0, "hold-tail", 5], [1, "hold-head", 1], [1, "hold-tail", 1]]);
+  });
+
+  it("passes the same press to the next note when the head was hit", () => {
+    expect(judge(
+      [{ column: 0, time: 1000, endTime: 1200, isHold: true }, { column: 0, time: 1300, endTime: 1500, isHold: true }],
+      [{ start: 1000, end: 1050 }, { start: 1150, end: 1190 }, { start: 1300, end: 1500 }],
+    )).toEqual([[0, "hold-head", 1], [0, "hold-tail", 5], [1, "hold-head", 6], [1, "hold-tail", 5]]);
+  });
+
+  it("caps a release before the early Meh edge and scores an early miss-band release as Meh", () => {
+    const tail = (release: number) => judge([{ column: 0, time: 1000, endTime: 1400, isHold: true }], [{ start: 1000, end: release }])[1][2];
+    expect(tail(1400 - 120)).toBe(4);
+    expect(tail(1400 - 140)).toBe(5);
+    expect(tail(1400 - 220)).toBe(5);
+  });
+  it("keeps the OD's own early-press gate under HR", () => {
+    const ruleset = getManiaReplayRuleset(false, ["HR", "SV2"]);
+    const windows = getManiaReplayHitWindows(9, ruleset);
+    const { events } = simulateManiaReplayJudgements(
+      [{ column: 0, time: 1000, endTime: 1000, isHold: false }],
+      [[{ start: 854, end: 863 }, { start: 985, end: 1072 }]], 1, windows, ruleset.accuracyMode,
+    );
+    // -146ms is past HR's 115ms miss window but inside OD9's 161ms gate.
+    expect(events.filter((event) => event.judgment != null).map(({ judgment, offsetMs }) => [judgment, offsetMs])).toEqual([[6, -146]]);
   });
 });

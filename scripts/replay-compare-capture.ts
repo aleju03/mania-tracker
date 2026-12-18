@@ -848,6 +848,7 @@ function buildStableSimulationOptions(
   return {
     legacyReplayFrameRounding: true,
     speedMultiplier,
+    ...(process.env.SIM_OPTS ? JSON.parse(process.env.SIM_OPTS) : {}),
     ...(options.stableHeldOkTimeoutJudgment != null
       ? { stableHeldOkTimeoutJudgment: options.stableHeldOkTimeoutJudgment }
       : {}),
