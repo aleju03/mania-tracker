@@ -21,12 +21,15 @@ export type ReplayExportTimelineInput = {
   fps: number;
   /** Output audio sample rate in hertz. */
   sampleRate: number;
+  /** Output seconds that follow the range: the score screen. */
+  tailSeconds?: number;
 };
 
 export type ReplayExportTimeline = ReplayExportTimelineInput & {
+  tailSeconds: number;
   /** Exact source duration of the selection, in milliseconds. */
   sourceDurationMs: number;
-  /** Output duration of the selection before frame rounding, in seconds. */
+  /** Output duration of the selection before frame rounding and without the tail, in seconds. */
   outputDurationSeconds: number;
   /** Number of encoded video frames. */
   frameCount: number;
@@ -50,12 +53,13 @@ function assertFinite(value: number, label: string): void {
 }
 
 export function createExportTimeline(input: ReplayExportTimelineInput): ReplayExportTimeline {
-  const { startMs, endMs, rate, fps, sampleRate } = input;
+  const { startMs, endMs, rate, fps, sampleRate, tailSeconds = 0 } = input;
   assertFinite(startMs, "Export start");
   assertFinite(endMs, "Export end");
   assertFinite(rate, "Playback rate");
   assertFinite(fps, "Frame rate");
   assertFinite(sampleRate, "Sample rate");
+  assertFinite(tailSeconds, "Score screen length");
   if (rate <= 0) throw new ReplayExportRangeError("Playback rate must be greater than zero.");
   if (fps <= 0) throw new ReplayExportRangeError("Frame rate must be greater than zero.");
   if (sampleRate <= 0) throw new ReplayExportRangeError("Sample rate must be greater than zero.");
@@ -69,7 +73,7 @@ export function createExportTimeline(input: ReplayExportTimelineInput): ReplayEx
   // Constant frame rate, duration rounded up to the next whole frame. The
   // excess is under one frame and is padded with silence, not with extra
   // source time: no note event past `endMs` may enter the output.
-  const frameCount = Math.max(1, Math.ceil(outputDurationSeconds * fps));
+  const frameCount = Math.max(1, Math.ceil((outputDurationSeconds + Math.max(0, tailSeconds)) * fps));
   const videoDurationSeconds = frameCount / fps;
 
   return {
@@ -78,6 +82,7 @@ export function createExportTimeline(input: ReplayExportTimelineInput): ReplayEx
     rate,
     fps,
     sampleRate,
+    tailSeconds: Math.max(0, tailSeconds),
     sourceDurationMs,
     outputDurationSeconds,
     frameCount,
@@ -94,11 +99,17 @@ export function frameOutputSeconds(timeline: ReplayExportTimeline, index: number
 
 /**
  * Source time the renderer must draw for frame `index`. Clamped at `endMs` so
- * the padding frame at the tail never reads past the selected range.
+ * the padding frame at the tail never reads past the selected range. With a
+ * score screen the play runs on underneath while it fades out.
  */
 export function frameSourceMs(timeline: ReplayExportTimeline, index: number): number {
   const raw = timeline.startMs + 1000 * timeline.rate * frameOutputSeconds(timeline, index);
-  return Math.min(timeline.endMs, raw);
+  return timeline.tailSeconds > 0 ? raw : Math.min(timeline.endMs, raw);
+}
+
+/** Output milliseconds frame `index` is into the score screen; negative during the play. */
+export function frameTailMs(timeline: ReplayExportTimeline, index: number): number {
+  return timeline.tailSeconds > 0 ? (frameOutputSeconds(timeline, index) - timeline.outputDurationSeconds) * 1000 : -1;
 }
 
 /** Raw microsecond timestamp for frame `index`, derived from the index alone. */

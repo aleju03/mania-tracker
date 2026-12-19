@@ -23,10 +23,12 @@ import {
   checkExportAdmission,
   exportCustomMediaBudget,
 } from "../limits";
-import { createExportRenderer } from "../renderer";
+import { supportsDomRaster } from "../dom-raster";
+import { createExportRenderer, type ReplayExportRendererHandle } from "../renderer";
 import type { ReplayExportSpecV1 } from "../render-spec";
 import { createCooperativeScheduler } from "../scheduler";
-import { createExportTimeline, frameSourceMs, type ReplayExportTimeline } from "../timeline";
+import type { ReplayExportResultsSpec } from "../results";
+import { createExportTimeline, frameSourceMs, frameTailMs, type ReplayExportTimeline } from "../timeline";
 import type {
   LocalExportResources,
   ReplayExportDestinationTarget,
@@ -34,6 +36,7 @@ import type {
   ReplayExportWarningCode,
 } from "../types";
 import { ReplayExportAudioPipeline } from "../audio/pipeline";
+import type { ResultsPainter } from "../../../components/replay/results-video";
 
 export type LocalExportProgress = {
   framesCompleted: number;
@@ -61,18 +64,15 @@ function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) throw new ReplayExportError("export_interrupted");
 }
 
-export async function runLocalExport(options: LocalExportRunOptions): Promise<ReplayExportOutputResult> {
-  const { spec, resources, target, signal, callbacks } = options;
-  callbacks.onPhase("preparing");
-
-  let timeline: ReplayExportTimeline;
+function timelineFor(spec: ReplayExportSpecV1, results: ReplayExportResultsSpec | null): ReplayExportTimeline {
   try {
-    timeline = createExportTimeline({
+    return createExportTimeline({
       startMs: spec.range.startMs,
-      endMs: spec.range.endMs,
+      endMs: results?.startMs ?? spec.range.endMs,
       rate: spec.playback.rate,
       fps: spec.output.fps,
       sampleRate: spec.output.sampleRate,
+      tailSeconds: results?.seconds,
     });
   } catch (error) {
     throw new ReplayExportError(
@@ -81,6 +81,40 @@ export async function runLocalExport(options: LocalExportRunOptions): Promise<Re
       { cause: error },
     );
   }
+}
+
+/** The score screen, ready to draw; null leaves the video ending with the play. */
+async function loadResults(
+  spec: ReplayExportSpecV1,
+  resources: LocalExportResources,
+  renderer: ReplayExportRendererHandle,
+  startMs: number,
+): Promise<ResultsPainter | null> {
+  const source = resources.results;
+  if (!source) return null;
+  try {
+    const content = await renderer.readAt(startMs, spec.range.startMs, (active) => source.load(active));
+    if (!content) return null;
+    const { createResultsPainter } = await import("../../../components/replay/results-video");
+    return await createResultsPainter({
+      content,
+      viewport: spec.visual.viewport ?? spec.output,
+      composition: renderer.composition,
+      background: resources.backgroundImage,
+      startBrightness: spec.visual.storyboardEnabled ? 0.5 : 1 - spec.visual.bgDim / 100,
+      locale: spec.locale,
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function runLocalExport(options: LocalExportRunOptions): Promise<ReplayExportOutputResult> {
+  const { spec, resources, target, signal, callbacks } = options;
+  callbacks.onPhase("preparing");
+
+  let resultsSpec = spec.results && resources.results && await supportsDomRaster() ? spec.results : null;
+  let timeline = timelineFor(spec, resultsSpec);
 
   const wantsAudio = spec.output.audioCodec !== null;
   const plan = await validateExportCodecs({
@@ -123,7 +157,8 @@ export async function runLocalExport(options: LocalExportRunOptions): Promise<Re
   const filename = spec.filename.replace(/\.(mp4|webm)$/i, "") + `.${plan.fileExtension}`;
   const policy = REPLAY_EXPORT_ADMISSION[target.kind];
 
-  let renderer: Awaited<ReturnType<typeof createExportRenderer>> | null = null;
+  let renderer: ReplayExportRendererHandle | null = null;
+  let results: ResultsPainter | null = null;
   let audio: ReplayExportAudioPipeline | null = null;
   let destination: ReplayExportDestination | null = null;
   let encoder: ReplayExportEncoder | null = null;
@@ -133,6 +168,18 @@ export async function runLocalExport(options: LocalExportRunOptions): Promise<Re
     renderer = await createExportRenderer(spec, resources, signal, exportCustomMediaBudget(admission.heldBytes));
     throwIfAborted(signal);
 
+    if (resultsSpec) {
+      results = await loadResults(spec, resources, renderer, resultsSpec.startMs);
+      throwIfAborted(signal);
+      if (!results) {
+        // A play without its score screen is still the video they asked for.
+        resultsSpec = null;
+        timeline = timelineFor(spec, null);
+        callbacks.onPlan(plan, timeline, admission.estimatedBytes);
+      }
+    }
+    if (spec.results && !results) callbacks.onWarning("results-skipped");
+
     if (plan.audioCodec) {
       audio = await ReplayExportAudioPipeline.create({
         spec,
@@ -140,6 +187,7 @@ export async function runLocalExport(options: LocalExportRunOptions): Promise<Re
         songFile: spec.audio.songEnabled ? resources.songFile : null,
         schedule: renderer.getHitsoundSchedule(),
         samples: resources.hitsoundSamples,
+        resultsCues: results?.cues,
         memoryBudgetBytes: REPLAY_EXPORT_WORKING_MEMORY_BUDGET,
       });
       for (const warning of audio.warnings) {
@@ -212,7 +260,12 @@ export async function runLocalExport(options: LocalExportRunOptions): Promise<Re
 
     for (let index = 0; index < timeline.frameCount; index++) {
       throwIfAborted(signal);
-      await renderer.renderFrame(frameSourceMs(timeline, index));
+      const tailMs = frameTailMs(timeline, index);
+      if (!results || tailMs < results.coversStageAtMs) await renderer.renderFrame(frameSourceMs(timeline, index));
+      if (results && tailMs >= 0) {
+        const draw = await results.prepare(tailMs);
+        if (draw) renderer.paint(draw);
+      }
       await encoder.addFrame(index);
 
       const videoSeconds = (index + 1) / timeline.fps;
@@ -258,6 +311,7 @@ export async function runLocalExport(options: LocalExportRunOptions): Promise<Re
     throw asReplayExportError(error, "encoder_failed");
   } finally {
     await audio?.close().catch(() => {});
+    results?.destroy();
     renderer?.destroy();
   }
 }

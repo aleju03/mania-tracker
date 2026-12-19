@@ -39,6 +39,7 @@ import {
   type ReplayExportModSpec,
   type ReplayExportSpecV1,
 } from "./render-spec";
+import type { ReplayExportResultsSource, ReplayExportResultsSpec } from "./results";
 import type { LocalExportResources, ReplayExportLeaderboardEntry } from "./types";
 import { REPLAY_EXPORT_AV1_QUANTIZER } from "./video-quality";
 import { replayExportDimensions, replayExportViewport, type ReplayExportLayout } from "./composition";
@@ -98,6 +99,9 @@ export type ReplayExportCapture = {
   storyboard: ReplayStoryboardData | null;
   storyboardEnabled: boolean;
 
+  /** Builds the score screen the play ends on. */
+  results?: ReplayExportResultsSource | null;
+
   /** Master mute in the viewer; false silences the export's audio entirely. */
   audioEnabled: boolean;
   songVolume: number;
@@ -126,6 +130,8 @@ export type ReplayExportSpecOptions = {
   videoBitrate?: number;
   startMs: number;
   endMs: number;
+  /** The score screen to finish on, from `planExportResults`. */
+  results?: ReplayExportResultsSpec | null;
   /** False produces a video with no audio track at all. */
   includeAudio: boolean;
 };
@@ -215,6 +221,7 @@ export function buildReplayExportSpec(
       userSpeed: capture.userSpeed,
     },
     range: { startMs: options.startMs, endMs: options.endMs },
+    ...(options.results ? { results: { ...options.results } } : {}),
     playback: {
       rate: capture.effectiveRate,
       pitchPolicy: capture.pitchPreserved ? "preserved" : "follows-rate",
@@ -352,6 +359,7 @@ export async function resolveReplayExportResources(
     leaderboardOptions: capture.leaderboardOptions ? { ...capture.leaderboardOptions } : undefined,
     replayInfo,
     storyboard: capture.storyboard,
+    results: spec.results ? capture.results ?? null : null,
     songFile,
     backgroundImage,
     // Already a copy taken from the viewer's player, so a skin swap during
@@ -367,6 +375,7 @@ export async function resolveReplayExportResources(
       resources.backgroundImage = null;
       resources.hitsoundSamples = new Map();
       resources.storyboard = null;
+      resources.results = null;
       resources.leaderboard = [];
       if (ownedCardArtUrl) URL.revokeObjectURL(ownedCardArtUrl);
     },

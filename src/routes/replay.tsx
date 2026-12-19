@@ -125,6 +125,7 @@ import { getReplayExportManager } from "../lib/replay-export/manager";
 import { useReplayExportJob } from "../lib/replay-export/use-replay-export-job";
 import { useViewerIsSupporter } from "../lib/viewer-supporter";
 import { requestExportFileHandle, requestScratchExportFileHandle, supportsFileSystemAccess, supportsScratchExportFile } from "../lib/replay-export/save-picker";
+import { LAZER_RESULTS_DISPLAY_DELAY_MS, STABLE_OUTRO_AFTER_LAST_NOTE_MS, planExportResults, type ReplayExportResultsSource } from "../lib/replay-export/results";
 import { buildReplayExportSpec, type ReplayExportCapture } from "../lib/replay-export/snapshot";
 import { DEFAULT_EXPORT_CLIP_SECONDS } from "../lib/replay-export/limits";
 import { MIN_EXPORT_RANGE_MS, resolveExportRange } from "../lib/replay-export/timeline";
@@ -264,15 +265,21 @@ const REPLAY_LANDING_OG_TITLE = "osu!mania replay viewer";
 const REPLAY_LANDING_SEO_DESCRIPTION =
   msg`Watch osu!mania replays in your browser.`;
 const REPLAY_END_AUDIO_FADE_MS = 1500;
-// Player.RESULTS_DISPLAY_DELAY (1000 ms) less the miss-window tail the
-// renderer already runs past the last judgement.
-const LAZER_RESULTS_DISPLAY_DELAY_MS = 700;
 /** How long a live Etterna fail shows its notice before Etterna's results screen. */
 const ETTERNA_FAIL_RESULTS_DELAY_MS = 1_500;
-// Stable leaves gameplay this long (real time) after the chart's last note
-// ends, measured off an in-game replay; its outro (StableResultsScreen) then
-// holds the background before the ranking.
-const STABLE_OUTRO_AFTER_LAST_NOTE_MS = 330;
+
+/** The watched play among the map's other scores, as the lazer screen lists them. */
+function arrangeLazerResults(main: LazerResultsScore, board: OsuScore[] | null): { score: LazerResultsScore; others: LazerResultsScore[] } {
+  // The performance breakdown needs the SS pp, known here only for the
+  // watched play's own mod set.
+  const modKey = (mods: { acronym: string }[]) => mods.map((mod) => mod.acronym).sort().join();
+  const others = (board ?? []).map((score, index) => {
+    const other = lazerResultsFromApiScore(score, index + 1);
+    return modKey(other.mods) === modKey(main.mods) ? { ...other, maxPp: main.maxPp } : other;
+  });
+  const own = others.find((other) => other.key === main.key);
+  return { score: own ? { ...main, position: own.position } : main, others };
+}
 
 function lazerResultsFromApiScore(score: OsuScore, position: number): LazerResultsScore {
   const stats = score.statistics ?? {};
@@ -4672,8 +4679,9 @@ export function ReplayViewer({
   useEffect(() => {
     holdMusicForResultsRef.current = () => rendererRef.current?.getFailTime?.() == null;
   }, []);
-  const buildLazerResultsScore = useCallback((): LazerResultsScore | null => {
-    const live = rendererRef.current?.getLiveStats?.();
+  // Both builders read the stage by default; a video export hands them its own.
+  const buildLazerResultsScore = useCallback((r: ReplayRendererLike | null = rendererRef.current): LazerResultsScore | null => {
+    const live = r?.getLiveStats?.();
     const official = scoreInfo != null && judgeAsLazer === sourceIsLazer;
     if (!official && !live) return null;
     const expected = official ? getScoreExpectedCounts(scoreInfo, replay) : null;
@@ -4705,7 +4713,7 @@ export function ReplayViewer({
         avatarUrl: player?.avatarUrl,
         coverUrl: player?.coverUrl ?? apiUserCoverUrl(scoreInfo?.user),
       },
-      hitEvents: rendererRef.current?.getHitEvents?.() ?? null,
+      hitEvents: r?.getHitEvents?.() ?? null,
       rate: modRate,
       maxPp: live?.maxPp ?? null,
       hasReplay: true,
@@ -4717,8 +4725,7 @@ export function ReplayViewer({
   // statistics); a what-if judge reads the renderer's run.
   const [stableResults, setStableResults] = useState<{ score: StableResultsScore; art: OskRankingArt | null } | null>(null);
   const stableResultsTokenRef = useRef(0);
-  const buildStableResultsScore = useCallback((): StableResultsScore | null => {
-    const r = rendererRef.current;
+  const buildStableResultsScore = useCallback((r: ReplayRendererLike | null = rendererRef.current): StableResultsScore | null => {
     const live = r?.getLiveStats?.();
     const official = !isLive && !judgeAsLazer && !sourceIsLazer;
     if (!official && !live) return null;
@@ -4881,22 +4888,47 @@ export function ReplayViewer({
     () => (lazerResultsBoard && lazerResultsBoard.beatmapId === lazerResultsBeatmapId ? replayBoardScores(lazerResultsBoard.entries, watchedBoardScore) : null),
     [lazerResultsBoard, lazerResultsBeatmapId, watchedBoardScore],
   );
-  const lazerResultsOthers = useMemo(() => {
-    const list = leaderboardScores ?? lazerResultsLeaderboard;
-    if (!lazerResults || !list) return [];
-    // The performance breakdown needs the SS pp, known here only for the
-    // watched play's own mod set.
-    const sameMods = (mods: { acronym: string }[]) => mods.map((mod) => mod.acronym).sort().join() === lazerResults.mods.map((mod) => mod.acronym).sort().join();
-    return list.map((score, index) => {
-      const other = lazerResultsFromApiScore(score, index + 1);
-      return sameMods(other.mods) ? { ...other, maxPp: lazerResults.maxPp } : other;
-    });
-  }, [lazerResults, leaderboardScores, lazerResultsLeaderboard]);
-  const lazerResultsMain = useMemo(() => {
-    if (!lazerResults) return null;
-    const own = lazerResultsOthers.find((other) => other.key === lazerResults.key);
-    return own ? { ...lazerResults, position: own.position } : lazerResults;
-  }, [lazerResults, lazerResultsOthers]);
+  const lazerResultsShown = useMemo(
+    () => (lazerResults ? arrangeLazerResults(lazerResults, leaderboardScores ?? lazerResultsLeaderboard) : null),
+    [lazerResults, leaderboardScores, lazerResultsLeaderboard],
+  );
+  const resultsBeatmap = {
+    title: replayInfo.map?.title ?? beatmap?.title ?? "",
+    artist: replayInfo.map?.artist ?? beatmap?.artist ?? "",
+    version: replayInfo.map?.version ?? beatmap?.version ?? "",
+    creator: replayInfo.map?.creator ?? beatmap?.creator ?? "",
+  };
+  const lazerResultsBeatmap = {
+    ...resultsBeatmap,
+    stars: replayInfo.map?.stars ?? starRating,
+    beatmapUrl: scoreInfo?.beatmap?.id ? `https://osu.ppy.sh/beatmaps/${scoreInfo.beatmap.id}` : null,
+    beatmapsetUrl: scoreInfo?.beatmapset?.id ? `https://osu.ppy.sh/beatmapsets/${scoreInfo.beatmapset.id}` : null,
+  };
+  // The score screen a video ends on, as it stands at the click: the job reads
+  // the counts off its own renderer, so nothing here waits for the play to end.
+  const captureExportResults = (): ReplayExportResultsSource => {
+    if (!judgeAsLazer) {
+      const art = loadStableRankingArt();
+      return {
+        load: async (r) => {
+          const score = buildStableResultsScore(r);
+          return score && { screen: "stable", score, beatmap: resultsBeatmap, skinArt: await art };
+        },
+      };
+    }
+    const beatmapId = scoreInfo?.beatmap?.id ?? 0;
+    const board = leaderboardScores || beatmapId <= 0
+      ? Promise.resolve(leaderboardScores)
+      : fetchLiveMapScores(beatmapId).then((snapshot) => replayBoardScores(snapshot.entries, watchedBoardScore)).catch(() => null);
+    return {
+      load: async (r) => {
+        const score = buildLazerResultsScore(r);
+        return score && { screen: "lazer", ...arrangeLazerResults(score, await board), beatmap: lazerResultsBeatmap };
+      },
+    };
+  };
+  const captureExportResultsRef = useRef(captureExportResults);
+  captureExportResultsRef.current = captureExportResults;
   // The chart's MSD at the play's rate and the play's SSR, as Etterna's
   // calc (0.75) gives them; the screen shows dashes until they land. Etterna
   // rates the chart as written, so a Mirror play is flipped back first; the
@@ -5539,6 +5571,7 @@ export function ReplayViewer({
   // Starts a local export and hands it to the app-level manager, which owns
   // it from here: this route can unmount, the user can open another replay,
   // and the job keeps its own renderer, assets, and settings.
+  const exportResultsScreen = isLive || etterna ? null : judgeAsLazer ? "lazer" as const : "stable" as const;
   const startReplayVideoExport = useCallback((options: ReplayVideoExportOptions) => {
     const renderer = rendererRef.current;
     if (!renderer) return;
@@ -5560,6 +5593,15 @@ export function ReplayViewer({
       effectiveRate,
     );
     if (range.endMs - range.startMs < MIN_EXPORT_RANGE_MS) return;
+    const results = options.results !== false && exportResultsScreen && renderer.getFailTime?.() == null
+      ? planExportResults({
+          screen: exportResultsScreen,
+          range,
+          notesEndMs: renderer.getNotesEndTime?.() ?? 0,
+          durationMs: replayDurationMs,
+          rate: effectiveRate,
+        })
+      : null;
 
     const songTitle = scoreInfo?.beatmapset?.title ?? "";
     const difficultyName = scoreInfo?.beatmap?.version ?? "";
@@ -5618,6 +5660,7 @@ export function ReplayViewer({
       replayInfo: replayInfoRef.current,
       storyboard: storyboardActive ? storyboardRef.current?.data ?? null : null,
       storyboardEnabled: storyboardActive,
+      results: results ? captureExportResultsRef.current() : null,
 
       audioEnabled,
       songVolume: volume,
@@ -5642,6 +5685,7 @@ export function ReplayViewer({
       videoBitrate: options.videoBitrate,
       startMs: range.startMs,
       endMs: range.endMs,
+      results,
       includeAudio: true,
     });
     const title = songTitle
@@ -5695,6 +5739,7 @@ export function ReplayViewer({
     coverUrl,
     effectiveBeatmapsetId,
     effectiveRate,
+    exportResultsScreen,
     inputOverlayColor,
     inputOverlayKeyHistory,
     inputOverlayOnly,
@@ -5782,6 +5827,7 @@ export function ReplayViewer({
       onToggleFullscreen={toggleReplayFullscreen}
       onExportVideo={startReplayVideoExport}
       videoExportDraft={videoExportDraft}
+      videoResultsScreen={exportResultsScreen}
       onVideoExportDraftChange={setVideoExportDraft}
       onSetSpeed={(nextSpeed) => {
         setSpeed(nextSpeed);
@@ -6343,12 +6389,7 @@ export function ReplayViewer({
         {stableResults && (
           <StableResultsScreen
             score={stableResults.score}
-            beatmap={{
-              title: replayInfo.map?.title ?? beatmap?.title ?? "",
-              artist: replayInfo.map?.artist ?? beatmap?.artist ?? "",
-              version: replayInfo.map?.version ?? beatmap?.version ?? "",
-              creator: replayInfo.map?.creator ?? beatmap?.creator ?? "",
-            }}
+            beatmap={resultsBeatmap}
             backgroundUrl={bgSrc}
             startBrightness={storyboardActive ? 0.5 : 1 - bgDim / 100}
             skinArt={stableResults.art}
@@ -6377,19 +6418,11 @@ export function ReplayViewer({
             onBack={closeLazerResults}
           />
         )}
-        {lazerResultsMain && (
+        {lazerResultsShown && (
           <LazerResultsScreen
-            score={lazerResultsMain}
-            others={lazerResultsOthers}
-            beatmap={{
-              title: replayInfo.map?.title ?? beatmap?.title ?? "",
-              artist: replayInfo.map?.artist ?? beatmap?.artist ?? "",
-              version: replayInfo.map?.version ?? beatmap?.version ?? "",
-              creator: replayInfo.map?.creator ?? beatmap?.creator ?? "",
-              stars: replayInfo.map?.stars ?? starRating,
-              beatmapUrl: scoreInfo?.beatmap?.id ? `https://osu.ppy.sh/beatmaps/${scoreInfo.beatmap.id}` : null,
-              beatmapsetUrl: scoreInfo?.beatmapset?.id ? `https://osu.ppy.sh/beatmapsets/${scoreInfo.beatmapset.id}` : null,
-            }}
+            score={lazerResultsShown.score}
+            others={lazerResultsShown.others}
+            beatmap={lazerResultsBeatmap}
             backgroundUrl={bgSrc}
             startBrightness={storyboardActive ? 0.5 : 1 - bgDim / 100}
             volume={volume}

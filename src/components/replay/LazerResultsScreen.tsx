@@ -267,6 +267,8 @@ const SAMPLE_NAMES = [
 ] as const;
 type SampleName = (typeof SAMPLE_NAMES)[number];
 
+const sampleUrl = (name: SampleName) => `/audio/results/${name}.mp3`;
+
 let sfxContext: AudioContext | null = null;
 let sfxBuffers: Promise<Map<SampleName, AudioBuffer>> | null = null;
 
@@ -286,7 +288,7 @@ export function preloadLazerResultsSounds(): void {
   if (!ctx || sfxBuffers) return;
   sfxBuffers = Promise.all(SAMPLE_NAMES.map(async (name) => {
     try {
-      const response = await fetch(`/audio/results/${name}.mp3`);
+      const response = await fetch(sampleUrl(name));
       if (!response.ok) return null;
       const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
       return [name, buffer] as const;
@@ -336,6 +338,51 @@ function impactSample(rank: LazerRank): SampleName {
     case "X": case "XH": return "rank-impact-pass-ss";
     default: return "rank-impact-fail-d";
   }
+}
+
+interface SoundCue { key: string; name: SampleName; atMs: number; rate: number; gain: number }
+
+const TICK_START = ACCURACY_TRANSFORM_DELAY;
+const TICK_END = ACCURACY_TRANSFORM_DELAY + TEXT_APPEAR_DELAY;
+
+/** The flair's one-off sounds: the panel, the badges the gauge passes, the rank. */
+function soundCues(score: LazerResultsScore): SoundCue[] {
+  const cues: SoundCue[] = [
+    { key: "focus", name: "score-panel-focus", atMs: 0, rate: 0.99 + Math.random() * 0.2, gain: 1 },
+    { key: "top-appear", name: "score-panel-top-appear", atMs: 0, rate: 1, gain: 1 },
+    { key: "swoosh", name: "swoosh-up", atMs: 443, rate: 1, gain: 0.4 },
+  ];
+  let badge = 0;
+  badgeTimes(score).forEach((atMs, i) => {
+    if (atMs == null) return;
+    cues.push({ key: `badge-${i}`, name: badge < 5 ? "badge-dink" : "badge-dink-max", atMs, rate: 1 + badge * 0.05, gain: 1 });
+    badge += 1;
+  });
+  cues.push({ key: "impact", name: impactSample(score.rank), atMs: TICK_END, rate: 1, gain: 1 });
+  return cues;
+}
+
+/** The counter's tick at `e`, or null while the last one is too recent. */
+function tickCue(e: number, lastTick: number, target: number): { rate: number; gain: number } | null {
+  if (e < TICK_START || e >= TICK_END) return null;
+  const progress = outSine(Math.min(1, (e - TICK_START) / ACCURACY_TRANSFORM_DURATION));
+  if (e - lastTick < lerp(18, 300, progress)) return null;
+  return { rate: 1 + target * progress, gain: lerp(0.6, 1, progress) };
+}
+
+/** Every sound the screen makes as it opens, for a video's soundtrack. */
+export function lazerResultsSoundtrack(score: LazerResultsScore): Array<{ url: string; atMs: number; rate: number; gain: number }> {
+  const cues = soundCues(score).map(({ name, atMs, rate, gain }) => ({ url: sampleUrl(name), atMs, rate, gain }));
+  const target = gaugeTarget(score);
+  let last = Number.NEGATIVE_INFINITY;
+  // Ticks are checked once a frame on screen, so they are here too.
+  for (let e = TICK_START; e < TICK_END; e += 1000 / 60) {
+    const tick = tickCue(e, last, target);
+    if (!tick) continue;
+    last = e;
+    cues.push({ url: sampleUrl("score-tick"), atMs: e, ...tick });
+  }
+  return cues;
 }
 
 // ── formatting ────────────────────────────────────────────────────────────
@@ -1269,16 +1316,41 @@ export interface LazerResultsScreenProps {
   onWatchReplay: () => void;
   /** Opens another leaderboard score's replay. */
   onWatchScore?: (score: LazerResultsScore) => void;
+  /** Draws the screen as it stands this long after opening, silent and with
+   *  nothing behind it: a video steps it frame by frame and draws the rest. */
+  clockMs?: number;
+}
+
+/** How long the opening animation runs. */
+export const LAZER_RESULTS_SETTLE_MS = ACCURACY_TRANSFORM_DELAY + 8 * 200 + ACCURACY_TRANSFORM_DURATION + 100;
+/** The screen is opaque over the play from here. */
+export const LAZER_RESULTS_FADE_MS = 250;
+export const LAZER_RESULTS_BACKGROUND_SCALE = 1.05;
+
+/** What sits behind the screen `e` ms after it opened. */
+export function lazerResultsBackdrop(e: number, startBrightness: number) {
+  return {
+    alpha: tween(e, 0, LAZER_RESULTS_FADE_MS, 0, 1, linear),
+    blur: tween(e, 0, 500, 0, 1, outQuint),
+    brightness: tween(e, 0, 250, startBrightness, 0.5, linear),
+  };
+}
+
+/** Lazer fits a 1024x768 space into the window; a narrow one only has to fit the panel. */
+export function lazerResultsScale(viewport: { width: number; height: number }): number {
+  return viewport.width > 0 ? Math.min(viewport.width / NARROW_MIN_W, viewport.height / VIRTUAL_H) : 1;
 }
 
 interface StatisticsAnim { at: number; fromX: number; fromAlpha: number; fromContracted: number; fromBrightness: number }
 
-export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl, startBrightness = 1, volume, onBack, onWatchReplay, onWatchScore }: LazerResultsScreenProps) {
+export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl, startBrightness = 1, volume, onBack, onWatchReplay, onWatchScore, clockMs }: LazerResultsScreenProps) {
   const { t } = useLingui();
   const rootRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [openedAt] = useState(() => performance.now());
-  const [now, setNow] = useState(openedAt);
+  const [liveNow, setNow] = useState(openedAt);
+  const stepped = clockMs != null;
+  const now = stepped ? openedAt + clockMs : liveNow;
   const volumeRef = useRef(volume);
   volumeRef.current = volume;
   const sfxRef = useRef<ResultsSfx | null>(null);
@@ -1341,7 +1413,7 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
   // Lazer fits a 1024x768 space into the window. On a narrow stage (a
   // phone) that leaves the panel tiny, so width only has to fit the expanded
   // panel itself; wide stages scale by height exactly as before.
-  const uiScale = viewport.width > 0 ? Math.min(viewport.width / NARROW_MIN_W, viewport.height / VIRTUAL_H) : 1;
+  const uiScale = lazerResultsScale(viewport);
   const W = viewport.width / uiScale;
   const H = viewport.height / uiScale;
 
@@ -1371,10 +1443,11 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
   const lastTickRef = useRef(Number.NEGATIVE_INFINITY);
   const lastFrameRef = useRef(openedAt);
   useEffect(() => {
+    if (stepped) return;
     sfxRef.current ??= new ResultsSfx(() => volumeRef.current);
     const sfx = sfxRef.current;
     const target = gaugeTarget(score);
-    const times = badgeTimes(score);
+    const cues = soundCues(score);
     const once = (key: string, at: number, e: number, fire: () => void) => {
       if (e < at || firedRef.current.has(key)) return;
       firedRef.current.add(key);
@@ -1393,27 +1466,12 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
       }
 
       const e = time - openedAt;
-      once("focus", 0, e, () => {
-        sfx.play("score-panel-focus", { rate: 0.99 + Math.random() * 0.2 });
-        sfx.play("score-panel-top-appear");
-      });
-      once("swoosh", 443, e, () => sfx.play("swoosh-up", { gain: 0.4 }));
-      const tickStart = ACCURACY_TRANSFORM_DELAY;
-      const tickEnd = ACCURACY_TRANSFORM_DELAY + TEXT_APPEAR_DELAY;
-      if (e >= tickStart && e < tickEnd) {
-        const progress = outSine(Math.min(1, (e - tickStart) / ACCURACY_TRANSFORM_DURATION));
-        if (e - lastTickRef.current >= lerp(18, 300, progress)) {
-          lastTickRef.current = e;
-          sfx.play("score-tick", { rate: 1 + target * progress, gain: lerp(0.6, 1, progress) });
-        }
+      for (const cue of cues) once(cue.key, cue.atMs, e, () => sfx.play(cue.name, cue));
+      const tick = tickCue(e, lastTickRef.current, target);
+      if (tick) {
+        lastTickRef.current = e;
+        sfx.play("score-tick", tick);
       }
-      let badgeNum = 0;
-      times.forEach((at, i) => {
-        if (at == null) return;
-        const n = badgeNum++;
-        once(`badge-${i}`, at, e, () => sfx.play(n < 5 ? "badge-dink" : "badge-dink-max", { rate: 1 + n * 0.05 }));
-      });
-      once("impact", tickEnd, e, () => sfx.play(impactSample(score.rank)));
 
       setNow(time);
       if (time < activeUntilRef.current || scroll.dragging || scroll.current !== scroll.target) raf = requestAnimationFrame(loop);
@@ -1431,7 +1489,7 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
       cancelAnimationFrame(raf);
       running.current = false;
     };
-  }, [score, openedAt]);
+  }, [score, openedAt, stepped]);
   useEffect(() => { startRef.current(); }, [activeUntil]);
   useEffect(() => () => sfxRef.current?.stopAll(), []);
 
@@ -1559,6 +1617,7 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
   }, [maxScroll, uiScale, wake]);
 
   useEffect(() => {
+    if (stepped) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -1572,7 +1631,7 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [handleBack, toggleStatistics]);
+  }, [handleBack, toggleStatistics, stepped]);
 
   // One stable click handler, so settled panels can skip re-rendering.
   const panelClickRef = useRef<(key: string) => void>(() => {});
@@ -1585,10 +1644,11 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
   const handlePanelClick = useCallback((key: string) => panelClickRef.current(key), []);
 
   const e = now - openedAt;
-  const screenAlpha = tween(e, 0, 250, 0, 1, linear);
+  const backdrop = lazerResultsBackdrop(e, startBrightness);
+  const screenAlpha = backdrop.alpha;
   // The blur comes in as a cross-fade to a copy blurred once, and the dim as
   // a black layer: animating filter values repaints the whole image a frame.
-  const blurAlpha = tween(e, 0, 500, 0, 1, outQuint);
+  const blurAlpha = backdrop.blur;
   const scrollAreaH = H - BOTTOM_BAR_H;
 
   // Panel boxes take their final size at once; only their contents animate.
@@ -1604,7 +1664,7 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
   const listLeft = boxes[selectedIndex]?.left ?? 0;
   listLeftRef.current = listLeft;
   const statistics = statisticsFrame(statisticsOpen, statisticsAnimRef.current, now, listLeft);
-  const brightness = Number.isFinite(statisticsAnimRef.current.at) ? statistics.brightness : tween(e, 0, 250, startBrightness, 0.5, linear);
+  const brightness = Number.isFinite(statisticsAnimRef.current.at) ? statistics.brightness : backdrop.brightness;
   const selectedScore = scores[selectedIndex] ?? score;
 
   // OsuScrollContainer's horizontal scrollbar along the list's bottom edge.
@@ -1644,7 +1704,7 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
         .lazer-results-flash { animation: lazer-results-flash 800ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         .lazer-results-flash-back { animation: lazer-results-flash 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
       `}</style>
-      <div className="absolute inset-0 bg-black" style={{ opacity: screenAlpha }}>
+      {!stepped && <div className="absolute inset-0 bg-black" style={{ opacity: screenAlpha }}>
         {backgroundUrl && (
           <>
             <img src={backgroundUrl} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ transform: "scale(1.05)", opacity: 1 - blurAlpha }} />
@@ -1652,7 +1712,7 @@ export function LazerResultsScreen({ score, others = [], beatmap, backgroundUrl,
           </>
         )}
         <div className="absolute inset-0 bg-black" style={{ opacity: 1 - brightness, willChange: "opacity" }} />
-      </div>
+      </div>}
       {viewport.width > 0 && (
         <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${uiScale})`, transformOrigin: "top left", opacity: screenAlpha }}>
           <div

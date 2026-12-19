@@ -34,6 +34,12 @@ export type ReplayExportRendererHandle = {
   readonly canvas: HTMLCanvasElement;
   /** Draws the given source time onto the composite canvas. */
   renderFrame: (sourceMs: number) => Promise<void>;
+  /** Where the picture sits on the canvas. */
+  readonly composition: { x: number; y: number; width: number; height: number };
+  /** Draws over whatever the canvas holds. */
+  paint: (draw: (ctx: CanvasRenderingContext2D) => void) => void;
+  /** Reads the renderer's numbers at `sourceMs`, then puts it back at `backToMs`. */
+  readAt: <T>(sourceMs: number, backToMs: number, read: (renderer: ReplayRendererLike) => T) => T;
   /** Whole-run hitsound timeline, from the renderer's own resolution. */
   getHitsoundSchedule: () => ReplayHitsoundSchedule;
   destroy: () => void;
@@ -238,6 +244,16 @@ export async function createExportRenderer(
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(backdrop, composition.x, composition.y, composition.width, composition.height);
         ctx.drawImage(stageCanvas, composition.x, composition.y, composition.width, composition.height);
+      },
+      composition,
+      paint: (draw) => draw(ctx),
+      readAt: (sourceMs, backToMs, read) => {
+        activeRenderer.seek(sourceMs);
+        try {
+          return read(activeRenderer);
+        } finally {
+          activeRenderer.seek(backToMs);
+        }
       },
       getHitsoundSchedule: () => {
         const schedule = activeRenderer.getHitsoundSchedule?.();

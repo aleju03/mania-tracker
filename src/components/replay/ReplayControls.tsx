@@ -27,7 +27,8 @@ import {
   type ReplayExportPresetId,
   type ReplayExportEncodingMode,
 } from "#/lib/replay-export/limits";
-import { MIN_EXPORT_RANGE_MS } from "#/lib/replay-export/timeline";
+import { planExportResults, type ReplayExportResultsScreen } from "#/lib/replay-export/results";
+import { MIN_EXPORT_RANGE_MS, resolveExportRange } from "#/lib/replay-export/timeline";
 import { DEFAULT_REPLAY_EXPORT_LAYOUT, replayExportDimensions, type ReplayExportLayout } from "#/lib/replay-export/composition";
 import { ReplaySkinColorPanel } from "./ReplaySkinColorPanel";
 
@@ -95,6 +96,8 @@ interface ReplayControlsProps {
   onTogglePlay: () => void;
   onToggleFullscreen?: () => void;
   onExportVideo?: (options: ReplayVideoExportOptions) => void;
+  /** The score screen an export can end on; null for plays without one. */
+  videoResultsScreen?: ReplayExportResultsScreen | null;
   onSetSpeed: (speed: number) => void;
   onToggleAudio: () => void;
   onSetVolume: (volume: number) => void;
@@ -129,6 +132,8 @@ export type ReplayVideoExportOptions = {
   durationSeconds?: number;
   startTimeMs?: number;
   endTimeMs?: number;
+  /** False ends the video with the play. */
+  results?: boolean;
   preset: ReplayExportPresetId;
 };
 
@@ -143,6 +148,8 @@ export type ReplayVideoExportDraft = {
   preset: ReplayExportPresetId;
   encodingMode: ReplayExportEncodingMode;
   customBitrateMbps: string | null;
+  /** Finish on the score screen when the range reaches the end of the play. */
+  results: boolean;
 };
 
 export const DEFAULT_REPLAY_VIDEO_EXPORT_DRAFT: ReplayVideoExportDraft = {
@@ -154,6 +161,7 @@ export const DEFAULT_REPLAY_VIDEO_EXPORT_DRAFT: ReplayVideoExportDraft = {
   preset: DEFAULT_REPLAY_EXPORT_PRESET,
   encodingMode: DEFAULT_REPLAY_EXPORT_ENCODING_MODE,
   customBitrateMbps: null,
+  results: true,
 };
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -226,6 +234,7 @@ export function ReplayControls({
   onTogglePlay,
   onToggleFullscreen,
   onExportVideo,
+  videoResultsScreen = null,
   onSetSpeed,
   onToggleAudio,
   onSetVolume,
@@ -272,6 +281,7 @@ export function ReplayControls({
     layout: videoLayout,
     encodingMode: preferredVideoEncodingMode,
     customBitrateMbps,
+    results: videoResults,
   } = videoExportDraft;
   const patchVideoExportDraft = (patch: Partial<ReplayVideoExportDraft>) =>
     onVideoExportDraftChange((draft) => ({ ...draft, ...patch }));
@@ -495,13 +505,34 @@ export function ReplayControls({
     return () => { active = false; };
   }, [videoMenuOpen, exportDimensions.width, exportDimensions.height, exportPreset.fps, fastVideoBitrate, fastSupportKey]);
   const replayDurationMs = rendererRef.current?.duration ?? 0;
-  const exportOutputSeconds = videoExportKind === "full"
+  // The range an export started now would cover, for whether it reaches the
+  // end of the play and so finishes on the score screen.
+  const exportRange = videoExportKind === "custom"
+    ? (hasCustomRange ? { startMs: customStart, endMs: customEnd } : null)
+    : resolveExportRange(
+        videoExportKind === "full" ? { kind: "full" } : { kind: "clip", atMs: currentReplayTimeMs(), outputSeconds: DEFAULT_EXPORT_CLIP_SECONDS },
+        replayDurationMs,
+        effectiveExportRate,
+      );
+  const exportResults = videoResultsScreen && exportRange && rendererRef.current?.getFailTime?.() == null
+    ? planExportResults({
+        screen: videoResultsScreen,
+        range: exportRange,
+        notesEndMs: rendererRef.current?.getNotesEndTime?.() ?? 0,
+        durationMs: replayDurationMs,
+        rate: effectiveExportRate,
+      })
+    : null;
+  const exportPlaySeconds = videoExportKind === "full"
     ? replayDurationMs / (1000 * effectiveExportRate)
     : videoExportKind === "clip"
       ? Math.min(DEFAULT_EXPORT_CLIP_SECONDS, Math.max(0, replayDurationMs / (1000 * effectiveExportRate)))
       : hasCustomRange
         ? (customEnd - customStart) / (1000 * effectiveExportRate)
         : 0;
+  const exportOutputSeconds = exportRange && exportResults && videoResults
+    ? (exportResults.startMs - exportRange.startMs) / (1000 * effectiveExportRate) + exportResults.seconds
+    : exportPlaySeconds;
   const exportDestination = videoExportCanSaveToFile ? "file" : "buffer";
   const exportAdmission = checkExportAdmission({
     destination: exportDestination,
@@ -528,7 +559,7 @@ export function ReplayControls({
   const submitVideoExport = (share = false) => {
     if (!onExportVideo || videoExportBusy || !exportRangeReady || (share ? shareOverLimit : exportOverLimit) || fastSupportChecking || customBitrateInvalid) return;
     setVideoMenuOpen(false);
-    const outputOptions = { preset: videoPreset, layout: videoLayout, encodingMode: videoEncodingMode, videoBitrate: customVideoBitrate, share };
+    const outputOptions = { preset: videoPreset, layout: videoLayout, encodingMode: videoEncodingMode, videoBitrate: customVideoBitrate, share, results: videoResults };
     if (videoExportKind === "full") {
       onExportVideo({ kind: "full", ...outputOptions });
     } else if (videoExportKind === "clip") {
@@ -941,6 +972,20 @@ export function ReplayControls({
                       </button>
                     )}
                   </div>
+                )}
+                {exportResults && (
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={videoResults}
+                    onClick={() => patchVideoExportDraft({ results: !videoResults })}
+                    className={`flex w-full cursor-pointer items-center justify-between rounded border-t border-osu-b2 px-2 py-1.5 text-[11px] font-medium hover:bg-osu-b4 ${
+                      videoResults ? "text-white" : "text-osu-f0"
+                    }`}
+                  >
+                    <span>{t`Score screen`}</span>
+                    <CheckMark on={videoResults} />
+                  </button>
                 )}
                 <div className="my-1 h-px bg-osu-b2" />
                 <fieldset>

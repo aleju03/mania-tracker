@@ -89,6 +89,12 @@ describe("replay export spec", () => {
     expect(cloneReplayExportSpec(spec)).toEqual(spec);
   });
 
+  it("carries the score screen and rejects one it cannot draw", () => {
+    const spec = { ...makeSpec(), results: { screen: "stable" as const, startMs: 30_500, seconds: 7.5 } };
+    expect(cloneReplayExportSpec(spec)).toEqual(spec);
+    expect(() => parseReplayExportSpec({ ...spec, results: { ...spec.results, screen: "etterna" } })).toThrow(/results\.screen/);
+  });
+
   it("keeps mod settings rather than flattening to acronyms", () => {
     const parsed = cloneReplayExportSpec(makeSpec());
     expect(parsed.ruleset.mods[0]).toEqual({ acronym: "DT", settings: { speed_change: 1.4 } });

@@ -143,6 +143,9 @@ export function ReplayExportPanel() {
                 {job.warnings.includes("file-save-fallback") && !job.share && (
                   <div className="text-osu-yellow">{t`This browser wouldn't save to the file you picked, so the video is a download instead.`}</div>
                 )}
+                {job.warnings.includes("results-skipped") && (
+                  <div className="text-osu-yellow">{t`This browser can't draw the score screen into a video, so it was left out.`}</div>
+                )}
                 {job.warnings.includes("container-fallback") && (
                   <div className="text-osu-yellow">{t`MP4 isn't available here, so the file is WebM.`}</div>
                 )}

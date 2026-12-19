@@ -11,6 +11,7 @@ import type { ReplayOverlaySettings, ReplayThumbHand } from "../replay-overlays"
 import type { ReplaySkinSettings } from "../replay-skin";
 import type { ReplayViewportSnapshot } from "../replay-types";
 import type { ReplayExportEncodingMode } from "./limits";
+import type { ReplayExportResultsSpec } from "./results";
 
 export const REPLAY_EXPORT_SPEC_VERSION = 1;
 
@@ -20,7 +21,7 @@ export const REPLAY_EXPORT_SPEC_VERSION = 1;
  * label would let a spec captured under one build be rendered by another and
  * still claim to match.
  */
-export const REPLAY_EXPORT_RENDERER_REVISION = "replay-export-r10";
+export const REPLAY_EXPORT_RENDERER_REVISION = "replay-export-r11";
 
 export type ReplayExportPitchPolicy = "follows-rate" | "preserved";
 
@@ -130,6 +131,8 @@ export type ReplayExportSpecV1 = {
   };
   ruleset: ReplayExportRulesetSpec;
   range: { startMs: number; endMs: number };
+  /** The score screen after the play; absent when the video ends with it. */
+  results?: ReplayExportResultsSpec;
   playback: { rate: number; pitchPolicy: ReplayExportPitchPolicy };
   output: ReplayExportOutputSpec;
   visual: ReplayExportVisualSpec;
@@ -185,6 +188,15 @@ function parseViewport(value: unknown): ReplayViewportSnapshot {
     fullHeight: requireBoolean(viewport.fullHeight, "visual.viewport.fullHeight"),
     coarsePointer: requireBoolean(viewport.coarsePointer, "visual.viewport.coarsePointer"),
   };
+}
+
+function parseResults(value: unknown): ReplayExportResultsSpec {
+  const results = requireObject(value, "results");
+  const screen = requireString(results.screen, "results.screen");
+  if (screen !== "stable" && screen !== "lazer") fail("results.screen must be 'stable' or 'lazer'");
+  const seconds = requireFiniteNumber(results.seconds, "results.seconds");
+  if (seconds <= 0) fail("results.seconds must be positive");
+  return { screen, startMs: requireFiniteNumber(results.startMs, "results.startMs"), seconds };
 }
 
 const ASSET_ROLES = new Set<string>([
@@ -318,6 +330,7 @@ export function parseReplayExportSpec(value: unknown): ReplayExportSpecV1 {
       userSpeed: requireFiniteNumber(ruleset.userSpeed, "ruleset.userSpeed"),
     },
     range: { startMs, endMs },
+    ...(raw.results === undefined ? {} : { results: parseResults(raw.results) }),
     playback: {
       rate: requireFiniteNumber(playback.rate, "playback.rate"),
       pitchPolicy,

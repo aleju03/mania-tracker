@@ -131,6 +131,44 @@ export async function buildHitsoundVoices(options: {
   return { voices, missingKeys };
 }
 
+/** A sound the score screen plays, timed from when the screen starts. */
+export type ResultsCue = { url: string; atMs: number; rate: number; gain: number };
+
+/** The score screen's sounds as voices, after the play's own. */
+export async function buildResultsVoices(options: {
+  cues: readonly ResultsCue[];
+  volume: number;
+  timeline: ReplayExportTimeline;
+}): Promise<HitsoundVoice[]> {
+  const { cues, volume, timeline } = options;
+  const samples = new Map(await Promise.all([...new Set(cues.map((cue) => cue.url))].map(async (url) => {
+    const bytes = await fetch(url).then((response) => (response.ok ? response.arrayBuffer() : null)).catch(() => null);
+    return [url, bytes ? await decodeShortSample(bytes, timeline.sampleRate) : null] as const;
+  })));
+  const voices: HitsoundVoice[] = [];
+  for (const cue of cues) {
+    const planes = samples.get(cue.url);
+    if (!planes) continue;
+    const data = planes.map((plane) => atRate(plane, cue.rate));
+    const startFrame = Math.round((timeline.outputDurationSeconds + cue.atMs / 1000) * timeline.sampleRate);
+    const endFrame = startFrame + data[0].length;
+    voices.push({ startFrame, endFrame, fadeFromFrame: endFrame, gain: cue.gain * volume, data });
+  }
+  return voices.sort((a, b) => a.startFrame - b.startFrame);
+}
+
+function atRate(plane: Float32Array, rate: number): Float32Array {
+  if (rate === 1) return plane;
+  const out = new Float32Array(Math.floor(plane.length / rate));
+  for (let i = 0; i < out.length; i++) {
+    const position = i * rate;
+    const index = Math.floor(position);
+    const a = plane[index] ?? 0;
+    out[i] = a + ((plane[index + 1] ?? a) - a) * (position - index);
+  }
+  return out;
+}
+
 /**
  * Steals the oldest voice once the cap is reached, mirroring live playback:
  * dropping the *new* sound instead makes dense charts pulse audibly.

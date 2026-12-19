@@ -47,9 +47,24 @@ const OUTRO_HOLD_MS = 1800;
 const FADE_TO_BLACK_MS = 130;
 const BLACK_HOLD_MS = 200;
 const FADE_IN_MS = 430;
-const RANKING_BACKGROUND_BRIGHTNESS = 0.6;
+export const RANKING_BACKGROUND_BRIGHTNESS = 0.6;
 /** When the ranking itself starts fading in; skin art arriving later waits for the next showing. */
 export const STABLE_RESULTS_CONTENT_DELAY_MS = OUTRO_HOLD_MS + FADE_TO_BLACK_MS + BLACK_HOLD_MS;
+
+/** The outro at `ms` after gameplay, as opacities, for a video drawn frame by frame. */
+export function stableOutroFrame(ms: number, startBrightness: number) {
+  const ramp = (start: number, duration: number) => Math.max(0, Math.min(1, (ms - start) / duration));
+  const brighten = ramp(0, OUTRO_BRIGHTEN_MS);
+  return {
+    playfieldFade: ramp(0, PLAYFIELD_FADE_MS),
+    background: startBrightness + (OUTRO_BRIGHTNESS - startBrightness) * (1 - (1 - brighten) ** 2),
+    black: ramp(OUTRO_HOLD_MS, FADE_TO_BLACK_MS),
+    ranking: ramp(STABLE_RESULTS_CONTENT_DELAY_MS, FADE_IN_MS),
+    settled: ms >= STABLE_RESULTS_CONTENT_DELAY_MS + FADE_IN_MS,
+  };
+}
+export const STABLE_OUTRO_PLAYFIELD_FADE_MS = PLAYFIELD_FADE_MS;
+
 // Narrower than 4:3 the grade would land on the panel; stable never runs
 // that narrow, so a portrait screen fits the 4:3 frame by its width.
 const MIN_VIRTUAL_W = 1024;
@@ -415,6 +430,7 @@ export function StableResultsScreen({
   skinArt,
   onBack,
   onWatchReplay,
+  still = false,
 }: {
   score: StableResultsScore;
   beatmap: StableResultsBeatmap;
@@ -425,12 +441,16 @@ export function StableResultsScreen({
   skinArt: OskRankingArt | null;
   onBack: () => void;
   onWatchReplay: () => void;
+  /** The finished ranking alone, with no outro and nothing behind it: a video draws those itself. */
+  still?: boolean;
 }) {
   const { t } = useLingui();
   const rootRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  const phase = useStableOutroPhase();
-  const [gradeReady, setGradeReady] = useState(false);
+  const outroPhase = useStableOutroPhase();
+  const phase = still ? "shown" : outroPhase;
+  const [gradeLoaded, setGradeReady] = useState(false);
+  const gradeReady = still || gradeLoaded;
   const [replayHover, setReplayHover] = useState(false);
   const [backHover, setBackHover] = useState(false);
   const [graphTip, setGraphTip] = useState<{ x: number; y: number } | null>(null);
@@ -446,6 +466,7 @@ export function StableResultsScreen({
   }, []);
 
   useEffect(() => {
+    if (still) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
@@ -454,7 +475,7 @@ export function StableResultsScreen({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [onBack]);
+  }, [onBack, still]);
 
   const handleGradeLoad = useCallback(() => setGradeReady(true), []);
 
@@ -509,9 +530,9 @@ export function StableResultsScreen({
       style={{ fontFamily: "Aller, sans-serif", lineHeight: 1 }}
     >
       {/* The play with its playfield gone: just the map's background. */}
-      <StableOutroBackdrop phase={phase} backgroundUrl={backgroundUrl} startBrightness={startBrightness} />
-      <div className="absolute inset-0" style={stableOutroContentStyle(phase)}>
-      {backgroundUrl && (
+      {!still && <StableOutroBackdrop phase={phase} backgroundUrl={backgroundUrl} startBrightness={startBrightness} />}
+      <div className="absolute inset-0" style={still ? undefined : stableOutroContentStyle(phase)}>
+      {!still && backgroundUrl && (
         // Over the black layer, so the opacity dims it: full strength read too
         // bright behind the panel.
         <img src={backgroundUrl} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ opacity: RANKING_BACKGROUND_BRIGHTNESS }} />
@@ -562,7 +583,7 @@ export function StableResultsScreen({
                   height: gradeArt.h,
                   opacity: gradeReady ? 1 : 0,
                   transform: gradeReady ? "scale(1)" : "scale(1.15)",
-                  transition: "opacity 400ms ease-out, transform 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+                  transition: still ? undefined : "opacity 400ms ease-out, transform 400ms cubic-bezier(0.25, 0.46, 0.45, 0.94)",
                 }}
               />
             )}

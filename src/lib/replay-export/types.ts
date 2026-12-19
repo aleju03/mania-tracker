@@ -15,6 +15,7 @@ import type { ReplayInfoData } from "../replay-info-overlay";
 import type { ReplayExportErrorCode } from "./errors";
 import type { ReplayExportDestinationKind } from "./limits";
 import type { ReplayExportSpecV1 } from "./render-spec";
+import type { ReplayExportResultsSource } from "./results";
 import type { ReplayExportCapture } from "./snapshot";
 
 export type ReplayExportPhase =
@@ -40,6 +41,8 @@ export type ReplayExportWarningCode =
   | "audio-decode-skipped"
   | "hidden-while-exporting"
   | "container-fallback"
+  /* This browser can't draw the score screen into a video. */
+  | "results-skipped"
   /* The picked file could not be written, so the video was built in memory
      and is offered as a download instead (runners/local.ts). */
   | "file-save-fallback";
@@ -119,6 +122,8 @@ export type LocalExportResources = {
   /** Map and player details for the info overlays. */
   replayInfo?: ReplayInfoData;
   storyboard: ReplayStoryboardData | null;
+  /** Builds the score screen; null when the video has none. */
+  results: ReplayExportResultsSource | null;
   /** Encoded song bytes the job owns, independent of the viewer's audio tag. */
   songFile: Blob | null;
   /** Background source the compositor draws under the playfield. */

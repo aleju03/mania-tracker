@@ -15,7 +15,8 @@ import type { ReplayExportTimeline } from "../timeline";
 import { audioBlockRanges } from "../timeline";
 import type { ReplayHitsoundSchedule } from "../../replay-types";
 import { openSongPcmSource, type SongPcmSource } from "./decode";
-import { HitsoundMixer, buildHitsoundVoices } from "./hitsounds";
+import { RESULTS_SONG_FADE_SECONDS } from "../results";
+import { HitsoundMixer, buildHitsoundVoices, buildResultsVoices, type ResultsCue } from "./hitsounds";
 import { SlidingPcmWindow } from "./pcm-window";
 import { Resampler, type PcmWindow } from "./resample";
 import { SignalsmithTimeStretcher } from "./signalsmith";
@@ -68,7 +69,8 @@ async function createSongStage(
   memoryBudgetBytes: number,
 ): Promise<SongStage> {
   const startSeconds = timeline.startMs / 1000;
-  const endSeconds = timeline.endMs / 1000;
+  // The song plays on under the score screen.
+  const endSeconds = timeline.endMs / 1000 + timeline.tailSeconds * timeline.rate;
   const source = await openSongPcmSource(songFile, {
     startSeconds,
     endSeconds,
@@ -134,7 +136,7 @@ export class ReplayExportAudioPipeline {
 
   private constructor(
     private readonly spec: ReplayExportSpecV1,
-    timeline: ReplayExportTimeline,
+    private readonly timeline: ReplayExportTimeline,
     private readonly song: SongStage | null,
     private readonly hitsounds: HitsoundMixer,
     readonly warnings: ReplayExportAudioWarning[],
@@ -148,9 +150,11 @@ export class ReplayExportAudioPipeline {
     songFile: Blob | null;
     schedule: ReplayHitsoundSchedule;
     samples: ReadonlyMap<string, ArrayBuffer>;
+    /** The score screen's own sounds. */
+    resultsCues?: readonly ResultsCue[];
     memoryBudgetBytes: number;
   }): Promise<ReplayExportAudioPipeline> {
-    const { spec, timeline, songFile, schedule, samples, memoryBudgetBytes } = options;
+    const { spec, timeline, songFile, schedule, samples, resultsCues = [], memoryBudgetBytes } = options;
     const warnings: ReplayExportAudioWarning[] = [];
 
     let song: SongStage | null = null;
@@ -171,7 +175,12 @@ export class ReplayExportAudioPipeline {
     });
     if (missingKeys.length > 0) warnings.push("hitsound-samples-missing");
 
-    return new ReplayExportAudioPipeline(spec, timeline, song, new HitsoundMixer(voices), warnings);
+    const resultsVoices = resultsCues.length > 0
+      ? await buildResultsVoices({ cues: resultsCues, volume: spec.audio.songVolume, timeline })
+      : [];
+    const mixer = new HitsoundMixer([...voices, ...resultsVoices].sort((a, b) => a.startFrame - b.startFrame));
+
+    return new ReplayExportAudioPipeline(spec, timeline, song, mixer, warnings);
   }
 
   /** Next block of output PCM, or null once the timeline is covered. */
@@ -192,6 +201,7 @@ export class ReplayExportAudioPipeline {
           for (let i = 0; i < length; i++) plane[i] *= gain;
         }
       }
+      if (this.timeline.tailSeconds > 0) this.fadeSongOut(data, start);
     }
 
     this.hitsounds.mix(data, start, end);
@@ -206,6 +216,15 @@ export class ReplayExportAudioPipeline {
     }
 
     return { data, startFrame: start, length };
+  }
+
+  private fadeSongOut(data: Float32Array[], start: number): void {
+    const total = this.timeline.totalAudioFrames;
+    const fade = Math.min(this.timeline.tailSeconds, RESULTS_SONG_FADE_SECONDS) * this.timeline.sampleRate;
+    for (let i = Math.max(0, Math.ceil(total - fade - start)); i < data[0].length; i++) {
+      const gain = Math.max(0, (total - start - i) / fade);
+      for (const plane of data) plane[i] *= gain;
+    }
   }
 
   async close(): Promise<void> {
