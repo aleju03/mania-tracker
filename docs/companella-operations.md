@@ -231,6 +231,12 @@ and stays held. It runs once per done key
 (`companella_held_play_recheck_done:v1`): bump the key with the next judge
 change that should reach held plays.
 
+Etterna plays have their own pass, `etterna-osu-rejudge.ts`
+(`companella_etterna_osu_rejudge_done:v3`), with the same exclusions. It reads
+every stored Etterna play by today's Etterna judging: a held one that now
+agrees is cleared (`companella_etterna_play_cleared`), and a clear one whose
+judge, Wife3 or osu! columns were wrong is put right. It never holds a play.
+
 ## Rate flags
 
 A play whose frames do not confirm the speed its mods claim is not held. It

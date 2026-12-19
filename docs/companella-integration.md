@@ -556,6 +556,23 @@ Etterna's judgements at the played judge (W1 to W5 in geki, 300, katu, 100,
   header-vs-frames review check compares the header with the played-judge
   counts. The sent `wife`, `holds` and `mines_hit` are stored, and only `mines_hit` is ever used (as above); a Wife3 gap
   over 0.5 points is logged (`companella_etterna_wife_disagrees`).
+- **What the replay file settles.** Three things a client has got wrong, each
+  of which held honest plays (279 of 672 by 2026-12-18). The player's global
+  offset: Etterna logs a press at the chart time less
+  `GlobalOffsetSeconds * rate`, so frames written without adding it back sit
+  one constant from every recorded hit. The constant is read off the hits
+  (at least 50, 98% of them backed, at most 500 ms real) and taken off the
+  frames before either judge reads them. A press on a key already down
+  (`double setup`, two keys on a column): Etterna judges it and key states
+  cannot show it, so a recorded hit inside a held press puts one back, for at
+  most 1% of the hits. The judge: `Preferences.ini` lags the running game, so
+  when the recorded offsets do not give the sent counts at the named judge,
+  the judge whose windows do is taken. No judge is wider than J4, as in
+  `Player::GetTimingWindowScale`. `etterna_json` keeps `pressShiftMs` and
+  `restoredPresses` when there were any, and `sent.judge` as named. A client
+  that corrects these itself is read the same: there is nothing left to take.
+  Edited files still go to review: all 672 plays with every offset halved,
+  jittered by 15 ms, cut to 10 ms or 5% of them made perfect were held.
 - **Stored.** `game_client = 'etterna'`, `runtime_rate` from the manifest.
   The osu! count and accuracy columns hold the same presses judged by osu!
   stable at OD 8 (`ETTERNA_OSU_OD`, whatever the file says), so the dan bars
