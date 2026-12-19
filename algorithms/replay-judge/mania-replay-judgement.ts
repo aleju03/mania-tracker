@@ -42,7 +42,13 @@ export interface ReplayJudgementEvent {
   offsetMs: number;
   part: "note" | "hold-head" | "hold-tail" | "hold-combined" | "hold-break";
   possibleJudgments?: Judgment[];
+  lateCloseJudgments?: Judgment[];
   time: number;
+}
+
+export interface ManiaReplaySimulation {
+  events: ReplayJudgementEvent[];
+  noteStates: ReplayNoteState[];
 }
 
 export interface ManiaReplaySimulationOptions {
@@ -233,7 +239,6 @@ function timingBeatLengthAt(
   return active.beatLength;
 }
 
-// Bit-exact port of .NET's seeded System.Random, which lazer's Random mod shuffles columns with.
 class CSharpRandom {
   private seedArray: number[] = new Array(56).fill(0);
   private inext = 0;
@@ -528,8 +533,6 @@ const STABLE_PRECISE_EDGE_POSITION = 1;
 const STABLE_COARSE_EDGE_PLAYBACK_DELAY = 0;
 const STABLE_COARSE_REPLAY_MEDIAN_TRANSITION = 6;
 const STABLE_CROSSED_LN_HEAD_MEDIAN_TRANSITION = 9;
-const STABLE_MIN_NEXT_NOTE_EDGE_GRACE = 10;
-const STABLE_MAX_NEXT_NOTE_EDGE_GRACE = 15;
 const STABLE_TAIL_EDGE_GRACE = 0;
 const STABLE_HIDDEN_BODY_BREAK_MIN_GAP = 30;
 const STABLE_HIDDEN_BODY_BREAK_MEDIAN_SCALE = 4.5;
@@ -607,10 +610,8 @@ function getStableTapPressRange(segment: ReplaySegment): { min: number; max: num
   return getStableSegmentPressRange(segment);
 }
 
-function getStableNextNoteEdgeGrace(transitionMedian: number): number {
-  return transitionMedian > 0
-    ? STABLE_MAX_NEXT_NOTE_EDGE_GRACE
-    : STABLE_MIN_NEXT_NOTE_EDGE_GRACE;
+function stableFrameRepeatsTime(segment: ReplaySegment): boolean {
+  return segment.startPrevious === segment.start;
 }
 
 function stableRangeIsPastHeadDeadline(rangeMin: number, deadline: number, edgeGrace: number): boolean {
@@ -1064,6 +1065,35 @@ function createMissState(
   };
 }
 
+const STABLE_MAX_FRAME_DELAY_MS = 16;
+
+export function fitStableFrameDelay(simulated: ManiaReplaySimulation, expectedCounts: readonly number[]): ManiaReplaySimulation {
+  const late = simulated.events.filter((event) => event.lateCloseJudgments != null);
+  if (late.length === 0) return simulated;
+  const base = [0, 0, 0, 0, 0, 0];
+  for (const event of simulated.events) if (event.judgment != null && event.judgment > 0) base[event.judgment - 1]++;
+  const distance = (counts: number[]) => counts.reduce((sum, count, index) => sum + Math.abs(count - (expectedCounts[index] ?? 0)), 0);
+  let best = { delay: 0, distance: distance(base) };
+  for (let delay = 1; delay <= STABLE_MAX_FRAME_DELAY_MS && best.distance > 0; delay++) {
+    const counts = [...base];
+    for (const event of late) {
+      counts[event.judgment! - 1]--;
+      counts[event.lateCloseJudgments![delay - 1] - 1]++;
+    }
+    const off = distance(counts);
+    if (off < best.distance) best = { delay, distance: off };
+  }
+  if (best.delay === 0) return simulated;
+  const noteStates = [...simulated.noteStates];
+  const events = simulated.events.map((event) => {
+    const judgment = event.lateCloseJudgments?.[best.delay - 1];
+    if (judgment == null || judgment === event.judgment) return event;
+    noteStates[event.noteIndex] = { ...noteStates[event.noteIndex], displayJudgment: judgment, tailJudgment: judgment };
+    return { ...event, judgment };
+  });
+  return { events, noteStates };
+}
+
 export function simulateManiaReplayJudgements(
   notes: ManiaNote[],
   segments: ReplaySegment[][],
@@ -1071,7 +1101,7 @@ export function simulateManiaReplayJudgements(
   windows: ManiaReplayHitWindows,
   accuracyMode: ReplayAccuracyMode = "lazer",
   options: ManiaReplaySimulationOptions = {},
-): { events: ReplayJudgementEvent[]; noteStates: ReplayNoteState[] } {
+): ManiaReplaySimulation {
   const noteStates: ReplayNoteState[] = new Array(notes.length);
   const events: ReplayJudgementEvent[] = [];
   const notesByColumn: number[][] = Array.from({ length: keyCount }, () => []);
@@ -1080,9 +1110,11 @@ export function simulateManiaReplayJudgements(
   const separateHeadWindow = stableScoreV2 ? windows.ok : windows.meh;
   const separateTailWindow = stableScoreV2 ? windows.ok : windows.meh;
   const stableScoreV2InputWindow = Math.floor(
-    Math.max(windows.miss, windows.stableInputMiss ?? windows.miss) / (options.speedMultiplier ?? 1),
+    (windows.stableInputMiss ?? windows.miss) / (options.speedMultiplier ?? 1),
   );
-  const stableScoreV2TailInputWindow = stableScoreV2InputWindow * RELEASE_WINDOW_LENIENCE;
+  const stableMehWindow = Math.floor(windows.meh);
+  const stableHoldIsShort = (note: ManiaNote) => note.endTime - note.time <= stableMehWindow * 2 + 2;
+  const stableScoreV2TailInputWindow = Math.floor(Math.floor(windows.meh) * RELEASE_WINDOW_LENIENCE);
   const noReleaseTails = accuracyMode === "lazer" && Boolean(options.lazerNoReleaseTails);
   const stableTransitionMedian = !separateHoldJudgements && options.legacyReplayFrameRounding
     ? getStableTransitionMedian(segments)
@@ -1107,8 +1139,8 @@ export function simulateManiaReplayJudgements(
   const useStableLongNoteHeadRefinement = Boolean(options.stableEnableLongNoteHeadRefinement)
     && !options.stableDisableLongNoteHeadRefinement
     && (!useCoarseStablePlayback || Boolean(options.stableAllowCoarseLongNoteHeadRefinement));
-  const stableConsumeHeldSegmentAtLongNoteTimeout = options.stableConsumeHeldSegmentAtLongNoteTimeout ?? true;
-  const stableHighKeyReleaseDelayCap = options.stableHighKeyReleaseDelayCap ?? 2;
+  const stableConsumeHeldSegmentAtLongNoteTimeout = options.stableConsumeHeldSegmentAtLongNoteTimeout ?? false;
+  const stableHighKeyReleaseDelayCap = options.stableHighKeyReleaseDelayCap ?? 0;
   const stableHeldOkTimeoutAsMiss = options.stableHeldOkTimeoutAsMiss ?? false;
   const stableHeldOkTimeoutJudgment = options.stableHeldOkTimeoutJudgment ?? 6;
   const stableHeldTailTimeoutMode = options.stableHeldTailTimeoutMode ?? "timeout";
@@ -1132,7 +1164,7 @@ export function simulateManiaReplayJudgements(
   const stablePreHeadReleaseMissRecoveryMaxNextNoteGap = options.stablePreHeadReleaseMissRecoveryMaxNextNoteGap;
   const stablePreHeadReleaseMissRecoveryMaxTailOffset = options.stablePreHeadReleaseMissRecoveryMaxTailOffset ?? -200;
   const stablePreHeadReleaseMissRecoveryMinNextNextNoteGap = options.stablePreHeadReleaseMissRecoveryMinNextNextNoteGap ?? 100;
-  const stablePreHeadReleaseMissesAtHead = options.stablePreHeadReleaseMissesAtHead ?? true;
+  const stablePreHeadReleaseMissesAtHead = options.stablePreHeadReleaseMissesAtHead ?? false;
   const stableEarlyReleasedLongNoteAbsorbsPressBeforeHead = options.stableEarlyReleasedLongNoteAbsorbsPressBeforeHead
     ?? (!separateHoldJudgements && Boolean(options.legacyReplayFrameRounding));
   const stablePreserveLongNoteScoringPressAfterBreak = options.stablePreserveLongNoteScoringPressAfterBreak ?? false;
@@ -1158,7 +1190,7 @@ export function simulateManiaReplayJudgements(
   const stableTailSegmentReuseGrace = options.stableTailSegmentReuseGrace ?? 0;
   const stableTailEdgeGrace = options.stableTailEdgeGrace ?? STABLE_TAIL_EDGE_GRACE;
   const stableNextNoteEdgeGrace = !separateHoldJudgements && options.legacyReplayFrameRounding
-    ? options.stableNextNoteEdgeGrace ?? getStableNextNoteEdgeGrace(stableTransitionMedian)
+    ? options.stableNextNoteEdgeGrace ?? 0
     : 0;
   const stablePreciseEdgePosition = options.stablePreciseEdgePosition ?? STABLE_PRECISE_EDGE_POSITION;
   const stableHiddenBodyBreakGapThreshold = !separateHoldJudgements && options.legacyReplayFrameRounding
@@ -1186,7 +1218,7 @@ export function simulateManiaReplayJudgements(
       const nextNote = nextNoteIndex != null ? notes[nextNoteIndex] : null;
       const nextNextNoteIndex = columnNotes[notePosition + 2] ?? null;
       const nextNextNote = nextNextNoteIndex != null ? notes[nextNextNoteIndex] : null;
-      const isLN = note.isHold && note.endTime > note.time;
+      const isLN = note.isHold && (note.endTime > note.time || (accuracyMode !== "lazer" && note.endTime === note.time));
       const canUseStableCrossedHeadEdge = !isLN || stableScoreV2;
       const stableNextEdgeGrace = !separateHoldJudgements
         && options.legacyReplayFrameRounding
@@ -1203,8 +1235,9 @@ export function simulateManiaReplayJudgements(
       let matchedSegmentIndex = -1;
       let headJudgment: Judgment = 0;
       let headTime = 0;
+      const stableHeadClosesAtMeh = note.time + Math.floor(windows.meh) < note.endTime + Math.floor(windows.ok);
       const stableHeadDeadline = (isLN
-        ? Math.min(note.time + Math.floor(windows.meh), note.endTime + Math.floor(windows.ok))
+        ? Math.min(note.time + Math.floor(windows.meh), note.endTime + Math.floor(windows.ok) - 1)
         : note.time + Math.floor(windows.ok)) - Number.EPSILON;
       const stableHeadEdgeGrace = !separateHoldJudgements
         && options.legacyReplayFrameRounding
@@ -1230,17 +1263,11 @@ export function simulateManiaReplayJudgements(
           ? isLN ? getStableSegmentPressRange(segment) : getStableTapPressRange(segment)
           : null;
         if (stableRangeIsPastHeadDeadline(pressRange?.min ?? segment.start, latestHeadHitTime, stableHeadEdgeGrace)) break;
-        if (stableScoreV2 && (pressRange?.min ?? segment.start) >= note.time + headWindow) break;
-        if (
-          stableScoreV2
-          && previousNote?.isHold
-          && previousNote.endTime > previousNote.time
-          && previousNoteIndex != null
-          && noteStates[previousNoteIndex]?.headJudgment === 6
-          && (noteStates[previousNoteIndex]?.headOffsetMs ?? 0) < 0
-          && segment.start < previousNote.endTime
-          && s === (noteStates[previousNoteIndex]?.stableMatchedSegmentIndex ?? -2) + 1
-        ) continue;
+        if (!separateHoldJudgements && isLN && (segment.start > latestHeadHitTime
+          || (stableHeadClosesAtMeh && segment.start === note.time + Math.floor(windows.meh) && stableFrameRepeatsTime(segment)))) break;
+        if (stableScoreV2 && (isLN
+          ? segment.start > note.time + headWindow
+          : (pressRange?.min ?? segment.start) >= note.time + headWindow)) break;
 
         let currentHeadTime = pressRange
           ? isLN
@@ -1377,10 +1404,12 @@ export function simulateManiaReplayJudgements(
         const grabEnd = note.endTime - note.time <= grabMeh * 2 + 1
           ? note.endTime - grabMeh
           : note.endTime + Math.floor(windows.ok) - 1;
+        const closedHeadPress = (segment: ReplaySegment) => segment.start === note.time + grabMeh
+          && stableFrameRepeatsTime(segment);
         let heldAcrossCloses = false;
         for (let s = Math.max(0, segmentCursor - 4); s < columnSegments.length; s++) {
           const segment = columnSegments[s];
-          if (segment.start > note.time + windows.meh) break;
+          if (segment.start > note.time + windows.meh || closedHeadPress(segment)) break;
           heldAcrossCloses = segment.end >= note.endTime - grabMeh;
         }
         for (let s = segmentCursor; !heldAcrossCloses && s < columnSegments.length; s++) {
@@ -1394,7 +1423,7 @@ export function simulateManiaReplayJudgements(
             stablePreciseEdgePosition,
           );
           if (nextNote && pressTime >= nextNote.time - windows.miss && segment.start <= note.endTime) break;
-          if (pressTime <= note.time + windows.meh) continue;
+          if (pressTime <= note.time + windows.meh && !closedHeadPress(segment)) continue;
           matchedSegmentIndex = s;
           headJudgment = 5;
           headTime = pressTime;
@@ -1406,12 +1435,16 @@ export function simulateManiaReplayJudgements(
         if (separateHoldJudgements && isLN) {
           const tailDeadline = note.endTime + separateTailWindow * RELEASE_WINDOW_LENIENCE;
           let regrabTail: { judgment: Judgment; offsetMs: number; time: number } | null = null;
-          for (let s = segmentCursor; s < columnSegments.length; s++) {
+          const heldSegment = stableScoreV2 ? columnSegments[segmentCursor - 1] : undefined;
+          const heldAcrossHead = heldSegment != null && heldSegment.end > note.time + stableMehWindow;
+          const heldIntoTail = heldAcrossHead && heldSegment.end >= note.endTime - stableMehWindow;
+          let regrabBroken = heldAcrossHead;
+          for (let s = segmentCursor; !heldIntoTail && s < columnSegments.length; s++) {
             const segment = columnSegments[s];
             if (stableScoreV2 && segment.start < note.time - windows.meh) continue;
-            if (stableScoreV2 && segment.start > note.endTime) break;
-            if (segment.start > note.endTime + windows.meh) break;
-            if (!noReleaseTails && segment.end > tailDeadline) break;
+            if (stableScoreV2 && nextNote != null && segment.start > nextNote.time - stableMehWindow) break;
+            if (segment.start > (stableScoreV2 ? tailDeadline : note.endTime + windows.meh)) break;
+            if (!stableScoreV2 && !noReleaseTails && segment.end > tailDeadline) break;
 
             let nextAliveStart: number | null = null;
             for (let p = notePosition + 1; p < columnNotes.length; p++) {
@@ -1434,16 +1467,26 @@ export function simulateManiaReplayJudgements(
               };
               break;
             }
-            if (segment.end > tailDeadline) break;
+            if (segment.end > tailDeadline) {
+              if (stableScoreV2) segmentCursor = s + 1;
+              break;
+            }
 
             const releaseOffset = (segment.end - note.endTime) / RELEASE_WINDOW_LENIENCE;
             const rawTailJudgment = stableScoreV2
               ? getStableScoreV2TailJudgment(segment.end - note.endTime, windows)
               : getJudgmentForOffset(releaseOffset, windows);
-            if (rawTailJudgment === 0 || (stableScoreV2 && rawTailJudgment === 6 && releaseOffset < 0)) continue;
+            if (stableScoreV2 && segment.end < note.endTime - stableScoreV2TailInputWindow) {
+              regrabBroken = true;
+              continue;
+            }
+            if (rawTailJudgment === 0) continue;
             if (stableScoreV2) segmentCursor = s + 1;
             regrabTail = {
-              judgment: capLazerTailJudgment(rawTailJudgment, !stableScoreV2),
+              judgment: capLazerTailJudgment(
+                rawTailJudgment,
+                !stableScoreV2 || regrabBroken || segment.end < note.endTime - windows.meh,
+              ),
               offsetMs: segment.end - note.endTime,
               time: segment.end,
             };
@@ -1636,7 +1679,7 @@ export function simulateManiaReplayJudgements(
         let releaseTime = headSegment.end;
         let scanIndex = matchedSegmentIndex;
         let unconsumedRecovery = false;
-        let releasedTailTimeoutTime: number | null = null;
+        let droppedNearTail = false;
         const tailDeadline = note.endTime + separateTailWindow * RELEASE_WINDOW_LENIENCE;
         let tailJudgment: Judgment = 6;
         let tailOffsetMs = separateTailWindow * RELEASE_WINDOW_LENIENCE;
@@ -1647,9 +1690,21 @@ export function simulateManiaReplayJudgements(
 
         while (scanIndex < columnSegments.length) {
           const segment = columnSegments[scanIndex];
-          if (stableScoreV2 && bodyBreakTime != null && segment.start > note.endTime) {
+          if (stableScoreV2 && (bodyBreakTime != null || droppedNearTail) && (stableHoldIsShort(note) && !headMissed
+            ? segment.start > note.endTime - stableMehWindow + 1
+            : nextNote != null && (segment.start >= nextNote.time
+              || segment.start > Math.max(note.time, nextNote.time - 2 * stableMehWindow) + stableMehWindow))) {
             unconsumedRecovery = true;
             tailJudgment = 6;
+            break;
+          }
+          if (stableScoreV2 && (bodyBreakTime != null || droppedNearTail) && segment.start > note.endTime) {
+            if (segment.end <= tailDeadline) {
+              tailJudgment = 5;
+              tailOffsetMs = segment.end - note.endTime;
+              tailTime = segment.end;
+            }
+            unconsumedRecovery = segment.start > tailDeadline;
             break;
           }
           releaseTime = Math.max(releaseTime, segment.end);
@@ -1674,15 +1729,11 @@ export function simulateManiaReplayJudgements(
             ? getStableScoreV2TailJudgment(segment.end - note.endTime, windows)
             : getJudgmentForOffset(releaseOffsetMs, windows);
 
-          if (rawTailJudgment !== 0 && !(stableScoreV2 && segment.end < note.endTime - stableScoreV2TailInputWindow)) {
-            const hasComboBreak = bodyBreakTime != null || (headMissed && !stableScoreV2)
-              || (stableScoreV2 && segment.end < note.endTime - windows.meh);
+          if (rawTailJudgment !== 0 && !(stableScoreV2 && segment.end < note.endTime - windows.meh)) {
+            const hasComboBreak = bodyBreakTime != null || droppedNearTail || (headMissed && !stableScoreV2);
             tailJudgment = capLazerTailJudgment(rawTailJudgment, hasComboBreak);
             tailOffsetMs = segment.end - note.endTime;
             tailTime = segment.end;
-            if (stableScoreV2 && hasComboBreak && bodyBreakTime == null && !headMissed) {
-              tailTime = Math.max(segment.end, note.endTime - windows.meh);
-            }
             possibleTailJudgments = accuracyMode === "lazer" && options.legacyReplayFrameRounding
               ? getRoundedLegacyTailPossibleJudgments(tailOffsetMs, windows, hasComboBreak)
               : undefined;
@@ -1696,7 +1747,9 @@ export function simulateManiaReplayJudgements(
             break;
           }
 
-          if (bodyBreakTime == null) {
+          if (stableScoreV2 && segment.end >= note.endTime - stableScoreV2TailInputWindow) {
+            droppedNearTail = true;
+          } else if (bodyBreakTime == null) {
             bodyBreakTime = segment.end;
             events.push({
               column,
@@ -1708,13 +1761,6 @@ export function simulateManiaReplayJudgements(
             });
           }
 
-          if (stableScoreV2 && releasedTailTimeoutTime == null) {
-            const earlyTailTime = Math.max(segment.end, note.endTime - windows.meh);
-            const next = columnSegments[scanIndex + 1];
-            if (earlyTailTime <= note.endTime && (!next || next.start > earlyTailTime)) {
-              releasedTailTimeoutTime = earlyTailTime;
-            }
-          }
           scanIndex++;
           if (scanIndex >= columnSegments.length || columnSegments[scanIndex].start > tailDeadline) {
             tailJudgment = 6;
@@ -1724,9 +1770,12 @@ export function simulateManiaReplayJudgements(
           }
         }
 
-        if (releasedTailTimeoutTime != null) {
-          tailJudgment = 5;
-          tailTime = releasedTailTimeoutTime;
+        if (stableScoreV2 && tailJudgment === 6) {
+          if (droppedNearTail) tailJudgment = 5;
+          if ((droppedNearTail || bodyBreakTime != null) && !headMissed && stableHoldIsShort(note)) {
+            tailTime = Math.max(releaseTime, note.endTime - stableMehWindow);
+            tailOffsetMs = tailTime - note.endTime;
+          }
         }
         events.push({
           column,
@@ -1766,7 +1815,8 @@ export function simulateManiaReplayJudgements(
       const stableMeh = Math.floor(windows.meh);
       const tailEarlyBound = note.endTime - stableMeh;
       const tailTimeout = note.endTime + stableMeh;
-      const stableBrokenHoldRegrabEnd = note.endTime - note.time <= stableMeh * 2 + 1
+      const stableShortHoldRegrab = note.endTime - note.time <= stableMeh * 2 + 1;
+      const stableBrokenHoldRegrabEnd = stableShortHoldRegrab
         ? tailEarlyBound
         : note.endTime + Math.floor(windows.ok) - 1;
 
@@ -1808,7 +1858,8 @@ export function simulateManiaReplayJudgements(
           !isFirstMatchedSegment
           && stableBrokenHoldRegrabWindow
           && !previousReleaseWasBridged
-          && segment.start > stableBrokenHoldRegrabEnd
+          && (segment.start > stableBrokenHoldRegrabEnd
+            || (stableShortHoldRegrab && segment.start === stableBrokenHoldRegrabEnd && stableFrameRepeatsTime(segment)))
         ) {
           break;
         }
@@ -2049,6 +2100,7 @@ export function simulateManiaReplayJudgements(
       let lateStartReleasePastOk = false;
       let stableHeldOkTimeout = false;
       let hiddenBodyBreakPossible = false;
+      let lateCloseJudgments: Judgment[] | undefined;
       let freeTailSegmentForNextNote = false;
 
       const brokenRegrabTail = bodyBreakTime != null
@@ -2126,6 +2178,10 @@ export function simulateManiaReplayJudgements(
           scoringHeadOffsetMs = getStableLongNoteScoringHeadTime(note, scoringPressTime, windows) - note.time;
           scoringTailOffsetMs = -stableMeh;
         } else {
+          if (!tailWasHeldAtJudgement && options.legacyReplayFrameRounding && tailJudgementSourceTime >= note.endTime + Math.floor(windows.ok)) {
+            tailWasHeldAtJudgement = true;
+            tailJudgementSourceTime = tailTimeout;
+          }
           hiddenBodyBreakPossible = bodyBreakCapJudgment != null && stableLongNoteCanHideBodyBreak(
             note,
             columnSegments.slice(matchedSegmentIndex, lastScannedSegmentIndex + 1),
@@ -2184,6 +2240,19 @@ export function simulateManiaReplayJudgements(
             : stableHeldOkTimeout
             ? stableHeldOkTimeoutJudgment
             : finalJudged.judgment;
+          if (tailWasHeldAtJudgement && options.legacyReplayFrameRounding && combinedJudgment === judged.judgment) {
+            const closedAt = tailJudgementSourceTime;
+            const late = Array.from({ length: STABLE_MAX_FRAME_DELAY_MS }, (_, index) => judgeStableLongNoteScoreV1(
+              note,
+              scoringPressTime,
+              closedAt + index + 1,
+              tailWasHeldAtJudgement,
+              effectiveBodyBreakCapJudgment,
+              stableTailEarlyMissLenience,
+              windows,
+            ).judgment);
+            if (late[late.length - 1] !== combinedJudgment) lateCloseJudgments = late;
+          }
           combinedTime = judged.judgment === 6
             && headJudgment === 6
             && headTime >= note.time + stableMeh
@@ -2203,6 +2272,7 @@ export function simulateManiaReplayJudgements(
         noteIndex,
         offsetMs: tailOffsetMs,
         part: "hold-combined",
+        ...(lateCloseJudgments ? { lateCloseJudgments } : {}),
         ...(options.legacyReplayFrameRounding
           ? {
               possibleJudgments: getStableLongNotePossibleJudgments(
