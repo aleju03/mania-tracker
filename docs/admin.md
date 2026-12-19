@@ -34,6 +34,8 @@ While the owner hasn't confirmed a request, **Hide, keep data** puts the takedow
 
 The Add plays tab (`?tab=add`) enters plays that cannot be imported, such as old offline plays that only survive as a video: beatmap, date and accuracy, with mods, judgements, combo, score and a video link optional. Each one is an import under the player's account and shows and counts wherever imports do; see "Admin manual entries" in `docs/companella-integration.md`.
 
+`npm run clears` does the same from the command line, against production over SSH (`--local` for the dev backend): `list` the videos players sent in, `add` a play, `done`/`dismiss`/`reopen` a submission, `entries` and `delete` for what was entered. `add` prints a draft and enters it only with `--yes`. Given the judgement counts, it refuses a play whose counts do not give the accuracy or do not add up to the map's notes (another version of the map). `--omit-counts` checks them but leaves them out, for a shown accuracy osu! rounded up to the bar: a course is judged on the counts when there are any. `scripts/clear-submissions.mjs`.
+
 ## Removing specific plays
 
 The Remove plays tab (`?tab=remove`) removes chosen plays of one player, such as cheated scores osu! still serves. The player is looked up with the wipe preview's rules (`POST /api/admin/score-removal/lookup`), which lists their stored top plays, recent tracked plays and earlier removals; score links or ids can also be pasted for plays that are not listed.
