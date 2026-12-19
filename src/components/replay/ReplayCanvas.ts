@@ -2,7 +2,7 @@ import { Application, Assets, CanvasRenderer, Container, FillGradient, Graphics,
 import type { ReplayFrame, ReplayLifeBarFrame } from "../../lib/types";
 import type { ManiaNote, ManiaScrollVelocity, ManiaTimingPoint } from "../../lib/beatmap-parser";
 import type { Judgment, ManiaReplayHitWindows, ManiaReplayRuleset, ReplayJudgementEvent, ReplayNoteState } from "#replay-judge/mania-replay-judgement";
-import { applyManiaReplayModsToNotes, buildReplaySegments, calculateReplayAccuracy, getManiaReplayHitWindows, getManiaReplayRuleset, simulateManiaReplayJudgements } from "#replay-judge/mania-replay-judgement";
+import { applyManiaReplayModsToNotes, buildReplaySegments, calculateReplayAccuracy, fitStableFrameDelay, getManiaReplayHitWindows, getManiaReplayRuleset, simulateManiaReplayJudgements } from "#replay-judge/mania-replay-judgement";
 import type { EtternaMine, EtternaRecordedResult } from "#replay-judge/etterna-judgement";
 import { ETTERNA_JUDGMENT_COLORS, ETTERNA_JUDGMENT_NAMES, type ReplayEtternaStats } from "../../lib/etterna-results";
 import { ETTERNA_MISS_WINDOW_MS, WIFE3_HOLD_DROP_WEIGHT, WIFE3_MAX_POINTS, WIFE3_MINE_WEIGHT, WIFE3_MISS_WEIGHT, etternaJudge, etternaJudgeScale, etternaWindowsMs, simulateEtternaJudgements, wife3Points } from "#replay-judge/etterna-judgement";
@@ -38,7 +38,7 @@ import { DEFAULT_REPLAY_COMBO_FONT_SET, DEFAULT_REPLAY_JUDGEMENT_SET, DEFAULT_RE
 import type { ReplayComboFontStyle, ReplaySkinColumnAssets, ReplaySkinImageAsset, ReplaySkinKeymodeProfile, ReplaySkinSettings, ReplaySkinStagePositionKey, ReplaySkinJudgementAssets } from "../../lib/replay-skin";
 import type { ReplayHitEvent, ReplayLiveStats, ReplayViewportSnapshot } from "../../lib/replay-types";
 import type { ReplayHitCounts } from "../../lib/replay-validation";
-import { buildStableReplayComboEvents, resolveReplayJudgementEvents } from "../../lib/replay-validation";
+import { buildStableReplayComboEvents, replayHitCountsToArray, resolveReplayJudgementEvents } from "../../lib/replay-validation";
 import type { HitsoundAnchor, ReplayHitsoundTrigger } from "../../lib/replay-hitsounds";
 import type { ReplayHitsoundSchedule, ReplayHitsoundSchedulePress } from "../../lib/replay-types";
 import { buildComboBreakSoundTimes, buildHitsoundAnchorsByColumn, selectHitsoundAnchor } from "../../lib/replay-hitsounds";
@@ -1334,7 +1334,7 @@ export class ManiaReplayRenderer {
 
     const judgementBuildStart = typeof performance !== "undefined" ? performance.now() : 0;
     this.segments = buildReplaySegments(this.frames, this.keyCount, this.totalDuration);
-    const simulated = this.simulateJudgements({
+    const judged = this.simulateJudgements({
       lazerNoReleaseTails: mods.has("NR"),
       legacyReplayFrameRounding: options?.legacyReplayFrameRounding ?? this.ruleset.accuracyMode !== "lazer",
     });
@@ -1350,6 +1350,9 @@ export class ManiaReplayRenderer {
         );
       }
     }
+    const simulated = this.ruleset.accuracyMode === "stable" && !this.etterna && options?.expectedCounts
+      ? fitStableFrameDelay(judged, replayHitCountsToArray(options.expectedCounts).slice(1))
+      : judged;
     const rawStableComboEvents = this.ruleset.accuracyMode === "stable" && !this.etterna
       ? buildStableReplayComboEvents(this.notes, simulated.noteStates)
       : null;

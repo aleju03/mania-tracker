@@ -216,6 +216,21 @@ Honest replays sit well inside the thresholds (see "The key presses" in
 `companella-integration.md`), so a held play is worth reading before clearing
 it.
 
+A play is judged once, on arrival, so a change to the judge does not reach the
+plays it already held. `held-play-recheck.ts` is the one-time pass for that: on
+the first boot after a deploy it judges the check's own holds again and clears
+each play whose header now agrees with its key presses, storing today's
+timing, price and rating and the pairing with the official play that a held
+arrival skips. A cleared play logs `companella_held_play_cleared` and its
+event gets `reviewer_decision = cleared_on_recheck`; one that still disagrees
+is not touched. The pass leaves alone a play excluded by hand (it has no
+event), a blocked account's plays, a ban's holds, removed plays, Etterna plays
+and a play whose frames read slower than its mods claim. A play it cannot read
+after five runs of its page is named in `companella_held_play_recheck_gave_up`
+and stays held. It runs once per done key
+(`companella_held_play_recheck_done:v1`): bump the key with the next judge
+change that should reach held plays.
+
 ## Rate flags
 
 A play whose frames do not confirm the speed its mods claim is not held. It

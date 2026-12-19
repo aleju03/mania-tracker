@@ -9,6 +9,7 @@ import {
   getManiaReplayModAcronym,
   getManiaReplayModSetting,
   getManiaReplayRuleset,
+  fitStableFrameDelay,
   simulateManiaReplayJudgements,
 } from "#replay-judge/mania-replay-judgement.ts";
 
@@ -694,7 +695,7 @@ export function validateReplaySimulation(input: ReplayValidationInput): ReplayVa
   const noteDuration = notes.length > 0 ? Math.max(...notes.map((note) => note.endTime)) : 0;
   const totalDuration = Math.max(frameDuration, noteDuration + hitWindows.miss * 1.5);
   const segments = buildReplaySegments(input.frames, input.keyCount, totalDuration);
-  const simulated = simulateManiaReplayJudgements(
+  const judged = simulateManiaReplayJudgements(
     notes,
     segments,
     input.keyCount,
@@ -706,6 +707,10 @@ export function validateReplaySimulation(input: ReplayValidationInput): ReplayVa
       speedMultiplier: ruleset.speedMultiplier,
     },
   );
+  // The viewer closes late holds with the same fitted delay.
+  const simulated = ruleset.accuracyMode === "stable" && input.legacyReplayFrameRounding
+    ? fitStableFrameDelay(judged, replayHitCountsToArray(input.expectedCounts).slice(1))
+    : judged;
   const rawSimulatedCounts = countReplayJudgements(simulated.events);
   const comboBreakTimes = input.comboBreakTimes
     ?? (ruleset.accuracyMode === "stable"

@@ -44,20 +44,75 @@ describe("stable ScoreV2 replays", () => {
     ]);
   });
 
+  // Each row was played back in stable at OD8 (Good 73, OK 103, Meh 127, miss
+  // gate 164); grades are in note order, a hold's head before its tail.
+  it.each<{ name: string; notes: [number, number?][]; keys: [number, number][]; grades: number[] }>([
+    { name: "a hold missed early is done once its release is judged", notes: [[0, 67], [134, 267]], keys: [[-133, -28], [47, 118], [203, 272]], grades: [6, 3, 4, 5] },
+    { name: "one dropped sooner keeps presses until its head window closes", notes: [[0, 67], [227, 427]], keys: [[-150, -140], [125, 427]], grades: [6, 6, 6, 6] },
+    { name: "then the next note gets them", notes: [[0, 67], [227, 427]], keys: [[-150, -140], [133, 427]], grades: [6, 6, 4, 1] },
+    { name: "a short hold hit early can't be pressed again near its tail", notes: [[0, 100]], keys: [[-109, -101], [63, 166]], grades: [5, 6] },
+    { name: "a dropped hold still takes a press the next note can't", notes: [[0, 400], [560, 710]], keys: [[0, 250], [410, 415], [555, 710]], grades: [1, 5, 1, 1] },
+    { name: "an untouched hold gives way to the next note", notes: [[0, 200], [267, 467]], keys: [[180, 467]], grades: [6, 6, 4, 1] },
+    { name: "an untouched hold uses up a press the next note can't take", notes: [[0, 200], [320, 520]], keys: [[180, 520]], grades: [6, 6, 6, 6] },
+    { name: "an untouched hold can be caught after its tail", notes: [[0, 200]], keys: [[210, 240]], grades: [6, 2] },
+    { name: "a late catch let go before the tail's Meh window is capped", notes: [[0, 400]], keys: [[135, 270]], grades: [6, 5] },
+    { name: "a key held across the head and into the tail ends the hold", notes: [[0], [67, 201]], keys: [[40, 203], [228, 236]], grades: [2, 6, 6] },
+    { name: "a key held across the head and let go sooner breaks it", notes: [[0], [67, 600]], keys: [[40, 300], [400, 600]], grades: [2, 6, 5] },
+  ])("gives each press to the note stable gives it: $name", ({ notes, keys, grades }) => {
+    const ruleset = getManiaReplayRuleset(false, ["SV2"]);
+    const { events } = simulateManiaReplayJudgements(
+      notes.map(([start, end]) => ({ column: 0, time: 1000 + start, endTime: 1000 + (end ?? start), isHold: end != null })),
+      [keys.map(([start, end]) => ({ start: 1000 + start, end: 1000 + end }))],
+      1, getManiaReplayHitWindows(8, ruleset), ruleset.accuracyMode, { legacyReplayFrameRounding: true },
+    );
+    const judged = events.filter((event) => event.judgment != null)
+      .sort((x, y) => x.noteIndex - y.noteIndex || (x.part === "hold-head" ? -1 : 1));
+    expect(judged.map((event) => event.judgment)).toEqual(grades);
+  });
+
+  it("does not widen the early-press gate under EZ", () => {
+    const ruleset = getManiaReplayRuleset(false, ["EZ", "SV2"]);
+    const { events } = simulateManiaReplayJudgements(
+      [{ column: 0, time: 1000, endTime: 1000, isHold: false }], [[{ start: 820, end: 860 }, { start: 1005, end: 1040 }]],
+      1, getManiaReplayHitWindows(8, ruleset), ruleset.accuracyMode, { legacyReplayFrameRounding: true },
+    );
+    expect(events.map(({ judgment, offsetMs }) => [judgment, offsetMs])).toEqual([[1, 5]]);
+  });
+
+  // Probed case by case in stable at OD8 (Meh 127, so the cut-off is 190 ms).
+  it.each([
+    { name: "let go near the tail", release: 1810, press: null, tap: null, grades: [1, 5] },
+    { name: "let go too early", release: 1809, press: null, tap: null, grades: [1, 6] },
+    { name: "let go too early, caught just after the tail", release: 1800, press: 2110, tap: null, grades: [1, 5] },
+    { name: "let go too early, caught too late", release: 1800, press: 2126, tap: null, grades: [1, 6] },
+    { name: "let go too early, the next note out of reach", release: 1800, press: 2020, tap: 2182, grades: [1, 5, 6] },
+    { name: "let go too early, the next note in reach", release: 1800, press: 2060, tap: 2182, grades: [1, 6, 5] },
+    { name: "let go near the tail, the press goes to the next note", release: 1860, press: 2050, tap: 2091, grades: [1, 5, 3] },
+  ])("judges a dropped hold as stable does: $name", ({ release, press, tap, grades }) => {
+    const ruleset = getManiaReplayRuleset(false, ["SV2"]);
+    const notes = tap == null ? [hold] : [hold, { column: 0, time: tap, endTime: tap, isHold: false }];
+    const segments = [{ start: 1000, end: release }, ...(press == null ? [] : [{ start: press, end: press + 40 }])];
+    const { events } = simulateManiaReplayJudgements(
+      notes, [segments], 1, getManiaReplayHitWindows(8, ruleset), ruleset.accuracyMode, { legacyReplayFrameRounding: true },
+    );
+    const judged = events.filter((event) => event.judgment != null).sort((x, y) => x.noteIndex - y.noteIndex || (x.part === "hold-head" ? -1 : 1));
+    expect(judged.map((event) => event.judgment)).toEqual(grades);
+  });
+
   it("keeps the re-grab press with the broken hold instead of reusing it for the next note", () => {
     const ruleset = getManiaReplayRuleset(false, ["SV2"]);
-    const notes = [hold, { column: 0, time: 2050, endTime: 2050, isHold: false }];
-    // This release breaks the hold well before the tail's input window.
+    const notes = [hold, { column: 0, time: 2150, endTime: 2150, isHold: false }];
+    // Let go well before the tail's input window, so the re-grab decides it.
     const { events } = simulateManiaReplayJudgements(notes, [[
       { start: 1000, end: 1600 },
       { start: 1980, end: 2010 },
-      { start: 2055, end: 2070 },
+      { start: 2155, end: 2170 },
     ]], 1, getManiaReplayHitWindows(5, ruleset), ruleset.accuracyMode);
     expect(events.map(({ part, judgment, time }) => [part, judgment, time])).toEqual([
       ["hold-head", 1, 1000],
       ["hold-break", null, 1600],
-      ["hold-tail", 5, 1863.5],
-      ["note", 1, 2055],
+      ["hold-tail", 5, 2010],
+      ["note", 1, 2155],
     ]);
   });
 
@@ -68,15 +123,15 @@ describe("stable ScoreV2 replays", () => {
       [[{ start: 1000, end: 1500 }, { start: 2300, end: 2320 }]],
       1, getManiaReplayHitWindows(5, ruleset), ruleset.accuracyMode,
     );
-    expect(events.filter((event) => event.part === "hold-tail").map((event) => event.judgment)).toEqual([5]);
-    expect(events.at(-1)).toMatchObject({ part: "note", judgment: 1, time: 2300 });
+    expect(events.filter((event) => event.part === "hold-tail").map((event) => event.judgment)).toEqual([6]);
+    expect(events.find((event) => event.part === "note")).toMatchObject({ judgment: 1, time: 2300 });
   });
 
   it("consumes a recovery press for a missed head, without capping its tail, before judging the following note", () => {
     const ruleset = getManiaReplayRuleset(false, ["SV2"]);
     const { events } = simulateManiaReplayJudgements(
-      [hold, { column: 0, time: 2025, endTime: 2025, isHold: false }],
-      [[{ start: 1950, end: 2020 }, { start: 2030, end: 2050 }]],
+      [hold, { column: 0, time: 2150, endTime: 2150, isHold: false }],
+      [[{ start: 1950, end: 2020 }, { start: 2155, end: 2170 }]],
       1, getManiaReplayHitWindows(5, ruleset), ruleset.accuracyMode,
     );
     expect(events.map(({ part, judgment }) => [part, judgment])).toEqual([
@@ -215,11 +270,13 @@ describe("stable ScoreV2 replays", () => {
     )).toEqual([[0, "hold-head", 1], [0, "hold-tail", 5], [1, "hold-head", 6], [1, "hold-tail", 5]]);
   });
 
-  it("caps a release before the early Meh edge and scores an early miss-band release as Meh", () => {
+  it("caps a release before the early Meh edge and misses one before the Meh lenience", () => {
     const tail = (release: number) => judge([{ column: 0, time: 1000, endTime: 1400, isHold: true }], [{ start: 1000, end: release }])[1][2];
     expect(tail(1400 - 120)).toBe(4);
     expect(tail(1400 - 140)).toBe(5);
-    expect(tail(1400 - 220)).toBe(5);
+    expect(tail(1400 - 189)).toBe(5);
+    expect(tail(1400 - 191)).toBe(6);
+    expect(tail(1400 - 220)).toBe(6);
   });
   it("keeps the OD's own early-press gate under HR", () => {
     const ruleset = getManiaReplayRuleset(false, ["HR", "SV2"]);
