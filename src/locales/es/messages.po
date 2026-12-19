@@ -3612,6 +3612,10 @@ msgstr "Un break te deja la mitad del combo en vez de reiniciarlo, y cada break 
 msgid "A break later in the row only drops the combo back to what this card scored at."
 msgstr "Un break más adelante en la fila solo baja el combo hasta el que tenía esta carta al puntuar."
 
+#: src/components/packs/GiftInbox.tsx
+msgid "A card"
+msgstr "Una carta"
+
 #: src/routes/packs_.overjoy.$id.tsx
 msgid "A card game on maniacards."
 msgstr "Un juego de cartas con maniacards."
@@ -4151,6 +4155,10 @@ msgstr "Color de acento"
 #: src/components/packs/GiftInbox.tsx
 msgid "Accept"
 msgstr "Aceptar"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Accepted"
+msgstr "Aceptado"
 
 #. placeholder {0}: formatAccuracy(quality.stableAccuracy)
 #. placeholder {1}: quality.od
@@ -8320,6 +8328,14 @@ msgstr "copia #{0} de {1}"
 msgid "Copy #{0} of {1}"
 msgstr "Copia #{0} de {1}"
 
+#: src/components/packs/CardSpotlight.tsx
+msgid "Copy #{serialText}"
+msgstr "Copia #{serialText}"
+
+#: src/components/packs/CardSpotlight.tsx
+msgid "Copy #{serialText}, pulled by {pullerLink}"
+msgstr "Copia #{serialText}, sacada por {pullerLink}"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Copy a link to this spot"
 msgstr "Copiar un enlace a este lugar"
@@ -9641,6 +9657,10 @@ msgstr "Mazo ({0})"
 #: src/components/packs/GiftInbox.tsx
 msgid "Decline"
 msgstr "Rechazar"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Declined"
+msgstr "Rechazado"
 
 #. placeholder {0}: reading.percent
 #: src/components/skins/SkinUpdateModal.tsx
@@ -12367,6 +12387,10 @@ msgstr "Para streams, la misma tarjeta va en OBS como Browser Source."
 msgid "for you"
 msgstr "para ti"
 
+#: src/components/packs/GiftInbox.tsx
+msgid "For you"
+msgstr "Para ti"
+
 #: src/components/maps/MapCollectionsSection.tsx
 msgid "Force a fresh collection rotation now (admin only)"
 msgstr "Forzar una nueva rotación de colecciones ahora (solo admin)"
@@ -12500,6 +12524,11 @@ msgstr "Desde"
 #: src/routes/developers.tsx
 msgid "from {0}"
 msgstr "de {0}"
+
+#. placeholder {0}: shown(from.userId, from.username)
+#: src/components/packs/CardFaces.tsx
+msgid "From {0}"
+msgstr "De {0}"
 
 #. placeholder {0}: nf(cur)
 #. placeholder {1}: nf(reachTargetNum - cur)
@@ -12766,14 +12795,26 @@ msgstr "Regalo enviado"
 msgid "Gifted by {giverLink}"
 msgstr "Regalada por {giverLink}"
 
+#: src/components/packs/CardFaces.tsx
+msgid "Gifted copy"
+msgstr "Copia regalada"
+
 #: src/components/packs/CardSpotlight.tsx
 msgid "Gifted on {dateText} by {giverLink}"
 msgstr "Regalada el {dateText} por {giverLink}"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Gifts"
+msgstr "Regalos"
 
 #. placeholder {0}: inbox.total
 #: src/components/packs/GiftInbox.tsx
 msgid "Gifts ({0})"
 msgstr "Regalos ({0})"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Gifts you sent"
+msgstr "Regalos que enviaste"
 
 #: src/components/maps/ChartLabelReport.tsx
 #~ msgid "Gimmick"
@@ -18169,6 +18210,7 @@ msgid "Newest Top Play"
 msgstr "Top play más reciente"
 
 #: src/components/maps/UserCollectionsSection.tsx
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/CollectorDirectory.tsx
 #: src/components/packs/collections/CollectorShelf.tsx
 #: src/components/packs/collections/ShowcasePicker.tsx
@@ -20970,6 +21012,7 @@ msgstr "Overlays"
 msgid "Overview"
 msgstr "Resumen"
 
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/MarkFilters.tsx
 msgid "Own card"
 msgstr "Su propia carta"
@@ -22571,6 +22614,7 @@ msgid "Previews uploaded."
 msgstr "Vistas previas subidas."
 
 #: src/components/maps/UserCollectionsSection.tsx
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/CollectorDirectory.tsx
 #: src/components/packs/collections/CollectorShelf.tsx
 #: src/components/packs/collections/ShowcasePicker.tsx
@@ -25199,6 +25243,10 @@ msgstr "Score #{scoreId}"
 #~ msgid "Score added. If it qualifies, skill ratings and dan update in a few minutes."
 #~ msgstr "Score agregado. Si califica, el nivel de habilidad y el dan se actualizan en unos minutos."
 
+#: src/components/replay/ReplayControls.tsx
+msgid "Score screen"
+msgstr "Pantalla de resultados"
+
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "score, combo and ranking fonts, health bar"
 msgstr "fuentes de score, combo y ranking, barra de vida"
@@ -25793,6 +25841,10 @@ msgstr "Envía"
 #: src/routes/bridge.tsx
 #~ msgid "Sends your osu!mania plays to Mania Tracker and shows what you're playing on your profile."
 #~ msgstr "Envía tus plays de osu!mania a Mania Tracker y muestra en tu perfil lo que estás jugando."
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Sent"
+msgstr "Enviados"
 
 #. placeholder {0}: sendSerial.toLocaleString("en-US")
 #. placeholder {1}: recipient ? nameOf(recipient.userId, recipient.username) : ""
@@ -29167,6 +29219,7 @@ msgstr "No se pudo completar."
 msgid "That did not go through. Please try again."
 msgstr "No se pudo completar. Inténtalo de nuevo."
 
+#: src/components/packs/CardSpotlight.tsx
 #: src/components/packs/GiftInbox.tsx
 msgid "That did not go through. Try again."
 msgstr "No se pudo completar. Inténtalo de nuevo."
@@ -31115,6 +31168,10 @@ msgstr "Este intento no tiene un rating guardado. Las valoraciones de habilidad 
 #: src/components/player/RecentPlayRatingCells.tsx
 msgid "This attempt is no longer stored, so its dan credit cannot be checked."
 msgstr "Este intento ya no está guardado, así que no se puede revisar su crédito de dan."
+
+#: src/components/replay/ReplayExportPanel.tsx
+msgid "This browser can't draw the score screen into a video, so it was left out."
+msgstr "Este navegador no puede dibujar la pantalla de resultados en un video, así que quedó fuera."
 
 #: src/lib/replay-export/errors.ts
 msgid "This browser can't encode the audio track for this format."
@@ -33075,6 +33132,10 @@ msgstr "Usar mi nombre de osu!"
 msgid "Use Of The Site"
 msgstr "Uso del sitio"
 
+#: src/components/packs/CardSpotlight.tsx
+msgid "Use on my card"
+msgstr "Usar en mi carta"
+
 #. placeholder {0}: index + 1
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use screenshot {0} as the card cover"
@@ -33319,7 +33380,6 @@ msgstr "ver detalles del mapa"
 #: src/components/me/MeScoreRow.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
-#: src/components/rankings/UnratedPlaysBoard.tsx
 msgid "View map details"
 msgstr "Ver detalles del mapa"
 
@@ -33495,6 +33555,10 @@ msgstr "Espera a que termine de redimensionarse la imagen y vuelve a guardar."
 #: src/routes/developers.tsx
 msgid "Wait the number of seconds in the <0>Retry-After</0> header."
 msgstr "Espera los segundos que dice el header <0>Retry-After</0>."
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Waiting"
+msgstr "Esperando"
 
 #: src/components/live/LiveSpectatePage.tsx
 #~ msgid "Waiting for {name} to start playing"

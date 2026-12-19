@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { resolveManiaTierStyle, type ManiaCardTier, type ManiaSkills } from "#/lib/maniacard";
-import { collectedCardTier, packCardKeyOf, type CollectedCard } from "#/lib/pack-collection";
+import { collectedCardTier, packCardKeyOf, shownCard, type CollectedCard } from "#/lib/pack-collection";
 import { fetchPackPlayerScores } from "#/lib/packs";
 import { buildManiaCardRenderData } from "../player/maniacard3d/renderData";
 import { renderCardSkeletonThumbnail, renderCardThumbnailBlob } from "./cardSnapshot";
@@ -106,7 +106,7 @@ export function pageSignature(cards: CollectedCard[]) {
 }
 
 export function resolveCollectionCardTier(card?: CollectedCard): ManiaCardTier {
-  return card ? collectedCardTier(card) : "common";
+  return card ? collectedCardTier(shownCard(card)) : "common";
 }
 
 /* Legacy cards (collected before skills snapshots existed) and failed mints

@@ -221,6 +221,21 @@ export function formatDate(dateStr: string, timeZone = "UTC", locale: AppLocale 
   });
 }
 
+/* The same day with its hour and minute, for a log where when in the day
+   matters (a gift sent and answered). Short month, so both fit a list row.
+   Same time zone rule as formatDate. */
+export function formatDateWithTime(dateStr: string, timeZone = "UTC", locale: AppLocale = "en"): string {
+  const zoned = isZonedInstant(dateStr);
+  return formatDateTime(dateForFormatting(dateStr, zoned), INTL_LOCALE[locale], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: zoned ? timeZone : "UTC",
+  });
+}
+
 /* File sizes for download surfaces. Binary units, one decimal from MB up, so
    a 45.9 MB export doesn't read as "46 MB" next to its own byte limit. */
 export function formatBytes(bytes: number, locale: AppLocale = "en"): string {

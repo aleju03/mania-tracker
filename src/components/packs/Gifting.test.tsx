@@ -5,8 +5,8 @@ import { getI18n } from "#/lib/i18n";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CollectedCard } from "#/lib/pack-collection";
 import type { ReactNode } from "react";
-const { search, send, inbox, dismiss, respond, heldCopies } = vi.hoisted(() => ({ search: vi.fn(), send: vi.fn(), inbox: vi.fn(), dismiss: vi.fn(), respond: vi.fn(), heldCopies: vi.fn() }));
-vi.mock("#/lib/pack-gifts", () => ({ GIFT_MESSAGE_MAX_CHARS: 140, searchOwnGiftRecipients: search, sendOwnPackGift: send, fetchOwnPackGifts: inbox, dismissOwnPackGifts: dismiss, respondToOwnPackGift: respond, fetchOwnHeldCopies: heldCopies }));
+const { search, send, inbox, dismiss, respond, heldCopies, sentGifts } = vi.hoisted(() => ({ search: vi.fn(), send: vi.fn(), inbox: vi.fn(), dismiss: vi.fn(), respond: vi.fn(), heldCopies: vi.fn(), sentGifts: vi.fn() }));
+vi.mock("#/lib/pack-gifts", () => ({ GIFT_MESSAGE_MAX_CHARS: 140, searchOwnGiftRecipients: search, sendOwnPackGift: send, fetchOwnPackGifts: inbox, dismissOwnPackGifts: dismiss, respondToOwnPackGift: respond, fetchOwnHeldCopies: heldCopies, fetchOwnSentPackGifts: sentGifts }));
 vi.mock("./PackDialog", () => ({ PackDialog: ({ title, children }: { title: string; children: ReactNode }) => <div role="dialog" aria-label={title}>{children}</div> }));
 vi.mock("./CardTile", () => ({ CollectionCardTile: ({ card }: { card: { username: string } }) => <div>{card.username} card</div> }));
 vi.mock("./useCardThumbnails", () => ({ useCardThumbnails: () => ({ onThumbnailError: () => {} }) }));
@@ -147,4 +147,33 @@ it("pages past pending offers and answers an older offer on its own page", async
   fireEvent.click(screen.getByRole("button", { name: "Decline" }));
   await waitFor(() => expect(respond).toHaveBeenCalledWith({ data: { giftId: 9, action: "decline", page: 1 } }));
   await waitFor(() => expect(screen.queryByRole("button", { name: "Next" })).toBeNull());
+});
+
+it("offers the sent list to someone with nothing waiting, and says what became of each gift", async () => {
+  inbox.mockResolvedValue({ gifts: [], total: 0, page: 0, sent: 2 });
+  sentGifts.mockResolvedValue({ total: 2, page: 0, gifts: [
+    { id: 2, recipient, card, message: null, status: "pending", serial: null, sentAt: 1_780_000_000_000, resolvedAt: null },
+    { id: 1, recipient: { ...recipient, userId: 103, username: "Other" }, card, message: null, status: "accepted", serial: 576, sentAt: 1_770_000_000_000, resolvedAt: 1_770_000_100_000 },
+  ] });
+  render(wrap(<GiftInbox onReceived={() => {}} />));
+  fireEvent.click(await screen.findByRole("button", { name: "Gifts" }));
+  expect(await screen.findByRole("dialog", { name: "Gifts you sent" })).toBeTruthy();
+  expect(await screen.findByText("Waiting")).toBeTruthy();
+  expect(screen.getByText("Accepted")).toBeTruthy();
+  expect(screen.getByText("#576")).toBeTruthy();
+  expect(screen.getByText("Other")).toBeTruthy();
+  // Nothing to choose between: there is no received tab to show.
+  expect(screen.queryByRole("button", { name: "For you" })).toBeNull();
+});
+
+it("keeps the received gifts first and puts the sent ones behind a tab", async () => {
+  inbox.mockResolvedValue({ gifts: [{ id: 5, sender: recipient, card, message: null, status: "pending", serial: 3 }], total: 1, page: 0, sent: 1 });
+  sentGifts.mockResolvedValue({ total: 1, page: 0, gifts: [{ id: 9, recipient, card, message: null, status: "declined", serial: null, sentAt: 1_780_000_000_000, resolvedAt: 1_780_000_100_000 }] });
+  render(wrap(<GiftInbox onReceived={() => {}} />));
+  fireEvent.click(await screen.findByRole("button", { name: "Gifts (1)" }));
+  expect(await screen.findByRole("dialog", { name: "A little something for you" })).toBeTruthy();
+  expect(sentGifts).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Sent" }));
+  expect(await screen.findByText("Declined")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
 });

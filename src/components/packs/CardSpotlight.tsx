@@ -13,9 +13,11 @@ import { formatDate } from "#/lib/format";
 import { MasteryLine } from "./run/MasteryBadge";
 import { useLocale } from "#/lib/locale-context";
 import { useViewerTimeZone } from "#/lib/use-viewer-time-zone";
-import { fetchLivePackCardGifts, fetchLivePackCardStats, isLiveBackendConfigured, packCollectorParam, type LivePackCardGifts } from "#/lib/live-backend";
+import { fetchLivePackCardGifts, fetchLivePackCardStats, isLiveBackendConfigured, packCollectorParam, type LivePackCardFace, type LivePackCardGifts } from "#/lib/live-backend";
+import { wearOwnPackCardFace } from "#/lib/pack-gifts";
 import { MANIA_TIER_STYLES, type ManiaCardTier } from "#/lib/maniacard";
-import { collectedCardTier, packCardKeyOf, type CollectedCard } from "#/lib/pack-collection";
+import { cardWithFace, collectedCardTier, packCardKeyOf, type CollectedCard } from "#/lib/pack-collection";
+import { CardFaces, type CardFaceOption } from "./CardFaces";
 import { ManiaCardRenderer } from "../player/maniacard3d/ManiaCardRenderer";
 import { sleeveReach } from "../player/maniacard3d/cardSleeve";
 import { cardHaloLook } from "../player/maniacard3d/cardHalo";
@@ -86,24 +88,54 @@ function tierAccentRgb(tier: ManiaCardTier): string {
   return match ? `${match[1]}, ${match[2]}, ${match[3]}` : "148, 163, 184";
 }
 
+/* The gap between the lines under the card (gap-1.5), and the room one line
+   naming a gifted face's copy takes with it. */
+const INFO_GAP = 6;
+const FACE_CAPTION_ROOM = 18 + INFO_GAP;
+
+/* What the live card (or its flat fallback) is painted from. */
+function spotlightRenderData(card: CollectedCard | null, edition: RunEdition | null) {
+  if (!card?.skills) return null;
+  const base = collectedCardRenderData(card, card.skills);
+  const serial = card.serial && card.serial > 0 ? { number: card.serial, total: card.mintedTotal ?? null } : null;
+  return base.status === "ready" ? { ...base, edition, serial } : base;
+}
+
 export function CardSpotlight({
   target,
   onClose,
   onExitComplete,
+  onFaceWorn,
 }: {
   target: CardSpotlightTarget | null;
   onClose: () => void;
   /* Fires once the close flight has landed back in the grid slot, so the
      owner can reveal the source tile again without a duplicate frame. */
   onExitComplete?: () => void;
+  /* The viewer changed which face their card shows; the surface behind
+     re-reads its cards so the tile follows. */
+  onFaceWorn?: () => void;
 }) {
   const shown = useShownNames();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const rendererRef = useRef<ManiaCardRenderer | null>(null);
+  // The face the live card was last painted with (undefined before it
+  // mounts), and whether the flat fallback took its place.
+  const drawnFaceRef = useRef<number | null | undefined>(undefined);
+  const flatRef = useRef(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [hiResFallback, setHiResFallback] = useState<string | null>(null);
   const [ownerCount, setOwnerCount] = useState<number | null>(null);
   const [giftTally, setGiftTally] = useState<LivePackCardGifts | null>(null);
+  /* The other faces this card's copies carry: a gifted copy keeps the look it
+     was pulled with, and the card can be turned to it. `viewed` is the face on
+     screen (undefined until the reader picks: the one the holder shows),
+     `wornOverride` the holder's choice once they change it here. */
+  const [faces, setFaces] = useState<LivePackCardFace[]>([]);
+  const [viewed, setViewed] = useState<number | null | undefined>(undefined);
+  const [wornOverride, setWornOverride] = useState<number | null | undefined>(undefined);
+  const [wearing, setWearing] = useState(false);
+  const [wearFailed, setWearFailed] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const reducedMotion = prefersReducedMotion();
   const viewerId = useAuth().viewer?.id ?? null;
@@ -150,11 +182,17 @@ export function CardSpotlight({
      of the reader, since the same card is opened on other people's shelves. */
   useEffect(() => {
     setGiftTally(null);
+    setFaces([]);
+    setViewed(undefined);
+    setWornOverride(undefined);
+    setWearFailed(false);
     if (!spotlightCardKey || !cardOwnerId || !isLiveBackendConfigured()) return;
     let cancelled = false;
     void fetchLivePackCardGifts(cardOwnerId, spotlightCardKey)
       .then((summary) => {
-        if (!cancelled && summary.copies > 0) setGiftTally(summary);
+        if (cancelled) return;
+        if (summary.copies > 0) setGiftTally(summary);
+        setFaces(Array.isArray(summary.faces) ? summary.faces : []);
       })
       .catch(() => {});
     return () => {
@@ -165,6 +203,48 @@ export function CardSpotlight({
   useEffect(() => {
     setShareCopied(false);
   }, [target?.card.userId]);
+
+  /* Every way this card can look: its own face first, then each face a gifted
+     copy brought. Memoized per holding, so each option's card is one object
+     and its thumbnail key is built once. */
+  const held = target?.card ?? null;
+  const faceOptions = useMemo<CardFaceOption[]>(() => {
+    if (!held || held.team) return [];
+    const others = faces.length > 0 ? faces : held.worn ? [{ ...held.worn, copies: 1, worn: true }] : [];
+    if (others.length === 0) return [];
+    return [
+      { serial: null, card: { ...held, worn: null }, face: null },
+      ...others.map((face) => ({ serial: face.serial, card: cardWithFace(held, face), face })),
+    ];
+  }, [held, faces]);
+  const heldWornSerial = held?.worn ? (faceOptions.find((option) => option.face?.worn)?.serial ?? held.worn.serial) : null;
+  const wornSerial = wornOverride !== undefined ? wornOverride : heldWornSerial;
+  const viewedOption = faceOptions.find((option) => option.serial === (viewed !== undefined ? viewed : wornSerial)) ?? faceOptions[0] ?? null;
+  const viewedSerial = viewedOption?.serial ?? null;
+  // The card on screen: the holding, drawn with the face being looked at.
+  const card = viewedOption?.card ?? held;
+  const cardRef = useRef(card);
+  cardRef.current = card;
+  const viewedSerialRef = useRef(viewedSerial);
+  viewedSerialRef.current = viewedSerial;
+  const faceOptionsRef = useRef(faceOptions);
+  faceOptionsRef.current = faceOptions;
+  const canWear = Boolean(viewerId && cardOwnerId === viewerId && spotlightCardKey && faceOptions.length > 1);
+  const wearViewed = async () => {
+    if (!spotlightCardKey || wearing) return;
+    setWearing(true);
+    setWearFailed(false);
+    try {
+      const result = await wearOwnPackCardFace({ data: { cardKey: spotlightCardKey, serial: viewedSerial } });
+      if (!result?.ok) throw new Error("refused");
+      setWornOverride(viewedSerial);
+      onFaceWorn?.();
+    } catch {
+      setWearFailed(true);
+    } finally {
+      setWearing(false);
+    }
+  };
 
   const shareCard = async (card: CollectedCard) => {
     /* Signed-in collectors share the pull itself (/pull/{owner}/{card}: their
@@ -196,12 +276,44 @@ export function CardSpotlight({
     if (!target) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
+      // The arrow keys turn the card through its faces.
+      const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+      const options = faceOptionsRef.current;
+      if (step === 0 || options.length < 2) return;
+      event.preventDefault();
+      const index = Math.max(0, options.findIndex((option) => option.serial === viewedSerialRef.current));
+      setViewed(options[(index + step + options.length) % options.length].serial);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [target, onClose]);
 
   useBodyScrollLock(target != null);
+
+  /* Where the face choice sits: beside the card, or under it on a screen too
+     narrow to have room there. */
+  const facesLayout: "column" | "row" = typeof window !== "undefined" && window.innerWidth < 640 ? "row" : "column";
+  const showFaces = faceOptions.length > 1;
+  const facesUnderCard = showFaces && facesLayout === "row";
+
+  /* The height of the block under a card with faces, without the line that
+     names a gifted face's copy: that line is only there while such a face is
+     on screen, and the card must not move when it comes and goes, so the
+     layout always leaves its room (FACE_CAPTION_ROOM) instead. */
+  const infoRef = useRef<HTMLDivElement | null>(null);
+  const faceCaptionRef = useRef<HTMLDivElement | null>(null);
+  const [infoMeasured, setInfoMeasured] = useState<number | null>(null);
+  useEffect(() => {
+    setInfoMeasured(null);
+    const el = infoRef.current;
+    if (!el || !showFaces || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      const caption = faceCaptionRef.current;
+      setInfoMeasured(Math.ceil(el.offsetHeight - (caption ? caption.offsetHeight + INFO_GAP : 0)));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [showFaces, target?.card]);
 
   /* Where the card lands: centered, leaving room for the info block below,
      and for the holder's case around it: the card keeps its size in a case
@@ -211,20 +323,47 @@ export function CardSpotlight({
     const reach = ownerSleeve ? sleeveReach(ownerSleeve) : { top: 0, bottom: 0, side: 0 };
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    /* Room under the card for the info block. On a narrow screen the
-       provenance line wraps to two or three lines, so it needs more than the
-       desktop single line. */
-    const infoHeight = vw < 640 ? 154 : 118;
     const gap = 16;
     const margin = 16;
     const tall = 1 + reach.top + reach.bottom;
-    const maxHeight = Math.min(470, (vh - infoHeight - gap - margin * 2) / tall);
-    const width = Math.min((vw * 0.82) / (1 + (2 * reach.side * 7) / 5), (maxHeight * 5) / 7);
-    const height = (width * 7) / 5;
+    /* The biggest card that leaves `info` under it, centered with it. */
+    const fit = (info: number) => {
+      const maxHeight = Math.min(470, (vh - info - gap - margin * 2) / tall);
+      const cardWidth = Math.min((vw * 0.82) / (1 + (2 * reach.side * 7) / 5), (maxHeight * 5) / 7);
+      const cardHeight = (cardWidth * 7) / 5;
+      return { height: cardHeight, top: Math.max(margin, (vh - (cardHeight * tall + gap + info)) / 2) };
+    };
+    /* Room under the card for the info block. On a narrow screen the
+       provenance line wraps to two or three lines, so it needs more than the
+       desktop single line. */
+    const ordinaryInfo = vw < 640 ? 154 : 118;
+    let { height, top: blockTop } = fit(ordinaryInfo);
+    /* A card with other faces says more under it (the strip on a narrow
+       screen, which copy the face came with, the gifts it received), and how
+       much depends on what wraps, so that block is measured (the guess only
+       stands in until the first measure). The card still starts where any
+       other card does: the extra lines go into the room below it, and when
+       there is not enough the card gives up to 15% of its height before it
+       moves up. Centering the taller block instead put the card visibly
+       higher than every card around it. */
+    if (showFaces) {
+      const facesRoom = (vw < 640 ? 40 : 22) + (facesUnderCard ? 88 : 0);
+      const info = infoMeasured != null ? infoMeasured + FACE_CAPTION_ROOM : ordinaryInfo + facesRoom;
+      const room = (vh - blockTop - gap - info - margin) / tall;
+      if (room < height) {
+        const least = height * 0.85;
+        if (room >= least) height = room;
+        else {
+          height = Math.max(0, Math.min(least, (vh - info - gap - margin * 2) / tall));
+          blockTop = Math.max(margin, vh - margin - info - gap - height * tall);
+        }
+      }
+    }
+    const width = (height * 5) / 7;
     const left = (vw - width) / 2;
-    const top = Math.max(margin, (vh - (height * tall + gap + infoHeight)) / 2) + reach.top * height;
-    return { left, top, width, height, infoTop: top + height * (1 + reach.bottom) + gap };
-  }, [target, ownerSleeve]);
+    const top = blockTop + reach.top * height;
+    return { left, top, width, height, infoTop: top + height * (1 + reach.bottom) + gap, sideReach: reach.side * height };
+  }, [target, ownerSleeve, showFaces, facesUnderCard, infoMeasured]);
 
   // A case arriving after the card mounted moves the card; the canvas follows.
   useEffect(() => {
@@ -237,16 +376,16 @@ export function CardSpotlight({
   useEffect(() => {
     setCanvasReady(false);
     setHiResFallback(null);
-    const card = target?.card;
-    if (!card?.skills) return;
+    drawnFaceRef.current = undefined;
+    flatRef.current = false;
+    if (!target?.card.skills) return;
     let cancelled = false;
-    const base = collectedCardRenderData(card, card.skills);
-    const edition = target?.edition ?? null;
-    const serial = card.serial && card.serial > 0 ? { number: card.serial, total: card.mintedTotal ?? null } : null;
-    const data = base.status === "ready" ? { ...base, edition, serial } : base;
     const fallbackTo2d = () => {
       rendererRef.current?.dispose();
       rendererRef.current = null;
+      flatRef.current = true;
+      const data = spotlightRenderData(cardRef.current, target?.edition ?? null);
+      if (!data) return;
       void renderCardThumbnail(data, 600)
         .then((url) => {
           if (!cancelled) setHiResFallback(url);
@@ -255,7 +394,12 @@ export function CardSpotlight({
     };
     const timer = window.setTimeout(() => {
       const host = hostRef.current;
-      if (!host || cancelled) return;
+      // The face on screen by now: the reader may have turned the card while
+      // it was still flying in.
+      const card = cardRef.current;
+      const data = spotlightRenderData(card, target?.edition ?? null);
+      if (!host || cancelled || !card || !data) return;
+      drawnFaceRef.current = viewedSerialRef.current;
       try {
         rendererRef.current = new ManiaCardRenderer({
           host,
@@ -304,9 +448,32 @@ export function CardSpotlight({
     };
   }, [target?.card]);
 
+  /* Turning the card to another face repaints the live card in place (it
+     keeps showing the old face until the new one is painted), or re-renders
+     the flat fallback where WebGL is not available. */
+  useEffect(() => {
+    if (drawnFaceRef.current === undefined && !flatRef.current) return;
+    if (drawnFaceRef.current === viewedSerial) return;
+    const data = spotlightRenderData(cardRef.current, target?.edition ?? null);
+    if (!data) return;
+    drawnFaceRef.current = viewedSerial;
+    if (rendererRef.current && data.status === "ready") {
+      void rendererRef.current.setData(data);
+      return;
+    }
+    let cancelled = false;
+    void renderCardThumbnail(data, 600)
+      .then((url) => {
+        if (!cancelled) setHiResFallback(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [viewedSerial, target?.edition]);
+
   if (typeof document === "undefined") return null;
 
-  const card = target?.card ?? null;
   const from =
     target && layout
       ? {
@@ -403,6 +570,26 @@ export function CardSpotlight({
             />
           </motion.div>
 
+          {/* The card's other faces, beside it where there is room. */}
+          {showFaces && facesLayout === "column" ? (
+            <motion.div
+              className="fixed z-10 flex items-center"
+              style={{ left: layout.left + layout.width + layout.sideReach + 16, top: layout.top, height: layout.height }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.2 } }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
+            >
+              <CardFaces
+                options={faceOptions}
+                viewed={viewedSerial}
+                worn={wornSerial}
+                onView={setViewed}
+                layout="column"
+                length={layout.height}
+              />
+            </motion.div>
+          ) : null}
+
           {/* Player info under the card */}
           <motion.div
             className="fixed inset-x-0 z-10 flex justify-center px-4"
@@ -411,7 +598,12 @@ export function CardSpotlight({
             animate={{ opacity: 1, y: 0, transition: { delay: reducedMotion ? 0 : 0.12, duration: 0.2 } }}
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
           >
-            <div className="flex flex-col items-center gap-1.5 text-center">
+            <div ref={infoRef} className="flex flex-col items-center gap-1.5 text-center">
+              {showFaces && facesLayout === "row" ? (
+                <div className="mb-1.5">
+                  <CardFaces options={faceOptions} viewed={viewedSerial} worn={wornSerial} onView={setViewed} layout="row" />
+                </div>
+              ) : null}
               <div className="flex items-center gap-2">
                 {!card.team && <CountryFlag code={card.countryCode} size="sm" />}
                 <UsernameText username={card.username} userId={card.userId} className="text-[15px] font-bold text-white" />
@@ -450,6 +642,28 @@ export function CardSpotlight({
                   </>
                 )}
               </div>
+              {/* Which copy the face on screen came with, when it is not the
+                  holder's own. */}
+              {viewedOption?.face ? (() => {
+                const face = viewedOption.face;
+                const serialText = face.serial.toLocaleString("en-US");
+                const puller = face.from;
+                const pullerLink = puller ? (
+                  <Link
+                    to="/packs/collections"
+                    search={{ collector: packCollectorParam(puller) }}
+                    preload="intent"
+                    className="font-semibold text-white transition-colors hover:text-osu-pink-light"
+                  >
+                    <UsernameText username={puller.username} userId={puller.userId} />
+                  </Link>
+                ) : null;
+                return (
+                  <div ref={faceCaptionRef} className="text-[12px] text-osu-f1 tabular-nums">
+                    {pullerLink ? <Trans>Copy #{serialText}, pulled by {pullerLink}</Trans> : <Trans>Copy #{serialText}</Trans>}
+                  </div>
+                );
+              })() : null}
               {/* How this holding came to be, in one line.
                *
                * A card the grant desk handed out was never pulled, and it is
@@ -644,8 +858,25 @@ export function CardSpotlight({
                     </>
                   )}
                 </button>
+                {/* The holder's own choice of which face their card shows
+                    everywhere; offered for any face that is not it already. */}
+                {canWear && viewedSerial !== wornSerial ? (
+                  <button
+                    type="button"
+                    disabled={wearing}
+                    onClick={() => void wearViewed()}
+                    className="rounded-full bg-osu-b3/80 px-4 py-1.5 text-[12px] font-bold text-white transition hover:bg-osu-b3 cursor-pointer disabled:opacity-50"
+                  >
+                    <Trans>Use on my card</Trans>
+                  </button>
+                ) : null}
               </div>
               )}
+              {wearFailed ? (
+                <div role="alert" className="text-[12px] text-rose-300">
+                  <Trans>That did not go through. Try again.</Trans>
+                </div>
+              ) : null}
             </div>
           </motion.div>
         </div>

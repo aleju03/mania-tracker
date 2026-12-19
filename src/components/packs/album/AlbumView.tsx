@@ -9,6 +9,7 @@ import type { HonoraryPlayer } from "#/lib/honorary-players";
 import { MANIA_TIER_STYLES, type ManiaCardTier } from "#/lib/maniacard";
 import {
   collectedCardTier,
+  shownCard,
   ownedCards,
   packCardKeyOf,
   parsePackCardKey,
@@ -190,7 +191,7 @@ function tierSkeletonThumb(tier: ManiaCardTier): string | null {
 }
 
 function cardTier(card: CollectedCard): ManiaCardTier {
-  return collectedCardTier(card);
+  return collectedCardTier(shownCard(card));
 }
 
 /* Same two-at-a-time cap the collection grid uses for on-device card renders. */
@@ -207,7 +208,9 @@ async function throttleRender<T>(task: () => Promise<T>): Promise<T> {
   }
 }
 
-async function renderAlbumThumbnail(card: CollectedCard): Promise<string | null> {
+async function renderAlbumThumbnail(held: CollectedCard): Promise<string | null> {
+  // The face its holder chose to show, when that is a gifted copy's.
+  const card = shownCard(held);
   if (!card.skills) return null;
   const data = buildManiaCardRenderDataFromSkills({
     user: {

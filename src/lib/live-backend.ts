@@ -4464,7 +4464,15 @@ export async function fetchLivePackCardStats(cardKeys: string[]): Promise<LivePa
    whom. A holding is one row with a copy count, so a gifted copy that lands on
    a card its owner already held leaves nothing on the row: this is the only
    place it can be read. Public, like the ownership count above. */
-export interface LivePackCardGifts { copies: number; senders: { userId: number; username: string; copies: number }[] }
+export interface LivePackCardGifts {
+  copies: number;
+  senders: { userId: number; username: string; copies: number }[];
+  /* The other faces the holder's copies carry: each is how a gifted copy
+     looked where it was pulled. `copies` is how many held copies share it,
+     `worn` whether the holder shows it on the card. */
+  faces?: LivePackCardFace[];
+}
+export interface LivePackCardFace extends PackCopyFace { copies: number; worn: boolean }
 export async function fetchLivePackCardGifts(ownerUserId: number, cardKey: string): Promise<LivePackCardGifts> {
   return fetchLiveJson(`/api/packs/card-gifts?owner=${ownerUserId}&card=${encodeURIComponent(cardKey)}`);
 }
@@ -4652,7 +4660,7 @@ export interface LivePackCollectorPage {
   total: number;
 }
 
-import { PACK_CARD_MARKS, type PackCardMark } from "./pack-collection";
+import { PACK_CARD_MARKS, type PackCardMark, type PackCopyFace } from "./pack-collection";
 export { PACK_CARD_MARKS, type PackCardMark };
 
 export interface LivePackCommunityCollectionPage {

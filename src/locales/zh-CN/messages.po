@@ -3624,6 +3624,10 @@ msgstr "断连只让连击减半而不是清零，每次断连让这一排 x{0}�
 msgid "A break later in the row only drops the combo back to what this card scored at."
 msgstr "这一排后面断连时，连击只会回到这张卡计分时的连击。"
 
+#: src/components/packs/GiftInbox.tsx
+msgid "A card"
+msgstr "一张卡片"
+
 #: src/routes/packs_.overjoy.$id.tsx
 msgid "A card game on maniacards."
 msgstr "用 maniacard 玩的卡牌游戏。"
@@ -4163,6 +4167,10 @@ msgstr "强调色"
 #: src/components/packs/GiftInbox.tsx
 msgid "Accept"
 msgstr "接受"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Accepted"
+msgstr "已接受"
 
 #. placeholder {0}: formatAccuracy(quality.stableAccuracy)
 #. placeholder {1}: quality.od
@@ -8332,6 +8340,14 @@ msgstr "第 #{0} 份（共 {1} 份）"
 msgid "Copy #{0} of {1}"
 msgstr "第 #{0} 份（共 {1} 份）"
 
+#: src/components/packs/CardSpotlight.tsx
+msgid "Copy #{serialText}"
+msgstr "第 #{serialText} 份"
+
+#: src/components/packs/CardSpotlight.tsx
+msgid "Copy #{serialText}, pulled by {pullerLink}"
+msgstr "第 #{serialText} 份，由 {pullerLink} 抽到"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Copy a link to this spot"
 msgstr "复制此位置的链接"
@@ -9653,6 +9669,10 @@ msgstr "牌组（{0}）"
 #: src/components/packs/GiftInbox.tsx
 msgid "Decline"
 msgstr "拒绝"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Declined"
+msgstr "已拒绝"
 
 #. placeholder {0}: reading.percent
 #: src/components/skins/SkinUpdateModal.tsx
@@ -12379,6 +12399,10 @@ msgstr "直播时，同一张卡片可以作为浏览器源（Browser Source）�
 msgid "for you"
 msgstr "为你推荐"
 
+#: src/components/packs/GiftInbox.tsx
+msgid "For you"
+msgstr "收到的"
+
 #: src/components/maps/MapCollectionsSection.tsx
 msgid "Force a fresh collection rotation now (admin only)"
 msgstr "立即强制轮换收藏夹（仅管理员）"
@@ -12512,6 +12536,11 @@ msgstr "不低于"
 #: src/routes/developers.tsx
 msgid "from {0}"
 msgstr "来自{0}"
+
+#. placeholder {0}: shown(from.userId, from.username)
+#: src/components/packs/CardFaces.tsx
+msgid "From {0}"
+msgstr "来自 {0}"
 
 #. placeholder {0}: nf(cur)
 #. placeholder {1}: nf(reachTargetNum - cur)
@@ -12778,14 +12807,26 @@ msgstr "礼物已送出"
 msgid "Gifted by {giverLink}"
 msgstr "由 {giverLink} 赠送"
 
+#: src/components/packs/CardFaces.tsx
+msgid "Gifted copy"
+msgstr "获赠的卡片"
+
 #: src/components/packs/CardSpotlight.tsx
 msgid "Gifted on {dateText} by {giverLink}"
 msgstr "于 {dateText} 由 {giverLink} 赠送"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Gifts"
+msgstr "礼物"
 
 #. placeholder {0}: inbox.total
 #: src/components/packs/GiftInbox.tsx
 msgid "Gifts ({0})"
 msgstr "礼物（{0}）"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Gifts you sent"
+msgstr "你送出的礼物"
 
 #: src/components/maps/ChartLabelReport.tsx
 #~ msgid "Gimmick"
@@ -18181,6 +18222,7 @@ msgid "Newest Top Play"
 msgstr "最新的最佳成绩"
 
 #: src/components/maps/UserCollectionsSection.tsx
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/CollectorDirectory.tsx
 #: src/components/packs/collections/CollectorShelf.tsx
 #: src/components/packs/collections/ShowcasePicker.tsx
@@ -20982,6 +21024,7 @@ msgstr "覆盖层"
 msgid "Overview"
 msgstr "概述"
 
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/MarkFilters.tsx
 msgid "Own card"
 msgstr "自己的卡片"
@@ -22583,6 +22626,7 @@ msgid "Previews uploaded."
 msgstr "预览图已上传。"
 
 #: src/components/maps/UserCollectionsSection.tsx
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/CollectorDirectory.tsx
 #: src/components/packs/collections/CollectorShelf.tsx
 #: src/components/packs/collections/ShowcasePicker.tsx
@@ -25211,6 +25255,10 @@ msgstr "成绩 #{scoreId}"
 #~ msgid "Score added. If it qualifies, skill ratings and dan update in a few minutes."
 #~ msgstr "成绩已添加。如果符合条件，技能评分和段位会在几分钟内更新。"
 
+#: src/components/replay/ReplayControls.tsx
+msgid "Score screen"
+msgstr "结算画面"
+
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "score, combo and ranking fonts, health bar"
 msgstr "分数、连击和评级字体，血条"
@@ -25805,6 +25853,10 @@ msgstr "发送"
 #: src/routes/bridge.tsx
 #~ msgid "Sends your osu!mania plays to Mania Tracker and shows what you're playing on your profile."
 #~ msgstr "将你的 osu!mania 成绩发送到 Mania Tracker，并在你的个人资料上显示你正在玩什么。"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Sent"
+msgstr "已送出"
 
 #. placeholder {0}: sendSerial.toLocaleString("en-US")
 #. placeholder {1}: recipient ? nameOf(recipient.userId, recipient.username) : ""
@@ -29179,6 +29231,7 @@ msgstr "操作未成功。"
 msgid "That did not go through. Please try again."
 msgstr "操作未成功，请重试。"
 
+#: src/components/packs/CardSpotlight.tsx
 #: src/components/packs/GiftInbox.tsx
 msgid "That did not go through. Try again."
 msgstr "操作没有成功。请重试。"
@@ -31127,6 +31180,10 @@ msgstr "这次尝试没有保存的评分。能力评级只保留选定的成绩
 #: src/components/player/RecentPlayRatingCells.tsx
 msgid "This attempt is no longer stored, so its dan credit cannot be checked."
 msgstr "这次游玩已不再保存，无法核对它的段位计入。"
+
+#: src/components/replay/ReplayExportPanel.tsx
+msgid "This browser can't draw the score screen into a video, so it was left out."
+msgstr "此浏览器无法将结算画面绘制到视频中，因此未包含该画面。"
 
 #: src/lib/replay-export/errors.ts
 msgid "This browser can't encode the audio track for this format."
@@ -33087,6 +33144,10 @@ msgstr "使用我的 osu! 名字"
 msgid "Use Of The Site"
 msgstr "网站使用"
 
+#: src/components/packs/CardSpotlight.tsx
+msgid "Use on my card"
+msgstr "用在我的卡片上"
+
 #. placeholder {0}: index + 1
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use screenshot {0} as the card cover"
@@ -33331,7 +33392,6 @@ msgstr "查看谱面详情"
 #: src/components/me/MeScoreRow.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
-#: src/components/rankings/UnratedPlaysBoard.tsx
 msgid "View map details"
 msgstr "查看谱面详情"
 
@@ -33507,6 +33567,10 @@ msgstr "请等图片调整大小完成后再保存。"
 #: src/routes/developers.tsx
 msgid "Wait the number of seconds in the <0>Retry-After</0> header."
 msgstr "等待 <0>Retry-After</0> 头中给出的秒数。"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Waiting"
+msgstr "等待中"
 
 #: src/components/live/LiveSpectatePage.tsx
 #~ msgid "Waiting for {name} to start playing"

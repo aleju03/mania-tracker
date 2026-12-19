@@ -6,7 +6,12 @@ export const GIFT_MESSAGE_MAX_CHARS = 140;
 export interface GiftCollector { userId: number; username: string; avatarUrl: string; countryCode: string | null }
 export type PackGiftStatus = "pending" | "accepted" | "declined";
 export interface PackGiftReceipt { id: number; sender: GiftCollector; card: ServerPackCollectionCard | null; message: string | null; status: PackGiftStatus; serial?: number | null }
-export interface PackGiftInbox { gifts: PackGiftReceipt[]; total: number; page: number }
+/* `sent` is how many gifts the viewer has sent themselves, so the page can
+   offer the sent list when nothing is waiting for them. */
+export interface PackGiftInbox { gifts: PackGiftReceipt[]; total: number; page: number; sent?: number }
+/* One gift the viewer sent: who it went to and what became of it. */
+export interface PackGiftSent { id: number; recipient: GiftCollector; card: ServerPackCollectionCard | null; message: string | null; status: PackGiftStatus; serial: number | null; sentAt: number; resolvedAt: number | null }
+export interface PackGiftsSent { gifts: PackGiftSent[]; total: number; page: number }
 export type PackGiftError = "invalid_request" | "self_gift" | "recipient_not_found" | "no_spare" | "card_not_ready" | "unverified_card" | "special_card" | "collection_changed" | "gift_not_found" | "serial_not_held";
 export type PackGiftResult = { ok: true; giftId: number; recipient: GiftCollector; remainingCopies: number; serial?: number | null; replayed: boolean } | { ok: false; error: PackGiftError };
 
@@ -91,6 +96,16 @@ export const fetchOwnPackGifts = createServerFn({ method: "GET" })
     if (!response.ok) throw new Error("Gift inbox failed.");
     return response.json() as Promise<PackGiftInbox>;
   });
+/* The gifts the viewer sent, newest first, twenty to a page. */
+export const fetchOwnSentPackGifts = createServerFn({ method: "GET" })
+  .validator((input: { page?: number } = {}) => ({ page: inboxPage(input.page) }))
+  .handler(async ({ data }): Promise<PackGiftsSent | null> => {
+    const target = await giftTarget();
+    if (!target) return null;
+    const response = await fetch(`${target.url}?sent=1&page=${data.page}`, { headers: target.headers });
+    if (!response.ok) throw new Error("Sent gifts failed.");
+    return response.json() as Promise<PackGiftsSent>;
+  });
 export const dismissOwnPackGifts = createServerFn({ method: "POST" })
   .validator((input: { ids: number[]; page?: number }) => ({ ids: Array.isArray(input.ids) ? input.ids.filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, 20) : [], page: inboxPage(input.page) }))
   .handler(async ({ data }): Promise<PackGiftInbox | null> => {
@@ -99,4 +114,20 @@ export const dismissOwnPackGifts = createServerFn({ method: "POST" })
     const response = await fetch(target.url, { method: "POST", headers: target.headers, body: JSON.stringify({ action: "ack", ids: data.ids, page: data.page }) });
     if (!response.ok) throw new Error("Could not dismiss gifts.");
     return response.json() as Promise<PackGiftInbox>;
+  });
+/* Which face the viewer's card shows: the one a gifted copy arrived with
+   (by that copy's number), or with no number its own again. */
+export type PackCardWearResult = { ok: true; serial: number | null } | { ok: false; error: "invalid_request" | "face_not_held" };
+export const wearOwnPackCardFace = createServerFn({ method: "POST" })
+  .validator((input: { cardKey: string; serial: number | null }) => {
+    if (typeof input?.cardKey !== "string" || input.cardKey.length > 40) throw new Error("Invalid card.");
+    const serial = Number.isSafeInteger(input.serial) && Number(input.serial) > 0 ? Number(input.serial) : null;
+    return { cardKey: input.cardKey, serial };
+  })
+  .handler(async ({ data }): Promise<PackCardWearResult | null> => {
+    const target = await giftTarget();
+    if (!target) return null;
+    const response = await fetch(target.url, { method: "POST", headers: target.headers, body: JSON.stringify({ action: "wear", ...data }) });
+    if (!response.ok && response.status !== 409) throw new Error("Could not change the card.");
+    return response.json() as Promise<PackCardWearResult>;
   });

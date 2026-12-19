@@ -24,6 +24,45 @@ export function serialWasPulled(card: Pick<CollectedCard, "grantedAt" | "serialF
   return card.serialFrom ? card.serialFrom.pulled : !card.grantedAt;
 }
 
+/* How one copy looked in the collection it was first given from. A holding has
+   one face of its own; a copy that arrived as a gift keeps the one it was
+   pulled with, and the card can be turned to it (live-backend
+   pack-card-faces.ts). */
+export interface PackCopyFace {
+  /* The copy that carries it (the lowest, when several held copies do). */
+  serial: number;
+  /* Who pulled that copy. */
+  from: { userId: number; username: string } | null;
+  tier: ManiaCardTier | null;
+  customLabel: string | null;
+  motif: CardMotif | null;
+  skills: ManiaSkills | null;
+  pp: number;
+  globalRank: number;
+}
+
+/* A card drawn with one of its copies' faces instead of its own. Looks only:
+   use it to draw, never to price or file the card, which stay on the
+   holding's own tier. */
+export function cardWithFace<T extends CollectedCard>(card: T, face: PackCopyFace): T {
+  return {
+    ...card,
+    tier: face.tier,
+    tierLabel: face.customLabel,
+    customLabel: face.customLabel,
+    motif: face.motif,
+    skills: face.skills ?? card.skills,
+    pp: face.pp,
+    globalRank: face.globalRank,
+    worn: null,
+  };
+}
+
+/* The card as its holder shows it: wearing the face they chose, or its own. */
+export function shownCard<T extends CollectedCard>(card: T): T {
+  return card.worn ? cardWithFace(card, card.worn) : card;
+}
+
 export interface CollectedCard {
   /* False for the exclusive milestone card, as reported by the server. */
   recyclable?: boolean;
@@ -86,6 +125,9 @@ export interface CollectedCard {
      The medal belongs to that pull, not to the holding's own grant stamp.
      Absent on a copy the holder pulled or was granted themselves. */
   serialFrom?: PackSerialOrigin | null;
+  /* The gifted copy's face the holder chose to show on this card in place of
+     its own. Server-only like the fields above; draw through shownCard. */
+  worn?: PackCopyFace | null;
   /* Set on a team card (the team collection, live-backend pack-teams.ts),
      which lives outside the wallet and is only ever shaped like this for the
      spotlight and a showcase: it draws the team's banner face instead of a

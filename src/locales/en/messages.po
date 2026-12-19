@@ -3635,6 +3635,10 @@ msgstr "A break halves your combo instead of resetting it, and every break gives
 msgid "A break later in the row only drops the combo back to what this card scored at."
 msgstr "A break later in the row only drops the combo back to what this card scored at."
 
+#: src/components/packs/GiftInbox.tsx
+msgid "A card"
+msgstr "A card"
+
 #: src/routes/packs_.overjoy.$id.tsx
 msgid "A card game on maniacards."
 msgstr "A card game on maniacards."
@@ -4174,6 +4178,10 @@ msgstr "Accent colour"
 #: src/components/packs/GiftInbox.tsx
 msgid "Accept"
 msgstr "Accept"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Accepted"
+msgstr "Accepted"
 
 #. placeholder {0}: formatAccuracy(quality.stableAccuracy)
 #. placeholder {1}: quality.od
@@ -8347,6 +8355,14 @@ msgstr "copy #{0} of {1}"
 msgid "Copy #{0} of {1}"
 msgstr "Copy #{0} of {1}"
 
+#: src/components/packs/CardSpotlight.tsx
+msgid "Copy #{serialText}"
+msgstr "Copy #{serialText}"
+
+#: src/components/packs/CardSpotlight.tsx
+msgid "Copy #{serialText}, pulled by {pullerLink}"
+msgstr "Copy #{serialText}, pulled by {pullerLink}"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Copy a link to this spot"
 msgstr "Copy a link to this spot"
@@ -9668,6 +9684,10 @@ msgstr "Deck ({0})"
 #: src/components/packs/GiftInbox.tsx
 msgid "Decline"
 msgstr "Decline"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Declined"
+msgstr "Declined"
 
 #. placeholder {0}: reading.percent
 #: src/components/skins/SkinUpdateModal.tsx
@@ -12405,6 +12425,10 @@ msgstr "For streams, the same card goes into OBS as a Browser Source."
 msgid "for you"
 msgstr "for you"
 
+#: src/components/packs/GiftInbox.tsx
+msgid "For you"
+msgstr "For you"
+
 #: src/components/maps/MapCollectionsSection.tsx
 msgid "Force a fresh collection rotation now (admin only)"
 msgstr "Force a fresh collection rotation now (admin only)"
@@ -12538,6 +12562,11 @@ msgstr "From"
 #: src/routes/developers.tsx
 msgid "from {0}"
 msgstr "from {0}"
+
+#. placeholder {0}: shown(from.userId, from.username)
+#: src/components/packs/CardFaces.tsx
+msgid "From {0}"
+msgstr "From {0}"
 
 #. placeholder {0}: nf(cur)
 #. placeholder {1}: nf(reachTargetNum - cur)
@@ -12804,14 +12833,26 @@ msgstr "Gift sent"
 msgid "Gifted by {giverLink}"
 msgstr "Gifted by {giverLink}"
 
+#: src/components/packs/CardFaces.tsx
+msgid "Gifted copy"
+msgstr "Gifted copy"
+
 #: src/components/packs/CardSpotlight.tsx
 msgid "Gifted on {dateText} by {giverLink}"
 msgstr "Gifted on {dateText} by {giverLink}"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Gifts"
+msgstr "Gifts"
 
 #. placeholder {0}: inbox.total
 #: src/components/packs/GiftInbox.tsx
 msgid "Gifts ({0})"
 msgstr "Gifts ({0})"
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Gifts you sent"
+msgstr "Gifts you sent"
 
 #: src/components/maps/ChartLabelReport.tsx
 #~ msgid "Gimmick"
@@ -18219,6 +18260,7 @@ msgid "Newest Top Play"
 msgstr "Newest Top Play"
 
 #: src/components/maps/UserCollectionsSection.tsx
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/CollectorDirectory.tsx
 #: src/components/packs/collections/CollectorShelf.tsx
 #: src/components/packs/collections/ShowcasePicker.tsx
@@ -21020,6 +21062,7 @@ msgstr "Overlays"
 msgid "Overview"
 msgstr "Overview"
 
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/MarkFilters.tsx
 msgid "Own card"
 msgstr "Own card"
@@ -22621,6 +22664,7 @@ msgid "Previews uploaded."
 msgstr "Previews uploaded."
 
 #: src/components/maps/UserCollectionsSection.tsx
+#: src/components/packs/CardFaces.tsx
 #: src/components/packs/collections/CollectorDirectory.tsx
 #: src/components/packs/collections/CollectorShelf.tsx
 #: src/components/packs/collections/ShowcasePicker.tsx
@@ -25249,6 +25293,10 @@ msgstr "Score #{scoreId}"
 #~ msgid "Score added. If it qualifies, skill ratings and dan update in a few minutes."
 #~ msgstr "Score added. If it qualifies, skill ratings and dan update in a few minutes."
 
+#: src/components/replay/ReplayControls.tsx
+msgid "Score screen"
+msgstr "Score screen"
+
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "score, combo and ranking fonts, health bar"
 msgstr "score, combo and ranking fonts, health bar"
@@ -25843,6 +25891,10 @@ msgstr "Sends"
 #: src/routes/bridge.tsx
 #~ msgid "Sends your osu!mania plays to Mania Tracker and shows what you're playing on your profile."
 #~ msgstr "Sends your osu!mania plays to Mania Tracker and shows what you're playing on your profile."
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Sent"
+msgstr "Sent"
 
 #. placeholder {0}: sendSerial.toLocaleString("en-US")
 #. placeholder {1}: recipient ? nameOf(recipient.userId, recipient.username) : ""
@@ -29225,6 +29277,7 @@ msgstr "That did not go through."
 msgid "That did not go through. Please try again."
 msgstr "That did not go through. Please try again."
 
+#: src/components/packs/CardSpotlight.tsx
 #: src/components/packs/GiftInbox.tsx
 msgid "That did not go through. Try again."
 msgstr "That did not go through. Try again."
@@ -31190,6 +31243,10 @@ msgstr "This attempt has no saved rating. Skill ratings keep selected plays, so 
 msgid "This attempt is no longer stored, so its dan credit cannot be checked."
 msgstr "This attempt is no longer stored, so its dan credit cannot be checked."
 
+#: src/components/replay/ReplayExportPanel.tsx
+msgid "This browser can't draw the score screen into a video, so it was left out."
+msgstr "This browser can't draw the score screen into a video, so it was left out."
+
 #: src/lib/replay-export/errors.ts
 msgid "This browser can't encode the audio track for this format."
 msgstr "This browser can't encode the audio track for this format."
@@ -33153,6 +33210,10 @@ msgstr "Use my osu! name"
 msgid "Use Of The Site"
 msgstr "Use Of The Site"
 
+#: src/components/packs/CardSpotlight.tsx
+msgid "Use on my card"
+msgstr "Use on my card"
+
 #. placeholder {0}: index + 1
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use screenshot {0} as the card cover"
@@ -33397,7 +33458,6 @@ msgstr "view map details"
 #: src/components/me/MeScoreRow.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
-#: src/components/rankings/UnratedPlaysBoard.tsx
 msgid "View map details"
 msgstr "View map details"
 
@@ -33573,6 +33633,10 @@ msgstr "Wait for the image resize to finish, then save again."
 #: src/routes/developers.tsx
 msgid "Wait the number of seconds in the <0>Retry-After</0> header."
 msgstr "Wait the number of seconds in the <0>Retry-After</0> header."
+
+#: src/components/packs/GiftInbox.tsx
+msgid "Waiting"
+msgstr "Waiting"
 
 #: src/components/live/LiveSpectatePage.tsx
 #~ msgid "Waiting for {name} to start playing"

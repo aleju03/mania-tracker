@@ -2209,6 +2209,7 @@ export function CollectionPanel({
         target={spotlight}
         onClose={() => setSpotlight(null)}
         onExitComplete={() => setLiftedCardKey(null)}
+        onFaceWorn={() => setServerRefreshKey((value) => value + 1)}
       />
     </section>
   );

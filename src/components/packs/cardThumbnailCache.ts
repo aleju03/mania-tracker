@@ -1,6 +1,6 @@
 import { spellSeed } from "#/lib/pack-spell-art";
 import { cardMotifSignature } from "#/lib/card-motif";
-import { collectedCardTier, type CollectedCard } from "#/lib/pack-collection";
+import { collectedCardTier, shownCard, type CollectedCard } from "#/lib/pack-collection";
 import { subscribeListDisplayNames } from "#/lib/list-display-names";
 import {
   fetchPackCardThumbnailBaseUrl,
@@ -459,7 +459,10 @@ function buildCollectionCardKey(
 /* How a collected card is drawn, wherever it is drawn: a team card (one
    pinned to a showcase) draws the team's banner face at the tier it was
    pulled at, every other card the player's face. */
-export function collectedCardRenderData(card: CollectedCard, skills: NonNullable<CollectedCard["skills"]>) {
+export function collectedCardRenderData(held: CollectedCard, heldSkills: NonNullable<CollectedCard["skills"]>) {
+  // Drawn with the face its holder chose, when they chose a gifted copy's.
+  const card = shownCard(held);
+  const skills = card.skills ?? heldSkills;
   if (card.team) {
     return buildManiaCardRenderDataFromSkills({
       user: teamCardUser(card.team),

@@ -4,7 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { CardMotif } from "./card-motif";
 import type { ManiaCardTier, ManiaSkills } from "./maniacard";
 import { liveBridgeToken } from "./live-backend-tokens";
-import { isPackCardMark, PACK_CARD_MARKS, type PackCardMark } from "./pack-collection";
+import { isPackCardMark, PACK_CARD_MARKS, type PackCardMark, type PackCopyFace } from "./pack-collection";
 import { PACK_SHOWCASE_MAX_CARDS } from "./pack-showcase";
 import type { PackTeamCard } from "./packs";
 
@@ -58,6 +58,8 @@ export interface ServerPackCollectionCard {
   giftedBy?: { userId: number; username: string } | null;
   /* Who pulled the copy shown, when someone else did and gifted it on. */
   serialFrom?: { userId: number; username: string; pulledAt: number; pulled: boolean } | null;
+  /* The gifted copy's face the holder shows on the card instead of its own. */
+  worn?: PackCopyFace | null;
   /* Ember burnt or Frost froze a copy in this holding (looks only). */
   spell?: PackSpell;
   /* A team card pinned to a showcase ("team:<id>", userId the negative team
