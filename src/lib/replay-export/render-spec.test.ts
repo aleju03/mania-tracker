@@ -90,7 +90,7 @@ describe("replay export spec", () => {
   });
 
   it("carries the score screen and rejects one it cannot draw", () => {
-    const spec = { ...makeSpec(), results: { screen: "stable" as const, startMs: 30_500, seconds: 7.5 } };
+    const spec = { ...makeSpec(), results: { screen: "stable" as const, startMs: 30_500, seconds: 3.5 } };
     expect(cloneReplayExportSpec(spec)).toEqual(spec);
     expect(() => parseReplayExportSpec({ ...spec, results: { ...spec.results, screen: "etterna" } })).toThrow(/results\.screen/);
   });

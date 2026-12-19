@@ -18,8 +18,13 @@ export const STABLE_OUTRO_AFTER_LAST_NOTE_MS = 330;
  */
 export const LAZER_RESULTS_DISPLAY_DELAY_MS = 700;
 
-/** Output seconds of each score screen, its way in and a few seconds to read it. */
-const RESULTS_SECONDS: Record<ReplayExportResultsScreen, number> = { stable: 7.5, lazer: 9 };
+/**
+ * Output seconds of each score screen: its way in, then about a second of
+ * the finished screen. A player holds the last frame, so the video does not
+ * have to. Stable's ranking is fully in 2.56 s after gameplay; lazer's last
+ * counter stops moving about 3.7 s after the screen opens.
+ */
+const RESULTS_SECONDS: Record<ReplayExportResultsScreen, number> = { stable: 3.5, lazer: 5 };
 /** The song fades out over the end of the score screen. */
 export const RESULTS_SONG_FADE_SECONDS = 1.5;
 
