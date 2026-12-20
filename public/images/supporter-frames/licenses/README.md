@@ -48,3 +48,6 @@ The Blue flames, Lightning, Spectrum bars, Focus lines and Double line frames (N
 drawn for this site in code. The Sheet music frame is too; its clef is a glyph of Noto Music (SIL Open
 Font License 1.1). The Jewel case, Fish tank, Stage curtains, Thorns and Chains frames are
 Blender models built and rendered for this site, with no external models, textures or photographs.
+
+The Clockwork frame (December 2026) is a Blender model built and rendered for this site, with no
+external models, textures or photographs.

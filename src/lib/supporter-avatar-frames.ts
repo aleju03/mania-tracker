@@ -123,6 +123,7 @@ const FRAME_GEOMETRY = {
   thorns: { roundStill: true, stillOnly: true, box: [-0.1774, -0.1774, 1.3548, 1.3548], overhang: [0.1331, 0.1492, 0.1452, 0.129] },
   chains: { roundStill: true, stillOnly: true, box: [-0.1774, -0.1774, 1.3548, 1.4839], overhang: [0.0968, 0.0968, 0.0968, 0.2702] },
   "double-line": { roundStill: true, stillOnly: true, box: [-0.1452, -0.1452, 1.2903, 1.2903], overhang: [0.1008, 0.0968, 0.1008, 0.1089] },
+  clockwork: { roundStill: true, box: [-0.371, -0.371, 1.7419, 1.7419], overhang: [0.2661, 0.3065, 0.3185, 0.3185] },
   flames: { roundStill: true, box: [-0.3548, -0.6613, 1.7097, 1.7742], overhang: [0.0847, 0.5, 0.0847, 0.0766] },
   "five-star-pull": { box: [-0.4032, -0.3226, 1.8065, 1.6935], overhang: [0.3508, 0, 0.3589, 0.1532] },
   "gamma-orbit": { box: [-0.3065, -0.371, 1.6129, 1.6774], overhang: [0.246, 0, 0.254, 0] },

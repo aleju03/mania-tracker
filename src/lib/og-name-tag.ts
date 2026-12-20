@@ -255,6 +255,14 @@ const NAME_STYLES: Record<string, NameStyle> = {
     images: "linear-gradient(0deg, #ffb35c 0%, #ffe2b0 55%, #fff6e4 100%)",
     filter: "drop-shadow(0 0.03em 0.04em rgba(60, 10, 0, 0.7)) drop-shadow(0 0 0.12em rgba(255, 110, 20, 0.85)) drop-shadow(0 0 0.32em rgba(255, 50, 0, 0.45))",
   },
+  rusty: {
+    images: "linear-gradient(180deg, #ecb58a calc(50% - 0.36em), #dc9a5a calc(50% - 0.1em), #a9653f calc(50% + 0.42em))",
+    filter: "drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.7))",
+  },
+  harlequin: {
+    images: "linear-gradient(180deg, #ffe2a0 calc(50% - 0.36em), #f3b556 calc(50% - 0.04em), #c9753f calc(50% + 0.42em))",
+    filter: "drop-shadow(0 0.05em 0.06em rgba(0, 0, 0, 0.65))",
+  },
   hellfire: {
     images: "linear-gradient(0deg, #a9b4ff 0%, #e2ecff 55%, #f7fbff 100%)",
     filter: "drop-shadow(0 0.03em 0.04em rgba(10, 0, 40, 0.7)) drop-shadow(0 0 0.12em rgba(120, 110, 255, 0.85)) drop-shadow(0 0 0.32em rgba(90, 50, 255, 0.45))",

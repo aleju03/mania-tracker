@@ -7659,6 +7659,11 @@ msgstr "No se encontró el clip"
 msgid "Clip to the layer below"
 msgstr "Recortar a la capa de abajo"
 
+#: src/components/supporter/loadout.ts
+#: src/lib/supporter-profile-themes.ts
+msgid "Clockwork"
+msgstr "Relojería"
+
 #: src/components/communities/CommunityEditModal.tsx
 #: src/components/communities/CommunityReportModal.tsx
 #: src/components/communities/CommunitySubmitModal.tsx
@@ -13312,6 +13317,10 @@ msgstr "Dureza"
 #: src/components/replay/ReplayControls.tsx
 msgid "Hardware encoding isn't available here. Smaller file uses your CPU."
 msgstr "La codificación por hardware no está disponible aquí. Archivo más pequeño usa tu CPU."
+
+#: src/lib/supporter-name-styles.ts
+msgid "Harlequin"
+msgstr "Arlequín"
 
 #: src/components/communities/field-options.tsx
 msgid "Harmful, hateful or a scam"
@@ -25049,6 +25058,10 @@ msgstr "Jugadas de hasta un punto de accuracy por debajo del mínimo para pasar.
 #: src/components/communities/field-options.tsx
 msgid "Russian"
 msgstr "Ruso"
+
+#: src/lib/supporter-name-styles.ts
+msgid "Rusty"
+msgstr "Oxidado"
 
 #: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts

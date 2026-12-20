@@ -131,6 +131,56 @@ const OWN_SHADERS: Record<Exclude<ShaderNameStyle, "chrome" | "molten-gold" | "g
   int i = int(floor(x));
   color = mix(ramp[i], ramp[min(i + 1, 6)], fract(x));`),
 
+  // Rusty: worn copper and brass, with the shadow of turning wheels on it.
+  rusty: letterShader(`
+  // plates of old copper and brass: dirt and rust in patches, straight
+  // scratches, edges rubbed back to bare metal, nothing that shines
+  float grime = fbm(p * 3.4), fine = noise(p * 12.), speck = noise(p * 27.);
+  vec3 tone = mix(vec3(.88, .47, .29), vec3(.87, .65, .34), smoothstep(.40, .54, fbm(p * 1.15 + 5.)));
+  color = tone * (.90 + .22 * fine);
+  color = mix(color, tone * vec3(.56, .50, .55), smoothstep(.49, .56, grime * .80 + speck * .20) * .80);
+  color = mix(color, vec3(.50, .225, .13), smoothstep(.58, .64, noise(p * 4.4 + 9.) * .80 + speck * .20) * .60);
+  vec2 q = vec2(p.x * .80 + p.y * .60, p.y * .80 - p.x * .60);
+  color += tone * .45 * smoothstep(.80, .88, noise(vec2(q.x * 2.2, q.y * 42.))) * step(.48, noise(q * 3.1 + 4.));
+  color = mix(color, tone * .55 + vec3(.45, .42, .37), rim * smoothstep(.40, .54, fine * .5 + grime * .5) * .72);
+  float slope = glyph(uv + vec2(0., .04)) - glyph(uv - vec2(0., .04));
+  color *= 1. + .20 * slope;
+  // a train of wheels turns between the lamp and the name, one tooth a
+  // second, and its shadow steps across the letters
+  float sx = fract(t) / .32;
+  float turn = mod(floor(t), 24.) + (sx >= 1. ? 1. : 1. - cos(sx * 4.712) * pow(1. - sx, 1.6));
+  float wheel = floor(p.x / 2.3), dir = mod(wheel, 2.) * 2. - 1.;
+  vec2 w = vec2(p.x - (wheel + .5) * 2.3, p.y - 1.28);
+  float ang = (atan(w.y, w.x) + dir * turn * .261799) / .261799;
+  float r = length(w), tooth = smoothstep(.20, .30, abs(fract(ang) - .5));
+  float shade = smoothstep(.03, -.03, r - .86 - .13 * tooth);
+  shade *= smoothstep(.10, .15, length(vec2((fract(ang / 3.) - .5) * .785398 * r, r - .62)));
+  color *= 1.14 * (1. - .24 * shade);`),
+
+  // Harlequin: gold and copper diamonds that step to a new tilt once a second.
+  harlequin: letterShader(`
+  // gold and copper diamonds, each one flat and tipped its own way; once a
+  // second they all step to a new tilt, the step running down the name like a
+  // train of gears taking up, and the few that face the lamp glint
+  float k = 2.5;
+  vec2 g = vec2(p.x + p.y, p.x - p.y) * k;
+  vec2 id = floor(g), f = fract(g) - .5;
+  float alt = mod(id.x + id.y, 2.);
+  float s = t - p.x * .09;
+  float sx = fract(s) / .32;
+  float turn = floor(s) + (sx >= 1. ? 1. : 1. - cos(sx * 4.712) * pow(1. - sx, 1.6));
+  float tilt = .5 + .5 * cos(turn * 1.0472 + hash(id + 3.1) * 6.28319);
+  vec3 tone = mix(vec3(1., .76, .34), vec3(.90, .49, .28), alt);
+  color = tone * (.80 + .26 * tilt + .10 * (f.x - f.y));
+  color += vec3(1., .93, .78) * pow(tilt, 9.) * .34;
+  // the fine seam between two of them
+  vec2 e = .5 - abs(f);
+  color *= .86 + .14 * smoothstep(0., .06, min(e.x, e.y));
+  // a bevel: lit along the top of each stroke, shaded along its foot
+  float slope = glyph(uv + vec2(0., .05)) - glyph(uv - vec2(0., .05));
+  color *= 1. + .30 * slope;
+  color = mix(color, color * .6 + vec3(1., .86, .62) * .38, rim * .30);`),
+
   // Ethereal Dream: periwinkle letters, warm light drifting through, stardust.
   ethereal: letterShader(`
   float w = fbm(p * 2.6 + vec2(t * .45, -t * .18));

@@ -4265,6 +4265,286 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   return col;
 }`),
 
+  // Clockwork: worn copper and steel wheels meshed in trains that step one
+  // tooth a second, held by bridges, with a balance wheel swinging and foil
+  // diamonds drifting through. The viewpoint shifts with the pointer.
+  clockwork: shader(`
+// Clockwork: inside a big old movement. The wheels, the bridges that hold them
+// and the plate behind were modelled in Blender (u_sprite); the wheels turn
+// here, one tooth a second, so what is stored for each is its shape, not its
+// light. It is matte, worn metal: dirt, rust, scratches and rubbed edges drawn
+// on each wheel and turning with it, lit flat, with no shine.
+//   sheet, 2048 x 1888: eight cells of 512 on top (red and green the slope,
+//   blue the distance to the edge, alpha how open the spot is), then the
+//   bridges (1536 x 864) with the plate (512 x 288) at their lower right.
+// Wheels are walked front to back and a pixel stops at the first solid one:
+// a read or two for each wheel it lies under.
+// Built by foundry/designs/theme-clockwork (layout.py, bake.py, make.py, styles.py).
+uniform sampler2D u_sprite;
+const vec2 CK_SHEET = vec2(2048., 1888.);
+const float CK_CAM = 2.6000;
+
+float ckTick, ckBeat;       // teeth turned so far; 1 at each tick, dying away
+vec2 ckEye, ckLamp;         // where the viewer stands, how the lamp has moved
+vec2 ckP;                   // the pixel on the screen
+float ckBlur, ckThick;      // the layer's softness and its wheels' thickness
+vec4 ckA; vec3 ckB; float ckGot, ckShade, ckEdge; vec2 ckLocal; int ckKind;
+
+float ckStep(float t) {
+  float k = floor(t), x = (t - k) / .32;
+  return mod(k, 5040.) + (x >= 1. ? 1. : 1. - cos(x * 4.712) * pow(1. - x, 1.6));
+}
+
+// A layer z above the middle one, seen from where the viewer stands.
+vec2 ckPlane(float z) { return ckP * (1. - z / CK_CAM) + ckEye * (z / CK_CAM); }
+
+vec4 ckCell(vec2 q, int cell, float lod) {
+  vec2 c = vec2(float(cell - cell / 4 * 4), float(cell / 4)) * 512. + 256.;
+  return textureLod(u_sprite, (c + clamp(vec2(q.x, -q.y) * 222.6, -250., 250.)) / CK_SHEET, lod);
+}
+
+// One wheel: q from its middle, r its radius, a its angle, then cell and metal.
+void ckGear(vec2 q, float r, float a, int cell, int metal) {
+  if (ckGot > .98) return;
+  float reach = r * 1.10 + ckBlur + .03;
+  if (dot(q, q) > reach * reach) return;
+  float c = cos(a), s = sin(a);
+  mat2 turn = mat2(c, -s, s, c);
+  float lod = clamp(log2(PX * 222.6 / r * 1.35 + ckBlur * 60.), 0., 2.);
+  vec4 tex = ckCell(turn * q / r, cell, lod);
+  float px = r * 24. / 222.6;                                // blue's full reach, in screen units
+  float sd = (tex.b / tex.a * 2. - 1.) * px;
+  float b = max(PX * .75, ckBlur);
+  float top = smoothstep(-b, b, sd), all_ = top;
+  // where its face misses, its side may still show: the same wheel lower down
+  if (top < .98 && ckThick > 0.) {
+    vec2 q2 = q + (ckP - ckEye) * (ckThick / CK_CAM);
+    vec4 low = ckCell(turn * q2 / r, cell, lod);
+    float sl = (low.b / low.a * 2. - 1.) * px;
+    all_ = max(top, smoothstep(-b, b, max(sl, (sl + sd) * .5 + length(q2 - q) * .5)));
+  }
+  if (all_ > .01 && ckGot <= 0.) {
+    vec2 n = tex.rg / tex.a * 2. - 1.;
+    n *= smoothstep(.012, .05, length(n));                   // flat is flat, whatever 8 bits say
+    ckA = vec4(n * turn, (tex.a - .4) / .6, top / all_);     // slopes turned back to the room
+    ckB = vec3(q / r, r);
+    ckKind = metal; ckEdge = sd; ckLocal = turn * q / r;
+  }
+  if (all_ > .01) ckGot = max(ckGot, all_);
+  // it darkens whatever lies close behind it, holes and teeth included
+  ckShade *= 1. - .55 * smoothstep(-px, px * .4, sd) * (1. - all_);
+}
+
+const vec2 CK_L = vec2(-.57, .82);
+
+vec3 ckInk(float shade, float layer) {
+  vec2 n = ckA.xy, l = ckLocal * ckB.z * 9. + float(ckKind) * 5.;
+  float slope = length(n), open = clamp(ckA.z, 0., 1.);
+  vec3 tone = ckKind == 0 ? vec3(.40, .175, .100) : ckKind == 1 ? vec3(.285, .265, .245) : ckKind == 2 ? vec3(.105, .082, .098) : vec3(.36, .235, .095);
+  float grime = ifbm(l * 1.1), fine = inoise(l * 9.), pit = inoise(l * 31.);
+  // old paint of dirt in broad patches, thicker in the corners
+  float spk = inoise(l * 17.), dirt = smoothstep(.47, .57, grime * .75 + .20 * fine + .14 * spk + .50 * (1. - open) - .03);
+  vec3 col = tone * (.78 + .50 * fine * (1. - dirt));
+  col = mix(col, tone * vec3(.46, .40, .46) * (.8 + .4 * spk), dirt * .80);
+  col *= 1. - .45 * smoothstep(.70, .80, pit) * smoothstep(.5, .7, fine);                 // pits
+  col = mix(col, vec3(.21, .085, .035), smoothstep(.60, .68, inoise(l * 1.9 + 9.) * .8 + spk * .2) * .50);
+  // straight scratches, none of them round
+  vec2 sc = rot(1.1 + float(ckKind)) * l;
+  col += tone * .9 * smoothstep(.80, .90, inoise(vec2(sc.x * 1.1, sc.y * 46.))) * step(.45, inoise(sc * .9 + 4.));
+  // flat light: a cut facing the lamp is a step lighter, one facing away a step darker
+  float f = dot(n, CK_L);
+  col *= 1. + .55 * smoothstep(.25, .45, f) - .62 * smoothstep(.25, .45, -f);
+  // edges rubbed back to bare metal, in places
+  float rub = smoothstep(.0052, .0016, abs(ckEdge - .0022)) * smoothstep(.42, .60, fine * .6 + grime * .6);
+  col = mix(col, tone * 2.1 + .05, rub * .75);
+  col = mix(tone * .16, col, ckA.w) * mix(.16, 1., shade) * (.26 + .80 * open);
+  return layer < .5 ? col * .16 : layer < 1.5 ? col : layer < 2.5 ? mix(col * .46, vec3(.030, .020, .024), .25) : mix(col * .26, vec3(.026, .018, .022), .5);
+}
+// A diamond of foil: little squares in two tones, each with a fan of light
+// round its own middle. q from its middle, s its half diagonal, k squares a side.
+vec4 ckFoil(vec2 q, float s, float k, float turn, float silver, float px) {
+  float a = smoothstep(s + px, s - px, abs(q.x) + abs(q.y));
+  if (a <= 0.) return vec4(0.);
+  vec2 c = (vec2(q.x + q.y, q.x - q.y) / s * .5 + .5) * k, id = floor(c), f = fract(c) - .5;
+  float alt = mod(id.x + id.y, 2.);
+  float fan = cos(atan(f.y, f.x) + turn + alt * 1.2 + ihash(ivec2(id) + int(k)) * .5);
+  fan *= fan; fan *= fan; fan *= fan;
+  vec3 tone = silver > .5 ? mix(vec3(.60, .59, .60), vec3(.28, .27, .29), alt) : mix(vec3(.80, .52, .16), vec3(.40, .22, .05), alt);
+  vec2 e = .5 - abs(f);
+  vec3 col = tone * (.20 + .42 * fan) * (.55 + .45 * smoothstep(0., .07, min(e.x, e.y)));
+  return vec4(col, a);
+}
+
+// Loose flecks of foil on one layer, tipping over slowly so they thin and flash.
+vec4 ckFlecks(vec2 p, float scale, float share, float t, int seed) {
+  vec2 q = p * scale + vec2(t * .035, -t * .05) + float(seed) * 17.3, id = floor(q), f = fract(q) - .5;
+  ivec2 ii = ivec2(id) + seed * 31;
+  float h = ihash(ii);
+  if (h > share) return vec4(0.);
+  float s = mix(.13, .32, ihash(ii + 11) * ihash(ii + 11));
+  f -= (vec2(ihash(ii + 3), ihash(ii + 7)) - .5) * (1. - 2. * s) * .9;
+  f.x /= .35 + .65 * abs(cos(t * (.25 + .4 * ihash(ii + 5)) + h * 60.));
+  return ckFoil(f, s, s > .22 ? 4. : s > .17 ? 3. : 2., t * .5 + h * 30., step(.5, ihash(ii + 9)), PX * scale);
+}
+
+// Thin wires swept round a far-off middle, broken where they turn from the light.
+vec3 ckWires(vec2 p, float t) {
+  vec2 q = (p - vec2(.05, -.03)) * vec2(.93, 1.);
+  float r = length(q);
+  if (r < .42 || r > 1.02) return vec3(0.);
+  float th = atan(q.y, q.x), x = (r + .012 * sin(th * 2. + .6) + .006 * sin(th * 5. + 2.)) / .0145, k = floor(x), h = ihash(ivec2(int(k), 5));
+  if (h > .50) return vec3(0.);
+  float w = PX * (.65 + .8 * h) / .0145;
+  return mix(vec3(.95, .62, .25), vec3(.75, .72, .68), step(.34, h)) * smoothstep(w * 1.8, w * .5, abs(fract(x) - .5))
+    * smoothstep(.40, .78, inoise(vec2(th * 1.6 + h * 40. + t * .03 * (h > .25 ? 1. : -1.), k))) * .6;
+}
+
+// Dust hanging in the light: a soft round mote in some cells of a drifting grid.
+float ckDust(vec2 p, float scale, float size, float t, int seed) {
+  vec2 q = p * scale + vec2(t * .045 + .3 * sin(t * .11 + p.y * 3.), t * .03 + .2 * sin(t * .13 + p.x * 4.)) * (1. + float(seed) * .4), id = floor(q);
+  float h = ihash(ivec2(id) + seed * 57);
+  if (h > .34) return 0.;
+  vec2 f = fract(q) - .5 - (vec2(ihash(ivec2(id) + 3), ihash(ivec2(id) + 9)) - .5) * .7;
+  float r = max(size * (.5 + h * 3.), PX * scale * 1.1);
+  return smoothstep(r, r * .35, length(f)) * (.35 + .65 * sin(t * (.4 + h * 2.) + h * 50.) * sin(t * .3 + h * 20.));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, wide = smoothstep(.5, 1.2, aspect), sc = min(u_scroll, 4.);
+  // a phone stands further back and over to the balance wheel's side
+  // and a very wide screen comes closer, so the bridges run off its sides
+  float zoom = mix(1.22, 1., wide) * min(1., 2.12 / aspect);
+  ckP = p * zoom + vec2(mix(.36, 0., wide), 0.);
+  PX *= zoom;
+  ckEye = pointerP() * .34 + vec2(.05 * sin(t * .13), .04 * sin(t * .17) - sc * .55);
+  ckTick = ckStep(t);
+  ckBeat = exp(-fract(t) * 5.5);
+  // the lamp swings round slowly, and every reflection in the place slides with it
+  float swing = t * .22;
+  ckLamp = vec2(.17 * sin(swing) + .05, .13 * cos(swing * .83) - .04) + pointerP() * .05;
+
+  vec3 sum = vec3(0.);
+  float through = 1.;                                        // light still to come from further back
+  ckShade = 1.;
+  vec2 w;
+
+  // out of focus, close to the glass
+  w = ckPlane(.42); ckGot = 0.; ckBlur = .016; ckThick = 0.;
+  ckGear(w - vec2(-1.0200, -0.5000), 0.5000, 0.2000 + -1. * ckTick * 0.1047, 0, 2);
+  ckGear(w - vec2(1.1000, 0.6000), 0.4000, 0.5000 + 1. * ckTick * 0.1745, 2, 2);
+  if (ckGot > 0.) { sum += ckInk(1., 0.) * ckGot; through *= 1. - ckGot; }
+  ckShade = mix(1., ckShade, .4);
+
+  // the bridges, drawn as they were rendered
+  float zb = 0.0750;
+  w = ckPlane(zb) / (1. - zb / CK_CAM);
+  vec2 bu = vec2(w.x / 2.3, -w.y / (2.3 * .5625)) + .5;
+  if (through > .02 && bu.x > .002 && bu.x < .998 && bu.y > .004 && bu.y < .996) {
+    float bl = log2(max(1., PX * 1536. / 2.3));
+    vec4 br = textureLod(u_sprite, (vec2(0., 1024.) + bu * vec2(1536., 864.)) / CK_SHEET, bl);
+    vec3 bc = br.rgb * br.rgb / max(br.a, .004); { float bl_ = dot(bc, vec3(.33)); float red = smoothstep(.10, .25, bc.r - bc.g * 2.2); float gr = ifbm(w * 13.); vec3 bt = w.x > .3 && w.y > .20 ? vec3(.30, .20, .085) : vec3(.21, .195, .185); bc = mix(bt * (.45 + .75 * gr + .25 * inoise(w * 90.)) * (.55 + .5 * smoothstep(.02, .30, bl_)), vec3(.30, .02, .03), red) * br.a; }
+    sum += bc * through; through *= 1. - br.a;
+    // and the shadow they drop on the wheels
+    vec2 su = clamp(bu + vec2(-.0085, -.016), .012, .985);
+    ckShade *= 1. - .62 * textureLod(u_sprite, (vec2(0., 1024.) + su * vec2(1536., 864.)) / CK_SHEET, 3.6).a;
+  }
+
+  // the balance: it swings there and back every two seconds, its spring breathing with it
+  ckBlur = 0.;
+  if (through > .02) {
+    float th = 2.1 * sin(3.14159 * t);
+    w = ckPlane(0.0300) - vec2(0.4350, 0.2550); ckGot = 0.; ckThick = .02;
+    ckGear(w, 0.1280, th, 5, 3);
+    if (ckGot > 0.) { sum += ckInk(ckShade, 1.) * ckGot * through; through *= 1. - ckGot; }
+    ckGot = 0.; ckThick = 0.;
+    ckGear(w, 0.1280 * .60, th * .5, 6, 1);
+    if (ckGot > 0.) { sum += ckInk(ckShade, 1.) * ckGot * through; through *= 1. - ckGot; }
+  }
+
+  // foil lying on the front wheels
+  w = ckPlane(.05);
+  if (through > .02) {
+    float sway = .006 * sin(t * .4);
+    vec4 d = ckFoil(w - vec2(-.745, -.345 - sway), .098, 5., -t * .2 + 1., 1., PX), o;
+    o = ckFoil(w - vec2(-.86, -.205 + sway), .150, 5., t * .16, 0., PX); d = o.a > d.a ? o : d;
+    o = ckFoil(w - vec2(.955, -.21 - sway), .085, 4., t * .22 + 2., 1., PX); d = o.a > d.a ? o : d;
+    o = ckFoil(w - vec2(.90, .345 + sway), .060, 4., -t * .25, 0., PX); d = o.a > d.a ? o : d;
+    if (d.a <= 0.) d = ckFlecks(w, 5.5, .10, t, 1);
+    sum += d.rgb * d.a * through * mix(.45, 1., ckShade); through *= 1. - d.a;
+  }
+
+  // the front train, small wheels riding on the arbors of big ones
+  if (through > .02) {
+    ckGot = 0.; ckThick = .030; w = ckPlane(.035);
+  ckGear(w - vec2(-0.6000, 0.0700), 0.1134, 0.1000 + 1. * ckTick * 0.1496, 4, 3);
+  ckGear(w - vec2(0.8416, -0.4461), 0.1134, 0.1309 + -1. * ckTick * 0.1496, 4, 3);
+  ckGear(w - vec2(0.1926, -0.4612), 0.1080, 1.1137 + 1. * ckTick * 0.1047, 4, 3);
+    if (ckGot > 0.) { sum += ckInk(ckShade, 1.) * ckGot * through; through *= 1. - ckGot; }
+  }
+  if (through > .02) {
+    float sh = ckShade;
+    ckGot = 0.; ckThick = .042; w = ckPlane(0.);
+  ckGear(w - vec2(-0.6000, 0.0700), 0.3150, 0.1000 + 1. * ckTick * 0.1496, 1, 0);
+  ckGear(w - vec2(-0.2457, 0.4775), 0.2250, 4.9494 + -1. * ckTick * 0.2094, 3, 1);
+  ckGear(w - vec2(-0.3750, -0.3197), 0.1350, 5.5263 + -1. * ckTick * 0.3491, 4, 2);
+  ckGear(w - vec2(0.1926, -0.4612), 0.4500, 1.1137 + 1. * ckTick * 0.1047, 0, 1);
+  ckGear(w - vec2(-1.1722, 0.1916), 0.2700, 3.0075 + -1. * ckTick * 0.1745, 2, 2);
+  ckGear(w - vec2(0.7400, 0.1300), 0.2700, 0.4000 + 1. * ckTick * 0.1745, 2, 1);
+  ckGear(w - vec2(0.8416, -0.4461), 0.3150, 0.1309 + -1. * ckTick * 0.1496, 1, 0);
+  ckGear(w - vec2(0.5546, 0.5890), 0.2250, 0.5742 + -1. * ckTick * 0.2094, 3, 0);
+  ckGear(w - vec2(1.2964, 0.3108), 0.3150, 3.3074 + -1. * ckTick * 0.1496, 1, 2);
+    if (ckGot > 0.) { sum += ckInk(sh, 1.) * ckGot * through; through *= 1. - ckGot; }
+  }
+
+  // further in the air thickens, warm where the lamp reaches
+  vec3 haze = mix(vec3(.010, .006, .009), vec3(.060, .030, .017), exp(-dot(ckP - vec2(-.5, .42), ckP - vec2(-.5, .42)) * 1.7));
+  sum += haze * .10 * through;
+  if (through > .02) { w = ckPlane(-.07); sum += ckWires(w, t) * through; }
+  if (through > .02) {
+    float sh = ckShade;
+    ckGot = 0.; ckThick = .040; ckBlur = .0012; w = ckPlane(-.13);
+  ckGear(w - vec2(-0.2000, 0.3400), 0.2625, 0.0000 + 1. * ckTick * 0.1496, 1, 1);
+  ckGear(w - vec2(0.1816, 0.1015), 0.1875, 1.6965 + -1. * ckTick * 0.2094, 3, 0);
+  ckGear(w - vec2(0.2404, -0.4579), 0.3750, 0.0419 + 1. * ckTick * 0.1047, 0, 2);
+  ckGear(w - vec2(0.4557, 0.2236), 0.1125, 1.2566 + 1. * ckTick * 0.3491, 4, 1);
+  ckGear(w - vec2(0.7881, 0.1650), 0.2250, 2.1642 + -1. * ckTick * 0.1745, 2, 3);
+  ckGear(w - vec2(-1.0000, -0.3200), 0.2625, 0.0000 + 1. * ckTick * 0.1496, 1, 0);
+  ckGear(w - vec2(-0.6454, -0.5970), 0.1875, 1.4451 + -1. * ckTick * 0.2094, 3, 1);
+    if (ckGot > 0.) { sum += ckInk(sh, 2.) * ckGot * through; through *= 1. - ckGot; }
+  }
+  if (through > .02) {
+    float sh = ckShade;
+    ckGot = 0.; ckThick = 0.; ckBlur = .0055; w = ckPlane(-.36);
+  ckGear(w - vec2(0.2200, -0.0400), 0.6900, 0.0000 + 1. * ckTick * 0.1047, 0, 2);
+  ckGear(w - vec2(-0.8157, 0.5107), 0.4830, 3.2264 + -1. * ckTick * 0.1496, 1, 2);
+  ckGear(w - vec2(1.2286, 0.4090), 0.4140, 4.1713 + -1. * ckTick * 0.1745, 2, 2);
+  ckGear(w - vec2(-0.1677, -0.9996), 0.3450, 3.4558 + -1. * ckTick * 0.2094, 3, 2);
+    if (ckGot > 0.) { sum += ckInk(sh, 3.) * ckGot * through; through *= 1. - ckGot; }
+  }
+  if (through > .02) {
+    w = ckPlane(-.50) / (1. + .50 / CK_CAM);
+    vec2 pu = clamp(vec2(w.x / 2.3, -w.y / (2.3 * .5625)) + .5, .012, .985);
+    vec3 pl = textureLod(u_sprite, (vec2(1536., 1536.) + pu * vec2(512., 288.)) / CK_SHEET, 0.).rgb;
+    sum += mix(pl * .16 * (.5 + ifbm(w * 7.)) * ckShade, haze, .3) * through;
+  }
+
+  // the lamp's beam, falling from the upper left and drifting as it swings, with dust in it
+  vec2 bd = normalize(vec2(.80 + .10 * sin(swing), -.60)), bo = ckP - vec2(-.95, .70);
+  float along = dot(bo, bd), across = dot(bo, vec2(-bd.y, bd.x));
+  float shaft = exp(-pow(across / (.12 + .22 * max(along, 0.)), 2.)) * smoothstep(-.1, .25, along) * exp(-max(along, 0.) * .85);
+  shaft *= .72 + .56 * inoise(vec2(across * 9. / (.4 + max(along, 0.)) + t * .05, t * .07));
+  float dust = ckDust(ckPlane(.22), 13., .045, t, 1) + ckDust(ckPlane(.50), 6., .050, t, 2) * .55;
+  // kept low behind the page's column, so text reads over it
+  float room = mix(1., .60, smoothstep(.86, .60, abs(p.x)) * wide) * mix(.56, 1., wide);
+  sum *= .86 + .75 * shaft;
+  sum += vec3(.9, .55, .30) * shaft * .028 + vec3(1., .8, .6) * max(dust, 0.) * (.03 + .30 * shaft);
+  sum *= room * (1. - .42 * smoothstep(.55, 1.25, length(p * vec2(.75, 1.))));
+  // a printed, slightly faded picture: lifted plum blacks and grain
+  vec3 o = pow(max(sum, 0.), vec3(.56));
+  o = mix(vec3(dot(o, vec3(.3, .55, .15))), o, .88) * .94 + vec3(.028, .016, .026);
+  return o + (hash(floor(p / PX * .8) + floor(t * 12.)) - .5) * .045;
+}`),
+
   // Terminal: an amber screen split into panes, each running something: a
   // doughnut turning, shaded in characters (the pointer tips it), a log
   // scrolling by with its last line still being typed, and a spectrum of

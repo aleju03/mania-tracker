@@ -76,13 +76,16 @@ interface Compiled {
   textureSizes: (WebGLUniformLocation | null)[];
 }
 
-/* Licensed art a theme's shader draws (sources in public/images/profile-themes/SOURCES.md). */
-const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string>> = {
+/* Licensed art a theme's shader draws (sources in public/images/profile-themes/SOURCES.md).
+   Several files are stacked top to bottom into one texture, all as wide as the
+   first: Clockwork's wheels are data and stay lossless, its pictures are not. */
+const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly string[]>> = {
   hanabi: "/images/profile-themes/lantern.png",
   vaporwave: "/images/profile-themes/palm.png",
   maple: "/images/profile-themes/maple-built-2.webp",
   fireflies: "/images/profile-themes/firefly-built.webp",
   aero: "/images/profile-themes/aero-built.webp",
+  clockwork: ["/images/profile-themes/clockwork-wheels.webp", "/images/profile-themes/clockwork-pictures.webp"],
 };
 
 /* Geometry a theme draws over its shader, in the same canvas. */
@@ -153,19 +156,34 @@ class ThemeContext {
   private bindSprite(theme: SupporterProfileThemeId) {
     const { gl } = this;
     this.ensureBlank();
-    const url = THEME_SPRITES[theme];
-    if (url && !this.sprites.has(theme)) {
+    const source = THEME_SPRITES[theme];
+    if (source && !this.sprites.has(theme)) {
       this.sprites.set(theme, null);
-      const image = new Image();
-      image.decoding = "async";
       // decoded off the main thread first: an undecoded image is decoded
       // inside texImage2D, a long stall for the photo-sized sprites
-      image.onload = () => void image.decode().catch(() => {}).then(() => {
+      const parts = (typeof source === "string" ? [source] : source).map((url) => new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.decoding = "async";
+        image.onload = () => void image.decode().catch(() => {}).then(() => resolve(image));
+        image.onerror = reject;
+        image.src = url;
+      }));
+      void Promise.all(parts).then((images) => {
         const texture = gl.createTexture();
         gl.activeTexture(gl.TEXTURE4);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        if (images.length === 1) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[0]!);
+        } else {
+          const height = images.reduce((sum, image) => sum + image.naturalHeight, 0);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, images[0]!.naturalWidth, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          let top = 0;
+          for (const image of images) {
+            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, gl.RGBA, gl.UNSIGNED_BYTE, image);
+            top += image.naturalHeight;
+          }
+        }
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -173,8 +191,7 @@ class ThemeContext {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.activeTexture(gl.TEXTURE0);
         this.sprites.set(theme, texture);
-      });
-      image.src = url;
+      }, () => {});
     }
     gl.activeTexture(gl.TEXTURE4);
     gl.bindTexture(gl.TEXTURE_2D, this.sprites.get(theme) ?? this.blank);

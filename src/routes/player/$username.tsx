@@ -2,7 +2,7 @@ import { ProfilePreviewBar, useSupporterProfilePreview } from "#/components/supp
 import { ProfileCompanion } from "../../components/supporter/Companion";
 import { builtInCompanion, type SupporterCompanion } from "../../lib/supporter-companions";
 import { Link, createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
-import { Suspense, lazy, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, lazy, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Pencil, Plus, RefreshCw } from "lucide-react";
@@ -1298,6 +1298,9 @@ export function PlayerProfilePage({
   /* Wings and other wide frames take most of a phone's width beside the
      avatar: the name keeps that spot and the links go full width under both. */
   const heroFrameWide = heroFrame != null && supporterFrameGeometry(heroFrame).overhang[0] + supporterFrameGeometry(heroFrame).overhang[2] >= 0.5;
+  /* What of such a frame hangs below the avatar (84px on a phone) past the
+     row's 12px gap: the links under it start that much lower, clear of it. */
+  const heroFrameDrop = heroFrame != null && heroFrameWide ? Math.max(0, Math.round(supporterFrameGeometry(heroFrame).overhang[3] * 84 - 12)) : 0;
   const heroNameStyle = supporterFrame?.userId === profileUserId ? supporterFrame.nameStyle : null;
   const heroNameFont = supporterFrame?.userId === profileUserId ? supporterFrame.nameFont : null;
   const heroNameOutline = supporterFrame?.userId === profileUserId ? supporterFrame.nameOutline : null;
@@ -2821,7 +2824,7 @@ export function PlayerProfilePage({
                   />
                 ) : null}
               </h1>
-              <div className={heroFrameWide ? "max-sm:basis-full max-sm:[&>:first-child]:mt-0" : undefined}>
+              <div className={heroFrameWide ? "max-sm:basis-full max-sm:pt-[var(--frame-drop)] max-sm:[&>:first-child]:mt-0" : undefined} style={heroFrameDrop ? { "--frame-drop": `${heroFrameDrop}px` } as CSSProperties : undefined}>
               <div ref={heroMetaRef} className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-white/50">
                 {heroMeta.map((item, index) => (
                   <span key={index} className="inline-flex items-center gap-2">

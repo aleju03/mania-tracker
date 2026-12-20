@@ -17,7 +17,7 @@ import type { ShaderNameStyle } from "./supporter-name-styles";
    holds the two lists together). */
 export const OG_SHADER_NAME_STYLES: readonly ShaderNameStyle[] = [
   "chrome", "ethereal", "aurora", "glitch", "molten-gold", "pearl", "galaxy", "heatmap",
-  "note-rain", "plasma", "ink", "caustics", "lava", "dither", "mesh", "inferno", "hellfire",
+  "note-rain", "plasma", "ink", "caustics", "lava", "dither", "mesh", "inferno", "hellfire", "rusty", "harlequin",
 ];
 
 export function isOgShaderNameStyle(value: string | null): value is ShaderNameStyle {
@@ -307,6 +307,57 @@ const LETTER_SHADERS: Record<LetterStyle, (at: Inside) => Vec3> = {
     return mix3(color, lightest, rim * 0.35);
   },
 
+  rusty: ({ px, py, t, rim, u, v, glyph }) => {
+    const grime = fbm(px * 3.4, py * 3.4);
+    const fine = noise(px * 12, py * 12);
+    const speck = noise(px * 27, py * 27);
+    const tone = mix3([0.88, 0.47, 0.29], [0.87, 0.65, 0.34], smoothstep(0.4, 0.54, fbm(px * 1.15 + 5, py * 1.15 + 5)));
+    const base = 0.9 + 0.22 * fine;
+    let color: Vec3 = [tone[0] * base, tone[1] * base, tone[2] * base];
+    color = mix3(color, [tone[0] * 0.56, tone[1] * 0.5, tone[2] * 0.55], smoothstep(0.49, 0.56, grime * 0.8 + speck * 0.2) * 0.8);
+    color = mix3(color, [0.5, 0.225, 0.13], smoothstep(0.58, 0.64, noise(px * 4.4 + 9, py * 4.4 + 9) * 0.8 + speck * 0.2) * 0.6);
+    const qx = px * 0.8 + py * 0.6;
+    const qy = py * 0.8 - px * 0.6;
+    const scratch = 0.45 * smoothstep(0.8, 0.88, noise(qx * 2.2, qy * 42)) * step(0.48, noise(qx * 3.1 + 4, qy * 3.1 + 4));
+    color = [color[0] + tone[0] * scratch, color[1] + tone[1] * scratch, color[2] + tone[2] * scratch];
+    color = mix3(color, [tone[0] * 0.55 + 0.45, tone[1] * 0.55 + 0.42, tone[2] * 0.55 + 0.37], rim * smoothstep(0.4, 0.54, fine * 0.5 + grime * 0.5) * 0.72);
+    const slope = glyph(u, v + 0.04) - glyph(u, v - 0.04);
+    const sx = fract(t) / 0.32;
+    const turn = (Math.floor(t) % 24) + (sx >= 1 ? 1 : 1 - Math.cos(sx * 4.712) * Math.pow(1 - sx, 1.6));
+    const wheel = Math.floor(px / 2.3);
+    const dir = (wheel - 2 * Math.floor(wheel / 2)) * 2 - 1;
+    const wx = px - (wheel + 0.5) * 2.3;
+    const wy = py - 1.28;
+    const ang = (Math.atan2(wy, wx) + dir * turn * 0.261799) / 0.261799;
+    const r = Math.hypot(wx, wy);
+    const tooth = smoothstep(0.2, 0.3, Math.abs(fract(ang) - 0.5));
+    // GLSL's smoothstep(.03, -.03, x), which this file's takes the other way round
+    const shade = (1 - smoothstep(-0.03, 0.03, r - 0.86 - 0.13 * tooth))
+      * smoothstep(0.1, 0.15, Math.hypot((fract(ang / 3) - 0.5) * 0.785398 * r, r - 0.62));
+    const light = 1.14 * (1 + 0.2 * slope) * (1 - 0.24 * shade);
+    return [color[0] * light, color[1] * light, color[2] * light];
+  },
+  harlequin: ({ px, py, t, rim, u, v, glyph }) => {
+    const gx = (px + py) * 2.5;
+    const gy = (px - py) * 2.5;
+    const ix = Math.floor(gx);
+    const iy = Math.floor(gy);
+    const fx = gx - ix - 0.5;
+    const fy = gy - iy - 0.5;
+    const alt = ix + iy - 2 * Math.floor((ix + iy) / 2);
+    const s = t - px * 0.09;
+    const sx = fract(s) / 0.32;
+    const turn = Math.floor(s) + (sx >= 1 ? 1 : 1 - Math.cos(sx * 4.712) * Math.pow(1 - sx, 1.6));
+    const tilt = 0.5 + 0.5 * Math.cos(turn * 1.0472 + hash(ix + 3.1, iy + 3.1) * 6.28319);
+    const light = 0.8 + 0.26 * tilt + 0.1 * (fx - fy);
+    const glint = Math.pow(tilt, 9) * 0.34;
+    const seam = 0.86 + 0.14 * smoothstep(0, 0.06, Math.min(0.5 - Math.abs(fx), 0.5 - Math.abs(fy)));
+    const slope = glyph(u, v + 0.05) - glyph(u, v - 0.05);
+    const shade = seam * (1 + 0.3 * slope);
+    const tone = mix3([1, 0.76, 0.34], [0.9, 0.49, 0.28], alt);
+    const color: Vec3 = [(tone[0] * light + glint) * shade, (tone[1] * light + 0.93 * glint) * shade, (tone[2] * light + 0.78 * glint) * shade];
+    return mix3(color, [color[0] * 0.6 + 0.38, color[1] * 0.6 + 0.86 * 0.38, color[2] * 0.6 + 0.62 * 0.38], rim * 0.3);
+  },
   mesh: ({ px, py, t, aspect, rim }) => {
     let qx = px * 0.9;
     let qy = py * 0.9;

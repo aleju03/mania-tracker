@@ -7671,6 +7671,11 @@ msgstr "找不到片段"
 msgid "Clip to the layer below"
 msgstr "剪切到下方图层"
 
+#: src/components/supporter/loadout.ts
+#: src/lib/supporter-profile-themes.ts
+msgid "Clockwork"
+msgstr "钟表机芯"
+
 #: src/components/communities/CommunityEditModal.tsx
 #: src/components/communities/CommunityReportModal.tsx
 #: src/components/communities/CommunitySubmitModal.tsx
@@ -13324,6 +13329,10 @@ msgstr "硬度"
 #: src/components/replay/ReplayControls.tsx
 msgid "Hardware encoding isn't available here. Smaller file uses your CPU."
 msgstr "此处无法使用硬件编码。“更小文件”会使用 CPU。"
+
+#: src/lib/supporter-name-styles.ts
+msgid "Harlequin"
+msgstr "小丑菱格"
 
 #: src/components/communities/field-options.tsx
 msgid "Harmful, hateful or a scam"
@@ -25061,6 +25070,10 @@ msgstr "准确率比通过线低不超过 1 个百分点的成绩。4K LN 段位
 #: src/components/communities/field-options.tsx
 msgid "Russian"
 msgstr "俄语"
+
+#: src/lib/supporter-name-styles.ts
+msgid "Rusty"
+msgstr "生锈"
 
 #: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts

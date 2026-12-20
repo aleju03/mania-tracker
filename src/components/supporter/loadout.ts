@@ -369,6 +369,10 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
     ],
   },
   {
+    key: "clockwork",
+    entries: [{ id: "clockwork", label: msg`Clockwork` }],
+  },
+  {
     key: "gothic",
     entries: [
       { id: "thorns", label: msg`Thorns` },
@@ -424,7 +428,7 @@ export const NAME_STYLE_GROUPS: { key: string; title: MessageDescriptor; styles:
   {
     key: "effects",
     title: msg`Effects`,
-    styles: ["chrome", "molten-gold", "ethereal", "pearl", "galaxy", "heatmap", "note-rain", "plasma", "ink", "caustics", "lava", "inferno", "hellfire", "dither", "mesh", "aurora", "glitch"],
+    styles: ["chrome", "molten-gold", "harlequin", "rusty", "ethereal", "pearl", "galaxy", "heatmap", "note-rain", "plasma", "ink", "caustics", "lava", "inferno", "hellfire", "dither", "mesh", "aurora", "glitch"],
   },
   { key: "gradients", title: msg`Gradients`, styles: ["holo", "gold", "rainbow", "sunset", "ember", "frost", "aero"] },
   { key: "glow", title: msg`Glow and retro`, styles: ["neon", "hit-light", "300g", "pixel", "terminal", "sticker", "karaoke", "wireframe"] },

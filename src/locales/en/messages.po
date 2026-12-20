@@ -7686,6 +7686,11 @@ msgstr "Clip not found"
 msgid "Clip to the layer below"
 msgstr "Clip to the layer below"
 
+#: src/components/supporter/loadout.ts
+#: src/lib/supporter-profile-themes.ts
+msgid "Clockwork"
+msgstr "Clockwork"
+
 #: src/components/communities/CommunityEditModal.tsx
 #: src/components/communities/CommunityReportModal.tsx
 #: src/components/communities/CommunitySubmitModal.tsx
@@ -13350,6 +13355,10 @@ msgstr "Hardness"
 #: src/components/replay/ReplayControls.tsx
 msgid "Hardware encoding isn't available here. Smaller file uses your CPU."
 msgstr "Hardware encoding isn't available here. Smaller file uses your CPU."
+
+#: src/lib/supporter-name-styles.ts
+msgid "Harlequin"
+msgstr "Harlequin"
 
 #: src/components/communities/field-options.tsx
 msgid "Harmful, hateful or a scam"
@@ -25099,6 +25108,10 @@ msgstr "Runs up to one accuracy point under the pass bar. 4K LN courses have non
 #: src/components/communities/field-options.tsx
 msgid "Russian"
 msgstr "Russian"
+
+#: src/lib/supporter-name-styles.ts
+msgid "Rusty"
+msgstr "Rusty"
 
 #: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts

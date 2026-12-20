@@ -1030,6 +1030,8 @@ html[data-custom-cursor="true"] * {
 .name-tag--hellfire,
 .name-tag--karaoke,
 .name-tag--wireframe,
+.name-tag--rusty,
+.name-tag--harlequin,
 .name-tag--aero {
   -webkit-background-clip: text;
   background-clip: text;
@@ -1538,6 +1540,25 @@ html[data-custom-cursor="true"] * {
   background-size: 200% 100%;
   filter: drop-shadow(0 0.05em 0.06em rgba(0, 0, 0, 0.6));
   animation: name-tag-slide 14s linear infinite;
+}
+.name-tag--rusty {
+  /* old copper and brass as the shader draws it: patches of dirt and rust on
+     matte metal, a paler rubbed edge along the top */
+  background-image:
+    linear-gradient(180deg, rgba(255, 236, 206, 0.34) calc(50% - 0.36em), transparent calc(50% - 0.2em), rgba(40, 14, 8, 0.26) calc(50% + 0.42em)),
+    radial-gradient(ellipse 0.42em 0.26em at 30% 34%, rgba(112, 58, 40, 0.62) 0 55%, transparent 78%),
+    radial-gradient(ellipse 0.34em 0.3em at 76% 70%, rgba(104, 62, 48, 0.55) 0 50%, transparent 76%),
+    linear-gradient(100deg, #e08a5c 0%, #dc9a58 34%, #dba95e 52%, #d8925a 72%, #e08a5c 100%);
+  background-size: 100% 100%, 1.7em 1.1em, 2.3em 1.3em, 5em 100%;
+  filter: drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.7));
+}
+.name-tag--harlequin {
+  /* the shader's flat gold and copper diamonds, under a bevel */
+  background-image:
+    linear-gradient(180deg, rgba(255, 244, 214, 0.5) calc(50% - 0.36em), transparent calc(50% - 0.04em), rgba(60, 22, 6, 0.3) calc(50% + 0.42em)),
+    conic-gradient(from 45deg, #f6c25c 25%, #dd8650 0 50%, #ffd27a 0 75%, #e8935c 0);
+  background-size: 100% 100%, 0.8em 0.8em;
+  filter: drop-shadow(0 0.05em 0.06em rgba(0, 0, 0, 0.65));
 }
 .name-tag--caustics {
   /* deep pool teal with pale light on its surface */
