@@ -213,7 +213,8 @@ export function ScorePlayDetailModal({
       : sharedScorePath(score.user?.username ?? username, score),
     score: {
       statistics: score.statistics ?? null,
-      maxCombo: score.max_combo ?? null,
+      // A tracked play stored without its combo carries 0, which is unknown rather than a combo.
+      maxCombo: score.max_combo || null,
       totalScore: display.totalScore,
       rank: display.rank,
       scoreUrl: getScoreUrl(score),

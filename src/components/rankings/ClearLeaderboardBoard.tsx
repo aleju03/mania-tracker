@@ -13,7 +13,7 @@ import { formatAccuracy, formatNumber, intlLocaleTag } from "../../lib/format";
 import { formatDateTime } from "../../lib/intl-formatters";
 import { useLocale } from "../../lib/locale-context";
 import { buildCourseClearScore } from "../../lib/tracked-play-score";
-import { ScoreDetailModal } from "../player/ScoreRows";
+import { ScorePlayDetailModal } from "../player/ScorePlayDetailModal";
 import type { OsuScore } from "../../lib/types";
 import { useHiddenUserIds } from "../../store";
 import { SubmitClearModal } from "./SubmitClearModal";
@@ -261,7 +261,7 @@ export function ClearLeaderboardBoard({
         />
       )}
 
-      {openScore ? <ScoreDetailModal score={openScore} onClose={() => setOpenScore(null)} /> : null}
+      {openScore ? <ScorePlayDetailModal score={openScore} username={openScore.user?.username ?? ""} onClose={() => setOpenScore(null)} /> : null}
       {submitting ? <SubmitClearModal onClose={() => setSubmitting(false)} /> : null}
     </div>
   );
