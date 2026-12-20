@@ -749,8 +749,12 @@ result is unrated `rate_vibro`, an adjusted one lowers the goal and LN goal with
 `conservativeVibroAccuracy`, and an unreadable chart is `vibro_check_failed`.
 A goal left at or under the calc floor is `accuracy_below_calc_floor`.
 
+The stamp is per keymode. A vibro revision that moves some keymodes only is named
+in `PARTIAL_VIBRO_REVISION` (`analysis.ts`), and the others keep the revision
+before it; a revision not named there moves every keymode.
+
 When the stamp moves, `engine-rerate.ts` rates every import on an old stamp
-again, in every keymode, as the official sweeps re-rate osu! plays: local
+again, in every keymode it moved for, as the official sweeps re-rate osu! plays: local
 charts on an old engine first, then the plays, with the goals they got on
 arrival (a replay import's stored key-press targets, an entered play's entry,
 a 6K-8K replay import's judgement counts), then each player's merge. Plays a
