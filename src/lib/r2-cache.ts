@@ -23,10 +23,10 @@ import {
 } from "./bug-report-attachments";
 
 // Cache growth is bounded by R2 lifecycle rules configured per prefix (Cloudflare
-// dashboard or the S3 lifecycle API). As of 2026-09-17 the rules are: parsed/ 90d,
-// uploaded-replay-desc/ 90d, maniacards/ 90d, blob/ 30d (was 90d until
-// 2026-09-17; the bucket is nearly all blobs and the bill is storage only),
-// og/ 30d, og-daily/ 2d, signature/ 30d, and the default multipart-abort (7d).
+// dashboard or the S3 lifecycle API). As of 2026-12-19 the rules are: parsed/ 90d,
+// uploaded-replay-desc/ 90d, maniacards/ 90d, blob/ 14d (90d until 2026-09-17,
+// 30d until 2026-12-19; the bucket is nearly all blobs and the bill is storage
+// only), og/ 30d, og-daily/ 2d, signature/ 30d, and the default multipart-abort (7d).
 // signature/ needs one because its keys carry a data version: every stat change
 // writes a new object and orphans the old one permanently, so without a rule the
 // dead versions accumulate forever.
