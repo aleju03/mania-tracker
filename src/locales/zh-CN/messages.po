@@ -5365,7 +5365,10 @@ msgstr "阿拉伯语"
 msgid "Arc"
 msgstr "弧线"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-name-fonts.ts
+#: src/lib/supporter-name-styles.ts
+#: src/lib/supporter-profile-themes.ts
 msgid "Arcade"
 msgstr "街机"
 

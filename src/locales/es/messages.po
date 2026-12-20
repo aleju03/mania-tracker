@@ -5353,7 +5353,10 @@ msgstr "Árabe"
 msgid "Arc"
 msgstr "Arco"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-name-fonts.ts
+#: src/lib/supporter-name-styles.ts
+#: src/lib/supporter-profile-themes.ts
 msgid "Arcade"
 msgstr "Arcade"
 

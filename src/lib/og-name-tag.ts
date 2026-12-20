@@ -263,6 +263,10 @@ const NAME_STYLES: Record<string, NameStyle> = {
     images: "linear-gradient(180deg, #f4522f calc(50% - 0.46em), #ffb65c calc(50% - 0.04em), #ffc46c calc(50% + 0.06em), #ef4a2b calc(50% + 0.46em))",
     filter: "drop-shadow(0 0 0.22em rgba(255, 96, 40, 0.38)) drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.6))",
   },
+  arcade: {
+    images: "linear-gradient(180deg, #c08cff calc(50% - 0.42em), #ff6ba8 50%, #ffa860 calc(50% + 0.42em))",
+    filter: "drop-shadow(0 0 0.2em rgba(214, 84, 255, 0.4)) drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.6))",
+  },
   harlequin: {
     images: "linear-gradient(180deg, #ffe2a0 calc(50% - 0.36em), #f3b556 calc(50% - 0.04em), #c9753f calc(50% + 0.42em))",
     filter: "drop-shadow(0 0.05em 0.06em rgba(0, 0, 0, 0.65))",

@@ -180,6 +180,23 @@ const OWN_SHADERS: Record<Exclude<ShaderNameStyle, "chrome" | "molten-gold" | "g
   color *= .84 + .24 * lit;
   color = mix(color, vec3(1., .52, .34), rim * .26);`),
 
+  // Arcade: a lit cabinet sign, a light stepping along it.
+  arcade: letterShader(`
+  // sign glass over a tube: a sunburst print turning slowly behind the
+  // letters, violet at the top and amber at the foot, a cream edge, and a
+  // light that steps along the name as the bulbs round a marquee do
+  vec2 c = vec2(p.x - aspect * .5, 1.45 - p.y);
+  float ray = smoothstep(-.14, .14, sin(atan(c.x * .62, c.y) * 21. + t * .55));
+  float y = smoothstep(.18, .82, uv.y);
+  vec3 print = mix(mix(vec3(.66, .34, 1.), vec3(1., .30, .62), smoothstep(0., .55, y)), vec3(1., .56, .24), smoothstep(.5, 1., y));
+  color = print * (.74 + .10 * ray) + vec3(.16, .10, .12) * ray;
+  float seg = floor(p.x / .24), d = mod(floor(t * 7.) - seg, 14.);
+  float lit = exp(-d * .55);
+  color += (vec3(1., .84, .62) - color * .5) * lit * .62;
+  color *= .90 + .16 * smoothstep(.30, .90, depth);
+  color *= .94 + .08 * fbm(p * 4.);
+  color = mix(color, vec3(1., .93, .78), rim * (.50 + .30 * lit));`),
+
   // Harlequin: gold and copper diamonds that step to a new tilt once a second.
   harlequin: letterShader(`
   // gold and copper diamonds, each one flat and tipped its own way; once a

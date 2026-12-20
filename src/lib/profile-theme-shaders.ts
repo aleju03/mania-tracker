@@ -4643,6 +4643,126 @@ vec3 theme(vec2 uv, vec2 p, float t) {
 }
 `),
 
+  // Arcade: an aisle of cabinets in a dark game center, a chart playing on
+  // every screen under pulsing neon.
+  arcade: shader(`
+// Arcade: an aisle of old cabinets in a dark game center, neon chevrons over
+// a patterned carpet, and a chart playing on every screen. The room is a
+// scene built and rendered in Blender (u_sprite: the 2048 x 1152 picture on
+// top; below it at half size, how much of each spot's light comes from each
+// of three groups of neon, signs and screens on the left, and distance and a
+// screen mask on the right; below that, where on which screen each spot is).
+// Here the groups pulse in turn so the light runs down the aisle, and the
+// notes fall.
+uniform sampler2D u_sprite;
+const float AR_H = 2304.;
+
+// One group's light: a kick on its beat, a steady hum between.
+float arBeat(float t, float g) {
+  float ph = fract(t / 2.4 - g / 3.);
+  return .62 + .72 * smoothstep(0., .06, ph) * (1. - smoothstep(.05, .80, ph));
+}
+
+// Whether lane l of machine id has a note in row r: sometimes a stair, at times
+// a chord, now and then nothing.
+float arNote(float r, float l, float id, float lanes) {
+  int bar = int(floor(r / 8.)), k = int(id);
+  float kind = ihash(ivec2(bar * 3 + 11, k * 7 + 5));
+  float at = floor(ihash(ivec2(int(r) + 37, k * 13)) * lanes);
+  float run = mod(r + floor(kind * 40.), lanes);
+  float on = kind < .55 ? step(abs(run - l), .5) : step(abs(at - l), .5);
+  return max(on, step(.80, ihash(ivec2(int(r) * 5 + int(l) + 3, k + 91))) * step(.5, mod(r, 2.)));
+}
+
+// A screen at s (0..1 across and up), machine id; fine is how much of it the
+// eye can make out, so the far ones settle to a glow instead of shimmering.
+vec3 arScreen(vec2 s, float id, float t, float fine) {
+  float h = ihash(ivec2(int(id), 17)), lanes = mod(id, 2.) < .5 ? 4. : 7.;
+  vec3 tone = h < .34 ? vec3(.25, .62, 1.) : h < .67 ? vec3(1., .30, .62) : vec3(.35, 1., .72);
+  vec3 back = mix(vec3(.060, .035, .13), tone * .34, s.y * s.y);
+  // the field in the middle, the song's picture as a soft drift behind it
+  back += tone * .22 * smoothstep(.35, .75, inoise(s * vec2(3., 2.) + vec2(id * 3.7, t * .25)));
+  float hw = lanes > 5. ? .37 : .25, x = (s.x - .5) / (2. * hw) + .5;
+  float inside = step(0., x) * step(x, 1.);
+  float lane = floor(x * lanes), fx = fract(x * lanes);
+  float speed = 3.2 + 1.4 * h, row = (s.y - .16) * 6. + t * speed;
+  vec3 col = mix(back, vec3(.022, .020, .050), inside * .84);
+  float gap = smoothstep(.0, .07 + .25 * (1. - fine), fx) * smoothstep(1., .93 - .25 * (1. - fine), fx);
+  // the notes, white and blue by turns, the middle one amber
+  float mid = floor(lanes * .5), odd = mod(lane, 2.);
+  vec3 nc = lanes > 5. && lane == mid ? vec3(1., .74, .22) : (lanes > 5. ? odd > .5 : (lane == 1. || lane == 2.)) ? vec3(.30, .72, 1.) : vec3(1., .95, .98);
+  float on = arNote(floor(row), lane, id, lanes) * step(.16, s.y);
+  float fy = fract(row), edge = .04 + .3 * (1. - fine);
+  col += nc * on * inside * gap * smoothstep(.12 - edge, .12 + edge, fy) * smoothstep(.66 + edge, .66 - edge, fy) * 1.25;
+  // the keys light as their notes land, and the beam goes up the lane
+  float due = t * speed, hit = arNote(floor(due), lane, id, lanes) * exp(-max(fract(due) - .3, 0.) * 5.) * step(.3, fract(due));
+  hit = max(hit, arNote(floor(due) - 1., lane, id, lanes) * exp(-(fract(due) + .7) * 5.));
+  col += inside * gap * nc * hit * exp(-max(s.y - .16, 0.) * 5.) * step(.16, s.y) * .55;
+  col += inside * smoothstep(.022, .0, abs(s.y - .15)) * tone * .9;
+  col += inside * gap * step(s.y, .13) * (vec3(.07) + nc * hit * .8);
+  // a life bar and a score ticking over
+  col += tone * step(abs(s.x - .5 - hw - .03), .010) * step(.16, s.y) * step(s.y, .60 + .25 * sin(t * .4 + id)) * .8;
+  vec2 d = (s - vec2(lanes > 5. ? .5 : .875, .90)) / vec2(.11, .05);
+  if (abs(d.x) < 1. && abs(d.y) < 1. && fine > .3) {
+    vec2 q = vec2((d.x * .5 + .5) * 12., (d.y * .5 + .5) * 5.);
+    col += tone * step(.5, ihash(ivec2(floor(q)) + ivec2(int(floor(t * (q.x > 9. ? 8. : q.x > 6. ? 2. : .2))) * 19, int(id)))) * step(mod(q.x, 3.), 2.) * .8 * fine;
+  }
+  // an old tube: lines, darker corners, a faint roll
+  vec2 c = s - .5;
+  col *= 1. - .16 * fine * (.5 + .5 * cos(s.y * 377.));
+  col *= 1. - 1.1 * dot(c, c);
+  return col * (.95 + .05 * sin(t * 9. + id * 2.));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, sc = min(u_scroll, 3.);
+  // cover-fitted a touch larger than the screen; a phone shows not the middle
+  float ph = max(1., aspect / 1.7778);
+  // of the aisle, or rather the near machines down its left side
+  float narrow = smoothstep(.5, 1.3, aspect);
+  vec2 f = vec2(p.x / (1.7778 * ph), p.y / ph) / 1.06 + vec2(mix(.225, .5, narrow), .5);
+  vec2 lean = pointerP() * vec2(.012, .006) + vec2(sin(t * .07) * .0026, sc * .010);
+  vec2 g = clamp(f + lean * .5, .001, .999);
+  float near = textureLod(u_sprite, vec2(.5 + g.x * .5, (1152.5 + (1. - g.y) * 575.) / AR_H), 2.).r;
+  f = clamp(f + lean * (.15 + .85 * near), .001, .999);
+
+  vec3 col = texture(u_sprite, vec2(f.x, (1. - f.y) * 1152. / AR_H)).rgb;
+  float row = 1152.5 + (1. - f.y) * 575.;
+  vec3 share = textureLod(u_sprite, vec2(clamp(f.x, .002, .998) * .5, row / AR_H), 0.).rgb;
+  vec3 beat = vec3(arBeat(t, 0.), arBeat(t, 1.), arBeat(t, 2.));
+  // one tired tube in the back flickers
+  beat.z *= 1. - .35 * step(.86, inoise(vec2(t * 7., 3.))) * step(.6, inoise(vec2(t * .35, 9.)));
+  float light = max(1. - dot(share, vec3(1.)), 0.) + dot(share, beat);
+  col *= pow(light, .66);
+
+  // the screens
+  float mask = textureLod(u_sprite, vec2(.5 + clamp(f.x, .002, .998) * .5, row / AR_H), 0.).g;
+  if (mask > .04) {
+    vec2 at = vec2(clamp(f.x, .002, .998) * 1024., 576. * 3. + clamp((1. - f.y) * 576., 1., 575.));
+    vec3 s = textureLod(u_sprite, at / vec2(2048., AR_H), 0.).rgb;
+    float id = floor(texelFetch(u_sprite, ivec2(at), 0).b * 25.5 + .5);
+    vec3 pic = arScreen((s.rg - .1) / .8, id, t, smoothstep(.42, .72, near));
+    col = mix(col, pic + col * .30, smoothstep(.1, .9, mask));
+  }
+
+  // dust in the light of the tubes
+  for (int i = 0; i < 2; i++) {
+    float s = 7. + 5. * float(i);
+    vec2 c = (p + vec2(t * .008, -t * .006 * float(1 + i)) + lean * 2.) * s + float(i) * 4.7;
+    ivec2 id = ivec2(floor(c)); float h = ihash(id + 19 * i);
+    if (h < .30) {
+      float d = length(fract(c) - .25 - .5 * vec2(ihash(id + 71), ihash(id + 113))), r = max(.012, PX * s * .8);
+      col += vec3(.62, .55, 1.) * smoothstep(r, 0., d) * (.10 + .16 * sin(t * (.4 + h * 2.) + h * 40.)) * smoothstep(-.25, .3, p.y);
+    }
+  }
+
+  // shade behind the name and avatar; a phone has them across most of its top
+  col *= 1. - .60 * smoothstep(.10, -.20, p.x / aspect) * smoothstep(-.16, .06, p.y) * narrow;
+  col *= 1. - (1. - narrow) * .70 * smoothstep(-.10, .12, p.y);
+  return col * .95;
+}
+`),
+
   // Terminal: an amber screen split into panes, each running something: a
   // doughnut turning, shaded in characters (the pointer tips it), a log
   // scrolling by with its last line still being typed, and a spectrum of

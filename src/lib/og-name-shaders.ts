@@ -17,7 +17,7 @@ import type { ShaderNameStyle } from "./supporter-name-styles";
    holds the two lists together). */
 export const OG_SHADER_NAME_STYLES: readonly ShaderNameStyle[] = [
   "chrome", "ethereal", "aurora", "glitch", "molten-gold", "pearl", "galaxy", "heatmap",
-  "note-rain", "plasma", "ink", "caustics", "lava", "dither", "mesh", "inferno", "hellfire", "rusty", "harlequin", "matsuri",
+  "note-rain", "plasma", "ink", "caustics", "lava", "dither", "mesh", "inferno", "hellfire", "rusty", "harlequin", "matsuri", "arcade",
 ];
 
 export function isOgShaderNameStyle(value: string | null): value is ShaderNameStyle {
@@ -354,6 +354,20 @@ const LETTER_SHADERS: Record<LetterStyle, (at: Inside) => Vec3> = {
     const rib = Math.abs(fract(v * 9.5 + 0.08 * Math.sin(px * 1.7)) - 0.5);
     const light = (0.93 + 0.07 * washi + 0.06 * fleck) * (1 - 0.46 * smoothstep(0.37, 0.46, rib)) * (0.84 + 0.24 * lit);
     return mix3([color[0] * light, color[1] * light, color[2] * light], [1, 0.52, 0.34], rim * 0.26);
+  },
+  arcade: ({ px, py, t, aspect, depth, rim, v }) => {
+    const cx = px - aspect * 0.5;
+    const cy = 1.45 - py;
+    const ray = smoothstep(-0.14, 0.14, Math.sin(Math.atan2(cx * 0.62, cy) * 21 + t * 0.55));
+    const y = smoothstep(0.18, 0.82, v);
+    const print = mix3(mix3([0.66, 0.34, 1], [1, 0.3, 0.62], smoothstep(0, 0.55, y)), [1, 0.56, 0.24], smoothstep(0.5, 1, y));
+    const base = 0.74 + 0.1 * ray;
+    let color: Vec3 = [print[0] * base + 0.16 * ray, print[1] * base + 0.1 * ray, print[2] * base + 0.12 * ray];
+    const behind = Math.floor(t * 7) - Math.floor(px / 0.24);
+    const lit = Math.exp(-(behind - 14 * Math.floor(behind / 14)) * 0.55);
+    color = [color[0] + (1 - color[0] * 0.5) * lit * 0.62, color[1] + (0.84 - color[1] * 0.5) * lit * 0.62, color[2] + (0.62 - color[2] * 0.5) * lit * 0.62];
+    const light = (0.9 + 0.16 * smoothstep(0.3, 0.9, depth)) * (0.94 + 0.08 * fbm(px * 4, py * 4));
+    return mix3([color[0] * light, color[1] * light, color[2] * light], [1, 0.93, 0.78], rim * (0.5 + 0.3 * lit));
   },
   harlequin: ({ px, py, t, rim, u, v, glyph }) => {
     const gx = (px + py) * 2.5;

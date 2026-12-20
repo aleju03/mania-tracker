@@ -87,6 +87,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   aero: "/images/profile-themes/aero-built.webp",
   clockwork: ["/images/profile-themes/clockwork-wheels.webp", "/images/profile-themes/clockwork-pictures.webp"],
   matsuri: ["/images/profile-themes/matsuri-street.webp", "/images/profile-themes/matsuri-lights.webp"],
+  arcade: ["/images/profile-themes/arcade-center.webp", "/images/profile-themes/arcade-lights.webp", "/images/profile-themes/arcade-screens.webp"],
 };
 
 /* Geometry a theme draws over its shader, in the same canvas. */
