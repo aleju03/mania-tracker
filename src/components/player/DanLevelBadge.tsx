@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 
-import { danBareLabel, danWholeLabel, getDanTierImageSrc } from "../../lib/dan-images";
+import { danBareLabel, danWholeLabel, getDanClearImageSrc, type DanBadgeClear } from "../../lib/dan-images";
 import { useWholeDans } from "../../store";
 
 // One player dan level, drawn once so the profile's dan chips and the /rankings
@@ -89,6 +89,7 @@ export function DanLevelBadge({
   clearWindow,
   formatLabel,
   approximate = true,
+  clear,
 }: {
   label: string;
   keyCount: number;
@@ -102,13 +103,15 @@ export function DanLevelBadge({
   formatLabel: (label: string) => string;
   /** Off where the badge counts players at a level rather than estimating one. */
   approximate?: boolean;
+  /** The verified clear that set this level, for courses with their own art. */
+  clear?: DanBadgeClear | null;
 }) {
   const { t } = useLingui();
   const wholeDans = useWholeDans();
   // The whole-dans preference only rewrites estimates; a course level or a
   // count of players at a level is already whole.
   const shown = beyondTable ? danBareLabel(label) : approximate && wholeDans ? danWholeLabel(label, keyCount, side) : label;
-  const image = getDanTierImageSrc(shown, side === "ln" ? "ln" : undefined, keyCount);
+  const image = getDanClearImageSrc(shown, side === "ln" ? "ln" : undefined, keyCount, beyondTable ? null : clear);
   const approx = beyondTable ? ">" : "~";
 
   const partial = clearWindow != null && clearWindow.need > 0 && clearWindow.have < clearWindow.need;

@@ -56,7 +56,7 @@ The Activity type draws the last 53 weeks (26 for Half year) of the public `/act
   - The payload lists only axes, keymodes and dan skillset columns that have a population, plus `shrunk` (per axis), `provisional` keymodes (fewer than `BASELINE_MIN_PLAYS`) and `coverage` (rows at the current `PLAYER_SKILLS_VERSION`, so a half-migrated board is visible).
   - Dan boards cover the 4K, 6K and 7K ladders, rank `rawDan` per keymode and side unshrunk, and carry a `skillset=` column from the stored per-bucket verdicts.
   - A failed rebuild keeps serving the previous board and retries after a minute.
-- **Clears board** (`clear-leaderboards.ts`, `/api/snapshots/clears-leaderboard`): verified passes, not estimates. A Courses column and one column per practice skillset; each player once at their highest cleared level, then by accuracy, then by who got there first. `loadAllDanClears` keeps only runs at or above the bar. Official plays and active roster members only. Built on the maps snapshot thread at most every five minutes while read.
+- **Clears board** (`clear-leaderboards.ts`, `/api/snapshots/clears-leaderboard`): verified passes, not estimates. A Courses column and one column per practice skillset; each player once per dan they cleared, at their best run of it, ordered by level, then by accuracy, then by who got there first. `loadAllDanClears` keeps only runs at or above the bar. Official plays and active roster members only. Built on the maps snapshot thread at most every five minutes while read.
 
 ## First places
 

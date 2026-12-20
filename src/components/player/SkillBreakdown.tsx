@@ -119,7 +119,7 @@ function DanChips({ mode, onSelect }: { mode: MyDataSkillMode; onSelect?: (side:
       label: string;
       clears: number;
       beyondTable?: boolean;
-      courseClear?: { courseName: string; accuracy: number };
+      courseClear?: { courseName: string; accuracy: number; bar: number };
       clearWindow?: { have: number; need: number; skills?: { full: number; total: number } };
     } | null;
   }> = [
@@ -164,6 +164,7 @@ function DanChips({ mode, onSelect }: { mode: MyDataSkillMode; onSelect?: (side:
                 beyondTable={beyond}
                 clearWindow={entry.side!.clearWindow}
                 formatLabel={formatDanChip}
+                clear={courseClear && courseClear.accuracy + 1e-9 >= courseClear.bar ? courseClear : null}
               />
             )}
           </>

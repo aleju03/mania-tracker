@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { danScaleLabel, danTierName, danWholeLabel, getDanImageSrc, getDanTierImageSrc, type DanScaleContext } from "./dan-images";
+import { danCourseForBeatmap } from "../../backend/src/features/dan-courses";
+import { DAN_SKILLSET_CHARTS } from "../../backend/src/features/dan-skillset-registry";
+import { danPlayClear, danScaleLabel, danTierName, danWholeLabel, getDanClearImageSrc, getDanImageSrc, getDanTierImageSrc, type DanScaleContext } from "./dan-images";
 
 describe("danTierName", () => {
   it("names each suffix with LeoBlack's tier words", () => {
@@ -26,6 +28,37 @@ describe("dan badge artwork", () => {
       .filter((file) => file.endsWith(".svg"))
       .filter((file) => /<text[\s>]/.test(readFileSync(join(root, file), "utf8")));
     expect(withText).toEqual([]);
+  });
+});
+
+describe("getDanClearImageSrc", () => {
+  const own = "/images/dans/reform/zeta-thaumiel.webp";
+  const ladder = "/images/dans/reform/zeta.webp";
+  const courseName = "Dan ~ REFORM ~ FINAL-ZETA";
+
+  it("has the art on disk, and every name it is keyed by in the backend registry", () => {
+    expect(existsSync(join(process.cwd(), "public", own))).toBe(true);
+    for (const id of [2738788, 4490035, 4490037, 4490040, 4490041]) {
+      const skillset = DAN_SKILLSET_CHARTS.find((chart) => chart.beatmapId === id);
+      const name = skillset?.name ?? danCourseForBeatmap(id)?.courseName;
+      expect(getDanClearImageSrc("Zeta", undefined, 4, { courseName: name })).toBe(own);
+      expect(getDanClearImageSrc("Zeta", undefined, 4, { beatmapId: id })).toBe(own);
+    }
+  });
+
+  it("keeps the ladder's zeta for other zeta clears, other tiers and estimates", () => {
+    expect(getDanClearImageSrc("Zeta", undefined, 4, { courseName: "Dan ~ REFORM ~ EXTRA-ZETA", beatmapId: 4123991 })).toBe(ladder);
+    expect(getDanClearImageSrc("Zeta", undefined, 4, { courseName: "Vertex Beta ~ Zeta ~ (Marathon)" })).toBe(ladder);
+    expect(getDanClearImageSrc("Zeta", undefined, 4, null)).toBe(ladder);
+    expect(getDanClearImageSrc("Zeta+", undefined, 4, { courseName })).toBe("/images/dans/reform/zeta-mid-high.webp?v=4");
+    expect(getDanClearImageSrc("Eta", undefined, 4, { courseName })).toBe("/images/dans/reform/eta.webp");
+  });
+
+  it("counts a plain row of the map only as a full-speed pass at the bar", () => {
+    const row = (clearAccuracy: number, rate: number) => danPlayClear({ clearAccuracy, play: { beatmapId: 4490037, rate } });
+    expect(row(0.96, 1)).toEqual({ beatmapId: 4490037 });
+    expect(row(0.955, 1)).toBeNull();
+    expect(row(0.98, 0.9)).toBeNull();
   });
 });
 

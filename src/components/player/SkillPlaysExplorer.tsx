@@ -58,6 +58,7 @@ import {
 import { getManiaGradeFromAccuracy } from "#/lib/score";
 import { MapDetailModal, accuracyCurrencyLabel, type MapDetailPlayContext } from "#/components/maps/MapDetailModal";
 import { DanMark } from "./DanMark";
+import { danPlayClear } from "../../lib/dan-images";
 import { ReplayChip } from "#/components/ui/ReplayChip";
 import {
   SKILL_PLAYS_RATE_CAPS,
@@ -1451,7 +1452,7 @@ function DanCreditCell({
     : t`A ${chart} chart, credited as ${credit} at this accuracy`;
   return (
     <div className="flex w-20 shrink-0 flex-col items-end gap-1 sm:w-24" title={title}>
-      <DanMark label={credit} keyCount={keyCount} side={side} />
+      <DanMark label={credit} keyCount={keyCount} side={side} clear={danPlayClear(clear)} />
       <span className="text-[8px] font-semibold uppercase tracking-wide tabular-nums text-osu-f1">
         {formatAccuracy(clear.clearAccuracy)}
       </span>

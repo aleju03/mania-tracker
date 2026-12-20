@@ -73,6 +73,7 @@ Fresh analyses register families; `recompute_chart_family_sweep` backfills from 
 
 - A verified pass **floors** that keymode and side: `danSideFromClears` takes `max(average, best course credit)`, and on a side without quorum the course is the whole verdict. It never lowers a headline or touches skillset dans. `courseClear` records when it set the number.
 - Each course names its level by community label, resolved through the ladder `danLabelFor` prints (a registry test asserts the round trip).
+- A clear of Thaumiel's FINAL-ZETA or of the four Zeta skillset maps in their Finalmaps set shows that course's own ζ (`zeta-thaumiel.webp`, `getDanClearImageSrc` in `src/lib/dan-images.ts`) on the profile's dan surfaces and the clears board. Plain Zeta only; tiers, estimates and other Zeta clears keep the ladder's badge.
 - Accuracy sets the offset within the level, on the dan suffix bands every dan uses (`danVariantForOffset`). Course credit is capped under half a level, so an overclear never reads as the next course: it is a single-run floor with no quorum behind it. Under the bar it stops short of a bare level. 4K LN credits from the bar up only. 7K LN has a deeper sub-bar curve, down to 93%.
 - Clears are read from `score_events` and the activity archive, never `plays_json` (that pool is deduped and capped). EZ/NF/HT/DC/RD, key mods, automation mods and sub-1.0 `speed_change` disqualify; a row with unrecorded mods credits nothing.
 

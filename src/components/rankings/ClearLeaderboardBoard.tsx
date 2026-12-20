@@ -26,9 +26,9 @@ import {
   type LeaderboardKeyCount,
 } from "../../lib/skill-leaderboards";
 
-// The clears board: each player's highest verified pass of a full dan course,
-// or of a skillset's practice charts, ordered by that level and then by the
-// accuracy of the run. Only runs at or above the pass bar are on it.
+// The clears board: each player's best verified pass of every full dan course
+// level, or of a skillset's practice charts, one row per player and dan,
+// ordered by the level and then by the accuracy of the run. Only runs at or above the pass bar are on it.
 
 // Mods worth naming beside a clear: the ones that change how hard the run was.
 // Mirror and the scoring toggles are left off.
@@ -129,7 +129,7 @@ export function ClearLeaderboardBoard({
           ? formatDateTime(new Date(entry.playedAt), intlLocaleTag(locale), { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })
           : null;
         return {
-          key: entry.user.id,
+          key: `${entry.user.id}:${entry.level}`,
           rank: entry.rank,
           user: entry.user,
           // A response cached from before the board carried the run has no
@@ -150,6 +150,7 @@ export function ClearLeaderboardBoard({
                   side={servedSide}
                   size="sm"
                   approximate={false}
+                  clear={entry}
                   formatLabel={formatDanLabel}
                 />
               </span>

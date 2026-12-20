@@ -18,7 +18,7 @@ import {
   type LivePlayerSkillPlay,
 } from "../../lib/live-backend";
 import { formatAccuracy, formatTimeAgo } from "../../lib/format";
-import { danBareLabel, danScaleContextFor, danTierName, danTierSuffix, danWholeLabel, formatDanValue, getDanTierImageSrc } from "../../lib/dan-images";
+import { danBareLabel, danScaleContextFor, danTierName, danTierSuffix, danWholeLabel, danPlayClear, formatDanValue, getDanClearImageSrc, type DanBadgeClear } from "../../lib/dan-images";
 import { DanStepRail } from "./DanStepRail";
 import { DAN_SKILLSET_META } from "../../lib/skill-axes";
 import { Skeleton } from "../ui/LoadingSkeleton";
@@ -235,7 +235,7 @@ export function DanEvidenceModal({ userId, username: osuName, keyCount, side, on
   const atClearedLevel = dan != null && !beyond && courseClear != null && !courseUnderBar
     && !danTierSuffix(danLabel).startsWith("+")
     && danBareLabel(danLabel).toLowerCase() === danBareLabel(courseClear.level).toLowerCase();
-  const image = dan ? getDanTierImageSrc(danLabel, side === "ln" ? "ln" : undefined, keyCount) : null;
+  const image = dan ? getDanClearImageSrc(danLabel, side === "ln" ? "ln" : undefined, keyCount, courseUnderBar || beyond ? null : courseClear) : null;
   const minAccuracyPercent = Math.round((evidence?.minAccuracy ?? 0.92) * 100);
   const barAccuracyPercent = Math.round((evidence?.barAccuracy ?? 0.96) * 100);
   const quorum = evidence?.quorum ?? 4;
@@ -670,7 +670,7 @@ export function DanEvidenceModal({ userId, username: osuName, keyCount, side, on
                             const bare = section.dan ? danBareLabel(section.dan.label) : null;
                             const shownLabel = section.dan ? (sectionBeyond ? bare! : wholeDans ? danWholeLabel(section.dan.label, keyCount, side) : section.dan.label) : null;
                             const sectionLabel = shownLabel ? formatDan(shownLabel) : null;
-                            const sectionImage = shownLabel ? getDanTierImageSrc(shownLabel, side === "ln" ? "ln" : undefined, keyCount) : null;
+                            const sectionImage = shownLabel ? getDanClearImageSrc(shownLabel, side === "ln" ? "ln" : undefined, keyCount, section.verified ? section.skillsetClear : null) : null;
                             return (
                               <button
                                 key={section.id}
@@ -992,7 +992,7 @@ function PendingRow({
 // What a row was credited: the exact number and the dan. A phone draws the dan
 // as its ladder image, since the word beside the number leaves the title no
 // room. Whole dans hides the number.
-function CreditCell({ rawDan, label, color, keyCount, side, formatDan, struck = false }: {
+function CreditCell({ rawDan, label, color, keyCount, side, formatDan, struck = false, clear }: {
   rawDan: number;
   label: string;
   color: string;
@@ -1000,9 +1000,10 @@ function CreditCell({ rawDan, label, color, keyCount, side, formatDan, struck = 
   side: "rc" | "ln";
   formatDan: (label: string) => string;
   struck?: boolean;
+  clear?: DanBadgeClear | null;
 }) {
   const wholeDans = useWholeDans();
-  const image = getDanTierImageSrc(label, side === "ln" ? "ln" : undefined, keyCount);
+  const image = getDanClearImageSrc(label, side === "ln" ? "ln" : undefined, keyCount, clear);
   return (
     <span
       className={`flex shrink-0 items-center gap-1.5 sm:items-baseline sm:gap-2 ${struck ? "line-through" : ""}`}
@@ -1078,7 +1079,7 @@ function CredentialRow({
       {passed ? null : (
         <span className="shrink-0 text-right text-[10px] tabular-nums text-osu-f1">{level}</span>
       )}
-      <CreditCell rawDan={credential.rawDan} label={credential.label} color={color} keyCount={keyCount} side={side} formatDan={formatDan} />
+      <CreditCell rawDan={credential.rawDan} label={credential.label} color={color} keyCount={keyCount} side={side} formatDan={formatDan} clear={passed ? credential : null} />
     </button>
   );
 }
@@ -1171,7 +1172,7 @@ function ClearRow({
               : t`${Math.round(clear.averagingWeight * 100)}% weight`}
         </span>
       ) : null}
-      <CreditCell rawDan={clear.creditedDan} label={clear.creditedDanLabel} color={color} keyCount={keyCount} side={side} formatDan={formatDan} struck={clear.ignoredAsStray} />
+      <CreditCell rawDan={clear.creditedDan} label={clear.creditedDanLabel} color={color} keyCount={keyCount} side={side} formatDan={formatDan} struck={clear.ignoredAsStray} clear={danPlayClear(clear)} />
     </button>
   );
 }

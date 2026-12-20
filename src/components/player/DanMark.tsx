@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { getDanTierImageSrc } from "#/lib/dan-images";
+import { getDanClearImageSrc, type DanBadgeClear } from "#/lib/dan-images";
 import { useMapDanLabel } from "#/lib/use-map-dan-label";
 
 /**
@@ -16,6 +16,7 @@ export function DanMark({
   side,
   dimmed = false,
   compact = false,
+  clear,
 }: {
   label: string;
   keyCount: number;
@@ -23,12 +24,14 @@ export function DanMark({
   dimmed?: boolean;
   /** The mobile score row's size, which sits in a line of text. */
   compact?: boolean;
+  /** The clear this mark credits, for courses with their own art. */
+  clear?: DanBadgeClear | null;
 }) {
   const { t } = useLingui();
   const label = useMapDanLabel()(rawLabel, keyCount, side);
   // A numeric label reads as "7 dan"; a named one already reads as itself.
   const text = /^\d/.test(label) ? t`${label} dan` : label;
-  const image = getDanTierImageSrc(label, side === "ln" ? "ln" : undefined, keyCount);
+  const image = getDanClearImageSrc(label, side === "ln" ? "ln" : undefined, keyCount, clear);
   if (!image) {
     return <span className={`${compact ? "text-xs" : "text-sm sm:text-base"} font-black leading-none text-osu-l1 ${dimmed ? "opacity-50" : ""}`}>{text}</span>;
   }

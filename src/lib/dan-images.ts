@@ -85,6 +85,50 @@ export function getDanTierImageSrc(displayName: string, family?: string, keyCoun
   return src && tier ? src.replace(/\.(svg|webp)$/, `-${tier}.$1?v=${DAN_TIER_ART_VERSION}`) : src;
 }
 
+// Thaumiel's own zeta: the FINAL-ZETA course and the four Zeta skillset maps.
+// A clear of one wears the zeta off the course's background instead of the
+// ladder's. Keyed by the registry's names (backend dan-courses.ts and
+// dan-skillset-registry.ts), which an identical reupload is credited under too.
+const THAUMIEL_ZETA_COURSES: Record<string, number> = {
+  "Dan ~ REFORM ~ FINAL-ZETA": 2738788,
+  "Analepsy - Apocalyptic Premonition ( 1.05x // cut ) ~ Zeta Tech ~": 4490035,
+  "DJ TECHNORCH - Nijuu ~ Zeta Stamina ~": 4490037,
+  "LV.4 - Angel Dust (2016 Radio Mix) ~ Zeta Jack ~": 4490040,
+  "Manabu Namiki - ]-[|/34<#! ~ Zeta Speed ~": 4490041,
+};
+const THAUMIEL_ZETA_BEATMAPS = new Set(Object.values(THAUMIEL_ZETA_COURSES));
+
+/** The verified clear a badge stands for, by the name it was credited under or the map it was on. */
+export interface DanBadgeClear {
+  courseName?: string;
+  beatmapId?: number;
+}
+
+// The 4K regular pass bar; a rated play under it is credit, not a clear.
+const ZETA_PASS_BAR = 0.96;
+
+/** The clear behind one row of a player's dan plays: its credential, or the map itself on a full-speed pass at the bar. */
+export function danPlayClear(row: {
+  credential?: { courseName: string } | null;
+  clearAccuracy: number;
+  play: { beatmapId: number; rate: number };
+}): DanBadgeClear | null {
+  if (row.credential) return { courseName: row.credential.courseName };
+  return row.play.rate >= 1 && row.clearAccuracy + 1e-9 >= ZETA_PASS_BAR ? { beatmapId: row.play.beatmapId } : null;
+}
+
+/** The badge for a level set by a clear: getDanTierImageSrc, with the cleared course's own art where it has one. */
+export function getDanClearImageSrc(displayName: string, family: string | undefined, keyCount: number | undefined, clear: DanBadgeClear | null | undefined): string | null {
+  // The course art exists for the plain level only, so "zeta+" keeps the ladder's.
+  if (clear && keyCount === 4 && family !== "ln" && displayName.trim().toLowerCase() === "zeta") {
+    const ownArt = clear.courseName != null
+      ? Object.hasOwn(THAUMIEL_ZETA_COURSES, clear.courseName)
+      : clear.beatmapId != null && THAUMIEL_ZETA_BEATMAPS.has(clear.beatmapId);
+    if (ownArt) return "/images/dans/reform/zeta-thaumiel.webp";
+  }
+  return getDanTierImageSrc(displayName, family, keyCount);
+}
+
 /** Strip the tier suffix from a verdict display name: "10--" -> "10", "gamma+" -> "gamma". */
 export function danBareLabel(displayName: string): string {
   return displayName.replace(/[+-]+$/, "").trim().toLowerCase();
