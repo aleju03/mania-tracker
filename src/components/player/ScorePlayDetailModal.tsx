@@ -19,7 +19,7 @@ import type { OsuScore } from "../../lib/types";
 import { MapDetailModal, type MapDetailPlayContext } from "../maps/MapDetailModal";
 import { rateModFor } from "./SkillPlaysModal";
 import { sentThrough as sentThroughOf } from "../ui/CompanellaMark";
-import { loadRecentPlayRating, loadCalculatedRating, peekRecentPlayRating, peekCalculatedRating, recentPlayRatingKey } from "./recent-play-ratings";
+import { canAskPlayRating, loadRecentPlayRating, loadCalculatedRating, peekRecentPlayRating, peekCalculatedRating, recentPlayRatingKey } from "./recent-play-ratings";
 import { OVERALL_AXIS_META } from "../../lib/skill-axes";
 
 type MapStatus = "ready" | "pending" | "missing" | "error";
@@ -67,14 +67,14 @@ function difficultyAdjustOd(score: OsuScore): number | null {
 // The play's skill breakdown, from the same per-play rating read the Recent
 // tab's MSD column uses. A profile list reads its rows in one batch while it
 // renders, so a card opened from it usually finds the answer already here;
-// anywhere else the card asks for its one play.
-function usePlayRating(score: OsuScore): LiveRecentPlayRating | null {
+// anywhere else the card asks for its one play. Undefined while it is on its
+// way, null when there is none.
+function usePlayRating(score: OsuScore, enabled: boolean): LiveRecentPlayRating | null | undefined {
   const userId = score.user_id ?? score.user?.id ?? 0;
   const key = `${userId}:${recentPlayRatingKey(score)}`;
-  const imported = score.companella != null;
   // Read on the first render, so a card whose list already holds the answer
-  // opens with its panel instead of growing one a frame later.
-  const peek = () => (userId > 0 && !imported ? peekRecentPlayRating(userId, score) : undefined);
+  // opens with its numbers instead of empty bars.
+  const peek = () => (enabled ? peekRecentPlayRating(userId, score) : undefined);
   const [found, setFound] = useState<{ key: string; rating: LiveRecentPlayRating | null } | null>(() => {
     const rating = peek();
     return rating ? { key, rating } : null;
@@ -85,16 +85,16 @@ function usePlayRating(score: OsuScore): LiveRecentPlayRating | null {
   scoreRef.current = score;
 
   useEffect(() => {
-    if (!(userId > 0) || imported) return;
+    if (!enabled) return;
     const controller = new AbortController();
     loadRecentPlayRating(userId, scoreRef.current, controller.signal)
-      .then((rating) => { if (!controller.signal.aborted) setFound((current) => current?.key === key && current.rating === rating ? current : { key, rating }); })
-      .catch(() => {});
+      .catch(() => null)
+      .then((rating) => { if (!controller.signal.aborted) setFound((current) => current?.key === key && current.rating === rating ? current : { key, rating }); });
     return () => controller.abort();
-  }, [key, userId, imported]);
+  }, [enabled, key, userId]);
 
-  if (found?.key === key) return found.rating;
-  return peek() ?? null;
+  if (!enabled) return null;
+  return found?.key === key ? found.rating : peek();
 }
 
 // A play set moments ago, or outranked by a better one on its chart and rate,
@@ -120,7 +120,7 @@ function useCalculatedRating(score: OsuScore, enabled: boolean): LiveCalculatedP
 }
 
 // Why a play the pool keeps has no MSD, in the side panel's own terms. Other
-// misses (a chart not analyzed yet, a score no longer stored) leave no panel.
+// misses (a chart not analyzed yet, a score no longer stored) read as unavailable.
 const PANEL_EXCLUSIONS: Partial<Record<string, MapDetailPlayContext["ratingExclusionReason"]>> = {
   below_floor: "msd_floor",
   chart_disabled: "chart_disabled",
@@ -184,11 +184,13 @@ export function ScorePlayDetailModal({
   const playedAt = getScoreTimestamp(score);
   const imported = score.companella ?? score.companellaTimed;
   const sentThrough = sentThroughOf(imported?.app, imported != null);
-  const rating = usePlayRating(score);
+  // Decided before anything loads, so the panel is there from the first frame
+  // and the card never changes size under the cursor.
+  const rated = (score.user_id ?? score.user?.id ?? 0) > 0 && canAskPlayRating(score);
+  const rating = usePlayRating(score, rated);
   const exclusion = rating?.msd == null ? PANEL_EXCLUSIONS[rating?.missing?.msd ?? ""] : undefined;
   const onRequest = rating?.msd == null && rating?.onRequest != null;
   const calculated = useCalculatedRating(score, onRequest);
-  const rated = rating?.msd != null || exclusion != null || onRequest;
 
   const play: MapDetailPlayContext = {
     beatmapId,
@@ -223,7 +225,8 @@ export function ScorePlayDetailModal({
       skillRatings: onRequest ? calculated?.skills : rating?.skills,
       rating: (onRequest ? calculated?.msd : rating?.msd) ?? 0,
       ...(exclusion ? { ratingExcluded: true, ratingExclusionReason: exclusion } : {}),
-      ...(onRequest ? { ratingLoading: calculated === undefined, uncounted: rating?.onRequest === "retry" } : {}),
+      ratingLoading: rating === undefined || (onRequest && calculated === undefined),
+      ...(onRequest ? { uncounted: rating?.onRequest === "retry" } : {}),
     } : {}),
     ratingLabel: rated ? i18n._(OVERALL_AXIS_META.labelMsg) : "",
     ratingColor: rated ? OVERALL_AXIS_META.color : "",

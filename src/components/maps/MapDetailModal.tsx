@@ -266,14 +266,16 @@ function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyC
   const loading = play.ratingLoading === true;
   // Unnamed while loading: they sort by value once the numbers land.
   const rows = loading ? msdSkillsetsFor(keyCount).map((name) => ({ name, value: 0 })) : skills;
+  // Nothing to show at all: the message takes the label's place under the title.
+  const unavailable = !play.ratingExcluded && !loading && rows.length === 0 && !(headline.value > 0);
   return (
     <div className="flex flex-col gap-4 border-t border-white/[0.07] pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wide text-osu-f1/60"><Trans>Skill rating</Trans></div>
-          <div className="mt-1 text-xs text-osu-l2">{headline.label}</div>
+          <div className="mt-1 text-xs text-osu-l2">{unavailable ? <Trans>Skill breakdown unavailable</Trans> : headline.label}</div>
         </div>
-        {!play.ratingExcluded && !loading && !(play.ratingLoading != null && !(headline.value > 0)) && (
+        {!unavailable && !play.ratingExcluded && !loading && !(play.ratingLoading != null && !(headline.value > 0)) && (
           <span
             className={`text-[30px] font-black tabular-nums leading-none ${uncounted ? "text-osu-f1/60" : ""}`}
             style={uncounted ? undefined : { color: headline.color }}
@@ -283,7 +285,7 @@ function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyC
           </span>
         )}
       </div>
-      {play.ratingExcluded ? (
+      {unavailable ? null : play.ratingExcluded ? (
         <p className="text-xs text-osu-red-light">{play.ratingExclusionReason === "pending_calibration" ? t`Skill rating recalculation pending`
           : play.ratingExclusionReason === "unverifiable_revision" ? t`Chart edited after this play`
           : play.ratingExclusionReason === "chart_disabled" ? t`Not counted for now`

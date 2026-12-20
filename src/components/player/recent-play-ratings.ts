@@ -69,6 +69,12 @@ function toAsk(score: OsuScore): Ask {
     playedAt: getScoreTimeMs(score), passed: score.passed !== false && score.rank !== "F" } };
 }
 
+/** Whether a play can have a skill rating to ask for, which is known before any read. */
+export function canAskPlayRating(score: OsuScore): boolean {
+  if (score.passed === false || score.rank === "F" || Math.round(Number(score.beatmap?.cs)) < 4) return false;
+  return isLiveBackendConfigured() && !("unavailable" in toAsk(score));
+}
+
 /** The answer this browser already holds for a play, without asking. */
 export function peekRecentPlayRating(userId: number, score: OsuScore): LiveRecentPlayRating | undefined {
   const key = recentPlayRatingKey(score);

@@ -7,7 +7,7 @@ import type { LiveMapSearchEntry } from "#/lib/live-backend";
 import type { OsuScore } from "#/lib/types";
 import { ScorePlayDetailModal } from "./ScorePlayDetailModal";
 
-const { loadLiveMapSearchEntry } = vi.hoisted(() => ({ loadLiveMapSearchEntry: vi.fn() }));
+const { loadLiveMapSearchEntry, fetchRatings, backend } = vi.hoisted(() => ({ loadLiveMapSearchEntry: vi.fn(), fetchRatings: vi.fn(), backend: { on: false } }));
 vi.mock("../../lib/osu", () => ({ getScore: vi.fn(), getBeatmapFile: vi.fn().mockRejectedValue(new Error("offline")) }));
 vi.mock("../maps/ChartPreviewPanel", () => ({ ChartPreviewPanel: () => null }));
 vi.mock("@tanstack/react-router", async (original) => ({
@@ -18,11 +18,13 @@ vi.mock("../../lib/live-backend", async (original) => ({
   ...await original<typeof import("../../lib/live-backend")>(),
   loadLiveMapSearchEntry,
   peekLiveMapSearchEntry: () => undefined,
+  isLiveBackendConfigured: () => backend.on,
+  fetchLiveRecentPlayRatingsDirect: fetchRatings,
   fetchLiveChartAnalysis: async () => null,
   fetchLiveRateChartAnalysis: async () => null,
 }));
 
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); vi.clearAllMocks(); backend.on = false; });
 
 const wrap = (element: React.ReactNode) => <I18nProvider i18n={getI18n("en")}>{element}</I18nProvider>;
 
@@ -62,4 +64,36 @@ it("ignores a local id that is not negative", () => {
   render(wrap(<ScorePlayDetailModal score={importScore({ importId: "abc", replay: false, localBeatmapId: 55 })} username="player" onClose={() => {}} />));
   expect(loadLiveMapSearchEntry).toHaveBeenCalledWith(0);
   expect(screen.queryByRole("tab", { name: "Map info" })).toBeNull();
+});
+
+it("holds the skill rating panel while an import's rating loads, then fills it", async () => {
+  backend.on = true;
+  loadLiveMapSearchEntry.mockResolvedValue(null);
+  let answer: (value: unknown) => void = () => {};
+  const score = importScore({ importId: "rated", replay: false });
+  fetchRatings.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+  render(wrap(<ScorePlayDetailModal score={{ ...score, beatmap: { ...score.beatmap!, cs: 4 } }} username="player" onClose={() => {}} />));
+  expect(screen.getByLabelText("Skill breakdown").getAttribute("aria-busy")).toBe("true");
+  expect(fetchRatings).toHaveBeenCalledWith(7, [], ["rated"], expect.anything());
+  answer({ items: {}, imports: { rated: { msd: 38.45, skills: { Stream: 36.78 }, dan: null } } });
+  expect(await screen.findByText("38.45")).toBeTruthy();
+  expect(screen.getByText("36.78")).toBeTruthy();
+});
+
+it("keeps the panel when the play turns out to have no rating", async () => {
+  backend.on = true;
+  loadLiveMapSearchEntry.mockResolvedValue(null);
+  fetchRatings.mockRejectedValue(new Error("offline"));
+  render(wrap(<ScorePlayDetailModal score={importScore({ importId: "unrated", replay: false })} username="player" onClose={() => {}} />));
+  expect(await screen.findByText("Skill breakdown unavailable")).toBeTruthy();
+  expect(screen.queryByText("0.00")).toBeNull();
+  expect(screen.queryByText("Overall")).toBeNull();
+});
+
+it("leaves a failed play without the panel", () => {
+  backend.on = true;
+  loadLiveMapSearchEntry.mockResolvedValue(null);
+  render(wrap(<ScorePlayDetailModal score={{ ...importScore({ importId: "failed", replay: false }), passed: false }} username="player" onClose={() => {}} />));
+  expect(screen.queryByText("Skill rating")).toBeNull();
+  expect(fetchRatings).not.toHaveBeenCalled();
 });
