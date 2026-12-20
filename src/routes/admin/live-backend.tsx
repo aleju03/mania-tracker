@@ -33,7 +33,6 @@ import { CountryFlag } from "../../components/ui/CountryFlag";
 import { SectionCard } from "../../components/admin/SectionCard";
 import { MapDownloadsCard } from "../../components/admin/map-downloads/MapDownloadsCard";
 import { PartnerUsageCard } from "../../components/admin/partner-usage/PartnerUsageCard";
-import { ApiKeysCard } from "../../components/admin/partner-usage/ApiKeysCard";
 import { ApiAccessCard } from "../../components/admin/partner-usage/ApiAccessCard";
 import { AnalyticsMonitorPanel } from "../../components/admin/analytics/AnalyticsMonitorPanel";
 import { SweepsMonitorPanel, SweepsSummary } from "../../components/admin/sweeps/SweepsMonitorPanel";
@@ -784,7 +783,6 @@ function LiveBackendPage() {
 
           <Section title="Mania Tracker API">
             <ApiAccessCard />
-            <ApiKeysCard />
             <PartnerUsageCard />
           </Section>
 
