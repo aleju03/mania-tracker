@@ -46,6 +46,7 @@ export const SUPPORTER_NAME_STYLES = [
   "long-note",
   "rusty",
   "harlequin",
+  "matsuri",
 ] as const;
 
 type BuiltInNameStyleId = (typeof SUPPORTER_NAME_STYLES)[number];
@@ -110,7 +111,7 @@ export function nameOutlineInline(outline: string): Record<string, string> {
 /* Styles that also run as a WebGL shader over big names (name-tag-shaders.ts). */
 export const SHADER_NAME_STYLES = [
   "chrome", "ethereal", "aurora", "glitch", "molten-gold", "pearl", "galaxy", "heatmap",
-  "note-rain", "plasma", "ink", "caustics", "lava", "dither", "mesh", "inferno", "hellfire", "rusty", "harlequin",
+  "note-rain", "plasma", "ink", "caustics", "lava", "dither", "mesh", "inferno", "hellfire", "rusty", "harlequin", "matsuri",
 ] as const satisfies readonly SupporterNameStyleId[];
 
 export type ShaderNameStyle = (typeof SHADER_NAME_STYLES)[number];
@@ -167,4 +168,5 @@ export const SUPPORTER_NAME_STYLE_LABELS: Record<BuiltInNameStyleId, MessageDesc
   "long-note": msg`Long note`,
   rusty: msg`Rusty`,
   harlequin: msg`Harlequin`,
+  matsuri: msg`Matsuri`,
 };

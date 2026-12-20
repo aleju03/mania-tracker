@@ -86,6 +86,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   fireflies: "/images/profile-themes/firefly-built.webp",
   aero: "/images/profile-themes/aero-built.webp",
   clockwork: ["/images/profile-themes/clockwork-wheels.webp", "/images/profile-themes/clockwork-pictures.webp"],
+  matsuri: ["/images/profile-themes/matsuri-street.webp", "/images/profile-themes/matsuri-lights.webp"],
 };
 
 /* Geometry a theme draws over its shader, in the same canvas. */

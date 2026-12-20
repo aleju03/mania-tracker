@@ -16,7 +16,7 @@ export const SUPPORTER_PROFILE_THEMES = [
   "inferno", "frost", "highway", "storm", "noir", "sunset",
   "judgements", "koi", "hanabi", "vaporwave", "blackhole", "singularity",
   "knight", "knightfight", "sketch", "redtree",
-  "fireflies", "crystal", "maple", "chrome", "aero", "tty", "galaxy", "aeroglass", "clockwork",
+  "fireflies", "crystal", "maple", "chrome", "aero", "tty", "galaxy", "aeroglass", "clockwork", "matsuri",
 ] as const;
 
 export type SupporterProfileThemeId = (typeof SUPPORTER_PROFILE_THEMES)[number];
@@ -68,6 +68,7 @@ export const PROFILE_THEME_LOOKS: Record<SupporterProfileThemeId, ProfileThemeLo
   tty: { hue: 36, sat: 0.9, base: "#080502", swatch: "radial-gradient(60% 55% at 68% 34%,#7a4a08 0%,transparent 70%),linear-gradient(180deg,#140b03 0%,#080502 100%)", cover: 0.12 },
   aeroglass: { hue: 186, sat: 0.75, base: "#01090f", swatch: "radial-gradient(70% 60% at 76% 80%,#0a4a52 0%,transparent 70%),linear-gradient(156deg,transparent 46%,#3fd0c0 47%,transparent 49%,transparent 58%,#6fdc4a 59%,transparent 61%),linear-gradient(180deg,#01090f 0%,#031c26 100%)", cover: 0.2 },
   clockwork: { hue: 20, sat: 0.55, base: "#0b0708", swatch: "radial-gradient(34% 52% at 18% 42%,#7a3f28 0%,#4a2519 62%,transparent 64%),radial-gradient(36% 56% at 62% 96%,#5c5650 0%,#38332f 62%,transparent 64%),radial-gradient(20% 32% at 88% 34%,#5a5048 0%,transparent 70%),linear-gradient(180deg,#1a1114 0%,#0b0708 100%)", cover: 0.12 },
+  matsuri: { hue: 12, sat: 0.7, base: "#0d070b", swatch: "radial-gradient(7% 15% at 18% 20%,#e0442a 0%,#8a2014 80%,transparent 84%),radial-gradient(7% 15% at 46% 24%,#f0c070 0%,#9a6a30 80%,transparent 84%),radial-gradient(7% 15% at 76% 18%,#e0442a 0%,#8a2014 80%,transparent 84%),radial-gradient(40% 22% at 50% 60%,#a8401f 0%,transparent 100%),linear-gradient(180deg,#1c1020 0%,#2a1016 60%,#3a1a12 100%)", cover: 0.12 },
   galaxy: { hue: 222, sat: 0.6, base: "#03040a", swatch: "radial-gradient(38% 30% at 62% 42%,#e8c78a 0%,#5a6a9a 28%,transparent 75%),linear-gradient(180deg,#05060f 0%,#03040a 100%)", cover: 0.15 },
 };
 
@@ -103,6 +104,7 @@ export const SUPPORTER_PROFILE_THEME_LABELS: Record<SupporterProfileThemeId, Mes
   galaxy: msg`Galaxy`,
   aeroglass: msg`Aero glass`,
   clockwork: msg`Clockwork`,
+  matsuri: msg`Matsuri`,
 };
 
 /* A theme's own switches, saved with the pick (the backend keeps the same

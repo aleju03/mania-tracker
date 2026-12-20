@@ -51,3 +51,6 @@ Blender models built and rendered for this site, with no external models, textur
 
 The Clockwork frame (December 2026) is a Blender model built and rendered for this site, with no
 external models, textures or photographs.
+
+The Matsuri frame (December 2026) is a Blender model built and rendered for this site, with no
+external models, textures or photographs; the lettering on its lanterns is Noto Serif CJK (SIL OFL 1.1).

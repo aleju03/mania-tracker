@@ -17218,6 +17218,12 @@ msgstr "正在为回放匹配对应谱面。"
 msgid "Matrix rain"
 msgstr "矩阵雨"
 
+#: src/components/supporter/loadout.ts
+#: src/lib/supporter-name-styles.ts
+#: src/lib/supporter-profile-themes.ts
+msgid "Matsuri"
+msgstr "夏日祭"
+
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/lib/pack-run.ts
 msgid "MAX"

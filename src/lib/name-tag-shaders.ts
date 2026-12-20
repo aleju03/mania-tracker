@@ -157,6 +157,29 @@ const OWN_SHADERS: Record<Exclude<ShaderNameStyle, "chrome" | "molten-gold" | "g
   shade *= smoothstep(.10, .15, length(vec2((fract(ang / 3.) - .5) * .785398 * r, r - .62)));
   color *= 1.14 * (1. - .24 * shade);`),
 
+  // Matsuri: letters of lantern paper, lit one after another from inside.
+  matsuri: letterShader(`
+  // letters of lantern paper: red at the edges, a candle's warm light in the
+  // thick of each stroke, bamboo ribs across
+  float ribs = 9.5;
+  float cell = p.x / .62, lamp = floor(cell);
+  // the lamps behind the name light one after another, then all burn low
+  float beat = fract(t / 3.2 - lamp * .125);
+  float lit = .62 + .50 * smoothstep(0., .07, beat) * (1. - smoothstep(.05, .75, beat));
+  float next = fract(t / 3.2 - (lamp + 1.) * .125);
+  float litn = .62 + .50 * smoothstep(0., .07, next) * (1. - smoothstep(.05, .75, next));
+  lit = mix(lit, litn, smoothstep(.55, 1., fract(cell)));
+  float washi = fbm(p * 5.2), fleck = noise(vec2(p.x * 9., p.y * 34.));
+  float core = smoothstep(.30, .92, depth) * (.55 + .45 * smoothstep(.40, .04, abs(uv.y - .50)));
+  float heat = clamp(core * (.30 + .78 * lit) * (.93 + .14 * washi), 0., 1.15);
+  color = mix(vec3(.90, .15, .09), vec3(1., .50, .20), smoothstep(.05, .48, heat));
+  color = mix(color, vec3(1., .89, .62), smoothstep(.36, .86, heat));
+  color *= .93 + .07 * washi + .06 * fleck;
+  float rib = abs(fract(uv.y * ribs + .08 * sin(p.x * 1.7)) - .5);
+  color *= 1. - .46 * smoothstep(.37, .46, rib);
+  color *= .84 + .24 * lit;
+  color = mix(color, vec3(1., .52, .34), rim * .26);`),
+
   // Harlequin: gold and copper diamonds that step to a new tilt once a second.
   harlequin: letterShader(`
   // gold and copper diamonds, each one flat and tipped its own way; once a

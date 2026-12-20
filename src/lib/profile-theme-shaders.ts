@@ -4545,6 +4545,104 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   return o + (hash(floor(p / PX * .8) + floor(t * 12.)) - .5) * .045;
 }`),
 
+  // Matsuri: a lane of festival stalls at night, rows of paper lanterns lighting
+  // in turn over wet stone, pinwheels turning at the sides.
+  matsuri: shader(`
+// Matsuri: a lane of festival stalls at night, striped awnings down both
+// sides and rows of paper lanterns strung over wet stone. The street is a
+// scene built and rendered in Blender (u_sprite: the 2048 x 1152 picture on
+// top; below it at half size, how much of each spot's light comes from each
+// of three groups of lantern rows on the left, and distance and sway on the
+// right; then four paper pinwheels). Here the lanterns swell and fade row by
+// row, so their light runs down the lane and over the stones with it; they
+// and the banners sway, and the pinwheels turn in the breeze.
+uniform sampler2D u_sprite;
+const float MT_H = 1984.;
+
+// A breeze: light, with a gust every nine seconds that dies away slowly.
+float mtGust(float t) {
+  float ph = fract(t / 9. + .55);
+  return .35 + .65 * smoothstep(0., .12, ph) * smoothstep(.62, .16, ph);
+}
+
+// One group of rows: up quickly, down slowly, never dark. g is its turn of three.
+float mtBeat(float t, float g) {
+  float ph = fract(t / 3.6 - g / 3.);
+  return .50 + 1.05 * smoothstep(0., .13, ph) * (1. - smoothstep(.10, .78, ph));
+}
+
+// A rack of pinwheels: q counts wheels across and up from the first one.
+vec4 mtWheels(vec2 f, vec2 o, vec2 sx, vec2 sy, float t, float seed) {
+  vec2 d = f - o;
+  vec2 q = vec2(d.x * sy.y - d.y * sy.x, sx.x * d.y - sx.y * d.x) / (sx.x * sy.y - sx.y * sy.x);
+  vec2 id = floor(q + .5);
+  if (id.x < 0. || id.y < 0. || id.x > 2. || id.y > 2.) return vec4(0.);
+  vec2 l = (q - id) / .50;
+  if (dot(l, l) > .98) return vec4(0.);
+  float h = ihash(ivec2(id) + ivec2(int(seed), 7));
+  // each one turns at its own pace and quickens in the gust
+  float a = (t * (1.1 + 1.3 * h) - 1.9 * cos(6.28318 * (t / 9. + .30 + h * .06))) * (h > .5 ? 1. : -1.) + h * 6.;
+  l = rot(a) * l;
+  float k = mod(id.x + id.y * 2. + seed, 4.);
+  vec2 at = vec2((k + .5 + l.x * .488) * 256., 1728. + 128. - l.y * 125.);
+  return textureLod(u_sprite, at / vec2(2048., MT_H), max(0., log2(250. * PX / max(sy.y, 1e-3))));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, sc = min(u_scroll, 3.);
+  // the picture, cover-fitted a touch larger than the screen; a phone shows
+  // the middle of the lane
+  float ph = max(1., aspect / 1.7778);
+  vec2 f = vec2(p.x / (1.7778 * ph), p.y / ph) / 1.06 + vec2(.5, .524);   // sat low, clear of the site's bar
+  vec2 lean = pointerP() * vec2(.010, .006) + vec2(sin(t * .07) * .0022, sc * .010);
+  vec2 g = clamp(f + lean * .5, .001, .999);
+  vec2 lay = textureLod(u_sprite, vec2(.5 + g.x * .5, (1152. + (1. - g.y) * 576.) / MT_H), 1.).rg;
+  // near things slide further than far ones as the eye moves
+  f = clamp(f + lean * (.15 + .85 * lay.x), .001, .999);
+  // each lantern swings on its own cord, the near ones widest
+  float gust = mtGust(t), lane = lay.x * 14.;
+  float swing = sin(t * 1.25 + f.x * 3. + lane * 1.7) * .6 + sin(t * 2.1 + f.x * 5. + lane) * .25 * gust + .35 * gust;
+  f.x = clamp(f.x - swing * lay.y * gust * (.0012 + .0030 * lay.x), .001, .999);
+  f.y = clamp(f.y - abs(swing) * lay.y * .0006, .001, .999);
+
+  vec3 col = texture(u_sprite, vec2(f.x, (1. - f.y) * 1152. / MT_H)).rgb;
+  vec3 share = textureLod(u_sprite, vec2(clamp(f.x, .002, .998) * .5, (1152.5 + (1. - f.y) * 575.) / MT_H), 0.).rgb;
+  vec3 beat = vec3(mtBeat(t, 0.), mtBeat(t, 1.), mtBeat(t, 2.));
+  // a candle's unsteadiness, a little different in each lantern
+  float flick = 1. + .10 * (inoise(vec2(f.x * 22., f.y * 22. + t * 2.6)) - .5) * lay.y;
+  float light = max(1. - dot(share, vec3(1.)), 0.) + dot(share, beat) * flick;
+  col *= pow(light, .62) * mix(vec3(1.10, .84, .66), vec3(1.), clamp((light - .45) / .55, 0., 1.));   // a low flame burns redder
+  // the glow round the lit rows
+  col += vec3(.30, .085, .025) * dot(share, beat - .5) * .10 * (1. - lay.x);
+
+  // the pinwheels, lit by the lane
+  vec4 w = f.x < .5 ? mtWheels(f, vec2(-0.00053, 0.03834), vec2(0.07350, 0.00000), vec2(0.01075, 0.13543), t, 1.) : mtWheels(f, vec2(0.80918, 0.06855), vec2(0.06428, 0.00000), vec2(-0.00582, 0.11820), t, 2.);
+  float lane_light = .50 + .30 * dot(beat, vec3(.45, .35, .20));
+  col = col * (1. - w.a) + w.rgb * vec3(1., .86, .74) * lane_light;
+
+  // sparks off a grill, drifting up the lane
+  for (int i = 0; i < 2; i++) {
+    float fi = float(i), s = 5.5 + fi * 3.5;
+    vec2 c = vec2(p.x + .05 * sin(t * .5 + p.y * 4. + fi * 2.), p.y - t * (.050 - .012 * fi)) * s + fi * 5.3;
+    ivec2 id = ivec2(floor(c));
+    float h = ihash(id + 31 * i);
+    if (h < .26) {
+      vec2 at = vec2(.25 + .5 * ihash(id + 71), .25 + .5 * ihash(id + 113));
+      float r = max(.016, PX * s * .9), dd = length(fract(c) - at);
+      float tw = .45 + .55 * sin(t * (1.5 + 3. * h) + h * 50.);
+      col += vec3(1., .42, .12) * (smoothstep(r, r * .2, dd) + .16 * smoothstep(r * 6., 0., dd)) * max(tw, 0.) * smoothstep(.52, .1, p.y);
+    }
+  }
+
+  // shade behind the name and avatar; a phone has them across most of its top
+  float narrow = smoothstep(.5, 1.3, aspect);
+  float ul = smoothstep(.12, -.22, p.x / aspect) * smoothstep(-.16, .12, p.y);
+  col *= 1. - .64 * ul * narrow;
+  col *= 1. - (1. - narrow) * .60 * smoothstep(-.10, .22, p.y);
+  return col * .90;
+}
+`),
+
   // Terminal: an amber screen split into panes, each running something: a
   // doughnut turning, shaded in characters (the pointer tips it), a log
   // scrolling by with its last line still being typed, and a spectrum of
