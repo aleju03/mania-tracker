@@ -4632,6 +4632,7 @@ msgid "Added webhooks for top plays, snipes and skill changes."
 msgstr "新增最佳成绩、狙击和技能变化的 webhook。"
 
 #: src/components/me/RosterOptInCard.tsx
+#: src/components/me/TrackingStateScreens.tsx
 #: src/components/player/ActivityPanel.tsx
 #: src/components/player/SkillsUntrackedNotice.tsx
 msgid "Adding you…"
@@ -4960,6 +4961,10 @@ msgstr "已记录"
 #: src/components/packs/run/chain/ChainDetails.tsx
 msgid "Also {0}"
 msgstr "也擅长 {0}"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Also delete my {count, plural, one {# play} other {# plays}}"
+msgstr "同时删除我的 {count, plural, other {# 个成绩}}"
 
 #: src/routes/support.tsx
 msgid "Also included"
@@ -8698,7 +8703,7 @@ msgstr "无法上传这张图片。"
 msgid "Couldn't build recommendations"
 msgstr "无法生成推荐"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Couldn't cancel right now. Try again in a moment."
 msgstr "暂时无法取消，请稍后再试。"
 
@@ -8957,6 +8962,10 @@ msgstr "无法移除该提名。"
 msgid "Couldn't remove those plays right now. Try again in a moment."
 msgstr "暂时无法移除这些成绩，请稍后再试。"
 
+#: src/components/me/MyDataPanel.tsx
+msgid "Couldn't reset your skill ratings right now. Try again in a moment."
+msgstr "暂时无法重置你的技能评分，请稍后再试。"
+
 #: src/routes/developers.tsx
 msgid "Couldn't revoke the key. Try again."
 msgstr "无法撤销密钥。请重试。"
@@ -9014,6 +9023,7 @@ msgid "Couldn't stop tracking right now. Try again in a moment."
 msgstr "暂时无法停止追踪，请稍后再试。"
 
 #: src/components/me/RosterOptInCard.tsx
+#: src/components/me/TrackingStateScreens.tsx
 #: src/components/player/ActivityPanel.tsx
 #: src/components/player/SkillsUntrackedNotice.tsx
 msgid "Couldn't turn on tracking right now. Try again in a moment."
@@ -9750,8 +9760,8 @@ msgstr "删除区域"
 msgid "Delete draft"
 msgstr "删除草稿"
 
-#: src/components/me/MyDataPanel.tsx
 #: src/components/me/RemovePlaysSheet.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Delete everything"
 msgstr "删除全部"
 
@@ -9780,6 +9790,7 @@ msgid "Delete key"
 msgstr "删除关键帧"
 
 #: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Delete my data"
 msgstr "删除我的数据"
 
@@ -9835,7 +9846,7 @@ msgstr "删除此 webhook？"
 msgid "Delete webhook"
 msgstr "删除 webhook"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Delete what's new"
 msgstr "删除新增内容"
 
@@ -11340,21 +11351,37 @@ msgstr "全部"
 #~ msgid "Everything above is an estimate of something unknown. A real dan course is not: it is an exam, and the community has already decided what passing it means. So if the site sees you pass one, your estimate for that side is <0>floored</0> at the course you passed, whatever the average of your skills says. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta."
 #~ msgstr "上面这些都是对一个未知量的估算。真正的段位课题不是：它是一场考试，通过它意味着什么，社区早就定好了。所以只要本站看到你通过了一个，你在那一侧的估算就以你通过的那个课题<0>为下限</0>，不管技能平均值说什么。打过 EXTRA-EPSILON，你就读作 epsilon，哪怕你的技能平均下来只到 delta。"
 
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Everything else gets deleted on {deletesOn}"
+msgstr "其余内容将于 {deletesOn} 删除"
+
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "everything else the archive ships"
 msgstr "压缩包里的其他所有文件"
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Everything gets deleted on {deletesOn}"
+msgstr "所有内容将于 {deletesOn} 删除"
 
 #: src/routes/supporter.tsx
 msgid "Everything here is a preview until you support. Use your osu! username as your Ko-fi name so it counts for you."
 msgstr "在你支持之前，这里的一切都只是预览。请把 Ko-fi 名称设为你的 osu! 用户名，这样才会记到你名下。"
 
-#: src/components/me/MyDataPanel.tsx
-msgid "Everything is being deleted."
-msgstr "全部内容正在删除。"
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Everything is being deleted"
+msgstr "正在删除所有内容"
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Everything was deleted."
-msgstr "全部内容已删除。"
+#~ msgid "Everything is being deleted."
+#~ msgstr "全部内容正在删除。"
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Everything was deleted"
+msgstr "所有内容已删除"
+
+#: src/components/me/MyDataPanel.tsx
+#~ msgid "Everything was deleted."
+#~ msgstr "全部内容已删除。"
 
 #. placeholder {0}: formatDanValue(dan.rawDan)
 #: src/components/player/DanEvidenceModal.tsx
@@ -13835,6 +13862,10 @@ msgstr "长按回收所有重复卡，价值 {recyclable} 碎片"
 #~ msgstr "按住以移除"
 
 #: src/components/me/RemovePlaysSheet.tsx
+msgid "Hold to reset"
+msgstr "按住以重置"
+
+#: src/components/me/RemovePlaysSheet.tsx
 msgid "Hold to stop tracking"
 msgstr "按住以停止追踪"
 
@@ -14788,7 +14819,7 @@ msgstr "它的开销超出了上限。"
 msgid "It's on your profile now."
 msgstr "已应用到你的个人资料。"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "It's too late to cancel."
 msgstr "已经来不及取消了。"
 
@@ -15047,7 +15078,7 @@ msgstr "贴地"
 msgid "Keep my plays"
 msgstr "保留我的成绩"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Keep my profile"
 msgstr "保留我的资料"
 
@@ -15067,7 +15098,7 @@ msgstr "继续玩"
 msgid "Keep the cards you own in a 3D case, show your collection as binder pages, and open packs printed on your own wrapper, with your own blade, sparks and sound. And fill <0>the board</0> with 3x the cards."
 msgstr "把你拥有的卡片放进 3D 卡套，用卡册页面展示你的收藏，开启印着你专属包装的卡包，配上你自己的刀光、火花和声音。还能在<0>卡板</0>上放下 3 倍的卡牌。"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Keep the rest"
 msgstr "保留其余内容"
 
@@ -18125,11 +18156,11 @@ msgstr "新建绘画图层"
 #~ msgid "new pb"
 #~ msgstr "新 pb"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "New plays aren't recorded."
 msgstr "新成绩不会被记录。"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "New plays aren't recorded. The plays recorded before stay on your profile."
 msgstr "新成绩不会被记录。之前记录的成绩仍保留在你的资料中。"
 
@@ -18811,6 +18842,10 @@ msgstr "没有匹配的成绩。"
 #: src/components/companella/ProfileImportedPlays.tsx
 #~ msgid "No plays sent through Companella yet."
 #~ msgstr "还没有通过 Companella 提交的成绩。"
+
+#: src/components/player/SkillBreakdown.tsx
+msgid "No plays to rate yet."
+msgstr "还没有可评分的成绩。"
 
 #: src/components/player/FeaturedPlays.tsx
 msgid "No pp on this play"
@@ -20212,6 +20247,10 @@ msgstr "只有来自该地区的玩家才能加入"
 #: src/routes/snipes.tsx
 msgid "Only players in the {countryName} rankings take part."
 msgstr "只有 {countryName} 排行榜上的玩家参与。"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Only reset ratings"
+msgstr "仅重置评分"
 
 #: src/components/player/DisplayNameEditor.tsx
 msgid "Only restricted accounts can change their name here."
@@ -24122,7 +24161,7 @@ msgstr "移除收录"
 msgid "Remove my {count, plural, one {# play} other {# plays}}"
 msgstr "移除我的 {count} 个成绩"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Remove my {playCount, plural, one {# play} other {# plays}}"
 msgstr "移除我的 {playCount} 个成绩"
 
@@ -24523,6 +24562,11 @@ msgstr "重置方向"
 msgid "Reset size"
 msgstr "重置大小"
 
+#: src/components/me/MyDataPanel.tsx
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Reset skill ratings"
+msgstr "重置技能评分"
+
 #: src/components/companella/TestClientPanel.tsx
 msgid "Reset test key"
 msgstr "重置测试密钥"
@@ -24534,6 +24578,10 @@ msgstr "重置为 {defaultValue}"
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Reset to current page"
 msgstr "重置为当前页面"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Resetting…"
+msgstr "正在重置…"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Resize / crop"
@@ -24576,7 +24624,7 @@ msgstr "响应"
 msgid "Restored an unsaved draft from this browser."
 msgstr "已从此浏览器恢复未保存的草稿。"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Restoring…"
 msgstr "正在恢复…"
 
@@ -31213,6 +31261,10 @@ msgstr "这个浏览器不支持 WebGL2，无法在这里运行预览。"
 msgid "This browser wouldn't save to the file you picked, so the video is a download instead."
 msgstr "这个浏览器无法保存到你选择的文件，所以视频改为下载。"
 
+#: src/components/me/TrackingStateScreens.tsx
+msgid "This can take up to an hour."
+msgstr "最多可能需要一小时。"
+
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "This can't be undone."
 #~ msgstr "此操作无法撤销。"
@@ -32167,7 +32219,7 @@ msgstr "自动追踪可衡量的目标"
 msgid "Track my plays"
 msgstr "追踪我的成绩"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Track my plays again"
 msgstr "重新追踪我的成绩"
 
@@ -32212,6 +32264,10 @@ msgstr "追踪已开启"
 #: src/routes/dan-estimates.tsx
 #~ msgid "Tracking only began on June 9, 2026. Anything you played before that date counts only if it is still in your osu! top plays, and everything else from back then is invisible to the estimate."
 #~ msgstr "追踪从 2026 年 6 月 9 日才开始。在此之前打过的成绩，只有仍留在 osu! 最佳成绩中的才会计入；其余旧成绩对估算完全不可见。"
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Tracking starts over from what osu! still has. What was deleted doesn't come back."
+msgstr "追踪会从 osu! 仍保留的数据重新开始。已删除的内容不会恢复。"
 
 #: src/components/me/GoalsPanel.tsx
 msgid "Tracking your plays"
@@ -34786,7 +34842,7 @@ msgstr "开局自带「长条」。"
 msgid "You stopped at {streak} in a row."
 msgstr "你在连对 {streak} 次后收手了。"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "You stopped tracking on {stoppedOn}"
 msgstr "你已于 {stoppedOn} 停止追踪"
 
@@ -35210,8 +35266,8 @@ msgid "Your packs and cards, skins, uploaded replays, map collections, goals and
 msgstr "你的卡包和卡牌、皮肤、上传的回放、谱面合集、目标和支持者时长都会被删除。其他玩家抽到的你的卡会保留在他们那里。"
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Your packs, skins and everything else get deleted on {deletesOn}."
-msgstr "你的卡包、皮肤和其余所有内容将于 {deletesOn} 删除。"
+#~ msgid "Your packs, skins and everything else get deleted on {deletesOn}."
+#~ msgstr "你的卡包、皮肤和其余所有内容将于 {deletesOn} 删除。"
 
 #: src/routes/dan-estimates.tsx
 msgid "Your pass"
@@ -35270,17 +35326,25 @@ msgstr "你的私有皮肤在上方的架子上，你发布的皮肤会出现在
 #~ msgid "Your profile"
 #~ msgstr "我的资料"
 
-#: src/components/me/MyDataPanel.tsx
-msgid "Your profile is being deleted."
-msgstr "你的资料正在删除。"
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile gets deleted on {deletesOn}"
+msgstr "你的个人资料将于 {deletesOn} 删除"
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile is being deleted"
+msgstr "正在删除你的个人资料"
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Your profile is hidden and everything gets deleted on {deletesOn}."
-msgstr "你的资料已隐藏，全部内容将于 {deletesOn} 删除。"
+#~ msgid "Your profile is being deleted."
+#~ msgstr "你的资料正在删除。"
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Your profile is hidden and gets deleted on {deletesOn}."
-msgstr "你的资料已隐藏，将于 {deletesOn} 删除。"
+#~ msgid "Your profile is hidden and everything gets deleted on {deletesOn}."
+#~ msgstr "你的资料已隐藏，全部内容将于 {deletesOn} 删除。"
+
+#: src/components/me/MyDataPanel.tsx
+#~ msgid "Your profile is hidden and gets deleted on {deletesOn}."
+#~ msgstr "你的资料已隐藏，将于 {deletesOn} 删除。"
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "Your profile is hidden now and deleted on {deleteOn}. You can cancel from this page until then."
@@ -35294,9 +35358,21 @@ msgstr "你的资料会立即隐藏，并于 {deleteOn} 删除。在此之前可
 msgid "Your profile is hidden now and everything is deleted on {deleteOn}. You can cancel from this page until then."
 msgstr "你的资料会立即隐藏，全部内容将于 {deleteOn} 删除。在此之前可以在本页取消。"
 
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile is hidden until then."
+msgstr "在此之前，你的个人资料会被隐藏。"
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile was already deleted."
+msgstr "你的个人资料已经删除。"
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile was deleted"
+msgstr "你的个人资料已删除"
+
 #: src/components/me/MyDataPanel.tsx
-msgid "Your profile was deleted."
-msgstr "你的资料已删除。"
+#~ msgid "Your profile was deleted."
+#~ msgstr "你的资料已删除。"
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "Your profile, plays and stats on this site are deleted, and so are your packs and cards, skins, uploaded replays, map collections, goals and supporter time. Cards of you that other players pulled stay with them."
@@ -35403,6 +35479,18 @@ msgstr "你的技能评分已关闭，可以在「设置」中重新开启。"
 #: src/routes/news_.companella.tsx
 #~ msgid "Your skill ratings use your accuracy on each play, which for osu! plays is normally guessed from your judgement counts. If Companella also sent the replay of a play you set on osu!, it's read from how early or late you hit each note instead."
 #~ msgstr "你的技能评分会用到你每个成绩的准确度，osu! 上的成绩通常是根据判定数量估算的。如果 Companella 也上传了你在 osu! 上某个成绩的回放，就会改为根据你每个音符按早或按晚了多少来读取。"
+
+#: src/components/me/MyDataPanel.tsx
+msgid "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+msgstr "技能评分已重置，但暂时无法删除你的成绩，请稍后再试。"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+msgstr "你的技能评分、段位及其历史记录将被永久删除，只有从现在起打出的成绩才会计入。旧成绩仍保留在你的追踪成绩中。"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
+msgstr "你的技能评分、段位及其历史记录将被永久删除，只有从现在起打出的成绩才会计入。你在本站的追踪成绩、最近成绩和活动记录也会一并删除。"
 
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/routes/skins_.$id.tsx

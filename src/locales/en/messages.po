@@ -4647,6 +4647,7 @@ msgid "Added webhooks for top plays, snipes and skill changes."
 msgstr "Added webhooks for top plays, snipes and skill changes."
 
 #: src/components/me/RosterOptInCard.tsx
+#: src/components/me/TrackingStateScreens.tsx
 #: src/components/player/ActivityPanel.tsx
 #: src/components/player/SkillsUntrackedNotice.tsx
 msgid "Adding you…"
@@ -4975,6 +4976,10 @@ msgstr "already tracked"
 #: src/components/packs/run/chain/ChainDetails.tsx
 msgid "Also {0}"
 msgstr "Also {0}"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Also delete my {count, plural, one {# play} other {# plays}}"
+msgstr "Also delete my {count, plural, one {# play} other {# plays}}"
 
 #: src/routes/support.tsx
 msgid "Also included"
@@ -8713,7 +8718,7 @@ msgstr "Could not upload that image."
 msgid "Couldn't build recommendations"
 msgstr "Couldn't build recommendations"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Couldn't cancel right now. Try again in a moment."
 msgstr "Couldn't cancel right now. Try again in a moment."
 
@@ -8972,6 +8977,10 @@ msgstr "Couldn't remove that nominee."
 msgid "Couldn't remove those plays right now. Try again in a moment."
 msgstr "Couldn't remove those plays right now. Try again in a moment."
 
+#: src/components/me/MyDataPanel.tsx
+msgid "Couldn't reset your skill ratings right now. Try again in a moment."
+msgstr "Couldn't reset your skill ratings right now. Try again in a moment."
+
 #: src/routes/developers.tsx
 msgid "Couldn't revoke the key. Try again."
 msgstr "Couldn't revoke the key. Try again."
@@ -9029,6 +9038,7 @@ msgid "Couldn't stop tracking right now. Try again in a moment."
 msgstr "Couldn't stop tracking right now. Try again in a moment."
 
 #: src/components/me/RosterOptInCard.tsx
+#: src/components/me/TrackingStateScreens.tsx
 #: src/components/player/ActivityPanel.tsx
 #: src/components/player/SkillsUntrackedNotice.tsx
 msgid "Couldn't turn on tracking right now. Try again in a moment."
@@ -9765,8 +9775,8 @@ msgstr "Delete area"
 msgid "Delete draft"
 msgstr "Delete draft"
 
-#: src/components/me/MyDataPanel.tsx
 #: src/components/me/RemovePlaysSheet.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Delete everything"
 msgstr "Delete everything"
 
@@ -9795,6 +9805,7 @@ msgid "Delete key"
 msgstr "Delete key"
 
 #: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Delete my data"
 msgstr "Delete my data"
 
@@ -9850,7 +9861,7 @@ msgstr "Delete this webhook?"
 msgid "Delete webhook"
 msgstr "Delete webhook"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Delete what's new"
 msgstr "Delete what's new"
 
@@ -11366,21 +11377,37 @@ msgstr "everything"
 #~ msgid "Everything above is an estimate of something unknown. A real dan course is not: it is an exam, and the community has already decided what passing it means. So if the site sees you pass one, your estimate for that side is <0>floored</0> at the course you passed, whatever the average of your skills says. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta."
 #~ msgstr "Everything above is an estimate of something unknown. A real dan course is not: it is an exam, and the community has already decided what passing it means. So if the site sees you pass one, your estimate for that side is <0>floored</0> at the course you passed, whatever the average of your skills says. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta."
 
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Everything else gets deleted on {deletesOn}"
+msgstr "Everything else gets deleted on {deletesOn}"
+
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "everything else the archive ships"
 msgstr "everything else the archive ships"
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Everything gets deleted on {deletesOn}"
+msgstr "Everything gets deleted on {deletesOn}"
 
 #: src/routes/supporter.tsx
 msgid "Everything here is a preview until you support. Use your osu! username as your Ko-fi name so it counts for you."
 msgstr "Everything here is a preview until you support. Use your osu! username as your Ko-fi name so it counts for you."
 
-#: src/components/me/MyDataPanel.tsx
-msgid "Everything is being deleted."
-msgstr "Everything is being deleted."
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Everything is being deleted"
+msgstr "Everything is being deleted"
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Everything was deleted."
-msgstr "Everything was deleted."
+#~ msgid "Everything is being deleted."
+#~ msgstr "Everything is being deleted."
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Everything was deleted"
+msgstr "Everything was deleted"
+
+#: src/components/me/MyDataPanel.tsx
+#~ msgid "Everything was deleted."
+#~ msgstr "Everything was deleted."
 
 #. placeholder {0}: formatDanValue(dan.rawDan)
 #: src/components/player/DanEvidenceModal.tsx
@@ -13861,6 +13888,10 @@ msgstr "Hold to recycle every duplicate, worth {recyclable} shards"
 #~ msgstr "Hold to remove"
 
 #: src/components/me/RemovePlaysSheet.tsx
+msgid "Hold to reset"
+msgstr "Hold to reset"
+
+#: src/components/me/RemovePlaysSheet.tsx
 msgid "Hold to stop tracking"
 msgstr "Hold to stop tracking"
 
@@ -14826,7 +14857,7 @@ msgstr "It's heavier than the limit."
 msgid "It's on your profile now."
 msgstr "It's on your profile now."
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "It's too late to cancel."
 msgstr "It's too late to cancel."
 
@@ -15085,7 +15116,7 @@ msgstr "Keep low"
 msgid "Keep my plays"
 msgstr "Keep my plays"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Keep my profile"
 msgstr "Keep my profile"
 
@@ -15105,7 +15136,7 @@ msgstr "Keep playing"
 msgid "Keep the cards you own in a 3D case, show your collection as binder pages, and open packs printed on your own wrapper, with your own blade, sparks and sound. And fill <0>the board</0> with 3x the cards."
 msgstr "Keep the cards you own in a 3D case, show your collection as binder pages, and open packs printed on your own wrapper, with your own blade, sparks and sound. And fill <0>the board</0> with 3x the cards."
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Keep the rest"
 msgstr "Keep the rest"
 
@@ -18163,11 +18194,11 @@ msgstr "New paint layer"
 #~ msgid "new pb"
 #~ msgstr "new pb"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "New plays aren't recorded."
 msgstr "New plays aren't recorded."
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "New plays aren't recorded. The plays recorded before stay on your profile."
 msgstr "New plays aren't recorded. The plays recorded before stay on your profile."
 
@@ -18849,6 +18880,10 @@ msgstr "No plays match."
 #: src/components/companella/ProfileImportedPlays.tsx
 #~ msgid "No plays sent through Companella yet."
 #~ msgstr "No plays sent through Companella yet."
+
+#: src/components/player/SkillBreakdown.tsx
+msgid "No plays to rate yet."
+msgstr "No plays to rate yet."
 
 #: src/components/player/FeaturedPlays.tsx
 msgid "No pp on this play"
@@ -20250,6 +20285,10 @@ msgstr "Only people from here can join"
 #: src/routes/snipes.tsx
 msgid "Only players in the {countryName} rankings take part."
 msgstr "Only players in the {countryName} rankings take part."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Only reset ratings"
+msgstr "Only reset ratings"
 
 #: src/components/player/DisplayNameEditor.tsx
 msgid "Only restricted accounts can change their name here."
@@ -24160,7 +24199,7 @@ msgstr "remove listing"
 msgid "Remove my {count, plural, one {# play} other {# plays}}"
 msgstr "Remove my {count, plural, one {# play} other {# plays}}"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Remove my {playCount, plural, one {# play} other {# plays}}"
 msgstr "Remove my {playCount, plural, one {# play} other {# plays}}"
 
@@ -24561,6 +24600,11 @@ msgstr "Reset orientation"
 msgid "Reset size"
 msgstr "Reset size"
 
+#: src/components/me/MyDataPanel.tsx
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Reset skill ratings"
+msgstr "Reset skill ratings"
+
 #: src/components/companella/TestClientPanel.tsx
 msgid "Reset test key"
 msgstr "Reset test key"
@@ -24572,6 +24616,10 @@ msgstr "Reset to {defaultValue}"
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Reset to current page"
 msgstr "Reset to current page"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Resetting…"
+msgstr "Resetting…"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Resize / crop"
@@ -24614,7 +24662,7 @@ msgstr "Response"
 msgid "Restored an unsaved draft from this browser."
 msgstr "Restored an unsaved draft from this browser."
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Restoring…"
 msgstr "Restoring…"
 
@@ -31275,6 +31323,10 @@ msgstr "This browser has no WebGL2, so the preview can't run here."
 msgid "This browser wouldn't save to the file you picked, so the video is a download instead."
 msgstr "This browser wouldn't save to the file you picked, so the video is a download instead."
 
+#: src/components/me/TrackingStateScreens.tsx
+msgid "This can take up to an hour."
+msgstr "This can take up to an hour."
+
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "This can't be undone."
 #~ msgstr "This can't be undone."
@@ -32233,7 +32285,7 @@ msgstr "Track measurable goals automatically"
 msgid "Track my plays"
 msgstr "Track my plays"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "Track my plays again"
 msgstr "Track my plays again"
 
@@ -32278,6 +32330,10 @@ msgstr "tracking on"
 #: src/routes/dan-estimates.tsx
 #~ msgid "Tracking only began on June 9, 2026. Anything you played before that date counts only if it is still in your osu! top plays, and everything else from back then is invisible to the estimate."
 #~ msgstr "Tracking only began on June 9, 2026. Anything you played before that date counts only if it is still in your osu! top plays, and everything else from back then is invisible to the estimate."
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Tracking starts over from what osu! still has. What was deleted doesn't come back."
+msgstr "Tracking starts over from what osu! still has. What was deleted doesn't come back."
 
 #: src/components/me/GoalsPanel.tsx
 msgid "Tracking your plays"
@@ -34852,7 +34908,7 @@ msgstr "You start with Hold Note."
 msgid "You stopped at {streak} in a row."
 msgstr "You stopped at {streak} in a row."
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/TrackingStateScreens.tsx
 msgid "You stopped tracking on {stoppedOn}"
 msgstr "You stopped tracking on {stoppedOn}"
 
@@ -35276,8 +35332,8 @@ msgid "Your packs and cards, skins, uploaded replays, map collections, goals and
 msgstr "Your packs and cards, skins, uploaded replays, map collections, goals and supporter time are deleted. Cards of you that other players pulled stay with them."
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Your packs, skins and everything else get deleted on {deletesOn}."
-msgstr "Your packs, skins and everything else get deleted on {deletesOn}."
+#~ msgid "Your packs, skins and everything else get deleted on {deletesOn}."
+#~ msgstr "Your packs, skins and everything else get deleted on {deletesOn}."
 
 #: src/routes/dan-estimates.tsx
 msgid "Your pass"
@@ -35336,17 +35392,25 @@ msgstr "Your private skins are on the shelf above; anything you publish lands he
 #~ msgid "Your profile"
 #~ msgstr "Your profile"
 
-#: src/components/me/MyDataPanel.tsx
-msgid "Your profile is being deleted."
-msgstr "Your profile is being deleted."
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile gets deleted on {deletesOn}"
+msgstr "Your profile gets deleted on {deletesOn}"
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile is being deleted"
+msgstr "Your profile is being deleted"
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Your profile is hidden and everything gets deleted on {deletesOn}."
-msgstr "Your profile is hidden and everything gets deleted on {deletesOn}."
+#~ msgid "Your profile is being deleted."
+#~ msgstr "Your profile is being deleted."
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Your profile is hidden and gets deleted on {deletesOn}."
-msgstr "Your profile is hidden and gets deleted on {deletesOn}."
+#~ msgid "Your profile is hidden and everything gets deleted on {deletesOn}."
+#~ msgstr "Your profile is hidden and everything gets deleted on {deletesOn}."
+
+#: src/components/me/MyDataPanel.tsx
+#~ msgid "Your profile is hidden and gets deleted on {deletesOn}."
+#~ msgstr "Your profile is hidden and gets deleted on {deletesOn}."
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "Your profile is hidden now and deleted on {deleteOn}. You can cancel from this page until then."
@@ -35360,9 +35424,21 @@ msgstr "Your profile is hidden now and deleted on {deleteOn}. You can cancel fro
 msgid "Your profile is hidden now and everything is deleted on {deleteOn}. You can cancel from this page until then."
 msgstr "Your profile is hidden now and everything is deleted on {deleteOn}. You can cancel from this page until then."
 
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile is hidden until then."
+msgstr "Your profile is hidden until then."
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile was already deleted."
+msgstr "Your profile was already deleted."
+
+#: src/components/me/TrackingStateScreens.tsx
+msgid "Your profile was deleted"
+msgstr "Your profile was deleted"
+
 #: src/components/me/MyDataPanel.tsx
-msgid "Your profile was deleted."
-msgstr "Your profile was deleted."
+#~ msgid "Your profile was deleted."
+#~ msgstr "Your profile was deleted."
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "Your profile, plays and stats on this site are deleted, and so are your packs and cards, skins, uploaded replays, map collections, goals and supporter time. Cards of you that other players pulled stay with them."
@@ -35469,6 +35545,18 @@ msgstr "Your skill ratings are turned off. You can turn them back on in Settings
 #: src/routes/news_.companella.tsx
 #~ msgid "Your skill ratings use your accuracy on each play, which for osu! plays is normally guessed from your judgement counts. If Companella also sent the replay of a play you set on osu!, it's read from how early or late you hit each note instead."
 #~ msgstr "Your skill ratings use your accuracy on each play, which for osu! plays is normally guessed from your judgement counts. If Companella also sent the replay of a play you set on osu!, it's read from how early or late you hit each note instead."
+
+#: src/components/me/MyDataPanel.tsx
+msgid "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+msgstr "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+msgstr "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
+msgstr "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
 
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/routes/skins_.$id.tsx

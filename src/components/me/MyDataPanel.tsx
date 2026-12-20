@@ -16,6 +16,7 @@ import {
   fetchMyDataTopPlays,
   MY_DATA_PAGE_SIZE,
   removeMyTrackedScores,
+  resetMySkills,
   type MyDataArchiveFilter,
   type MyDataInsights,
   type MyDataModFilter,
@@ -58,13 +59,14 @@ import {
 } from "./MyStatsInsights";
 import { ModBadge } from "../ui/ModBadge";
 import { RosterOptInCard } from "./RosterOptInCard";
+import { SelfDeletionScreen, TrackingStoppedScreen } from "./TrackingStateScreens";
 import { RemovalPill, RemovePlaysSheet, type RemovePlaysSheetKind } from "./RemovePlaysSheet";
 import { removeSelfFromRoster } from "../../lib/roster-self-track";
-import { cancelSelfDeletion, requestSelfDeletion, type SelfDeletionStatus } from "../../lib/self-deletion";
+import { requestSelfDeletion } from "../../lib/self-deletion";
 import { formatDate } from "../../lib/format";
 import { useLocale } from "../../lib/locale-context";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { msg, plural } from "@lingui/core/macro";
+import { msg } from "@lingui/core/macro";
 import type { MessageDescriptor } from "@lingui/core";
 
 const DAY_NAMES: MessageDescriptor[] = [
@@ -277,8 +279,6 @@ export function MyDataPanel() {
   const [removalSheet, setRemovalSheet] = useState<RemovePlaysSheetKind | null>(null);
   const [removalBusy, setRemovalBusy] = useState(false);
   const [removalError, setRemovalError] = useState<string | null>(null);
-  const [cancelBusy, setCancelBusy] = useState(false);
-  const [cancelError, setCancelError] = useState<string | null>(null);
   const locale = useLocale();
 
   const applyTrackedPage = useCallback((page: MyDataPage<MyDataTrackedPlay>) => {
@@ -510,21 +510,6 @@ export function MyDataPanel() {
     await load({ quiet: true });
   }, [load, t]);
 
-  const runCancelDeletion = useCallback(async () => {
-    setCancelBusy(true);
-    setCancelError(null);
-    const result = await cancelSelfDeletion().catch(() => null);
-    setCancelBusy(false);
-    if (!result?.ok) {
-      setCancelError(result?.ok === false && result.error !== "unavailable"
-        ? t`It's too late to cancel.`
-        : t`Couldn't cancel right now. Try again in a moment.`);
-      if (result?.ok === false && result.error !== "unavailable") await load({ quiet: true });
-      return;
-    }
-    await load({ quiet: true });
-  }, [load, t]);
-
   // Untrack first, so no new play lands between the removal and the opt-out.
   const runStopTracking = useCallback(async (removePlays: boolean) => {
     setRemovalBusy(true);
@@ -541,6 +526,29 @@ export function MyDataPanel() {
         // Tracking is already off; the retry is the plain "remove all".
         setRemovalBusy(false);
         setRemovalError(t`Tracking is off, but your plays couldn't be removed right now. Try again in a moment.`);
+        setRemovalSheet("all");
+        return;
+      }
+    }
+    setRemovalBusy(false);
+    await finishRemoval();
+  }, [finishRemoval, t]);
+
+  // Skills first: if the plays then fail to go, the reset still holds and they can be removed on their own.
+  const runResetSkills = useCallback(async (removePlays: boolean) => {
+    setRemovalBusy(true);
+    setRemovalError(null);
+    const reset = await resetMySkills().catch(() => ({ ok: false }));
+    if (!reset.ok) {
+      setRemovalBusy(false);
+      setRemovalError(t`Couldn't reset your skill ratings right now. Try again in a moment.`);
+      return;
+    }
+    if (removePlays) {
+      const removed = await removeMyTrackedScores({ data: { all: true } }).catch(() => ({ ok: false, removed: 0 }));
+      if (!removed.ok) {
+        setRemovalBusy(false);
+        setRemovalError(t`Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment.`);
         setRemovalSheet("all");
         return;
       }
@@ -730,18 +738,44 @@ export function MyDataPanel() {
   const tracked = summary?.tracked ?? false;
   const frame = look?.frame ?? null;
 
-  return (
-    <PageShell profileTheme={look?.profileTheme} customTheme={look?.customTheme}>
-      {selfDeletion ? (
-        <SelfDeletionNotice
+  const sheet = removalSheet ? (
+    <RemovePlaysSheet
+      kind={removalSheet}
+      plays={feed.slice(0, 3)}
+      count={allTrackedCount}
+      busy={removalBusy}
+      error={removalError}
+      onRemove={() => void runRemoval(true)}
+      onStopTracking={(removePlays) => void runStopTracking(removePlays)}
+      onResetSkills={(removePlays) => void runResetSkills(removePlays)}
+      canStopTracking={tracked && !selfDeletion}
+      canDeleteProfile={!selfDeletion}
+      deleteOn={canAskDeletion ? deleteOn : undefined}
+      onDelete={canAskDeletion ? (scope) => void runDelete(scope) : undefined}
+      onClose={() => {
+        setRemovalSheet(null);
+        // A failed removal after tracking went off still leaves the page on the old state.
+        if (removalError && summary?.tracked) void load({ quiet: true });
+      }}
+    />
+  ) : null;
+
+  // Hidden or gone, the profile has nothing to show here.
+  if (selfDeletion) {
+    return (
+      <PageShell profileTheme={look?.profileTheme} customTheme={look?.customTheme}>
+        <SelfDeletionScreen
           status={selfDeletion}
-          deletesOn={formatDate(selfDeletion.finalizeAfter, "UTC", locale)}
-          busy={cancelBusy}
-          error={cancelError}
-          onCancel={() => void runCancelDeletion()}
+          onChanged={() => load({ quiet: true })}
           onDeleteEverything={canAskDeletion ? () => openRemovalSheet("stop") : undefined}
         />
-      ) : null}
+        {sheet}
+      </PageShell>
+    );
+  }
+
+  return (
+    <PageShell profileTheme={look?.profileTheme} customTheme={look?.customTheme}>
       <div className="relative overflow-hidden rounded-xl border border-osu-b3/20 bg-osu-b4">
         {summary?.coverUrl ? (
           <>
@@ -811,32 +845,36 @@ export function MyDataPanel() {
 
       {!tracked ? (
         <>
-          {selfDeletion ? null : summary?.trackingStoppedAt ? (
-            <TrackingStoppedCard
-              stoppedOn={formatDate(summary.trackingStoppedAt, "UTC", locale)}
+          {summary?.trackingStoppedAt ? (
+            <TrackingStoppedScreen
+              stoppedAt={summary.trackingStoppedAt}
               playCount={summary.totalScores}
+              error={removalError}
               onRemovePlays={() => openRemovalSheet("all")}
+              onDeleteData={() => openRemovalSheet("stop")}
               onTracked={load}
             />
           ) : (
-            <RosterOptInCard
-              description={t`Your plays aren't being recorded yet because you're not in your country's top 100. Add yourself to the tracker and this page comes alive: a live feed of your plays, your playstyle, and records. Then you can set goals that auto-complete as you play.`}
-              onTracked={load}
-            />
+            <>
+              <RosterOptInCard
+                description={t`Your plays aren't being recorded yet because you're not in your country's top 100. Add yourself to the tracker and this page comes alive: a live feed of your plays, your playstyle, and records. Then you can set goals that auto-complete as you play.`}
+                onTracked={load}
+              />
+              {removalError ? <div className="text-center text-[12px] text-osu-red-light">{removalError}</div> : null}
+              {summary ? (
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    disabled={removalBusy}
+                    onClick={() => openRemovalSheet("stop")}
+                    className="px-2 py-2 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light disabled:cursor-default disabled:opacity-50"
+                  >
+                    {t`Delete my data`}
+                  </button>
+                </div>
+              ) : null}
+            </>
           )}
-          {removalError ? <div className="text-center text-[12px] text-osu-red-light">{removalError}</div> : null}
-          {summary && !selfDeletion ? (
-            <div className="flex justify-center">
-              <button
-                type="button"
-                disabled={removalBusy}
-                onClick={() => openRemovalSheet("stop")}
-                className="px-2 py-2 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light disabled:cursor-default disabled:opacity-50"
-              >
-                {t`Delete my data`}
-              </button>
-            </div>
-          ) : null}
         </>
       ) : (
         <>
@@ -1020,17 +1058,24 @@ export function MyDataPanel() {
               {summary?.goalsOpen ? t`Goals (${summary.goalsOpen} open)` : t`Goals`}
             </Link>
             {summary && !selfDeletion ? (
-              <button
-                type="button"
-                disabled={removalBusy}
-                onClick={() => {
-                  setRemovalError(null);
-                  openRemovalSheet("stop");
-                }}
-                className="ml-auto px-2 py-2 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light disabled:cursor-default disabled:opacity-50"
-              >
-                {t`Stop tracking or delete`}
-              </button>
+              <div className="ml-auto flex flex-wrap justify-end gap-x-2">
+                <button
+                  type="button"
+                  disabled={removalBusy}
+                  onClick={() => openRemovalSheet("skills")}
+                  className="px-2 py-2 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light disabled:cursor-default disabled:opacity-50"
+                >
+                  {t`Reset skill ratings`}
+                </button>
+                <button
+                  type="button"
+                  disabled={removalBusy}
+                  onClick={() => openRemovalSheet("stop")}
+                  className="px-2 py-2 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light disabled:cursor-default disabled:opacity-50"
+                >
+                  {t`Stop tracking or delete`}
+                </button>
+              </div>
             ) : null}
           </div>
         </>
@@ -1048,114 +1093,12 @@ export function MyDataPanel() {
           }}
         />
       ) : null}
-      {removalSheet ? (
-        <RemovePlaysSheet
-          kind={removalSheet}
-          plays={feed.slice(0, 3)}
-          count={allTrackedCount}
-          busy={removalBusy}
-          error={removalError}
-          onRemove={() => void runRemoval(true)}
-          onStopTracking={(removePlays) => void runStopTracking(removePlays)}
-          canStopTracking={tracked && !selfDeletion}
-          canDeleteProfile={!selfDeletion}
-          deleteOn={canAskDeletion ? deleteOn : undefined}
-          onDelete={canAskDeletion ? (scope) => void runDelete(scope) : undefined}
-          onClose={() => {
-            setRemovalSheet(null);
-            // A failed removal after tracking went off still leaves the page on the old state.
-            if (removalError && summary?.tracked) void load({ quiet: true });
-          }}
-        />
-      ) : null}
+      {sheet}
     </PageShell>
   );
 }
 
 const SELF_DELETION_DAYS = 7;
-
-function SelfDeletionNotice({ status, deletesOn, busy, error, onCancel, onDeleteEverything }: {
-  status: SelfDeletionStatus;
-  deletesOn: string;
-  busy: boolean;
-  error: string | null;
-  onCancel: () => void;
-  /** Offered once a profile deletion finished: the rest can still go. */
-  onDeleteEverything?: () => void;
-}) {
-  const { t } = useLingui();
-  // Past the deadline the sweep may already be deleting; the backend refuses a cancel then.
-  const deadlineAhead = status.cancellable && Date.parse(status.finalizeAfter) > Date.now();
-  const everything = status.scope === "account";
-  const message = status.finalized
-    ? everything ? t`Everything was deleted.` : t`Your profile was deleted.`
-    : deadlineAhead
-    ? everything
-      ? status.profileDeleted
-        ? t`Your packs, skins and everything else get deleted on ${deletesOn}.`
-        : t`Your profile is hidden and everything gets deleted on ${deletesOn}.`
-      : t`Your profile is hidden and gets deleted on ${deletesOn}.`
-    : everything ? t`Everything is being deleted.` : t`Your profile is being deleted.`;
-  return (
-    <div className="rounded-xl bg-osu-b4 px-4 py-3.5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1 text-[13px] text-osu-l2">{message}</div>
-        {onDeleteEverything ? (
-          <button
-            type="button"
-            onClick={onDeleteEverything}
-            className="shrink-0 px-2 py-2 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light"
-          >
-            {status.finalized && everything ? t`Delete what's new` : t`Delete everything`}
-          </button>
-        ) : null}
-        {deadlineAhead ? (
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={busy}
-            className="shrink-0 rounded-lg bg-osu-b3 px-3.5 py-2 text-[12px] font-semibold text-white transition hover:brightness-110 cursor-pointer disabled:cursor-default disabled:opacity-60"
-          >
-            {busy ? t`Restoring…` : everything && status.profileDeleted ? t`Keep the rest` : t`Keep my profile`}
-          </button>
-        ) : null}
-      </div>
-      {error ? <div className="mt-2 text-[12px] text-osu-red-light">{error}</div> : null}
-    </div>
-  );
-}
-
-function TrackingStoppedCard({ stoppedOn, playCount, onRemovePlays, onTracked }: {
-  stoppedOn: string;
-  playCount: number;
-  onRemovePlays: () => void;
-  onTracked: () => void;
-}) {
-  const { t } = useLingui();
-  return (
-    <>
-      <RosterOptInCard
-        title={t`You stopped tracking on ${stoppedOn}`}
-        description={playCount > 0
-          ? t`New plays aren't recorded. The plays recorded before stay on your profile.`
-          : t`New plays aren't recorded.`}
-        actionLabel={t`Track my plays again`}
-        onTracked={onTracked}
-      />
-      {playCount > 0 ? (
-        <div className="-mt-1 flex justify-center">
-          <button
-            type="button"
-            onClick={onRemovePlays}
-            className="px-2 py-1 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light"
-          >
-            {t`Remove my ${plural(playCount, { one: "# play", other: "# plays" })}`}
-          </button>
-        </div>
-      ) : null}
-    </>
-  );
-}
 
 function FeedControls({
   tab,

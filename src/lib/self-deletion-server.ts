@@ -6,7 +6,7 @@ import type { SelfDeletionError, SelfDeletionResult, SelfDeletionScope, SelfDele
    server-only imports (R2, the takedown's upload helpers) never reach the
    client bundle. */
 
-export async function callSelfDeletion(payload: { action: "request"; scope: SelfDeletionScope } | { action: "cancel" }): Promise<SelfDeletionResult> {
+export async function callSelfDeletion(payload: { action: "request"; scope: SelfDeletionScope } | { action: "cancel" } | { action: "restart" }): Promise<SelfDeletionResult> {
   const { readCurrentAuth } = await import("./auth-server");
   const auth = await readCurrentAuth();
   if (!auth.viewer) return { ok: false, error: "unavailable" };
@@ -20,15 +20,17 @@ export async function callSelfDeletion(payload: { action: "request"; scope: Self
     response = await fetch(`${base}/api/my-data/self-deletion`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ userId: auth.viewer.id, username: auth.viewer.username, avatarUrl: auth.viewer.avatarUrl, ...payload }),
+      body: JSON.stringify({
+        userId: auth.viewer.id, username: auth.viewer.username, avatarUrl: auth.viewer.avatarUrl, country: auth.viewer.countryCode, ...payload,
+      }),
     });
   } catch {
     return { ok: false, error: "unavailable" };
   }
-  const body = (await response.json().catch(() => ({}))) as { ok?: unknown; error?: unknown; status?: SelfDeletionStatus | null; scoreIds?: unknown };
+  const body = (await response.json().catch(() => ({}))) as { ok?: unknown; error?: unknown; status?: SelfDeletionStatus | null; tracked?: unknown; scoreIds?: unknown };
   if (!response.ok || body.ok !== true) {
     const error = typeof body.error === "string" ? body.error : "unavailable";
-    return { ok: false, error: (["admin_takedown", "already_finalized", "deadline_passed", "user_wiped", "not_requested"].includes(error) ? error : "unavailable") as SelfDeletionError };
+    return { ok: false, error: (["admin_takedown", "already_finalized", "deadline_passed", "user_wiped", "not_requested", "not_finalized"].includes(error) ? error : "unavailable") as SelfDeletionError };
   }
   const { forgetUser } = await import("./owner-takedown-server");
   await forgetUser(auth.viewer.id, auth.viewer.username).catch(() => undefined);
@@ -44,5 +46,5 @@ export async function callSelfDeletion(payload: { action: "request"; scope: Self
       await forgetParsedReplays(scoreIds);
     })().catch(() => undefined);
   }
-  return { ok: true, status: body.status ?? null };
+  return { ok: true, status: body.status ?? null, ...(payload.action === "restart" ? { tracked: body.tracked === true } : {}) };
 }

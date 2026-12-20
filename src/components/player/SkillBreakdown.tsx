@@ -481,6 +481,10 @@ function skillEmptyState(skills: MyDataSkillBreakdown | null, mode: MyDataSkillM
       </div>
     );
   }
+  // Nothing to rate at all: a new player, or one who just reset their ratings.
+  if (!mode && skills.totalPlays === 0) {
+    return <div className="text-[12px] text-osu-f1"><Trans>No plays to rate yet.</Trans></div>;
+  }
   if (!mode || mode.analyzedPlays === 0) {
     return (
       <div className="text-[12px] text-osu-f1">

@@ -66,6 +66,9 @@ import {
   getScoreUrl,
 } from "../../lib/score";
 import { useAuth } from "../../lib/auth-context";
+import { fetchMyDataSummary } from "../../lib/my-data";
+import type { SelfDeletionStatus } from "../../lib/self-deletion";
+import { SelfDeletionScreen } from "../../components/me/TrackingStateScreens";
 import { Segmented, SkillPlaysExplorer, prefetchSkillPlaysExplorerView, type SkillPlaysExplorerView } from "../../components/player/SkillPlaysExplorer";
 import { SharedSkillPlay } from "../../components/player/SharedSkillPlay";
 import { SharedRecentPlay } from "../../components/player/SharedRecentPlay";
@@ -793,7 +796,7 @@ export function loadPlayerSnapshotCached(
       const { onRevalidated } = options;
       void fetchPlayerSnapshot(cacheKey, username).then((fresh) => {
         if (fresh && onRevalidated) onRevalidated(fresh);
-      });
+      }).catch(() => undefined);
       return Promise.resolve(cachedData.data);
     }
     // Too old to paint. Drop it so a failed refetch cannot resurrect it.
@@ -814,6 +817,12 @@ export async function loadPlayerSnapshotIfRefreshed(
   return loadPlayerSnapshotCached(username, { bypassDataCache: true });
 }
 
+/** The backend answered that there is no such player (or they deleted their profile), as opposed to failing. */
+function isMissingPlayer(error: unknown): boolean {
+  return error instanceof LiveBackendRequestError && error.status === 404;
+}
+
+/* Null when the backend could not be read; rejects only for a missing player. */
 function fetchPlayerSnapshot(cacheKey: string, username: string): Promise<PlayerSnapshotData | null> {
   const cached = playerSnapshotRequestCache.get(cacheKey);
   if (cached) return cached;
@@ -847,7 +856,10 @@ function fetchPlayerSnapshot(cacheKey: string, username: string): Promise<Player
       });
       return data;
     })
-    .catch(() => null)
+    .catch((error: unknown) => {
+      if (isMissingPlayer(error)) throw error;
+      return null;
+    })
     .finally(() => {
       playerSnapshotRequestCache.delete(cacheKey);
     });
@@ -1726,7 +1738,7 @@ export function PlayerProfilePage({
       }, delay);
     };
 
-    const loadFallbackUser = () => loadUserCached(username)
+    const loadFallbackUser = (missing = false) => loadUserCached(username)
       .then((result) => {
         if (cancelled) return;
         if (!snapshotApplied && !seededUser) setUser(result);
@@ -1735,7 +1747,7 @@ export function PlayerProfilePage({
       .catch(() => {
         if (cancelled) return;
         if (!snapshotApplied && !seededUser) {
-          setUserError(t`Couldn't load this player right now.`);
+          setUserError(missing ? t`Player not found.` : t`Couldn't load this player right now.`);
           setLoadingInsights(false);
         }
       })
@@ -1767,11 +1779,11 @@ export function PlayerProfilePage({
           }
           setLoadingRankHistory(false);
         })
-        .catch(() => {
+        .catch((error: unknown) => {
           if (cancelled) return;
           setWaitingForSnapshotBest(false);
           if (!seededUser) {
-            void loadFallbackUser();
+            void loadFallbackUser(isMissingPlayer(error));
             return;
           }
           setLoadingRankHistory(false);
@@ -2247,10 +2259,8 @@ export function PlayerProfilePage({
 
   if (userError || !user) {
     return (
-      <div className="flex-1 bg-osu-b5">
-        <div className="max-w-[1200px] mx-auto px-5 py-16 text-center text-sm text-osu-f1">
-          {userError ?? t`Player not found.`}
-        </div>
+      <div className="min-h-[calc(100dvh-6rem)] flex-1 bg-osu-b5">
+        <MissingPlayer username={username} message={userError ?? t`Player not found.`} />
       </div>
     );
   }
@@ -3467,6 +3477,34 @@ function YunarkmTuna() {
       className="pointer-events-none absolute right-3 bottom-full z-20 h-20 w-20 translate-y-1 rounded-lg object-cover shadow-[0_8px_16px_rgba(0,0,0,0.38)] sm:right-5 sm:h-28 sm:w-28"
     />
   );
+}
+
+/* A profile that did not load. To the player themself, one they deleted says
+   so and offers the way back (as My Stats does); anyone else gets the message. */
+function MissingPlayer({ username, message }: { username: string; message: string }) {
+  const viewer = useAuth().viewer;
+  const key = username.trim().toLowerCase();
+  const own = viewer != null && (key === String(viewer.id) || key === viewer.username.toLowerCase());
+  const [deletion, setDeletion] = useState<SelfDeletionStatus | null | undefined>(own ? undefined : null);
+  useEffect(() => {
+    if (!own) {
+      setDeletion(null);
+      return;
+    }
+    let cancelled = false;
+    void fetchMyDataSummary()
+      .catch(() => null)
+      .then((summary) => {
+        if (!cancelled) setDeletion(summary?.selfDeletion ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [own]);
+
+  if (deletion === undefined) return <div className="py-16" />;
+  if (deletion) return <SelfDeletionScreen status={deletion} onChanged={() => window.location.reload()} />;
+  return <div className="max-w-[1200px] mx-auto px-5 py-16 text-center text-sm text-osu-f1">{message}</div>;
 }
 
 function PlayerPageSkeleton({

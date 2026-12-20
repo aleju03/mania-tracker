@@ -21,10 +21,10 @@ export interface SelfDeletionStatus {
   cancellable: boolean;
 }
 
-export type SelfDeletionError = "admin_takedown" | "already_finalized" | "deadline_passed" | "user_wiped" | "not_requested" | "unavailable";
+export type SelfDeletionError = "admin_takedown" | "already_finalized" | "deadline_passed" | "user_wiped" | "not_requested" | "not_finalized" | "unavailable";
 
 export type SelfDeletionResult =
-  | { ok: true; status: SelfDeletionStatus | null }
+  | { ok: true; status: SelfDeletionStatus | null; /** After a restart: the player is on the tracker again. */ tracked?: boolean }
   | { ok: false; error: SelfDeletionError };
 
 export const requestSelfDeletion = createServerFn({ method: "POST" })
@@ -44,4 +44,12 @@ export const cancelSelfDeletion = createServerFn({ method: "POST" }).handler(asy
   setResponseHeader("Cache-Control", "private, no-store");
   const { callSelfDeletion } = await import("./self-deletion-server");
   return callSelfDeletion({ action: "cancel" });
+});
+
+/** Brings a deleted profile back, empty, and tracks the viewer's plays again. */
+export const restartAfterSelfDeletion = createServerFn({ method: "POST" }).handler(async (): Promise<SelfDeletionResult> => {
+  const { setResponseHeader } = await import("@tanstack/react-start/server");
+  setResponseHeader("Cache-Control", "private, no-store");
+  const { callSelfDeletion } = await import("./self-deletion-server");
+  return callSelfDeletion({ action: "restart" });
 });

@@ -21,6 +21,7 @@ vi.mock("../lib/live-backend", async () => {
   };
 });
 
+const { LiveBackendRequestError } = await import("../lib/live-backend");
 const { loadPlayerSnapshotCached, loadPlayerSnapshotIfRefreshed, resetPlayerSnapshotCachesForTests } = await import(
   "./player/$username"
 );
@@ -150,5 +151,12 @@ describe("player snapshot client cache", () => {
     await loadPlayerSnapshotCached("tester", { bypassDataCache: true });
 
     expect(fetchLivePlayerProfileSnapshotDirect).toHaveBeenCalledTimes(2);
+  });
+
+  it("tells a player who does not exist apart from a backend that could not answer", async () => {
+    fetchLivePlayerProfileSnapshotDirect.mockRejectedValueOnce(new LiveBackendRequestError(404, null));
+    await expect(loadPlayerSnapshotCached("gone")).rejects.toMatchObject({ status: 404 });
+    fetchLivePlayerProfileSnapshotDirect.mockRejectedValueOnce(new LiveBackendRequestError(503, null));
+    await expect(loadPlayerSnapshotCached("gone")).resolves.toBeNull();
   });
 });

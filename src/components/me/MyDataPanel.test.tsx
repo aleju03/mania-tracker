@@ -17,8 +17,11 @@ const mocks = vi.hoisted(() => ({
   explorer: vi.fn(),
   remove: vi.fn(),
   stopTracking: vi.fn(),
+  resetSkills: vi.fn(),
   requestDeletion: vi.fn(),
   cancelDeletion: vi.fn(),
+  restartDeletion: vi.fn(),
+  optIn: vi.fn(),
 }));
 
 vi.mock("../../lib/auth-context", () => ({ useAuth: () => ({ viewer: mocks.viewer }) }));
@@ -34,10 +37,11 @@ vi.mock("../../lib/my-data", () => ({
   fetchMyDataFeed: mocks.feed,
   fetchMyDataTopPlays: mocks.top,
   removeMyTrackedScores: mocks.remove,
+  resetMySkills: mocks.resetSkills,
   MY_DATA_PAGE_SIZE: 50,
 }));
 vi.mock("../../lib/roster-self-track", () => ({ removeSelfFromRoster: mocks.stopTracking }));
-vi.mock("../../lib/self-deletion", () => ({ requestSelfDeletion: mocks.requestDeletion, cancelSelfDeletion: mocks.cancelDeletion }));
+vi.mock("../../lib/self-deletion", () => ({ requestSelfDeletion: mocks.requestDeletion, cancelSelfDeletion: mocks.cancelDeletion, restartAfterSelfDeletion: mocks.restartDeletion }));
 vi.mock("../../lib/live-backend", () => ({
   openLiveEventSource: () => null,
   fetchLiveSupporterProfileLook: () => Promise.resolve({ frame: null, nameStyle: null, nameFont: null, profileTheme: null, customTheme: null }),
@@ -50,7 +54,11 @@ vi.mock("../../lib/live-backend", () => ({
 vi.mock("../layout/PageHeader", () => ({ PageHeader: () => null }));
 vi.mock("../ui/Avatar", () => ({ Avatar: () => null }));
 vi.mock("../ui/CountryFlag", () => ({ CountryFlag: () => null }));
-vi.mock("./RosterOptInCard", () => ({ RosterOptInCard: () => <div>Opt in</div> }));
+vi.mock("./RosterOptInCard", () => ({
+  RosterOptInCard: () => <div>Opt in</div>,
+  useRosterOptIn: () => ({ status: "idle", message: null, track: mocks.optIn }),
+}));
+vi.mock("./TrackingToasts", () => ({ showTrackingStartedToast: () => undefined }));
 vi.mock("./MeScoreRow", () => ({
   MeScoreRow: ({ score, onToggleSelected }: { score: { scoreIdentity?: string }; onToggleSelected?: () => void }) =>
     onToggleSelected ? <button type="button" onClick={onToggleSelected}>{`select ${score.scoreIdentity}`}</button> : null,
@@ -250,6 +258,28 @@ it("removes picked plays only after a completed hold", async () => {
   await waitFor(() => expect(mocks.summary).toHaveBeenCalledTimes(2));
 });
 
+it("resets the skill ratings after a hold, deleting the plays only when the player picks that", async () => {
+  answer({
+    ...dashboard,
+    summary: { ...summary, totalScores: 2 },
+    trackedPage: { items: [trackedPlay("official:1"), trackedPlay("official:2")], total: 2, limit: 50, offset: 0 },
+  });
+  mocks.resetSkills.mockResolvedValue({ ok: true });
+  mocks.remove.mockResolvedValue({ ok: true, removed: 2 });
+  render(panel());
+  fireEvent.click(await screen.findByRole("button", { name: "Reset skill ratings" }));
+  await hold("Hold to reset");
+  await waitFor(() => expect(mocks.resetSkills).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(mocks.remove).not.toHaveBeenCalled();
+  fireEvent.click(await screen.findByRole("button", { name: "Reset skill ratings" }));
+  fireEvent.click(screen.getByRole("radio", { name: "Also delete my 2 plays" }));
+  await hold("Hold to reset");
+  await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith({ data: { all: true } }));
+  expect(mocks.resetSkills).toHaveBeenCalledTimes(2);
+  expect(mocks.stopTracking).not.toHaveBeenCalled();
+});
+
 it("stops tracking and removes the recorded plays when the player picks that before holding", async () => {
   answer({
     ...dashboard,
@@ -319,7 +349,7 @@ it("shows a pending deletion with a way to keep the profile", async () => {
   });
   mocks.cancelDeletion.mockResolvedValue({ ok: true, status: null });
   render(panel());
-  expect(await screen.findByText("Your profile is hidden and gets deleted on November 18, 2099.")).toBeTruthy();
+  expect(await screen.findByText("Your profile gets deleted on November 18, 2099")).toBeTruthy();
   expect(screen.queryByText("Opt in")).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete my data" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Keep my profile" }));
@@ -346,8 +376,31 @@ it("offers the rest after a finished profile deletion", async () => {
     summary: { ...summary, tracked: false, selfDeletion: { scope: "profile", requestedAt: "", finalizeAfter: "2026-01-01T00:00:00Z", finalized: true, profileDeleted: true, cancellable: false } },
   });
   render(panel());
-  expect(await screen.findByText("Your profile was deleted.")).toBeTruthy();
+  expect(await screen.findByText("Your profile was deleted")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Delete everything" }));
   expect(screen.queryByRole("radio", { name: "Stop tracking" })).toBeNull();
   expect(screen.getByRole("button", { name: "Hold to delete everything" })).toBeTruthy();
+});
+
+it("lets a player whose deletion finished track their plays again", async () => {
+  answer({
+    ...dashboard,
+    summary: { ...summary, tracked: false, selfDeletion: { scope: "account", requestedAt: "", finalizeAfter: "2026-01-01T00:00:00Z", finalized: true, profileDeleted: true, cancellable: false } },
+  });
+  mocks.restartDeletion.mockResolvedValue({ ok: true, status: null, tracked: true });
+  render(panel());
+  expect(await screen.findByText("Everything was deleted")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Track my plays again" }));
+  await waitFor(() => expect(mocks.restartDeletion).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(mocks.summary).toHaveBeenCalledTimes(2));
+});
+
+it("offers tracking again to a player who stopped, beside removing what was recorded", async () => {
+  answer({ ...dashboard, summary: { ...summary, tracked: false, totalScores: 2, trackingStoppedAt: "2026-12-17T10:00:00Z" } });
+  render(panel());
+  expect(await screen.findByText("You stopped tracking on December 17, 2026")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Track my plays again" }));
+  expect(mocks.optIn).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: "Remove my 2 plays" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Delete my data" })).toBeTruthy();
 });

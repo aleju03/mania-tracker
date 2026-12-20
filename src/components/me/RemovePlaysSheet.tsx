@@ -10,7 +10,7 @@ import type { MyDataTrackedPlay } from "../../lib/my-data";
 
 const HOLD_MS = 1200;
 
-export type RemovePlaysSheetKind = "all" | "stop";
+export type RemovePlaysSheetKind = "all" | "stop" | "skills";
 
 type LeaveChoice = "stop" | "profile" | "account";
 
@@ -167,6 +167,7 @@ export function RemovePlaysSheet({
   error,
   onRemove,
   onStopTracking,
+  onResetSkills,
   canStopTracking = true,
   canDeleteProfile = true,
   deleteOn,
@@ -181,6 +182,7 @@ export function RemovePlaysSheet({
   error: string | null;
   onRemove: () => void;
   onStopTracking: (removePlays: boolean) => void;
+  onResetSkills: (removePlays: boolean) => void;
   /** False once tracking is already off: "stop" then only offers the deletes. */
   canStopTracking?: boolean;
   /** False once the profile is deleted: only "everything" is left to ask for. */
@@ -191,7 +193,7 @@ export function RemovePlaysSheet({
   onClose: () => void;
 }) {
   const { t } = useLingui();
-  const [removeOnStop, setRemoveOnStop] = useState(false);
+  const [removePlays, setRemovePlays] = useState(false);
   const canDelete = deleteOn != null && onDelete != null;
   const leaveOptions: Array<{ value: LeaveChoice; label: string }> = [];
   if (canStopTracking) leaveOptions.push({ value: "stop", label: t`Stop tracking` });
@@ -210,6 +212,7 @@ export function RemovePlaysSheet({
 
   const covers = plays.map(coverOf).filter((cover): cover is string => !!cover).slice(0, 3);
   const leaving = kind === "stop";
+  const resetting = kind === "skills";
   const deletingScope = leaving && choice !== "stop" ? choice : null;
   const deleting = deletingScope != null;
   const stopping = leaving && !deleting;
@@ -219,6 +222,8 @@ export function RemovePlaysSheet({
     ? t`Delete my profile`
     : stopping
     ? t`Stop tracking`
+    : resetting
+    ? t`Reset skill ratings`
     : t`${plural(count, { one: "# tracked play", other: "# tracked plays" })}`;
 
   return (
@@ -248,7 +253,7 @@ export function RemovePlaysSheet({
         </button>
 
         <div translate="no" className="flex items-center gap-3.5 pr-8">
-          {covers.length > 0 && !leaving ? (
+          {covers.length > 0 && kind === "all" ? (
             <div className="flex shrink-0">
               {covers.map((cover, index) => (
                 <img
@@ -301,6 +306,10 @@ export function RemovePlaysSheet({
             ? t`Your profile, plays and stats on this site are deleted. Your packs, skins, uploaded replays and map collections stay.`
             : stopping
             ? t`New plays stop being recorded.`
+            : resetting
+            ? removePlays && count > 0
+              ? t`Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too.`
+              : t`Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays.`
             : t`They're deleted for good from your tracked plays, recent plays and activity on this site.`}
         </p>
         {deleting ? (
@@ -313,21 +322,26 @@ export function RemovePlaysSheet({
           </p>
         ) : null}
 
-        {stopping && count > 0 ? (
+        {(stopping || resetting) && count > 0 ? (
           <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-osu-b4 p-1" role="radiogroup">
             {[
-              { value: false, label: t`Keep my plays` },
-              { value: true, label: t`Remove my ${plural(count, { one: "# play", other: "# plays" })}` },
+              { value: false, label: resetting ? t`Only reset ratings` : t`Keep my plays` },
+              {
+                value: true,
+                label: resetting
+                  ? t`Also delete my ${plural(count, { one: "# play", other: "# plays" })}`
+                  : t`Remove my ${plural(count, { one: "# play", other: "# plays" })}`,
+              },
             ].map((option) => (
               <button
                 key={String(option.value)}
                 type="button"
                 role="radio"
-                aria-checked={removeOnStop === option.value}
+                aria-checked={removePlays === option.value}
                 disabled={busy}
-                onClick={() => setRemoveOnStop(option.value)}
+                onClick={() => setRemovePlays(option.value)}
                 className={`rounded-lg px-2 py-2 text-[12px] font-semibold tabular-nums cursor-pointer transition-colors ${
-                  removeOnStop === option.value
+                  removePlays === option.value
                     ? option.value ? "bg-osu-red-light/20 text-osu-red-light" : "bg-osu-b3 text-white"
                     : "text-osu-f1 hover:text-white"
                 }`}
@@ -340,10 +354,10 @@ export function RemovePlaysSheet({
 
         <div className="mt-4">
           <HoldToConfirm
-            label={deletingScope === "account" ? t`Hold to delete everything` : deleting ? t`Hold to delete my profile` : stopping ? t`Hold to stop tracking` : t`Hold to delete`}
-            busyLabel={stopping ? t`Stopping…` : t`Deleting…`}
+            label={deletingScope === "account" ? t`Hold to delete everything` : deleting ? t`Hold to delete my profile` : stopping ? t`Hold to stop tracking` : resetting ? t`Hold to reset` : t`Hold to delete`}
+            busyLabel={stopping ? t`Stopping…` : resetting ? t`Resetting…` : t`Deleting…`}
             busy={busy}
-            onConfirm={() => (deletingScope ? onDelete?.(deletingScope) : stopping ? onStopTracking(removeOnStop) : onRemove())}
+            onConfirm={() => (deletingScope ? onDelete?.(deletingScope) : stopping ? onStopTracking(removePlays) : resetting ? onResetSkills(removePlays) : onRemove())}
           />
         </div>
         {error ? <div className="mt-2.5 text-center text-[12px] text-osu-red-light">{error}</div> : null}

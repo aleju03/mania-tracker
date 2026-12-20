@@ -432,6 +432,26 @@ export const removeMyTrackedScores = createServerFn({ method: "POST" })
     }
   });
 
+/** Starts the viewer's skill ratings over: the stored ones are deleted and only later plays count. */
+export const resetMySkills = createServerFn({ method: "POST" })
+  .handler(async (): Promise<{ ok: boolean }> => {
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "private, no-store");
+    const cfg = await myDataBackend();
+    if (!cfg) return { ok: false };
+    try {
+      const response = await fetch(`${cfg.base}/api/my-data/reset-skills`, {
+        method: "POST",
+        headers: cfg.headers,
+        body: JSON.stringify({ userId: cfg.userId }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { ok?: unknown };
+      return { ok: response.ok && body.ok === true };
+    } catch {
+      return { ok: false };
+    }
+  });
+
 export interface MyDataTopPlay {
   score: LeanTrackerScore;
   ppGain: number;

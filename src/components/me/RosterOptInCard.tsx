@@ -8,22 +8,8 @@ import { showTrackingStartedToast } from "./TrackingToasts";
 // country's roster, after which the ingest pipeline starts recording their plays (and goals can
 // complete). Reuses the same server bridge the profile page uses.
 
-export function RosterOptInCard({
-  title,
-  description,
-  onTracked,
-  performAction,
-  actionLabel,
-}: {
-  // Both default to the generic wording below; a caller that passes its own
-  // copy owns translating it (the dev preview route deliberately does not).
-  title?: string;
-  description?: string;
-  onTracked?: () => void;
-  // Dev previews inject a fake action so the card can be exercised without touching the backend.
-  performAction?: () => Promise<RosterSelfTrackResult>;
-  actionLabel?: string;
-}) {
+/** Adds the viewer to the tracker, with the message to show when it could not. */
+export function useRosterOptIn(onTracked?: () => void, performAction?: () => Promise<RosterSelfTrackResult>) {
   const { t } = useLingui();
   const [status, setStatus] = useState<"idle" | "pending" | "done" | "error">("idle");
   const [message, setMessage] = useState<string | null>(null);
@@ -53,6 +39,28 @@ export function RosterOptInCard({
     }
   }, [onTracked, performAction, t]);
 
+  return { status, message, track: handleTrack };
+}
+
+export function RosterOptInCard({
+  title,
+  description,
+  onTracked,
+  performAction,
+  actionLabel,
+}: {
+  // Both default to the generic wording below; a caller that passes its own
+  // copy owns translating it (the dev preview route deliberately does not).
+  title?: string;
+  description?: string;
+  onTracked?: () => void;
+  // Dev previews inject a fake action so the card can be exercised without touching the backend.
+  performAction?: () => Promise<RosterSelfTrackResult>;
+  actionLabel?: string;
+}) {
+  const { t } = useLingui();
+  const { status, message, track } = useRosterOptIn(onTracked, performAction);
+
   if (status === "done") {
     return (
       <div className="rounded-xl border border-osu-b3/20 bg-osu-b4 p-6 text-center">
@@ -72,7 +80,7 @@ export function RosterOptInCard({
       </div>
       <button
         type="button"
-        onClick={handleTrack}
+        onClick={track}
         disabled={status === "pending"}
         className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-osu-pink/40 bg-osu-pink/15 text-[12px] font-semibold text-osu-pink-light transition-colors hover:bg-osu-pink/25 hover:text-white cursor-pointer disabled:opacity-60 disabled:cursor-default"
       >
