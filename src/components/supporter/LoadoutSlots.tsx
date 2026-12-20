@@ -1469,10 +1469,8 @@ function ThemeDrawer({ current, disabled, avatar, username, profileName, canUplo
   // The switches of whichever theme is on.
   const setSwitches = (options: ProfileThemeOptions) => (wornOwn !== null ? wearOwn(wornOwn, options) : onThemeOptions(options));
   const themed = current.theme !== null || wornOwn !== null;
-  /* Only the theme under the pointer moves; the rest hold a still frame. Every
-     live swatch is a full shader pass plus a copy off the GPU each frame, and
-     twenty of them at once is what made this page crawl. */
-  const [moving, setMoving] = useState<SupporterProfileThemeId | null>(null);
+  /* The swatches stay still pictures: the stage beside the drawer already
+     plays the theme under the pointer, so a second live copy only cost GPU. */
   /* A theme goes live only once the pointer rests on it: each one compiles its
      shader and uploads its art twice (the swatch and the stage), and sweeping
      across a row started all of that for every tile passed. */
@@ -1483,7 +1481,6 @@ function ThemeDrawer({ current, disabled, avatar, username, profileName, canUplo
   const tryOn = (value: SupporterProfileThemeId | null) => (on: boolean) => {
     window.clearTimeout(hoverTimer.current);
     hoverTimer.current = window.setTimeout(() => {
-      setMoving(on ? value : null);
       onTry("theme", on ? value : undefined);
     }, on ? 120 : 160);
   };
@@ -1499,7 +1496,7 @@ function ThemeDrawer({ current, disabled, avatar, username, profileName, canUplo
         </Item>
         {SUPPORTER_PROFILE_THEMES.map((id) => (
           <Item key={id} active={current.theme === id} disabled={disabled} onTry={tryOn(id)} onPick={() => onPick("theme", id)} className="items-stretch">
-            <ProfileThemeSwatch theme={id} still={moving !== id} className="aspect-[16/10] w-full rounded-md" />
+            <ProfileThemeSwatch theme={id} still className="aspect-[16/10] w-full rounded-md" />
             <span className="w-full truncate text-center">{i18n._(SUPPORTER_PROFILE_THEME_LABELS[id])}</span>
           </Item>
         ))}

@@ -9961,6 +9961,8 @@ msgstr "Description <0>(optional)</0>"
 msgid "Deselect {0}"
 msgstr "Deselect {0}"
 
+#: src/lib/supporter-profile-themes.ts
+
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Desktop"
 msgstr "Desktop"
@@ -15361,6 +15363,10 @@ msgstr "Kiai Time"
 #: src/routes/report.tsx
 msgid "Kind"
 msgstr "Kind"
+
+#: src/components/supporter/loadout.ts
+msgid "Knit hood"
+msgstr "Knit hood"
 
 #: src/components/supporter/loadout.ts
 msgid "Knob lasers"
@@ -27674,6 +27680,10 @@ msgstr "Snipes aren't tracked for {name}"
 #~ msgid "Snipes don't apply to Global"
 #~ msgstr "Snipes don't apply to Global"
 
+#: src/components/supporter/loadout.ts
+msgid "Snow globe"
+msgstr "Snow globe"
+
 #: src/lib/pack-run.ts
 msgid "Snowball"
 msgstr "Snowball"
@@ -32458,6 +32468,10 @@ msgstr "Trail color"
 msgid "Trail thickness"
 msgstr "Trail thickness"
 
+#: src/components/supporter/loadout.ts
+msgid "Train window"
+msgstr "Train window"
+
 #: src/components/supporter/SupportCheckout.tsx
 msgid "Transaction id"
 msgstr "Transaction id"
@@ -34414,6 +34428,10 @@ msgstr "Windows and Linux"
 #: src/components/supporter/loadout.ts
 msgid "Wings"
 msgstr "Wings"
+
+#: src/components/supporter/loadout.ts
+msgid "Winter"
+msgstr "Winter"
 
 #: src/components/supporter/loadout.ts
 msgid "Winter pine"

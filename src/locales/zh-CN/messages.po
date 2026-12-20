@@ -9946,6 +9946,8 @@ msgstr "简介 <0>(可选)</0>"
 msgid "Deselect {0}"
 msgstr "取消选择 {0}"
 
+#: src/lib/supporter-profile-themes.ts
+
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Desktop"
 msgstr "电脑"
@@ -15323,6 +15325,10 @@ msgstr "Kiai Time"
 #: src/routes/report.tsx
 msgid "Kind"
 msgstr "类型"
+
+#: src/components/supporter/loadout.ts
+msgid "Knit hood"
+msgstr "针织兜帽"
 
 #: src/components/supporter/loadout.ts
 msgid "Knob lasers"
@@ -27628,6 +27634,10 @@ msgstr "{name} 未开启狙击追踪"
 #~ msgid "Snipes don't apply to Global"
 #~ msgstr "狙击不适用于全球视图"
 
+#: src/components/supporter/loadout.ts
+msgid "Snow globe"
+msgstr "雪景球"
+
 #: src/lib/pack-run.ts
 msgid "Snowball"
 msgstr "滚雪球"
@@ -32392,6 +32402,10 @@ msgstr "拖尾颜色"
 msgid "Trail thickness"
 msgstr "拖尾粗细"
 
+#: src/components/supporter/loadout.ts
+msgid "Train window"
+msgstr "火车车窗"
+
 #: src/components/supporter/SupportCheckout.tsx
 msgid "Transaction id"
 msgstr "交易哈希"
@@ -34348,6 +34362,10 @@ msgstr "Windows 和 Linux"
 #: src/components/supporter/loadout.ts
 msgid "Wings"
 msgstr "翅膀"
+
+#: src/components/supporter/loadout.ts
+msgid "Winter"
+msgstr "冬季"
 
 #: src/components/supporter/loadout.ts
 msgid "Winter pine"

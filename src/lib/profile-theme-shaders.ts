@@ -4594,13 +4594,14 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   // the middle of the lane
   float ph = max(1., aspect / 1.7778);
   vec2 f = vec2(p.x / (1.7778 * ph), p.y / ph) / 1.06 + vec2(.5, .524);   // sat low, clear of the site's bar
-  vec2 lean = pointerP() * vec2(.010, .006) + vec2(sin(t * .07) * .0022, sc * .010);
+  f.y += sc * .010;                                                   // scrolling moves the whole picture as one
+  vec2 lean = pointerP() * vec2(.010, .006) + vec2(sin(t * .07) * .0022, 0.);
   vec2 g = clamp(f + lean * .5, .001, .999);
-  vec2 lay = textureLod(u_sprite, vec2(.5 + g.x * .5, (1152. + (1. - g.y) * 576.) / MT_H), 1.).rg;
+  vec2 lay = textureLod(u_sprite, vec2(.5 + g.x * .5, (1152. + (1. - g.y) * 576.) / MT_H), 3.5).rg;   // soft: a hard edge in it tears the picture
   // near things slide further than far ones as the eye moves
-  f = clamp(f + lean * (.15 + .85 * lay.x), .001, .999);
+  f = clamp(f + lean * (.55 + .45 * lay.x), .001, .999);           // near things move a little more: enough for depth, not enough to bend them
   // each lantern swings on its own cord, the near ones widest
-  float gust = mtGust(t), lane = lay.x * 14.;
+  float gust = mtGust(t), lane = f.y * 2.4;                     // the rows swing a little out of step; neighbours together
   float swing = sin(t * 1.25 + f.x * 3. + lane * 1.7) * .6 + sin(t * 2.1 + f.x * 5. + lane) * .25 * gust + .35 * gust;
   f.x = clamp(f.x - swing * lay.y * gust * (.0012 + .0030 * lay.x), .001, .999);
   f.y = clamp(f.y - abs(swing) * lay.y * .0006, .001, .999);
@@ -4721,10 +4722,11 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   // of the aisle, or rather the near machines down its left side
   float narrow = smoothstep(.5, 1.3, aspect);
   vec2 f = vec2(p.x / (1.7778 * ph), p.y / ph) / 1.06 + vec2(mix(.225, .5, narrow), .5);
-  vec2 lean = pointerP() * vec2(.012, .006) + vec2(sin(t * .07) * .0026, sc * .010);
+  f.y += sc * .010;                                                   // scrolling moves the whole picture as one
+  vec2 lean = pointerP() * vec2(.012, .006) + vec2(sin(t * .07) * .0026, 0.);
   vec2 g = clamp(f + lean * .5, .001, .999);
   float near = textureLod(u_sprite, vec2(.5 + g.x * .5, (1152.5 + (1. - g.y) * 575.) / AR_H), 2.).r;
-  f = clamp(f + lean * (.15 + .85 * near), .001, .999);
+  f = clamp(f + lean * (.55 + .45 * near), .001, .999);             // near things move a little more: enough for depth, not enough to bend them
 
   vec3 col = texture(u_sprite, vec2(f.x, (1. - f.y) * 1152. / AR_H)).rgb;
   float row = 1152.5 + (1. - f.y) * 575.;

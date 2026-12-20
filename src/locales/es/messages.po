@@ -9934,6 +9934,8 @@ msgstr "Descripción <0>(opcional)</0>"
 msgid "Deselect {0}"
 msgstr "Deseleccionar {0}"
 
+#: src/lib/supporter-profile-themes.ts
+
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Desktop"
 msgstr "Escritorio"
@@ -15311,6 +15313,10 @@ msgstr "Kiai Time"
 #: src/routes/report.tsx
 msgid "Kind"
 msgstr "Tipo"
+
+#: src/components/supporter/loadout.ts
+msgid "Knit hood"
+msgstr "Capucha tejida"
 
 #: src/components/supporter/loadout.ts
 msgid "Knob lasers"
@@ -27616,6 +27622,10 @@ msgstr "No se registran snipes para {name}"
 #~ msgid "Snipes don't apply to Global"
 #~ msgstr "Los snipes no aplican a Global"
 
+#: src/components/supporter/loadout.ts
+msgid "Snow globe"
+msgstr "Bola de nieve"
+
 #: src/lib/pack-run.ts
 msgid "Snowball"
 msgstr "Bola de nieve"
@@ -32380,6 +32390,10 @@ msgstr "Color de la estela"
 msgid "Trail thickness"
 msgstr "Grosor de la estela"
 
+#: src/components/supporter/loadout.ts
+msgid "Train window"
+msgstr "Ventana de tren"
+
 #: src/components/supporter/SupportCheckout.tsx
 msgid "Transaction id"
 msgstr "Id de la transacción"
@@ -34336,6 +34350,10 @@ msgstr "Windows y Linux"
 #: src/components/supporter/loadout.ts
 msgid "Wings"
 msgstr "Alas"
+
+#: src/components/supporter/loadout.ts
+msgid "Winter"
+msgstr "Invierno"
 
 #: src/components/supporter/loadout.ts
 msgid "Winter pine"
