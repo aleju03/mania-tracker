@@ -177,9 +177,11 @@ export function SkinPreviewImage({
 // uploader's own shots (the cover, when the cover is one) over any render.
 // showUploader is for the admin private shelf, which mixes every uploader's
 // skins and would otherwise give no way to tell whose is whose.
+// showUpdated is the updated sort: a skin whose file was replaced ages off
+// that replacement instead of the day it was listed.
 // Memoized so pages that hold UI state above a grid (the skins filter drawer)
 // can toggle it without re-rendering every card.
-export const SkinCard = memo(function SkinCard({ skin, previewKeys, preferScreenshot = false, showUploader = false, onClick }: { skin: SkinSummary; previewKeys?: number; preferScreenshot?: boolean; showUploader?: boolean; onClick?: () => void }) {
+export const SkinCard = memo(function SkinCard({ skin, previewKeys, preferScreenshot = false, showUploader = false, showUpdated = false, onClick }: { skin: SkinSummary; previewKeys?: number; preferScreenshot?: boolean; showUploader?: boolean; showUpdated?: boolean; onClick?: () => void }) {
   const shown = useShownNames();
   const { t } = useLingui();
   const locale = useLocale();
@@ -340,7 +342,12 @@ export const SkinCard = memo(function SkinCard({ skin, previewKeys, preferScreen
           {/* How long the skin has been on /skins, which is not how old the
               file is once it spent its first weeks private. Same date the
               newest sort puts it in order by. */}
-          {(skin.listedAt ?? skin.publishedAt) && (
+          {showUpdated && skin.oskUpdatedAt ? (
+            <>
+              {(skin.author || showUploader) && <span aria-hidden="true">·</span>}
+              <span className="shrink-0" suppressHydrationWarning>{t`updated ${formatTimeAgo(skin.oskUpdatedAt, locale)}`}</span>
+            </>
+          ) : (skin.listedAt ?? skin.publishedAt) && (
             <>
               {(skin.author || showUploader) && <span aria-hidden="true">·</span>}
               <span className="shrink-0" suppressHydrationWarning>{formatTimeAgo(skin.listedAt ?? skin.publishedAt!, locale)}</span>

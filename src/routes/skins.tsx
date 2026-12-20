@@ -99,8 +99,10 @@ const DEFAULT_SKINS_SEARCH = {
 // option sorts it descending, clicking it again flips to ascending. Only the
 // date option renames itself, because "oldest" is the word for it; the others
 // are nouns that read the same either way and let the arrow say which.
-const SORT_OPTIONS: Array<{ key: string; label: ReturnType<typeof msg>; ascLabel?: ReturnType<typeof msg>; desc: SkinsSort; asc: SkinsSort }> = [
+// "updated" has one direction only, so clicking it again keeps it.
+const SORT_OPTIONS: Array<{ key: string; label: ReturnType<typeof msg>; ascLabel?: ReturnType<typeof msg>; desc: SkinsSort; asc?: SkinsSort }> = [
   { key: "newest", label: msg`newest`, ascLabel: msg`oldest`, desc: "newest", asc: "oldest" },
+  { key: "updated", label: msg`updated`, desc: "updated" },
   { key: "downloads", label: msg`downloads`, desc: "downloads", asc: "downloads-asc" },
   { key: "views", label: msg`views`, desc: "views", asc: "views-asc" },
   { key: "likes", label: msg`likes`, desc: "likes", asc: "likes-asc" },
@@ -757,12 +759,12 @@ function SkinsPage() {
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1" role="group" aria-label={t`sort by`}>
                 {SORT_OPTIONS.map((option) => {
-                  const direction = sort === option.desc ? "desc" as const : sort === option.asc ? "asc" as const : undefined;
+                  const direction = sort === option.desc ? "desc" as const : option.asc && sort === option.asc ? "asc" as const : undefined;
                   return (
                     <SortTab
                       key={option.key}
                       direction={direction}
-                      onClick={() => applySearch({ sort: direction === "desc" ? option.asc : option.desc })}
+                      onClick={() => applySearch({ sort: direction === "desc" ? option.asc ?? option.desc : option.desc })}
                     >
                       {i18n._(direction === "asc" ? option.ascLabel ?? option.label : option.label)}
                     </SortTab>
@@ -896,7 +898,7 @@ function SkinsPage() {
                         // An explicit keymode fronts its own render (7K+1 is the
                         // 8K one). Without one, SkinCard uses the note-shape
                         // proof keymode returned for mixed skins by the backend.
-                        <SkinCard key={skin.id} skin={skin} previewKeys={k >= 1 ? k : undefined} preferScreenshot={shots} />
+                        <SkinCard key={skin.id} skin={skin} previewKeys={k >= 1 ? k : undefined} preferScreenshot={shots} showUpdated={sort === "updated"} />
                       ))}
                     </div>
                     <Pagination

@@ -12,6 +12,7 @@
 const SORT_LABELS: Record<string, string> = {
   newest: "newest",
   oldest: "oldest",
+  updated: "recently updated",
   downloads: "most downloaded",
   "downloads-asc": "least downloaded",
   views: "most viewed",

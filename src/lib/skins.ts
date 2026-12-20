@@ -169,10 +169,11 @@ export function canModerateSkinKeymodes(userId: number | null | undefined): bool
 }
 
 // Five sort options, each a pair: the browse page shows one label per pair and
-// clicking the active one flips it to the other direction.
-export type SkinsSort = "newest" | "oldest" | "downloads" | "downloads-asc" | "views" | "views-asc" | "likes" | "likes-asc" | "size" | "size-asc";
+// clicking the active one flips it to the other direction. "updated" has no
+// pair: skins whose file was replaced, latest replacement first.
+export type SkinsSort = "newest" | "oldest" | "updated" | "downloads" | "downloads-asc" | "views" | "views-asc" | "likes" | "likes-asc" | "size" | "size-asc";
 
-const SKINS_SORTS: readonly string[] = ["newest", "oldest", "downloads", "downloads-asc", "views", "views-asc", "likes", "likes-asc", "size", "size-asc"];
+const SKINS_SORTS: readonly string[] = ["newest", "oldest", "updated", "downloads", "downloads-asc", "views", "views-asc", "likes", "likes-asc", "size", "size-asc"];
 
 export function isSkinsSort(value: unknown): value is SkinsSort {
   return typeof value === "string" && SKINS_SORTS.includes(value);

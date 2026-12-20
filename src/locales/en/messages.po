@@ -33185,7 +33185,13 @@ msgstr "Update the skin"
 msgid "Update your frame"
 msgstr "Update your frame"
 
+#: src/routes/skins.tsx
+msgid "updated"
+msgstr "updated"
+
 #. placeholder {0}: formatTimeAgo(mapsUpdatedAt, locale)
+#. placeholder {0}: formatTimeAgo(skin.oskUpdatedAt, locale)
+#: src/components/skins/SkinCard.tsx
 #: src/routes/maps.tsx
 msgid "updated {0}"
 msgstr "updated {0}"

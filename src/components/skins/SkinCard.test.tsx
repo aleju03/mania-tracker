@@ -148,6 +148,19 @@ describe("SkinCard", () => {
     expect(older.container.textContent).toContain("1mo ago");
   });
 
+  it("ages off the file replacement under the updated sort", () => {
+    const listed = new Date(Date.now() - 40 * 86400_000).toISOString();
+    const replaced = new Date(Date.now() - 3 * 86400_000).toISOString();
+    const updated = render(<SkinCard skin={{ ...SKIN, listedAt: listed, oskUpdatedAt: replaced }} showUpdated />);
+    expect(updated.container.textContent).toContain("updated 3d ago");
+    cleanup();
+
+    // Never replaced: the listed age, same as any other sort.
+    const untouched = render(<SkinCard skin={{ ...SKIN, listedAt: listed, oskUpdatedAt: null }} showUpdated />);
+    expect(untouched.container.textContent).toContain("1mo ago");
+    expect(untouched.container.textContent).not.toContain("updated");
+  });
+
   it("names the uploader on the moderation shelf, where every uploader's skins are mixed", () => {
     const { container } = render(<SkinCard skin={{ ...SKIN, author: null }} showUploader />);
     expect(screen.getByText("Aleju03")).toBeTruthy();

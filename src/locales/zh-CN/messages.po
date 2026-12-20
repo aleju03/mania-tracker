@@ -33119,7 +33119,13 @@ msgstr "更新皮肤"
 msgid "Update your frame"
 msgstr "更新你的头像框"
 
+#: src/routes/skins.tsx
+msgid "updated"
+msgstr "最近更新"
+
 #. placeholder {0}: formatTimeAgo(mapsUpdatedAt, locale)
+#. placeholder {0}: formatTimeAgo(skin.oskUpdatedAt, locale)
+#: src/components/skins/SkinCard.tsx
 #: src/routes/maps.tsx
 msgid "updated {0}"
 msgstr "更新于 {0}"
