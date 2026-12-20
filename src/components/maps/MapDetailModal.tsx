@@ -1,3 +1,4 @@
+import { copyTextToClipboard } from "#/lib/clipboard";
 import { Fragment, useCallback, type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -1533,10 +1534,11 @@ export function MapDetailModal({
                         ? (play.sharePath ? `${window.location.origin}${play.sharePath}` : play.score?.scoreUrl)
                         : `${window.location.origin}/maps?map=${active.beatmapId}`;
                       if (!url) return;
-                      void navigator.clipboard?.writeText(url).then(() => {
+                      void copyTextToClipboard(url).then((copied) => {
+                        if (!copied) return;
                         setShareCopied(true);
                         window.setTimeout(() => setShareCopied(false), 1600);
-                      }).catch(() => {});
+                      });
                     }}
                     className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white/[0.07] px-3 py-2 text-[12px] font-semibold text-osu-l2 hover:bg-white/[0.12] hover:text-white transition-colors cursor-pointer disabled:cursor-default disabled:opacity-40 sm:justify-start sm:px-3`}
                   >
