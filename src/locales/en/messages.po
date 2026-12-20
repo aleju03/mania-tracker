@@ -4978,8 +4978,8 @@ msgid "Also {0}"
 msgstr "Also {0}"
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Also delete my {count, plural, one {# play} other {# plays}}"
-msgstr "Also delete my {count, plural, one {# play} other {# plays}}"
+#~ msgid "Also delete my {count, plural, one {# play} other {# plays}}"
+#~ msgstr "Also delete my {count, plural, one {# play} other {# plays}}"
 
 #: src/routes/support.tsx
 msgid "Also included"
@@ -8978,8 +8978,16 @@ msgid "Couldn't remove those plays right now. Try again in a moment."
 msgstr "Couldn't remove those plays right now. Try again in a moment."
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Couldn't reset your skill ratings right now. Try again in a moment."
-msgstr "Couldn't reset your skill ratings right now. Try again in a moment."
+msgid "Couldn't reset your dans and ratings right now. Try again in a moment."
+msgstr "Couldn't reset your dans and ratings right now. Try again in a moment."
+
+#: src/components/me/MyDataPanel.tsx
+msgid "Couldn't reset your dans right now. Try again in a moment."
+msgstr "Couldn't reset your dans right now. Try again in a moment."
+
+#: src/components/me/MyDataPanel.tsx
+#~ msgid "Couldn't reset your skill ratings right now. Try again in a moment."
+#~ msgstr "Couldn't reset your skill ratings right now. Try again in a moment."
 
 #: src/routes/developers.tsx
 msgid "Couldn't revoke the key. Try again."
@@ -9606,6 +9614,14 @@ msgstr "Danger"
 #: src/components/communities/field-options.tsx
 msgid "Danish"
 msgstr "Danish"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Dans"
+msgstr "Dans"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Dans and ratings"
+msgstr "Dans and ratings"
 
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "dark"
@@ -11373,6 +11389,10 @@ msgstr "Everyone watching your replays sees this skin."
 msgid "everything"
 msgstr "everything"
 
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Everything + my {count, plural, one {# play} other {# plays}}"
+msgstr "Everything + my {count, plural, one {# play} other {# plays}}"
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "Everything above is an estimate of something unknown. A real dan course is not: it is an exam, and the community has already decided what passing it means. So if the site sees you pass one, your estimate for that side is <0>floored</0> at the course you passed, whatever the average of your skills says. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta."
 #~ msgstr "Everything above is an estimate of something unknown. A real dan course is not: it is an exam, and the community has already decided what passing it means. So if the site sees you pass one, your estimate for that side is <0>floored</0> at the course you passed, whatever the average of your skills says. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta."
@@ -12568,6 +12588,11 @@ msgstr "Fresh Eyes"
 #: src/lib/pack-run.ts
 msgid "Fresh Paint"
 msgstr "Fresh Paint"
+
+#: src/components/me/MyDataPanel.tsx
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Fresh start"
+msgstr "Fresh start"
 
 #: src/components/player/ActivityPanel.tsx
 msgid "Fri"
@@ -13888,8 +13913,12 @@ msgstr "Hold to recycle every duplicate, worth {recyclable} shards"
 #~ msgstr "Hold to remove"
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Hold to reset"
-msgstr "Hold to reset"
+#~ msgid "Hold to reset"
+#~ msgstr "Hold to reset"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Hold to start fresh"
+msgstr "Hold to start fresh"
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "Hold to stop tracking"
@@ -20287,8 +20316,8 @@ msgid "Only players in the {countryName} rankings take part."
 msgstr "Only players in the {countryName} rankings take part."
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Only reset ratings"
-msgstr "Only reset ratings"
+#~ msgid "Only reset ratings"
+#~ msgstr "Only reset ratings"
 
 #: src/components/player/DisplayNameEditor.tsx
 msgid "Only restricted accounts can change their name here."
@@ -24602,8 +24631,8 @@ msgstr "Reset size"
 
 #: src/components/me/MyDataPanel.tsx
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Reset skill ratings"
-msgstr "Reset skill ratings"
+#~ msgid "Reset skill ratings"
+#~ msgstr "Reset skill ratings"
 
 #: src/components/companella/TestClientPanel.tsx
 msgid "Reset test key"
@@ -34024,6 +34053,10 @@ msgstr "What the play added to the player's total pp."
 msgid "What to do"
 msgstr "What to do"
 
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "What to reset"
+msgstr "What to reset"
+
 #: src/routes/developers.tsx
 msgid "What to send"
 msgstr "What to send"
@@ -35144,9 +35177,25 @@ msgstr "Your dan"
 #~ msgid "Your dan averages your best {averageWindow} clears, and each skillset averages up to {averageWindow} of its own. Only your two best rate plays per chart count. With less evidence, it averages what you have and the estimate is still filling in."
 #~ msgstr "Your dan averages your best {averageWindow} clears, and each skillset averages up to {averageWindow} of its own. Only your two best rate plays per chart count. With less evidence, it averages what you have and the estimate is still filling in."
 
+#: src/components/me/MyDataPanel.tsx
+msgid "Your dans and ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+msgstr "Your dans and ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your dans and their history are deleted for good, and only plays you set from now on count toward them. Your MSD ratings and tracked plays stay."
+msgstr "Your dans and their history are deleted for good, and only plays you set from now on count toward them. Your MSD ratings and tracked plays stay."
+
 #: src/components/settings/DanVerifiedClearsSetting.tsx
 msgid "Your dans come from your other plays only."
 msgstr "Your dans come from your other plays only."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+msgstr "Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
+msgstr "Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
 
 #: src/lib/chain-run.ts
 msgid "Your deck can't go below 4 cards."
@@ -35547,16 +35596,16 @@ msgstr "Your skill ratings are turned off. You can turn them back on in Settings
 #~ msgstr "Your skill ratings use your accuracy on each play, which for osu! plays is normally guessed from your judgement counts. If Companella also sent the replay of a play you set on osu!, it's read from how early or late you hit each note instead."
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
-msgstr "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+#~ msgid "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+#~ msgstr "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
-msgstr "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+#~ msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+#~ msgstr "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
-msgstr "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
+#~ msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
+#~ msgstr "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
 
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/routes/skins_.$id.tsx

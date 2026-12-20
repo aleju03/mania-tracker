@@ -60,7 +60,7 @@ import {
 import { ModBadge } from "../ui/ModBadge";
 import { RosterOptInCard } from "./RosterOptInCard";
 import { SelfDeletionScreen, TrackingStoppedScreen } from "./TrackingStateScreens";
-import { RemovalPill, RemovePlaysSheet, type RemovePlaysSheetKind } from "./RemovePlaysSheet";
+import { RemovalPill, RemovePlaysSheet, type FreshStartChoice, type RemovePlaysSheetKind } from "./RemovePlaysSheet";
 import { removeSelfFromRoster } from "../../lib/roster-self-track";
 import { requestSelfDeletion } from "../../lib/self-deletion";
 import { formatDate } from "../../lib/format";
@@ -535,20 +535,20 @@ export function MyDataPanel() {
   }, [finishRemoval, t]);
 
   // Skills first: if the plays then fail to go, the reset still holds and they can be removed on their own.
-  const runResetSkills = useCallback(async (removePlays: boolean) => {
+  const runFreshStart = useCallback(async (choice: FreshStartChoice) => {
     setRemovalBusy(true);
     setRemovalError(null);
-    const reset = await resetMySkills().catch(() => ({ ok: false }));
+    const reset = await resetMySkills({ data: { scope: choice === "dans" ? "dans" : "all" } }).catch(() => ({ ok: false }));
     if (!reset.ok) {
       setRemovalBusy(false);
-      setRemovalError(t`Couldn't reset your skill ratings right now. Try again in a moment.`);
+      setRemovalError(choice === "dans" ? t`Couldn't reset your dans right now. Try again in a moment.` : t`Couldn't reset your dans and ratings right now. Try again in a moment.`);
       return;
     }
-    if (removePlays) {
+    if (choice === "everything") {
       const removed = await removeMyTrackedScores({ data: { all: true } }).catch(() => ({ ok: false, removed: 0 }));
       if (!removed.ok) {
         setRemovalBusy(false);
-        setRemovalError(t`Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment.`);
+        setRemovalError(t`Your dans and ratings were reset, but your plays couldn't be deleted right now. Try again in a moment.`);
         setRemovalSheet("all");
         return;
       }
@@ -747,7 +747,7 @@ export function MyDataPanel() {
       error={removalError}
       onRemove={() => void runRemoval(true)}
       onStopTracking={(removePlays) => void runStopTracking(removePlays)}
-      onResetSkills={(removePlays) => void runResetSkills(removePlays)}
+      onFreshStart={(choice) => void runFreshStart(choice)}
       canStopTracking={tracked && !selfDeletion}
       canDeleteProfile={!selfDeletion}
       deleteOn={canAskDeletion ? deleteOn : undefined}
@@ -1065,7 +1065,7 @@ export function MyDataPanel() {
                   onClick={() => openRemovalSheet("skills")}
                   className="px-2 py-2 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light disabled:cursor-default disabled:opacity-50"
                 >
-                  {t`Reset skill ratings`}
+                  {t`Fresh start`}
                 </button>
                 <button
                   type="button"

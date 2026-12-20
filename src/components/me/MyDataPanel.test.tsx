@@ -258,7 +258,7 @@ it("removes picked plays only after a completed hold", async () => {
   await waitFor(() => expect(mocks.summary).toHaveBeenCalledTimes(2));
 });
 
-it("resets the skill ratings after a hold, deleting the plays only when the player picks that", async () => {
+it("starts fresh with the dans alone unless the player picks more", async () => {
   answer({
     ...dashboard,
     summary: { ...summary, totalScores: 2 },
@@ -267,18 +267,23 @@ it("resets the skill ratings after a hold, deleting the plays only when the play
   mocks.resetSkills.mockResolvedValue({ ok: true });
   mocks.remove.mockResolvedValue({ ok: true, removed: 2 });
   render(panel());
-  fireEvent.click(await screen.findByRole("button", { name: "Reset skill ratings" }));
-  await hold("Hold to reset");
-  await waitFor(() => expect(mocks.resetSkills).toHaveBeenCalledTimes(1));
-  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  const run = async (choice?: string) => {
+    fireEvent.click(await screen.findByRole("button", { name: "Fresh start" }));
+    if (choice) fireEvent.click(screen.getByRole("radio", { name: choice }));
+    await hold("Hold to start fresh");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  };
+  await run();
+  expect(mocks.resetSkills).toHaveBeenLastCalledWith({ data: { scope: "dans" } });
+  await run("Dans and ratings");
+  expect(mocks.resetSkills).toHaveBeenLastCalledWith({ data: { scope: "all" } });
   expect(mocks.remove).not.toHaveBeenCalled();
-  fireEvent.click(await screen.findByRole("button", { name: "Reset skill ratings" }));
-  fireEvent.click(screen.getByRole("radio", { name: "Also delete my 2 plays" }));
-  await hold("Hold to reset");
-  await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith({ data: { all: true } }));
-  expect(mocks.resetSkills).toHaveBeenCalledTimes(2);
+  await run("Everything + my 2 plays");
+  expect(mocks.resetSkills).toHaveBeenCalledTimes(3);
+  expect(mocks.resetSkills).toHaveBeenLastCalledWith({ data: { scope: "all" } });
+  expect(mocks.remove).toHaveBeenCalledWith({ data: { all: true } });
   expect(mocks.stopTracking).not.toHaveBeenCalled();
-});
+}, 15_000);
 
 it("stops tracking and removes the recorded plays when the player picks that before holding", async () => {
   answer({

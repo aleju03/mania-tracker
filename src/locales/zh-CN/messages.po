@@ -4963,8 +4963,8 @@ msgid "Also {0}"
 msgstr "也擅长 {0}"
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Also delete my {count, plural, one {# play} other {# plays}}"
-msgstr "同时删除我的 {count, plural, other {# 个成绩}}"
+#~ msgid "Also delete my {count, plural, one {# play} other {# plays}}"
+#~ msgstr "同时删除我的 {count, plural, other {# 个成绩}}"
 
 #: src/routes/support.tsx
 msgid "Also included"
@@ -8963,8 +8963,16 @@ msgid "Couldn't remove those plays right now. Try again in a moment."
 msgstr "暂时无法移除这些成绩，请稍后再试。"
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Couldn't reset your skill ratings right now. Try again in a moment."
-msgstr "暂时无法重置你的技能评分，请稍后再试。"
+msgid "Couldn't reset your dans and ratings right now. Try again in a moment."
+msgstr "暂时无法重置你的段位和评分，请稍后再试。"
+
+#: src/components/me/MyDataPanel.tsx
+msgid "Couldn't reset your dans right now. Try again in a moment."
+msgstr "暂时无法重置你的段位，请稍后再试。"
+
+#: src/components/me/MyDataPanel.tsx
+#~ msgid "Couldn't reset your skill ratings right now. Try again in a moment."
+#~ msgstr "暂时无法重置你的技能评分，请稍后再试。"
 
 #: src/routes/developers.tsx
 msgid "Couldn't revoke the key. Try again."
@@ -9591,6 +9599,14 @@ msgstr "危险操作"
 #: src/components/communities/field-options.tsx
 msgid "Danish"
 msgstr "丹麦语"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Dans"
+msgstr "段位"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Dans and ratings"
+msgstr "段位和评分"
 
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "dark"
@@ -11347,6 +11363,10 @@ msgstr "看你回放的人都会看到这套皮肤。"
 msgid "everything"
 msgstr "全部"
 
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Everything + my {count, plural, one {# play} other {# plays}}"
+msgstr "全部 + 我的 {count, plural, other {# 个成绩}}"
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "Everything above is an estimate of something unknown. A real dan course is not: it is an exam, and the community has already decided what passing it means. So if the site sees you pass one, your estimate for that side is <0>floored</0> at the course you passed, whatever the average of your skills says. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta."
 #~ msgstr "上面这些都是对一个未知量的估算。真正的段位课题不是：它是一场考试，通过它意味着什么，社区早就定好了。所以只要本站看到你通过了一个，你在那一侧的估算就以你通过的那个课题<0>为下限</0>，不管技能平均值说什么。打过 EXTRA-EPSILON，你就读作 epsilon，哪怕你的技能平均下来只到 delta。"
@@ -12542,6 +12562,11 @@ msgstr "新鲜视角"
 #: src/lib/pack-run.ts
 msgid "Fresh Paint"
 msgstr "新漆"
+
+#: src/components/me/MyDataPanel.tsx
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Fresh start"
+msgstr "重新开始"
 
 #: src/components/player/ActivityPanel.tsx
 msgid "Fri"
@@ -13862,8 +13887,12 @@ msgstr "长按回收所有重复卡，价值 {recyclable} 碎片"
 #~ msgstr "按住以移除"
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Hold to reset"
-msgstr "按住以重置"
+#~ msgid "Hold to reset"
+#~ msgstr "按住以重置"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Hold to start fresh"
+msgstr "按住以重新开始"
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "Hold to stop tracking"
@@ -20249,8 +20278,8 @@ msgid "Only players in the {countryName} rankings take part."
 msgstr "只有 {countryName} 排行榜上的玩家参与。"
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Only reset ratings"
-msgstr "仅重置评分"
+#~ msgid "Only reset ratings"
+#~ msgstr "仅重置评分"
 
 #: src/components/player/DisplayNameEditor.tsx
 msgid "Only restricted accounts can change their name here."
@@ -24564,8 +24593,8 @@ msgstr "重置大小"
 
 #: src/components/me/MyDataPanel.tsx
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Reset skill ratings"
-msgstr "重置技能评分"
+#~ msgid "Reset skill ratings"
+#~ msgstr "重置技能评分"
 
 #: src/components/companella/TestClientPanel.tsx
 msgid "Reset test key"
@@ -33958,6 +33987,10 @@ msgstr "该成绩为玩家总 pp 增加的数值。"
 msgid "What to do"
 msgstr "操作"
 
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "What to reset"
+msgstr "重置内容"
+
 #: src/routes/developers.tsx
 msgid "What to send"
 msgstr "发送什么"
@@ -35078,9 +35111,25 @@ msgstr "你的段位"
 #~ msgid "Your dan averages your best {averageWindow} clears, and each skillset averages up to {averageWindow} of its own. Only your two best rate plays per chart count. With less evidence, it averages what you have and the estimate is still filling in."
 #~ msgstr "你的段位取你最好的 {averageWindow} 次通过的平均，每个技能组各自最多平均 {averageWindow} 次。同一张谱面只计入你最好的两个变速成绩。证据更少时，会用现有的记录求平均，估算仍在完善中。"
 
+#: src/components/me/MyDataPanel.tsx
+msgid "Your dans and ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+msgstr "段位和评分已重置，但暂时无法删除你的成绩，请稍后再试。"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your dans and their history are deleted for good, and only plays you set from now on count toward them. Your MSD ratings and tracked plays stay."
+msgstr "你的段位及其历史记录将被永久删除，只有从现在起打出的成绩才会计入段位。MSD 评分和追踪成绩会保留。"
+
 #: src/components/settings/DanVerifiedClearsSetting.tsx
 msgid "Your dans come from your other plays only."
 msgstr "你的段位只根据你的其他成绩计算。"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+msgstr "你的段位、MSD 评分及其历史记录将被永久删除，只有从现在起打出的成绩才会计入。旧成绩仍保留在你的追踪成绩中。"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
+msgstr "你的段位、MSD 评分及其历史记录将被永久删除，只有从现在起打出的成绩才会计入。你在本站的追踪成绩、最近成绩和活动记录也会一并删除。"
 
 #: src/lib/chain-run.ts
 msgid "Your deck can't go below 4 cards."
@@ -35481,16 +35530,16 @@ msgstr "你的技能评分已关闭，可以在「设置」中重新开启。"
 #~ msgstr "你的技能评分会用到你每个成绩的准确度，osu! 上的成绩通常是根据判定数量估算的。如果 Companella 也上传了你在 osu! 上某个成绩的回放，就会改为根据你每个音符按早或按晚了多少来读取。"
 
 #: src/components/me/MyDataPanel.tsx
-msgid "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
-msgstr "技能评分已重置，但暂时无法删除你的成绩，请稍后再试。"
+#~ msgid "Your skill ratings were reset, but your plays couldn't be deleted right now. Try again in a moment."
+#~ msgstr "技能评分已重置，但暂时无法删除你的成绩，请稍后再试。"
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
-msgstr "你的技能评分、段位及其历史记录将被永久删除，只有从现在起打出的成绩才会计入。旧成绩仍保留在你的追踪成绩中。"
+#~ msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays."
+#~ msgstr "你的技能评分、段位及其历史记录将被永久删除，只有从现在起打出的成绩才会计入。旧成绩仍保留在你的追踪成绩中。"
 
 #: src/components/me/RemovePlaysSheet.tsx
-msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
-msgstr "你的技能评分、段位及其历史记录将被永久删除，只有从现在起打出的成绩才会计入。你在本站的追踪成绩、最近成绩和活动记录也会一并删除。"
+#~ msgid "Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too."
+#~ msgstr "你的技能评分、段位及其历史记录将被永久删除，只有从现在起打出的成绩才会计入。你在本站的追踪成绩、最近成绩和活动记录也会一并删除。"
 
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/routes/skins_.$id.tsx

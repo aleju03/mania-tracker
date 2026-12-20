@@ -14,6 +14,8 @@ export type RemovePlaysSheetKind = "all" | "stop" | "skills";
 
 type LeaveChoice = "stop" | "profile" | "account";
 
+export type FreshStartChoice = "dans" | "ratings" | "everything";
+
 function coverOf(play: MyDataTrackedPlay): string | null {
   const covers = play.beatmapset?.covers;
   if (covers?.list) return covers.list;
@@ -167,7 +169,7 @@ export function RemovePlaysSheet({
   error,
   onRemove,
   onStopTracking,
-  onResetSkills,
+  onFreshStart,
   canStopTracking = true,
   canDeleteProfile = true,
   deleteOn,
@@ -182,7 +184,7 @@ export function RemovePlaysSheet({
   error: string | null;
   onRemove: () => void;
   onStopTracking: (removePlays: boolean) => void;
-  onResetSkills: (removePlays: boolean) => void;
+  onFreshStart: (choice: FreshStartChoice) => void;
   /** False once tracking is already off: "stop" then only offers the deletes. */
   canStopTracking?: boolean;
   /** False once the profile is deleted: only "everything" is left to ask for. */
@@ -194,6 +196,7 @@ export function RemovePlaysSheet({
 }) {
   const { t } = useLingui();
   const [removePlays, setRemovePlays] = useState(false);
+  const [freshStart, setFreshStart] = useState<FreshStartChoice>("dans");
   const canDelete = deleteOn != null && onDelete != null;
   const leaveOptions: Array<{ value: LeaveChoice; label: string }> = [];
   if (canStopTracking) leaveOptions.push({ value: "stop", label: t`Stop tracking` });
@@ -223,7 +226,7 @@ export function RemovePlaysSheet({
     : stopping
     ? t`Stop tracking`
     : resetting
-    ? t`Reset skill ratings`
+    ? t`Fresh start`
     : t`${plural(count, { one: "# tracked play", other: "# tracked plays" })}`;
 
   return (
@@ -307,9 +310,11 @@ export function RemovePlaysSheet({
             : stopping
             ? t`New plays stop being recorded.`
             : resetting
-            ? removePlays && count > 0
-              ? t`Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too.`
-              : t`Your skill ratings, dans and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays.`
+            ? freshStart === "dans"
+              ? t`Your dans and their history are deleted for good, and only plays you set from now on count toward them. Your MSD ratings and tracked plays stay.`
+              : freshStart === "everything"
+              ? t`Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too.`
+              : t`Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays.`
             : t`They're deleted for good from your tracked plays, recent plays and activity on this site.`}
         </p>
         {deleting ? (
@@ -322,15 +327,39 @@ export function RemovePlaysSheet({
           </p>
         ) : null}
 
-        {(stopping || resetting) && count > 0 ? (
+        {resetting ? (
+          <div className={`mt-4 grid gap-1 rounded-xl bg-osu-b4 p-1 ${count > 0 ? "grid-cols-3" : "grid-cols-2"}`} role="radiogroup" aria-label={t`What to reset`}>
+            {[
+              { value: "dans" as const, label: t`Dans` },
+              { value: "ratings" as const, label: t`Dans and ratings` },
+              ...(count > 0 ? [{ value: "everything" as const, label: t`Everything + my ${plural(count, { one: "# play", other: "# plays" })}` }] : []),
+            ].map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={freshStart === option.value}
+                disabled={busy}
+                onClick={() => setFreshStart(option.value)}
+                className={`rounded-lg px-1.5 py-2 text-[12px] font-semibold leading-tight tabular-nums cursor-pointer transition-colors ${
+                  freshStart === option.value
+                    ? option.value === "everything" ? "bg-osu-red-light/20 text-osu-red-light" : "bg-osu-b3 text-white"
+                    : "text-osu-f1 hover:text-white"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {stopping && count > 0 ? (
           <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-osu-b4 p-1" role="radiogroup">
             {[
-              { value: false, label: resetting ? t`Only reset ratings` : t`Keep my plays` },
+              { value: false, label: t`Keep my plays` },
               {
                 value: true,
-                label: resetting
-                  ? t`Also delete my ${plural(count, { one: "# play", other: "# plays" })}`
-                  : t`Remove my ${plural(count, { one: "# play", other: "# plays" })}`,
+                label: t`Remove my ${plural(count, { one: "# play", other: "# plays" })}`,
               },
             ].map((option) => (
               <button
@@ -354,10 +383,10 @@ export function RemovePlaysSheet({
 
         <div className="mt-4">
           <HoldToConfirm
-            label={deletingScope === "account" ? t`Hold to delete everything` : deleting ? t`Hold to delete my profile` : stopping ? t`Hold to stop tracking` : resetting ? t`Hold to reset` : t`Hold to delete`}
+            label={deletingScope === "account" ? t`Hold to delete everything` : deleting ? t`Hold to delete my profile` : stopping ? t`Hold to stop tracking` : resetting ? t`Hold to start fresh` : t`Hold to delete`}
             busyLabel={stopping ? t`Stopping…` : resetting ? t`Resetting…` : t`Deleting…`}
             busy={busy}
-            onConfirm={() => (deletingScope ? onDelete?.(deletingScope) : stopping ? onStopTracking(removePlays) : resetting ? onResetSkills(removePlays) : onRemove())}
+            onConfirm={() => (deletingScope ? onDelete?.(deletingScope) : stopping ? onStopTracking(removePlays) : resetting ? onFreshStart(freshStart) : onRemove())}
           />
         </div>
         {error ? <div className="mt-2.5 text-center text-[12px] text-osu-red-light">{error}</div> : null}

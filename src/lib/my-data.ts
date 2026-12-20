@@ -432,15 +432,23 @@ export const removeMyTrackedScores = createServerFn({ method: "POST" })
     }
   });
 
-/** Starts the viewer's skill ratings over: the stored ones are deleted and only later plays count. */
+/** "dans" starts only the viewer's dans over; "all" their MSD ratings too. */
+export type SkillResetScope = "dans" | "all";
+
+/** Starts the viewer's skills over: the stored ones are deleted and only later plays count. */
 export const resetMySkills = createServerFn({ method: "POST" })
-  .handler(async (): Promise<{ ok: boolean }> => {
+  .validator((value: unknown): { scope: SkillResetScope } => {
+    const scope = (value as { scope?: unknown } | null | undefined)?.scope;
+    if (scope !== "dans" && scope !== "all") throw new Error("Invalid reset");
+    return { scope };
+  })
+  .handler(async ({ data }): Promise<{ ok: boolean }> => {
     const { setResponseHeader } = await import("@tanstack/react-start/server");
     setResponseHeader("Cache-Control", "private, no-store");
     const cfg = await myDataBackend();
     if (!cfg) return { ok: false };
     try {
-      const response = await fetch(`${cfg.base}/api/my-data/reset-skills`, {
+      const response = await fetch(`${cfg.base}/api/my-data/${data.scope === "dans" ? "reset-dans" : "reset-skills"}`, {
         method: "POST",
         headers: cfg.headers,
         body: JSON.stringify({ userId: cfg.userId }),
