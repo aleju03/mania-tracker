@@ -42,7 +42,7 @@ import { Pagination } from "../components/ui/Pagination";
 import { getManiaJudgementStats } from "../components/ui/ManiaJudgementStats";
 import { UsernameText, useShownNames } from "../components/ui/UsernameText";
 import { CoverBackdrop } from "../components/ui/CoverBackdrop";
-import { ScoreVideoMark, VideoMark } from "../components/ui/CompanellaMark";
+import { ImportedMark, ScoreVideoMark, VideoMark } from "../components/ui/CompanellaMark";
 import { PlayGlyph } from "../components/ui/PlayGlyph";
 import { TRACKER_FEED_SCORE_LIMIT, TRACKER_PP_GAIN_CLIENT_TTL, useAppStore, useHiddenUserIds, useSelectedCountry } from "../store";
 import type { LeanTrackerScore, OsuCovers } from "../lib/types";
@@ -2082,6 +2082,7 @@ const ScoreFeedItem = memo(function ScoreFeedItem({
                   {keymodeLabel}
                 </span>
               )}
+              {score.companella?.imported ? <ImportedMark /> : null}
               {score.companella ? (score.companella.video ? <VideoMark video={score.companella.video} /> : null)
                 : <ScoreVideoMark ids={[score.id, score.legacy_score_id]} />}
               <span className="hidden sm:inline flex-shrink-0"><DanBadge score={score} /></span>

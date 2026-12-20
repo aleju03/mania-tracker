@@ -9946,8 +9946,6 @@ msgstr "简介 <0>(可选)</0>"
 msgid "Deselect {0}"
 msgstr "取消选择 {0}"
 
-#: src/lib/supporter-profile-themes.ts
-
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Desktop"
 msgstr "电脑"
@@ -12452,8 +12450,8 @@ msgid "for paying a year at once"
 msgstr "一次付清一年的额外赠送"
 
 #: src/components/companella/SecurityActivity.tsx
-msgid "For review"
-msgstr "待审核"
+#~ msgid "For review"
+#~ msgstr "待审核"
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "For screenshots that have nothing to do with the skin."
@@ -14407,6 +14405,11 @@ msgstr "导入你完成的 osu!mania 成绩"
 msgid "Imported {0}"
 msgstr "已导入 {0}"
 
+#: src/components/ui/CompanellaMark.tsx
+msgid "Imported from local plays"
+msgstr "从本地成绩导入"
+
+#: src/components/ui/CompanellaMark.tsx
 #: src/components/companella/SubmissionDetail.tsx
 #~ msgid "Imported from your own client, so it is not an osu! verified score."
 #~ msgstr ""
@@ -14430,6 +14433,11 @@ msgstr "通过检查的导入成绩会显示在追踪器和你的 Mania Tracker 
 #: src/routes/companella.tsx
 #~ msgid "Imported replays are private to you. Public rankings, pp, snipes and rewards are not affected by anything on this page."
 #~ msgstr ""
+
+#. placeholder {0}: play.sentThrough.name
+#: src/components/maps/PlayResults.tsx
+msgid "imported via {0}"
+msgstr "通过 {0} 导入"
 
 #: src/components/player/AddScoreModal.tsx
 msgid "importing"
@@ -19510,6 +19518,10 @@ msgstr "未连接。请在 {appName} 内连接。"
 #: src/components/player/DanEvidenceModal.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "not counted"
+msgstr "不计入"
+
+#: src/components/companella/SecurityActivity.tsx
+msgid "Not counted"
 msgstr "不计入"
 
 #: src/components/maps/MapDetailModal.tsx
@@ -30506,8 +30518,12 @@ msgid "The judgement counts for this play are gone, so there is no accuracy to c
 msgstr "该成绩的判定数据已丢失，无法据此核对准确率。"
 
 #: src/components/companella/SubmissionDetail.tsx
-msgid "The judgements saved in this replay don't match its key presses, so it's held for review."
-msgstr "这个回放里保存的判定和它的按键对不上，所以已暂扣待审核。"
+#~ msgid "The judgements saved in this replay don't match its key presses, so it's held for review."
+#~ msgstr "这个回放里保存的判定和它的按键对不上，所以已暂扣待审核。"
+
+#: src/components/companella/SubmissionDetail.tsx
+msgid "The judgements saved in this replay don't match its key presses, so it's hidden and not counted."
+msgstr "此回放中保存的判定与按键不符，因此已隐藏且不计入。"
 
 #: src/routes/developers.tsx
 msgid "The key is missing, wrong or revoked, or your access is paused."

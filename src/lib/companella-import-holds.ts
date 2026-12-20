@@ -1,0 +1,117 @@
+import { createServerFn } from "@tanstack/react-start";
+
+import { adminAuthHeaders } from "./live-backend-tokens";
+import { getServerLiveBackendUrl } from "./live-backend";
+
+/* Local imports that do not count until an admin says so
+   (/admin/bridgers?tab=holds), one entry per player. */
+
+export type HoldReason = "other_player_name" | "above_level" | "no_level" | "refused_name" | "copied_inputs" | "generated_inputs" | "date_mismatch";
+
+export interface HeldName {
+  nameKey: string;
+  playerName: string;
+  plays: number;
+  reasons: HoldReason[];
+  best: { keyCount: number; overall: number; level: number | null } | null;
+}
+
+export interface HeldPlayer {
+  userId: number;
+  username: string;
+  avatarUrl: string | null;
+  countryCode: string | null;
+  plays: number;
+  lastHeldAt: string;
+  names: HeldName[];
+  replays: Array<{ reason: HoldReason; plays: number }>;
+}
+
+export interface HeldPlayersPage {
+  players: number;
+  plays: number;
+  entries: HeldPlayer[];
+}
+
+export interface HeldPlay {
+  scoreId: string;
+  playerName: string;
+  reason: HoldReason;
+  other: { userId: number; username: string; correlation: number } | null;
+  chart: { title: string | null; version: string | null };
+  keyCount: number | null;
+  overall: number | null;
+  accuracy: number | null;
+  playedAt: string | null;
+}
+
+const PATH = "/api/admin/companella/import-holds";
+
+async function adminFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const base = getServerLiveBackendUrl();
+  if (!base) throw new Error("LIVE_BACKEND_URL is not configured.");
+  return fetch(`${base}${path}`, {
+    ...init,
+    headers: { ...adminAuthHeaders(init.method === "POST"), connection: "close", ...(init.headers ?? {}) },
+  });
+}
+
+function page(data: { limit?: number; offset?: number } | undefined) {
+  return {
+    limit: Math.min(100, Math.max(1, Math.floor(Number(data?.limit) || 25))),
+    offset: Math.max(0, Math.floor(Number(data?.offset) || 0)),
+  };
+}
+
+function heldUserId(value: unknown): number {
+  const userId = Number(value);
+  if (!Number.isSafeInteger(userId) || userId <= 0) throw new Error("Invalid player.");
+  return userId;
+}
+
+export const listHeldPlayers = createServerFn({ method: "GET" })
+  .validator((data: { limit?: number; offset?: number; query?: string } | undefined) => ({
+    ...page(data), query: typeof data?.query === "string" ? data.query.trim().slice(0, 40) : "",
+  }))
+  .handler(async ({ data }): Promise<HeldPlayersPage> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("List held imports");
+    const query = new URLSearchParams({ limit: String(data.limit), offset: String(data.offset) });
+    if (data.query) query.set("q", data.query);
+    const response = await adminFetch(`${PATH}?${query.toString()}`);
+    if (!response.ok) throw new Error(`Server ${response.status} for ${PATH}`);
+    return await response.json() as HeldPlayersPage;
+  });
+
+export const listHeldPlays = createServerFn({ method: "GET" })
+  .validator((data: { userId?: unknown; limit?: number; offset?: number }) => ({ ...page(data), userId: heldUserId(data?.userId) }))
+  .handler(async ({ data }): Promise<HeldPlay[]> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("List a player's held imports");
+    const response = await adminFetch(`${PATH}?user=${data.userId}&limit=${data.limit}&offset=${data.offset}`);
+    if (!response.ok) throw new Error(`Server ${response.status} for ${PATH}`);
+    return (await response.json() as { plays: HeldPlay[] }).plays;
+  });
+
+/** Counts or keeps hidden one play, one name (and its later plays), or everything the player has waiting. */
+export const decideHeldImports = createServerFn({ method: "POST" })
+  .validator((data: { userId?: unknown; count?: unknown; nameKey?: unknown; scoreId?: unknown }) => {
+    if (data?.nameKey != null && (typeof data.nameKey !== "string" || data.nameKey.length > 128)) throw new Error("Invalid name.");
+    if (data?.scoreId != null && !/^[A-Za-z0-9_-]{8,64}$/.test(String(data.scoreId))) throw new Error("Invalid score id.");
+    return {
+      userId: heldUserId(data?.userId),
+      count: data?.count === true,
+      nameKey: data?.nameKey == null ? undefined : String(data.nameKey),
+      scoreId: data?.scoreId == null ? undefined : String(data.scoreId),
+    };
+  })
+  .handler(async ({ data }): Promise<void> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("Decide on held imports");
+    const response = await adminFetch(`${PATH}/decide`, {
+      method: "POST",
+      body: JSON.stringify({ user_id: data.userId, decision: data.count ? "count" : "hide", name_key: data.nameKey, score_id: data.scoreId }),
+    });
+    if (response.status === 409) throw new Error("This account is blocked, so its plays stay hidden.");
+    if (!response.ok) throw new Error(`Server ${response.status} for ${PATH}/decide`);
+  });

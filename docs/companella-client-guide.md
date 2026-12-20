@@ -292,6 +292,9 @@ It is null in every other state.
 | `503` / `deferred` | Retryable. Never substitute a zero-valued result. |
 | `409 chart_environment_conflict` | A server-side data problem, not your file. Leave the play queued and report it. |
 | Rejected with `replay_too_old` | The play was made more than 72 hours before its submission was reserved. Permanent for this replay. |
+| `422 chart_unavailable` | Local import named its chart by md5 and the site has no copy. Send it with the file, or leave it out. |
+| Rejected with `replay_on_another_account` | Local import of a play another player already has. Permanent. |
+| Rejected with `replay_date_invalid` | Local import with no date, or one in the future. Permanent. |
 | `digest_mismatch`, `not_mania`, malformed file | Permanent for this input. Do not retry unchanged. |
 | Rejected with `contradictory_mods`, `replay_header_too_long`, `replay_malformed` or `beatmap_checksum_mismatch` | Permanent for this replay. Do not retry unchanged. |
 | Rejected with `processing_failed` | The server gave up after six attempts. Show it; the same idempotency key keeps returning this receipt. |
@@ -360,3 +363,31 @@ Confirm with the Mania Tracker side:
 
 Until an actual capture sample has been tested jointly, "the server accepts a
 synthetic replay" is not the same as "Companella's output is accepted".
+
+## Plays saved before the app was running
+
+When `/capabilities` has `local_import`, an app may send plays the game had
+already saved. Read the limits from it and hide the feature when it is null.
+
+1. `POST /local-imports/check` with up to `check_max_items` plays:
+
+   ```json
+   { "plays": [{ "id": "1", "replay_sha256": "…", "chart_md5": "…", "played_at": "2025-03-01T18:20:00Z", "online_score_id": "123" }] }
+   ```
+
+   Each answer has `status` (`new`, `tracked`, `deleted` or `rejected`),
+   `source`, `chart_known`, and `error` when rejected. Send only `new` ones.
+2. Reserve and upload as usual, with `capture_kind: "local_import"`
+   and the key `local:<replay sha256>`. With no `.osu` at hand and
+   `chart_known: true`, send `"chart": { "md5": "…" }` alone.
+   With `auto_complete`, the last file completes the play: skip `complete` once
+   an upload's receipt is past `awaiting_assets`.
+3. Honour `Retry-After` on any `429` without pausing new plays.
+4. Once everything is sent the app can close. For results, send
+   `POST /local-imports/status` with `{ "submission_ids": ["…"] }`, up to
+   `status_max_items` at a time and every `status_poll_seconds` at most. Each
+   answer has `submission_id`, `state`, `review` and `error`; `gone` means the
+   site has no such play of this player's.
+
+An accepted receipt has `review`: `clear`, or `held` while an admin looks at
+the play. A held play is hidden and does not count.

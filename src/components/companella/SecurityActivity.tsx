@@ -18,7 +18,7 @@ const EVENT_TEXT: Record<string, string> = {
   new_country_observed: "A request arrived from a country this account had not used before",
   rapid_country_change: "Requests arrived from two countries close together, so this was flagged for a look",
   duplicate_replay_rejected: "The same play was submitted twice",
-  judgements_disagree_with_inputs: "A replay's saved judgements did not match its key presses, so it was held for review",
+  judgements_disagree_with_inputs: "A replay's saved judgements did not match its key presses, so it is hidden and not counted",
   review_decision: "A reviewer made a decision",
 };
 
@@ -32,7 +32,7 @@ export function SecurityActivity({ events }: { events: CompanellaSecurityEvent[]
         <ul className="flex flex-col gap-2">
           {events.map((event) => (
             <li key={event.id} className="flex flex-wrap items-center gap-2 text-sm text-white">
-              {event.severity === "review" ? <Pill tone="warn"><Trans>For review</Trans></Pill> : <Pill><Trans>Info</Trans></Pill>}
+              {event.severity === "review" ? <Pill tone="warn"><Trans>Not counted</Trans></Pill> : <Pill><Trans>Info</Trans></Pill>}
               <span className="min-w-0 flex-1">{EVENT_TEXT[event.kind] ?? event.kind}</span>
               {event.country && <span className="text-xs text-osu-f1">{event.country}</span>}
               <span className="text-xs text-osu-f1">{formatTimeAgo(event.createdAt, locale)}</span>

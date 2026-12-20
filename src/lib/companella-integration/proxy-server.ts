@@ -92,6 +92,9 @@ const ROUTE_RULES: Record<NativeRouteId, RouteRule> = {
   submissionReplayV2: { maxBodyBytes: REPLAY_V2_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: UPLOAD_TIMEOUT_MS },
   submissionReplayV2Part: { maxBodyBytes: PART_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
   submissionComplete: { maxBodyBytes: 0, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
+  // Up to 200 saved plays at a time; the backend holds the body to 64 KiB.
+  localImportCheck: { maxBodyBytes: JSON_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
+  localImportStatus: { maxBodyBytes: JSON_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
   presence: { maxBodyBytes: JSON_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
   // Signed in or not: the backend checks a token only when one is sent.
   bugReports: { maxBodyBytes: BUG_REPORT_BODY_BYTES, requires: "nothing", oauth: false, timeoutMs: UPLOAD_TIMEOUT_MS, forwardsClientIp: true },

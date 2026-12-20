@@ -16,7 +16,8 @@ import { privateServer, privateServerLogo } from "../../lib/private-servers";
 // own hover label and, on a Hashi play, its link to /hashi. A play an admin imported from the player's replay
 // files carries no mark, and one an admin entered by hand carries a link to its video when it has one.
 // A play added from a private server (Mamestagram, Torii, ppy.sb) carries the server's logo.
-export function CompanellaMark({ app, video, className = "h-[18px] w-[18px]" }: { app?: string; video?: string; className?: string }) {
+// A play sent later from the player's saved ones carries the import mark instead, so it never reads as sent when it was played.
+export function CompanellaMark({ app, imported, video, className = "h-[18px] w-[18px]" }: { app?: string; imported?: boolean; video?: string; className?: string }) {
   const { t } = useLingui();
   const known = knownApp(app) ?? KNOWN_APPS.companella;
   const { hover, tooltip } = useMarkTip(t`Sent through ${known.name}`);
@@ -24,6 +25,7 @@ export function CompanellaMark({ app, video, className = "h-[18px] w-[18px]" }: 
 
   if (app === MANUAL_ENTRY_APP) return video ? <VideoMark video={video} className={className} /> : null;
   if (app === REPLAY_IMPORT_APP) return null;
+  if (imported) return <ImportedMark className={className} />;
   if (app === MAMESTAGRAM_APP || app === TORII_APP || app === PPYSB_APP) return <ServerMark server={app} className={className} />;
 
   const image = (
@@ -62,6 +64,24 @@ export function CompanellaMark({ app, video, className = "h-[18px] w-[18px]" }: 
   );
 }
 
+/** A play the player sent from the ones saved on their computer: a cloud with an up arrow, the arrow cut out in the disc's colour. */
+export function ImportedMark({ className = "h-[18px] w-[18px]" }: { className?: string }) {
+  const { t } = useLingui();
+  const label = t`Imported from local plays`;
+  const { hover, tooltip } = useMarkTip(label);
+  return (
+    <>
+      <span className="pointer-events-auto relative z-10 inline-flex flex-shrink-0 cursor-default" {...hover}>
+        <svg viewBox="0 0 24 24" role="img" aria-label={label} className={`rounded-full bg-osu-b3 text-white ${className}`}>
+          <path d="M8 17.7a4.1 4.1 0 0 1-.7-8.14 5.2 5.2 0 0 1 9.9.9 3.7 3.7 0 0 1-.6 7.24z" fill="currentColor" />
+          <path d="M12 15.7v-4.6M9.9 12.9l2.1-2.1 2.1 2.1" fill="none" stroke="var(--color-osu-b3)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      {tooltip}
+    </>
+  );
+}
+
 /** The logo of the private server a play was added from. */
 export function ServerMark({ server, className = "h-[18px] w-[18px]" }: { server: string; className?: string }) {
   const { t } = useLingui();
@@ -87,7 +107,7 @@ export function ServerMark({ server, className = "h-[18px] w-[18px]" }: { server
 
 /** The app a play was sent through, as the details line names it, linked to
  *  its about page: none for a play an admin entered or imported from replay files. */
-export function sentThrough(app: string | undefined, imported: boolean): { name: string; to?: "/hashi" | "/news/companella" } | null {
+export function sentThrough(app: string | undefined, imported: boolean): { name: string; to?: "/hashi" | "/news/companella"; later?: boolean } | null {
   if (!imported || app === MANUAL_ENTRY_APP || app === REPLAY_IMPORT_APP) return null;
   if (app === MAMESTAGRAM_APP) return { name: "Mamestagram" };
   if (app === TORII_APP) return { name: "Torii" };

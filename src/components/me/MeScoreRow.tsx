@@ -94,7 +94,7 @@ export function MeScoreRow({
         <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/[0.06]" />
         {score.companella ? (
           <span className="absolute bottom-0.5 right-0.5 flex">
-            <CompanellaMark app={score.companella.app} className="h-4 w-4" />
+            <CompanellaMark app={score.companella.app} imported={score.companella.imported} className="h-4 w-4" />
           </span>
         ) : null}
         {score.archived && !score.archivedExact ? (

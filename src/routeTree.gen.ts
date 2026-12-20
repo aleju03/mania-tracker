@@ -156,6 +156,8 @@ import { Route as ApiIntegrationsCompanellaV1CapabilitiesRouteImport } from './r
 import { Route as ApiIntegrationsCompanellaV1MeRouteImport } from './routes/api/integrations/companella/v1/me'
 import { Route as ApiIntegrationsCompanellaV1PresenceRouteImport } from './routes/api/integrations/companella/v1/presence'
 import { Route as ApiIntegrationsCompanellaV1SubmissionsRouteImport } from './routes/api/integrations/companella/v1/submissions'
+import { Route as ApiIntegrationsCompanellaV1LocalImportsCheckRouteImport } from './routes/api/integrations/companella/v1/local-imports/check'
+import { Route as ApiIntegrationsCompanellaV1LocalImportsStatusRouteImport } from './routes/api/integrations/companella/v1/local-imports/status'
 import { Route as ApiIntegrationsCompanellaV1OauthRevokeRouteImport } from './routes/api/integrations/companella/v1/oauth/revoke'
 import { Route as ApiIntegrationsCompanellaV1OauthTokenRouteImport } from './routes/api/integrations/companella/v1/oauth/token'
 import { Route as ApiIntegrationsCompanellaV1SubmissionsIdRouteImport } from './routes/api/integrations/companella/v1/submissions/$id'
@@ -915,6 +917,18 @@ const ApiIntegrationsCompanellaV1SubmissionsRoute =
     path: '/api/integrations/companella/v1/submissions',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiIntegrationsCompanellaV1LocalImportsCheckRoute =
+  ApiIntegrationsCompanellaV1LocalImportsCheckRouteImport.update({
+    id: '/api/integrations/companella/v1/local-imports/check',
+    path: '/api/integrations/companella/v1/local-imports/check',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsCompanellaV1LocalImportsStatusRoute =
+  ApiIntegrationsCompanellaV1LocalImportsStatusRouteImport.update({
+    id: '/api/integrations/companella/v1/local-imports/status',
+    path: '/api/integrations/companella/v1/local-imports/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiIntegrationsCompanellaV1OauthRevokeRoute =
   ApiIntegrationsCompanellaV1OauthRevokeRouteImport.update({
     id: '/api/integrations/companella/v1/oauth/revoke',
@@ -1133,6 +1147,8 @@ export interface FileRoutesByFullPath {
   '/api/integrations/companella/v1/me': typeof ApiIntegrationsCompanellaV1MeRoute
   '/api/integrations/companella/v1/presence': typeof ApiIntegrationsCompanellaV1PresenceRoute
   '/api/integrations/companella/v1/submissions': typeof ApiIntegrationsCompanellaV1SubmissionsRouteWithChildren
+  '/api/integrations/companella/v1/local-imports/check': typeof ApiIntegrationsCompanellaV1LocalImportsCheckRoute
+  '/api/integrations/companella/v1/local-imports/status': typeof ApiIntegrationsCompanellaV1LocalImportsStatusRoute
   '/api/integrations/companella/v1/oauth/revoke': typeof ApiIntegrationsCompanellaV1OauthRevokeRoute
   '/api/integrations/companella/v1/oauth/token': typeof ApiIntegrationsCompanellaV1OauthTokenRoute
   '/api/integrations/companella/v1/submissions/$id': typeof ApiIntegrationsCompanellaV1SubmissionsIdRouteWithChildren
@@ -1293,6 +1309,8 @@ export interface FileRoutesByTo {
   '/api/integrations/companella/v1/me': typeof ApiIntegrationsCompanellaV1MeRoute
   '/api/integrations/companella/v1/presence': typeof ApiIntegrationsCompanellaV1PresenceRoute
   '/api/integrations/companella/v1/submissions': typeof ApiIntegrationsCompanellaV1SubmissionsRouteWithChildren
+  '/api/integrations/companella/v1/local-imports/check': typeof ApiIntegrationsCompanellaV1LocalImportsCheckRoute
+  '/api/integrations/companella/v1/local-imports/status': typeof ApiIntegrationsCompanellaV1LocalImportsStatusRoute
   '/api/integrations/companella/v1/oauth/revoke': typeof ApiIntegrationsCompanellaV1OauthRevokeRoute
   '/api/integrations/companella/v1/oauth/token': typeof ApiIntegrationsCompanellaV1OauthTokenRoute
   '/api/integrations/companella/v1/submissions/$id': typeof ApiIntegrationsCompanellaV1SubmissionsIdRouteWithChildren
@@ -1454,6 +1472,8 @@ export interface FileRoutesById {
   '/api/integrations/companella/v1/me': typeof ApiIntegrationsCompanellaV1MeRoute
   '/api/integrations/companella/v1/presence': typeof ApiIntegrationsCompanellaV1PresenceRoute
   '/api/integrations/companella/v1/submissions': typeof ApiIntegrationsCompanellaV1SubmissionsRouteWithChildren
+  '/api/integrations/companella/v1/local-imports/check': typeof ApiIntegrationsCompanellaV1LocalImportsCheckRoute
+  '/api/integrations/companella/v1/local-imports/status': typeof ApiIntegrationsCompanellaV1LocalImportsStatusRoute
   '/api/integrations/companella/v1/oauth/revoke': typeof ApiIntegrationsCompanellaV1OauthRevokeRoute
   '/api/integrations/companella/v1/oauth/token': typeof ApiIntegrationsCompanellaV1OauthTokenRoute
   '/api/integrations/companella/v1/submissions/$id': typeof ApiIntegrationsCompanellaV1SubmissionsIdRouteWithChildren
@@ -1616,6 +1636,8 @@ export interface FileRouteTypes {
     | '/api/integrations/companella/v1/me'
     | '/api/integrations/companella/v1/presence'
     | '/api/integrations/companella/v1/submissions'
+    | '/api/integrations/companella/v1/local-imports/check'
+    | '/api/integrations/companella/v1/local-imports/status'
     | '/api/integrations/companella/v1/oauth/revoke'
     | '/api/integrations/companella/v1/oauth/token'
     | '/api/integrations/companella/v1/submissions/$id'
@@ -1776,6 +1798,8 @@ export interface FileRouteTypes {
     | '/api/integrations/companella/v1/me'
     | '/api/integrations/companella/v1/presence'
     | '/api/integrations/companella/v1/submissions'
+    | '/api/integrations/companella/v1/local-imports/check'
+    | '/api/integrations/companella/v1/local-imports/status'
     | '/api/integrations/companella/v1/oauth/revoke'
     | '/api/integrations/companella/v1/oauth/token'
     | '/api/integrations/companella/v1/submissions/$id'
@@ -1936,6 +1960,8 @@ export interface FileRouteTypes {
     | '/api/integrations/companella/v1/me'
     | '/api/integrations/companella/v1/presence'
     | '/api/integrations/companella/v1/submissions'
+    | '/api/integrations/companella/v1/local-imports/check'
+    | '/api/integrations/companella/v1/local-imports/status'
     | '/api/integrations/companella/v1/oauth/revoke'
     | '/api/integrations/companella/v1/oauth/token'
     | '/api/integrations/companella/v1/submissions/$id'
@@ -2086,6 +2112,8 @@ export interface RootRouteChildren {
   ApiIntegrationsCompanellaV1MeRoute: typeof ApiIntegrationsCompanellaV1MeRoute
   ApiIntegrationsCompanellaV1PresenceRoute: typeof ApiIntegrationsCompanellaV1PresenceRoute
   ApiIntegrationsCompanellaV1SubmissionsRoute: typeof ApiIntegrationsCompanellaV1SubmissionsRouteWithChildren
+  ApiIntegrationsCompanellaV1LocalImportsCheckRoute: typeof ApiIntegrationsCompanellaV1LocalImportsCheckRoute
+  ApiIntegrationsCompanellaV1LocalImportsStatusRoute: typeof ApiIntegrationsCompanellaV1LocalImportsStatusRoute
   ApiIntegrationsCompanellaV1OauthRevokeRoute: typeof ApiIntegrationsCompanellaV1OauthRevokeRoute
   ApiIntegrationsCompanellaV1OauthTokenRoute: typeof ApiIntegrationsCompanellaV1OauthTokenRoute
   ApiIntegrationsCompanellaV1ChartsMd5LeaderboardRoute: typeof ApiIntegrationsCompanellaV1ChartsMd5LeaderboardRoute
@@ -3122,6 +3150,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsCompanellaV1SubmissionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/integrations/companella/v1/local-imports/check': {
+      id: '/api/integrations/companella/v1/local-imports/check'
+      path: '/api/integrations/companella/v1/local-imports/check'
+      fullPath: '/api/integrations/companella/v1/local-imports/check'
+      preLoaderRoute: typeof ApiIntegrationsCompanellaV1LocalImportsCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/companella/v1/local-imports/status': {
+      id: '/api/integrations/companella/v1/local-imports/status'
+      path: '/api/integrations/companella/v1/local-imports/status'
+      fullPath: '/api/integrations/companella/v1/local-imports/status'
+      preLoaderRoute: typeof ApiIntegrationsCompanellaV1LocalImportsStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/integrations/companella/v1/oauth/revoke': {
       id: '/api/integrations/companella/v1/oauth/revoke'
       path: '/api/integrations/companella/v1/oauth/revoke'
@@ -3510,6 +3552,10 @@ const rootRouteChildren: RootRouteChildren = {
     ApiIntegrationsCompanellaV1PresenceRoute,
   ApiIntegrationsCompanellaV1SubmissionsRoute:
     ApiIntegrationsCompanellaV1SubmissionsRouteWithChildren,
+  ApiIntegrationsCompanellaV1LocalImportsCheckRoute:
+    ApiIntegrationsCompanellaV1LocalImportsCheckRoute,
+  ApiIntegrationsCompanellaV1LocalImportsStatusRoute:
+    ApiIntegrationsCompanellaV1LocalImportsStatusRoute,
   ApiIntegrationsCompanellaV1OauthRevokeRoute:
     ApiIntegrationsCompanellaV1OauthRevokeRoute,
   ApiIntegrationsCompanellaV1OauthTokenRoute:

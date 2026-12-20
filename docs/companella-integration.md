@@ -115,6 +115,11 @@ Backend, all under `backend/src/integrations/companella/`:
 | `map-board.ts` | The imports on one map's own file for its Scores board, and the map a chart md5 is the current file of. |
 | `poll-hold.ts` | Holds a player's recent-score polls while Hashi's presence is live, and polls once when it ends. |
 | `official-timing.ts` | Stores an import's timing for the official play osu! delivers for the same run, and pairs and clamps it for the skill compute. |
+| `local-import.ts`, `local-import-limits.ts` | Local imports: plays the game had already saved on the player's computer, sent from the app. The check before sending, a chart named by md5 alone, the batch's rating pass, and their own limits (see "Local imports"). |
+| `local-import-runner.ts` | Works through waiting local imports, one player at a time in turn. |
+| `native-analysis.ts` | An import's chart work through the Rust addon, and when its numbers may be used. |
+| `ownership.ts` | Whether a local import is another player's, looks made up, or is past what the player has shown, and the admin's decisions on names. |
+| `timing-match.ts` | The press-timing signature two plays are compared by, and the test for generated presses. |
 | `replay-import.ts` | Admin replay imports: a player's `.osr` files dropped on `/admin/bridgers?tab=import`, staged as ordinary submissions and fed to the lane a few at a time (see "Admin replay imports"). |
 | `manual-scores.ts` | Plays an admin enters by hand on `/admin/players?tab=add`, with no replay: staged as submissions the ordinary job rates (see "Admin manual entries"). |
 | `bancho-py.ts` | Plays from a private server that runs bancho.py, in "Add a missing score": the account link, the rate-limited API client, the cached play lists, and staging a play as a manual entry. One `BanchoPyServer` per server, told apart by a spec. |
@@ -333,7 +338,8 @@ transition and so left the row `queued`.
 - Ruleset is mania; the chart is native mania and parses.
 - A client's play was made at most 72 hours before its submission was reserved
   (`MAX_REPLAY_AGE_MS`), by the replay's own timestamp; older, or with no date,
-  is `replay_too_old`. Site-made installations (`ADMIN_CLIENT_IDS`) are exempt.
+  is `replay_too_old`. Site-made installations (`ADMIN_CLIENT_IDS`) and local
+  imports are exempt.
 - LZMA output is bounded three times: declared dictionary size, declared output
   size, and the actual emitted byte count. The frame budget is spent on the
   declared size *before* decoding, because the decode allocates per frame.
@@ -1492,6 +1498,117 @@ that chart answers `409 chart_environment_conflict` and logs
 those charts uploadable would need the table rebuilt with `(environment,
 sha256)` as the key.
 
+## Local imports
+
+Plays osu!stable and osu!lazer had already saved on the player's computer,
+found by Hashi, picked by the player and sent with their replays. They take
+the ordinary reserve and upload steps under `capture_kind: "local_import"`; the
+last file to arrive completes the submission (`auto_complete`), and
+`POST complete` after that changes nothing. `/capabilities` describes the feature as
+`local_import`, null while `COMPANELLA_LOCAL_IMPORT` is off, and an app shows
+it only when it is there. Etterna plays are not taken.
+
+- **Check.** `POST local-imports/check` (scope `companella:submissions:read`)
+  takes up to 200 plays, each with `id`, `replay_sha256`, `chart_md5`,
+  `played_at` and an optional `online_score_id`, and answers `new`, `tracked`
+  (`source` `app` or `osu`), `deleted` or `rejected` (with the receipt's
+  error), plus `chart_known`. It reads the player's own rows only, so it never
+  says another account has a play. It is a hint; the receipt decides.
+- **Key.** The idempotency key is `local:<replay sha256>` and nothing else is
+  taken. A receipt that ended without an answer about the play (`expired`,
+  `processing_failed`, `installation_revoked`) opens again when reserved again;
+  any other rejection and a deleted play stay closed. Deleting a play writes
+  the replay's hash back on a collapsed receipt, so the check still knows it
+  after the score row is gone.
+- **Chart.** Without the map's file the manifest may carry `chart: { md5 }`
+  alone. The site fills in the rest from its own copy, or answers
+  `422 chart_unavailable`. osu! is not asked.
+- **Status.** `POST local-imports/status` (same scope) takes up to 200
+  `submission_ids` and answers each one's `state`, `review` and `error`, in the
+  order asked. An unknown id, or another account's, reads `gone`.
+- **Limits.** Reservations, open plays and daily bytes are counted apart from
+  live plays (`local-import-limits.ts`; see `companella-operations.md`). What
+  an account keeps is still one total. An app can send a whole folder and close.
+- **Processing.** `local-import-runner.ts`, not the job queue: a waiting play is
+  its submission row in `queued`. The runner takes players in turn, retries with
+  the job's own waits, and puts back what a restart left half done. It has no
+  pause between plays and `COMPANELLA_LOCAL_IMPORT_SLOTS` slots. While
+  `HostPressure` is high it keeps one slot, which rests as long as it worked.
+  Live plays keep the `companella` lane and never wait for it.
+- **Chart work.** A play on a file and speed that an import was already rated on
+  by today's calc takes its chart facts from there (`readImportChartFacts`).
+  Otherwise the chart is rated by the Rust addon (`native-analysis.ts`), but
+  only while the native worker's lease covers the chart and skills jobs, since
+  that is what says the addon matches the deployed TS. Live imports use both.
+- **Age.** Any past date is fine. No date, or one ahead of the reservation, is
+  `replay_date_invalid`, since the feeds would show it as just played.
+- **After.** No `companella_score` event. The preview and the skill ratings are
+  rebuilt by `companella_local_import_settle`, 20 seconds after the player's last
+  waiting play and every ten minutes while more wait. Accepted plays count like any import.
+
+### Whose play it is
+
+Any name is taken: people play offline and on private servers under other
+ones. `ownership.ts` decides whether a play is refused, or held (quarantined,
+with a row in `companella_name_holds`) for an admin. The receipt says
+`review: "held"`, and a rejection never says what gave it away.
+
+| Check | Outcome |
+|---|---|
+| Replay named `osu!topus` or `osu!` | `automated_play_mods` |
+| osu! gave the site the play for someone else: the same total within 5 minutes, or the same judgements, combo and total at any date (10 or more judgements under MAX) | `replay_on_another_account` |
+| Same press timing as another account's import (correlation 0.8 or more), where that one arrived live, or is under its holder's own name and this one is not | `replay_on_another_account` |
+| The same, where either side could be the owner | held; the other copy too when only this replay names its sender |
+| Press timing at 0.6 to 0.8 | held |
+| Presses that look generated (independent of each other, or spread under 3 ms) | held |
+| A stable version more than 2 days newer than the play | held |
+| Under another name: another site player's username, over 1.3 times the player's level, or no level in that keymode | held by name |
+| Under their own name (or an earlier username osu! lists) | never held on level |
+
+The press timing is how far off each of up to 512 notes was. It is read from
+the other plays' replays the first time something is compared with them and
+kept in `companella_timing_signatures` (512 bytes a play). A changed name,
+date or score, or a shift of every press, leaves it as it was.
+
+Held plays are on `/admin/bridgers?tab=holds` (`import-holds.ts`), one row per
+player, the most plays first. An admin counts them or keeps them hidden for the
+whole player, one name or one play. A name's decision covers its later plays
+too. "Keep hidden" only takes the plays off the list (`dismissed_at`, or a
+refused name); nobody has to decide for the rest to work.
+
+The player's level in a keymode is their osu! skill rating, or their fifth best
+live or admin-imported play under their own name when that is higher; local
+imports speak only for a keymode nothing else does. The settle pass looks at
+level holds again once the batch is in.
+
+Measured 2026-12-20:
+
+- 129,212 pairs of different names on one chart, from 6,552 replays: one pair
+  was the same replay twice, and no other passed 0.58. A copy with 8 ms of
+  random jitter on every press stays above 0.6 in 99.7% of cases and above 0.8
+  in 95%.
+- Generated-press test: 0.14% of those replays, and 87% of random noise. It
+  needs 1,000 hits, since under that 1.3% of genuine replays read as generated.
+  What it measured is in the hold's `detail_json`.
+- Name and level rules over 10,443 stored imports under other names: 3.0% held
+  (24 of 91 players, 30 decisions), half of them under another site player's
+  username.
+- Left out: plays by one account that overlap in time, which 161 players have.
+
+Speed, on 200 real replays on a development PC (2026-12-20): CPU per play went
+from 302 ms to 100 ms with the addon, and to 66 ms with 135 of the 200 reusing
+chart facts. Two slots did 50,000 to 68,000 plays an hour, the same with 25,000
+waiting. 900 ratings compared field by field between the TS, the addon and
+reused facts had no difference. The VPS is slower and shared with the site.
+
+A careful edit of one's own replay still passes, and so does a copy of a play
+the site has never seen.
+
+The Held imports tab on `/admin/bridgers` lists both kinds. A name is decided
+once (`companella_name_rulings`): trusted lets its held plays and every later
+one count, refused keeps them held. A play held for its timing or date is let
+through or removed on its own, whatever its name's ruling.
+
 ## Admin replay imports
 
 When a player sends their replay files directly, an admin drops the folder on
@@ -1682,6 +1799,7 @@ Torii".
 | Deleted score rows | hard-deleted 30 days after `deleted_at` |
 | Accepted submissions | collapsed after 3 days: replay and chart sha256 read from the score row, the manifest keeps only what no column holds |
 | Unreferenced replays and charts | collected 24 hours after their last write or the end of their last reference, whichever is later |
+| Timing signatures | removed with their play |
 | Security events | 30 days |
 | Proof ids / grants | pruned on the maintenance sweep |
 | Revoked credentials | 30 days after revocation |

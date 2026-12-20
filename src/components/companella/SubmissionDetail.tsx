@@ -87,7 +87,7 @@ export function SubmissionDetail({ row, onDeleted }: { row: CompanellaSubmission
       </div>
       {timing?.headerDisagrees && (
         <p className="-mt-2 text-[11px] text-amber-300">
-          <Trans>The judgements saved in this replay don't match its key presses, so it's held for review.</Trans>
+          <Trans>The judgements saved in this replay don't match its key presses, so it's hidden and not counted.</Trans>
         </p>
       )}
 

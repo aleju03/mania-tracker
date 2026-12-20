@@ -140,7 +140,7 @@ export interface MapDetailPlayContext {
   /** An Etterna play: `accuracy` is its Wife3 at this judge, and this is the osu! accuracy of the same presses. */
   etterna?: { judge: number; osuAccuracy: number | null; osuOd?: number | null } | null;
   /** The app an imported play was sent through, named after the source line, and its page when it has one. */
-  sentThrough?: { name: string; to?: "/hashi" | "/news/companella" } | null;
+  sentThrough?: { name: string; to?: "/hashi" | "/news/companella"; /** Imported from the player's saved plays. */ later?: boolean } | null;
   /** Absent for a play no skill list rated, which leaves the score without a side panel. */
   rating?: number;
   ratingExcluded?: boolean;

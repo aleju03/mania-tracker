@@ -4,13 +4,14 @@ import { useCallback } from "react";
 import { CompanellaFlagsPanel } from "../../components/admin/companella/CompanellaFlagsPanel";
 import { CompanellaImportPanel } from "../../components/admin/companella/CompanellaImportPanel";
 import { CompanellaPlayersPanel } from "../../components/admin/companella/CompanellaPlayersPanel";
+import { ImportHoldsPanel } from "../../components/admin/companella/ImportHoldsPanel";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { PageTabs } from "../../components/layout/PageTabs";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
 import type { RateFlagFilter } from "../../lib/companella-rate-flags";
 
 interface CompanellaAdminSearch {
-  tab?: "flags" | "import";
+  tab?: "flags" | "import" | "holds";
   filter?: "companella" | "hashi" | "blocked";
   q?: string;
   user?: number;
@@ -18,6 +19,8 @@ interface CompanellaAdminSearch {
   flag?: RateFlagFilter;
   flagPage?: number;
   flagQ?: string;
+  holdPage?: number;
+  holdQ?: string;
 }
 
 function positiveInteger(value: unknown): number | undefined {
@@ -27,7 +30,7 @@ function positiveInteger(value: unknown): number | undefined {
 
 export const Route = createFileRoute("/admin/bridgers")({
   validateSearch: (search: Record<string, unknown>): CompanellaAdminSearch => ({
-    tab: search.tab === "flags" || search.tab === "import" ? search.tab : undefined,
+    tab: search.tab === "flags" || search.tab === "import" || search.tab === "holds" ? search.tab : undefined,
     filter: search.filter === "companella" || search.filter === "hashi" || search.filter === "blocked" ? search.filter : undefined,
     q: typeof search.q === "string" ? search.q.trim().slice(0, 40) || undefined : undefined,
     user: positiveInteger(search.user),
@@ -35,6 +38,8 @@ export const Route = createFileRoute("/admin/bridgers")({
     flag: search.flag === "all" || search.flag === "unreadable" || search.flag === "name" ? search.flag : undefined,
     flagPage: positiveInteger(search.flagPage),
     flagQ: typeof search.flagQ === "string" ? search.flagQ.trim().slice(0, 40) || undefined : undefined,
+    holdPage: positiveInteger(search.holdPage),
+    holdQ: typeof search.holdQ === "string" ? search.holdQ.trim().slice(0, 40) || undefined : undefined,
   }),
   head: () => ({
     meta: [
@@ -52,6 +57,7 @@ export const Route = createFileRoute("/admin/bridgers")({
 const TABS = [
   { id: "players", label: "Players" },
   { id: "flags", label: "Flagged plays" },
+  { id: "holds", label: "Held imports" },
   { id: "import", label: "Import replays" },
 ];
 
@@ -67,17 +73,32 @@ function CompanellaAdminPage() {
     void navigate({ search: (previous) => ({ ...previous, flagQ: flagQ || undefined, flagPage: undefined }), replace: true });
   }, [navigate]);
 
+  const changeHoldQuery = useCallback((holdQ: string) => {
+    void navigate({ search: (previous) => ({ ...previous, holdQ: holdQ || undefined, holdPage: undefined }), replace: true });
+  }, [navigate]);
+
+  const changeHoldPage = useCallback((page: number) => {
+    void navigate({ search: (previous) => ({ ...previous, holdPage: page > 0 ? page + 1 : undefined }), replace: true });
+  }, [navigate]);
+
   return (
     <div className="flex-1 bg-osu-b5">
       <PageHeader iconSrc="/images/icons/settings.svg" title="Bridgers" />
       <PageTabs
         items={TABS}
         value={tab}
-        onChange={(next) => void navigate({ search: (previous) => ({ ...previous, tab: next === "flags" || next === "import" ? next : undefined }) })}
+        onChange={(next) => void navigate({ search: (previous) => ({ ...previous, tab: next === "flags" || next === "import" || next === "holds" ? next : undefined }) })}
       />
       <div className="max-w-[1200px] mx-auto px-3 sm:px-5 py-4 sm:py-5">
         {tab === "import" ? (
           <CompanellaImportPanel />
+        ) : tab === "holds" ? (
+          <ImportHoldsPanel
+            page={(search.holdPage ?? 1) - 1}
+            query={search.holdQ ?? ""}
+            onQueryChange={changeHoldQuery}
+            onPageChange={changeHoldPage}
+          />
         ) : tab === "flags" ? (
           <CompanellaFlagsPanel
             filter={search.flag ?? "mismatch"}

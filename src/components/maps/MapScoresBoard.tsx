@@ -12,7 +12,7 @@ import { CONTINENT_OPTIONS, REGION_OPTIONS, type RegionDef } from "../../lib/reg
 import { forgetMyFriends, getMyFriendSync, getMyFriendsMapScores, type FriendSync } from "../../lib/map-friends";
 import type { OsuScore } from "../../lib/types";
 import { Avatar } from "../ui/Avatar";
-import { ScoreVideoMark, VideoMark } from "../ui/CompanellaMark";
+import { ImportedMark, ScoreVideoMark, VideoMark } from "../ui/CompanellaMark";
 import { CountryFlag } from "../ui/CountryFlag";
 import { GradeImg } from "../ui/GradeImg";
 import { ModBadge } from "../ui/ModBadge";
@@ -526,6 +526,7 @@ function MapScoreRow({ entry, own, onOpen }: { entry: LiveMapScoreEntry; own: bo
             className="truncate text-[12.5px] font-semibold text-white hover:underline"
           />
         </Link>
+        {entry.companella?.imported ? <ImportedMark className="h-[15px] w-[15px]" /> : null}
         {entry.companella ? (entry.companella.video ? <VideoMark video={entry.companella.video} className="h-[15px] w-[15px]" /> : null)
           : <ScoreVideoMark ids={[entry.soloScoreId, entry.scoreId]} className="h-[15px] w-[15px]" />}
         {entry.mods.map((mod) => (

@@ -43,6 +43,15 @@ Budgets: `COMPANELLA_MAX_REPLAY_BYTES` (25 MiB),
 `COMPANELLA_MAX_UPLOAD_BYTES_PER_DAY` (256 MiB),
 `COMPANELLA_MAX_RETAINED_BYTES` (1 GiB).
 
+Local imports: `COMPANELLA_LOCAL_IMPORT` (on; `false` hides and refuses them),
+`COMPANELLA_LOCAL_IMPORT_PER_MINUTE` (120),
+`COMPANELLA_LOCAL_IMPORT_CHECKS_PER_MINUTE` (30),
+`COMPANELLA_LOCAL_IMPORT_MAX_IN_FLIGHT` (5000),
+`COMPANELLA_LOCAL_IMPORT_MAX_BYTES_PER_DAY` (1 GiB) and
+`COMPANELLA_LOCAL_IMPORT_SLOTS` (2, how many are worked on at once).
+`COMPANELLA_NATIVE_ANALYSIS` (off) uses the Rust addon without the native
+worker's lease; only for a local stack whose mirror check passes.
+
 Frontend side: nothing new. It reuses `LIVE_BACKEND_URL`, `LIVE_BRIDGE_TOKEN`
 and, for the trusted edge country, the existing `TRUST_PROXY_HEADERS`.
 

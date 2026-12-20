@@ -183,7 +183,8 @@ export function ScorePlayDetailModal({
   const video = usePlayVideo(score);
   const playedAt = getScoreTimestamp(score);
   const imported = score.companella ?? score.companellaTimed;
-  const sentThrough = sentThroughOf(imported?.app, imported != null);
+  const app = sentThroughOf(imported?.app, imported != null);
+  const sentThrough = app && score.companella?.imported ? { ...app, later: true } : app;
   // Decided before anything loads, so the panel is there from the first frame
   // and the card never changes size under the cursor.
   const rated = (score.user_id ?? score.user?.id ?? 0) > 0 && canAskPlayRating(score);

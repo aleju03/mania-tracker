@@ -17,7 +17,7 @@ import { LiveDataEmptyState } from "../components/LiveDataEmptyState";
 import { useCountryWarming } from "../lib/use-country-warming";
 import { Avatar } from "../components/ui/Avatar";
 import { supporterRowBackground, useSupporterRowThemes } from "../components/supporter/SupporterRowBanner";
-import { ScoreVideoMark, VideoMark } from "../components/ui/CompanellaMark";
+import { ImportedMark, ScoreVideoMark, VideoMark } from "../components/ui/CompanellaMark";
 import { CountryFlag } from "../components/ui/CountryFlag";
 import { GradeImg } from "../components/ui/GradeImg";
 import { ScoreModBadge } from "../components/ui/ScoreModBadge";
@@ -279,7 +279,7 @@ function trackerScoreToHomeScore(score: LeanTrackerScore): LeanHomeScore {
     keyCount: getBeatmapKeyCount(score.beatmap) ?? 0,
     keymodeLabel: getBeatmapKeymodeLabel(score.beatmap) ?? "",
     beatmapsetId: score.beatmapset.id,
-    ...(score.companella ? { companella: { app: score.companella.app, video: score.companella.video } } : {}),
+    ...(score.companella ? { companella: { app: score.companella.app, imported: score.companella.imported, video: score.companella.video } } : {}),
     user: {
       id: score.user.id,
       username: score.user.username,
@@ -1014,6 +1014,7 @@ function HomePage() {
                           <span className="text-osu-f1">on</span> {s.title}
                         </Trans>
                       </div>
+                      {s.companella?.imported ? <ImportedMark className="h-4 w-4" /> : null}
                       {s.companella ? (s.companella.video ? <VideoMark video={s.companella.video} className="h-4 w-4" /> : null)
                         : <ScoreVideoMark ids={[s.id]} className="h-4 w-4" />}
                     </div>

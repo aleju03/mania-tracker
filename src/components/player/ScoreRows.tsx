@@ -380,7 +380,7 @@ export function ScoreRow({
         <span className="relative flex-shrink-0">
           <ScoreThumbnail score={score} />
           <span className="absolute -bottom-1 -right-1 flex">
-            <CompanellaMark app={(score.companella ?? score.companellaTimed)!.app} className="h-4 w-4" />
+            <CompanellaMark app={(score.companella ?? score.companellaTimed)!.app} imported={score.companella?.imported} className="h-4 w-4" />
           </span>
         </span>
       ) : <ScoreThumbnail score={score} />}
@@ -656,7 +656,7 @@ export function ScoreDetailModal({ score, onClose, extra, showPlayer = false }: 
                     </span>
                   )}
                   {etterna ? <EtternaMark />
-                    : score.companella ? <CompanellaMark app={score.companella.app} />
+                    : score.companella ? <CompanellaMark app={score.companella.app} imported={score.companella.imported} />
                     : score.companellaTimed ? <CompanellaMark app={score.companellaTimed.app} /> : null}
                   <DanBadge score={score} />
                 </div>

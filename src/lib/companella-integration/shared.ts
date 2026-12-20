@@ -28,6 +28,8 @@ export const COMPANELLA_NATIVE_ROUTES = {
   submissionReplayV2: "submissions/:id/replay-v2",
   submissionReplayV2Part: "submissions/:id/replay-v2/parts/:offset",
   submissionComplete: "submissions/:id/complete",
+  localImportCheck: "local-imports/check",
+  localImportStatus: "local-imports/status",
   presence: "presence",
   bugReports: "bug-reports",
   chartLeaderboard: "charts/:md5/leaderboard",

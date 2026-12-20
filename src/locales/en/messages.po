@@ -9961,8 +9961,6 @@ msgstr "Description <0>(optional)</0>"
 msgid "Deselect {0}"
 msgstr "Deselect {0}"
 
-#: src/lib/supporter-profile-themes.ts
-
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Desktop"
 msgstr "Desktop"
@@ -12478,8 +12476,8 @@ msgid "for paying a year at once"
 msgstr "for paying a year at once"
 
 #: src/components/companella/SecurityActivity.tsx
-msgid "For review"
-msgstr "For review"
+#~ msgid "For review"
+#~ msgstr "For review"
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "For screenshots that have nothing to do with the skin."
@@ -14445,6 +14443,11 @@ msgstr "Import your completed osu!mania plays"
 msgid "Imported {0}"
 msgstr "Imported {0}"
 
+#: src/components/ui/CompanellaMark.tsx
+msgid "Imported from local plays"
+msgstr "Imported from local plays"
+
+#: src/components/ui/CompanellaMark.tsx
 #: src/components/companella/SubmissionDetail.tsx
 #~ msgid "Imported from your own client, so it is not an osu! verified score."
 #~ msgstr "Imported from your own client, so it is not an osu! verified score."
@@ -14468,6 +14471,11 @@ msgstr "Imported plays that pass the checks show on the tracker and your Mania T
 #: src/routes/companella.tsx
 #~ msgid "Imported replays are private to you. Public rankings, pp, snipes and rewards are not affected by anything on this page."
 #~ msgstr "Imported replays are private to you. Public rankings, pp, snipes and rewards are not affected by anything on this page."
+
+#. placeholder {0}: play.sentThrough.name
+#: src/components/maps/PlayResults.tsx
+msgid "imported via {0}"
+msgstr "imported via {0}"
 
 #: src/components/player/AddScoreModal.tsx
 msgid "importing"
@@ -19549,6 +19557,10 @@ msgstr "Not connected. Connect from inside {appName}."
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "not counted"
 msgstr "not counted"
+
+#: src/components/companella/SecurityActivity.tsx
+msgid "Not counted"
+msgstr "Not counted"
 
 #: src/components/maps/MapDetailModal.tsx
 msgid "Not counted for now"
@@ -30560,8 +30572,12 @@ msgid "The judgement counts for this play are gone, so there is no accuracy to c
 msgstr "The judgement counts for this play are gone, so there is no accuracy to check it against."
 
 #: src/components/companella/SubmissionDetail.tsx
-msgid "The judgements saved in this replay don't match its key presses, so it's held for review."
-msgstr "The judgements saved in this replay don't match its key presses, so it's held for review."
+#~ msgid "The judgements saved in this replay don't match its key presses, so it's held for review."
+#~ msgstr "The judgements saved in this replay don't match its key presses, so it's held for review."
+
+#: src/components/companella/SubmissionDetail.tsx
+msgid "The judgements saved in this replay don't match its key presses, so it's hidden and not counted."
+msgstr "The judgements saved in this replay don't match its key presses, so it's hidden and not counted."
 
 #: src/routes/developers.tsx
 msgid "The key is missing, wrong or revoked, or your access is paused."

@@ -95,7 +95,7 @@ export function PlayResults({ play }: { play: MapDetailPlayContext }) {
                   <>
                     <Hairline />
                     {play.sentThrough.to ? (
-                      <Link to={play.sentThrough.to} className="hover:text-white hover:underline">{t`via ${play.sentThrough.name}`}</Link>
+                      <Link to={play.sentThrough.to} className="hover:text-white hover:underline">{play.sentThrough.later ? t`imported via ${play.sentThrough.name}` : t`via ${play.sentThrough.name}`}</Link>
                     ) : (
                       <span>{t`via ${play.sentThrough.name}`}</span>
                     )}

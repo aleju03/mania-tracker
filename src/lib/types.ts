@@ -198,6 +198,8 @@ export interface CompanellaScoreMark {
   replay: boolean;
   /** The client id of the app that sent it ("companella", "mania-bridge"); absent reads as Companella. */
   app?: string;
+  /** Sent later from the plays saved on the player's computer, not as it was played. */
+  imported?: boolean;
   /** A local copy (a rate edit) the backend matched to an official chart: that chart, and the rate this file is against it, with that
    *  chart's difficulty name. */
   reference?: { beatmapId: number; rate: number; version?: string };
@@ -310,7 +312,7 @@ export interface LeanHomeScore {
   keyCount: number;
   keymodeLabel?: string;
   beatmapsetId?: number;
-  companella?: Pick<CompanellaScoreMark, "app" | "video">;
+  companella?: Pick<CompanellaScoreMark, "app" | "imported" | "video">;
   user: {
     id: number;
     username: string;

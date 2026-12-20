@@ -231,7 +231,7 @@ export interface LivePlayerDanCourseEvidence extends LivePlayerDanCourseClear {
    *  this decides which osu! score URL resolves. */
   isLazer: boolean | null;
   /** A run sent through an app or entered by an admin: the card opens it as that import. */
-  companella?: { importId: string; replay: boolean; app?: string; video?: string };
+  companella?: { importId: string; replay: boolean; app?: string; imported?: boolean; video?: string };
 }
 
 /** A play on this keymode the rating has not reached yet, with why it waits:
@@ -406,7 +406,7 @@ export interface LiveMapScoreEntry {
   /** The speed the play ran at: 1, 1.5, 0.75 or a custom rate on the DT and HT boards. */
   rate?: number;
   /** Set on a play sent through an app (Companella, Hashi) instead of osu!; scoreId is then the feed's negative id. */
-  companella?: { importId: string; replay: boolean; app?: string; video?: string };
+  companella?: { importId: string; replay: boolean; app?: string; imported?: boolean; video?: string };
 }
 
 /**
@@ -2100,6 +2100,7 @@ export interface RestrictedPpPlay {
   receivedAt: string;
   /** The client id of the app that sent it, for the row's icon. */
   app?: string | null;
+  imported?: boolean;
   /** False for a play an admin entered by hand, which has no replay. Absent on a backend older than the field. */
   hasReplay?: boolean;
 }
