@@ -2,6 +2,7 @@ import { Fragment, memo, useEffect, useRef, useState, useSyncExternalStore, type
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
+import { Search, X } from "lucide-react";
 
 import {
 } from "../../lib/supporter-card-looks";
@@ -49,7 +50,10 @@ import { ProfileThemeSwatch } from "./ProfileThemeBackdrop";
 import { supporterRowBackground } from "./SupporterRowBanner";
 import { SUPPORTER_PROFILE_THEME_LABELS, SUPPORTER_PROFILE_THEMES, type ProfileThemeOptions, type SupporterProfileThemeId } from "../../lib/supporter-profile-themes";
 import {
+  FRAME_CATEGORIES,
   FRAME_GROUPS,
+  frameMatches,
+  searchMatches,
   FRAME_NAMES,
   NAME_FONT_ORDER,
   NAME_STYLE_GROUPS,
@@ -560,6 +564,37 @@ function Chips<K extends string>({ value, options, onChange, scroll = false }: {
   );
 }
 
+/* The search over a drawer's tiles. Escape empties it before it does anything else on the page. */
+function SearchField({ value, placeholder, onChange }: { value: string; placeholder: string; onChange: (value: string) => void }) {
+  const { t } = useLingui();
+  return (
+    <label className="mb-3 flex h-9 items-center gap-2 rounded-lg bg-osu-b4 px-3 text-osu-f1 focus-within:text-white">
+      <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <input
+        type="search"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !value) return;
+          event.preventDefault();
+          event.stopPropagation();
+          onChange("");
+        }}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        autoComplete="off"
+        spellCheck={false}
+        className="min-w-0 flex-1 select-text bg-transparent text-[13px] text-white outline-none placeholder:text-osu-f1 max-sm:text-[16px] [&::-webkit-search-cancel-button]:hidden"
+      />
+      {value && (
+        <button type="button" onClick={() => onChange("")} aria-label={t`Clear search`} title={t`Clear search`} className="-mr-1 grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded-full text-osu-f1 transition-colors hover:text-white">
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      )}
+    </label>
+  );
+}
+
 const holds = (entry: FrameEntry, frame: SupporterAvatarFrameId | null) =>
   "id" in entry ? entry.id === frame : entry.variants.some((variant) => variant.id === frame);
 
@@ -639,9 +674,6 @@ function useColumns(min: number, gap: number) {
   return [ref, columns] as const;
 }
 
-/* Every frame in one list, three rows at a time, with no categories: the
-   built-in ones in FRAME_GROUPS order, then the workshop's. */
-
 /* The workshop's frames this viewer may wear: the shared list and their own,
    as picker entries named by their makers. */
 function useWorkshopFrameEntries(): FrameEntry[] {
@@ -663,23 +695,41 @@ function useWorkshopFrameEntries(): FrameEntry[] {
   return made.map((entry) => ({ id: entry.id, label: { id: `workshop-frame:${entry.id}`, message: entry.name }, by: shown(entry.submittedBy.id, entry.submittedBy.username) }));
 }
 
+/* Three rows of frames at a time: all of them (the built-in ones in
+   FRAME_GROUPS order, then the workshop's), one category, or what a search
+   finds among all of them. */
 function FrameDrawer({ current, disabled, avatar, onTry, onPick }: DrawerProps) {
   const { t, i18n } = useLingui();
   const frame = current.frame;
   const made = useWorkshopFrameEntries();
-  const entries = [...FRAME_GROUPS.flatMap((g) => g.entries), ...made];
-  const activeSet = entries.find((entry) => "set" in entry && holds(entry, frame));
+  const [category, setCategory] = useState("all");
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+  const categories = [
+    ...FRAME_CATEGORIES.map((c) => ({ key: c.key, title: i18n._(c.title), entries: c.groups.flatMap((key) => FRAME_GROUPS.find((g) => g.key === key)?.entries ?? []) })),
+    ...(made.length > 0 ? [{ key: "workshop", title: t`Workshop`, entries: made }] : []),
+  ];
+  const all = [...FRAME_GROUPS.flatMap((g) => g.entries), ...made];
+  const entries = searching
+    ? all.filter((entry) => frameMatches(entry, query, { label: i18n._(entry.label), category: categories.find((c) => c.entries.includes(entry))?.title }))
+    : categories.find((c) => c.key === category)?.entries ?? all;
+  const activeSet = all.find((entry) => "set" in entry && holds(entry, frame));
   const tryOn = (value: SupporterAvatarFrameId | null) => (on: boolean) => onTry("frame", on ? value : undefined);
   const [gridRef, columns] = useColumns(FRAME_TILE_MIN, FRAME_GAP);
-  // "No frame" leads every list
+  // "No frame" leads every list but a search's
+  const lead = searching ? 0 : 1;
   const perPage = columns * FRAME_ROWS;
-  const tiles = entries.length + 1;
+  const tiles = entries.length + lead;
   const pages = Math.max(1, Math.ceil(tiles / perPage));
   // until a page is turned, show the one that holds the equipped frame (it moves with the column count)
   const [page, setPage] = useState<number | null>(null);
   const at = entries.findIndex((entry) => holds(entry, frame));
-  const shownPage = Math.min(page ?? (at < 0 ? 0 : Math.floor((at + 1) / perPage)), pages - 1);
+  const shownPage = Math.min(page ?? (at < 0 ? 0 : Math.floor((at + lead) / perPage)), pages - 1);
   const first = shownPage * perPage;
+  const search = (value: string) => {
+    setQuery(value);
+    setPage(value.trim() ? 0 : null);
+  };
 
   const tileFor = (entry: FrameEntry) => {
     if ("id" in entry) {
@@ -703,14 +753,25 @@ function FrameDrawer({ current, disabled, avatar, onTry, onPick }: DrawerProps) 
 
   return (
     <div>
+      <SearchField value={query} placeholder={t`Search frames`} onChange={search} />
+      <Chips
+        scroll
+        value={searching ? "all" : category}
+        options={[{ value: "all", label: t`All` }, ...categories.map((c) => ({ value: c.key, label: c.title }))]}
+        onChange={(key) => {
+          setCategory(key);
+          search("");
+        }}
+      />
+      {searching && entries.length === 0 && <p className="py-10 text-center text-[12px] text-osu-f1">{t`No frame matches "${query.trim()}".`}</p>}
       <div ref={gridRef} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
-        {first === 0 && (
+        {first === 0 && !searching && (
           <Item active={frame === null} disabled={disabled} onTry={tryOn(null)} onPick={() => onPick("frame", null)}>
             <FrameThumb frame={null} avatar={avatar} size={68} />
             {t`No frame`}
           </Item>
         )}
-        {entries.slice(Math.max(0, first - 1), first + perPage - 1).map(tileFor)}
+        {entries.slice(Math.max(0, first - lead), first + perPage - lead).map(tileFor)}
       </div>
       {pages > 1 && (
         <div className="mt-3 flex items-center justify-center gap-3">
@@ -867,6 +928,17 @@ function NameStyleDrawer({ current, disabled, username, onTry, onPick, onNameOut
   const picked = nameStyle ? baseNameStyle(nameStyle) : null;
   const [tab, setTab] = useState(() => NAME_STYLE_GROUPS.find((g) => picked && g.styles.includes(picked))?.key ?? NAME_STYLE_GROUPS[0].key);
   const group = NAME_STYLE_GROUPS.find((g) => g.key === tab) ?? NAME_STYLE_GROUPS[0];
+  // a search looks through every group, and the Plain and solid colour tiles with them
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+  const finds = (...names: string[]) => searchMatches(query, names);
+  const tiles: (SupporterNameStyleId | null)[] = searching
+    ? [
+      ...(finds(t`Plain`, "plain") ? [null] : []),
+      ...NAME_STYLE_GROUPS.flatMap((g) => g.styles.filter((id) => finds(i18n._(nameStyleLabel(id)), id, i18n._(g.title)))),
+    ]
+    : [null, ...group.styles];
+  const solidTile = !searching || finds(t`Solid colour`, "solid colour color");
   // The tiles show a still of each style's real shader (a grid of live ones
   // would blow the WebGL budget, gl-budget.ts); the one under the pointer, or
   // else the one picked, runs live.
@@ -879,9 +951,18 @@ function NameStyleDrawer({ current, disabled, username, onTry, onPick, onNameOut
 
   return (
     <div>
-      <Chips value={tab} options={NAME_STYLE_GROUPS.map((g) => ({ value: g.key, label: i18n._(g.title) }))} onChange={setTab} />
+      <SearchField value={query} placeholder={t`Search name styles`} onChange={setQuery} />
+      <Chips
+        value={searching ? "" : tab}
+        options={NAME_STYLE_GROUPS.map((g) => ({ value: g.key, label: i18n._(g.title) }))}
+        onChange={(key) => {
+          setTab(key);
+          setQuery("");
+        }}
+      />
+      {tiles.length === 0 && !solidTile && <p className="py-10 text-center text-[12px] text-osu-f1">{t`No name style matches "${query.trim()}".`}</p>}
       <div className="name-tag-grid grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
-        {[null, ...group.styles].map((id) => (
+        {tiles.map((id) => (
           <Item key={id ?? "plain"} active={picked === id} disabled={disabled} onTry={tryOn(id)} onPick={() => onPick("nameStyle", id)} className="items-stretch">
             <span className="flex h-12 items-center justify-center overflow-hidden rounded-md bg-osu-b6 px-3">
               <SupporterStyledName nameStyle={id} nameFont={nameFont} outline={nameOutline} name={username} live={id !== null && id === liveStyle} still className={NAME_CLASS} />
@@ -889,7 +970,7 @@ function NameStyleDrawer({ current, disabled, username, onTry, onPick, onNameOut
             {id ? i18n._(nameStyleLabel(id)) : t`Plain`}
           </Item>
         ))}
-        <SolidColourTile current={nameStyle} nameFont={nameFont} outline={nameOutline} username={username} disabled={disabled} onTry={(value) => onTry("nameStyle", value)} onPick={(value) => onPick("nameStyle", value)} />
+        {solidTile && <SolidColourTile current={nameStyle} nameFont={nameFont} outline={nameOutline} username={username} disabled={disabled} onTry={(value) => onTry("nameStyle", value)} onPick={(value) => onPick("nameStyle", value)} />}
       </div>
       {picked === "terminal" && (
         <div className="mt-3 flex items-center gap-3 rounded-lg bg-osu-b4 px-3 py-2.5">

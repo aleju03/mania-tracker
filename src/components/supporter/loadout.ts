@@ -230,6 +230,9 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
       { id: "greek-circle", label: msg`Greek circle` },
       { id: "trophy-shelf", label: msg`Trophy shelf` },
       { id: "dan-license", label: msg`Dan license` },
+      { id: "rice-bowl", label: msg`Rice bowl` },
+      { id: "noodle-bowl", label: msg`Noodle bowl` },
+      { id: "retry-counter", label: msg`Retry counter` },
     ],
   },
   {
@@ -366,6 +369,7 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
       { id: "sheet-music", label: msg`Sheet music` },
       { id: "jewel-case", label: msg`Jewel case` },
       { id: "stage-curtains", label: msg`Stage curtains` },
+      { id: "cassette", label: msg`Cassette` },
     ],
   },
   {
@@ -420,6 +424,41 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
     ],
   },
 ];
+
+/* The picker's categories, each gathering some of the groups above. */
+export const FRAME_CATEGORIES: { key: string; title: MessageDescriptor; groups: string[] }[] = [
+  { key: "mania", title: msg`Mania`, groups: ["mania", "dojo"] },
+  { key: "arcade", title: msg`Arcade and music`, groups: ["arcade", "game-center", "stage"] },
+  { key: "games", title: msg`Games`, groups: ["shrine", "gacha", "soul"] },
+  { key: "retro", title: msg`Retro`, groups: ["retro", "terminal"] },
+  { key: "nature", title: msg`Nature`, groups: ["nature", "fire"] },
+  { key: "cats", title: msg`Cats`, groups: ["cats"] },
+  { key: "drawn", title: msg`Sketchbook`, groups: ["sketchbook"] },
+  { key: "wings", title: msg`Wings`, groups: ["wings"] },
+  { key: "other", title: msg`Other`, groups: ["crowns", "clockwork", "matsuri", "gothic", "plain"] },
+];
+
+/** Text as a drawer's search compares it: no case, accents or hyphens. */
+function searchText(text: string): string {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[-_]+/g, " ").trim();
+}
+
+/** Whether every word typed is somewhere in these names. An empty search matches everything. */
+export function searchMatches(query: string, names: string[]): boolean {
+  const text = searchText(names.join(" "));
+  return searchText(query).split(/\s+/).every((word) => text.includes(word));
+}
+
+/** Whether a search finds a frame by anything it goes by: its name as
+    shown, its id (the English words, whatever the language), a set's variants,
+    its maker and its category. */
+export function frameMatches(entry: FrameEntry, query: string, shown: { label: string; category?: string }): boolean {
+  const names = "id" in entry
+    // a workshop frame's id says nothing
+    ? [entry.by ?? entry.id]
+    : [entry.set, ...entry.variants.flatMap((variant) => [variant.id, variant.label])];
+  return searchMatches(query, [shown.label, shown.category ?? "", ...names]);
+}
 
 /* A frame's name as the slot shows it: the tile's label, plus the variant for a set. */
 export const FRAME_NAMES = new Map<SupporterAvatarFrameId, { label: MessageDescriptor; variant?: string; group: string }>(

@@ -4755,6 +4755,7 @@ msgstr "全部"
 #: src/components/player/BestScoresControls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/rankings/UnratedPlaysBoard.tsx
+#: src/components/supporter/LoadoutSlots.tsx
 #: src/routes/developers.tsx
 #: src/routes/discord.tsx
 #: src/routes/snipes.tsx
@@ -5371,6 +5372,10 @@ msgstr "弧线"
 #: src/lib/supporter-profile-themes.ts
 msgid "Arcade"
 msgstr "街机"
+
+#: src/components/supporter/loadout.ts
+msgid "Arcade and music"
+msgstr "街机与音乐"
 
 #: src/components/me/MyDataPanel.tsx
 msgid "Archive filter"
@@ -6858,6 +6863,7 @@ msgstr "卡套"
 msgid "Cases, binders and wrappers"
 msgstr "卡套、卡册和卡包包装"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-pack-style.ts
 msgid "Cassette"
 msgstr "磁带"
@@ -6865,6 +6871,10 @@ msgstr "磁带"
 #: src/components/supporter/loadout.ts
 msgid "Cat parade"
 msgstr "猫猫游行"
+
+#: src/components/supporter/loadout.ts
+msgid "Cats"
+msgstr "猫咪"
 
 #: src/lib/supporter-foils.ts
 #: src/lib/supporter-name-styles.ts
@@ -7458,6 +7468,7 @@ msgstr "清除玩家筛选"
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/supporter/LoadoutSlots.tsx
 #: src/routes/maps.tsx
 #: src/routes/recommendations.tsx
 #: src/routes/replay_.community.tsx
@@ -12776,6 +12787,10 @@ msgstr "疾风"
 msgid "Gallery"
 msgstr "画廊"
 
+#: src/components/supporter/loadout.ts
+msgid "Games"
+msgstr "游戏"
+
 #: src/components/supporter/frames/FrameInspector.tsx
 msgid "Gap"
 msgstr "间隔"
@@ -16834,6 +16849,10 @@ msgstr "管理员"
 msgid "Maneki-neko"
 msgstr "招财猫"
 
+#: src/components/supporter/loadout.ts
+msgid "Mania"
+msgstr "Mania"
+
 #: src/routes/maps.tsx
 msgid "Mania maps"
 msgstr "Mania 谱面"
@@ -18038,6 +18057,10 @@ msgstr "已命名为 {0}"
 msgid "Nameplate"
 msgstr "名牌"
 
+#: src/components/supporter/loadout.ts
+msgid "Nature"
+msgstr "自然"
+
 #: src/components/player/DanEvidenceModal.tsx
 msgid "Near clear"
 msgstr "差一点通过"
@@ -18643,6 +18666,11 @@ msgstr "无闪膜"
 msgid "No frame"
 msgstr "无头像框"
 
+#. placeholder {0}: query.trim()
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "No frame matches \"{0}\"."
+msgstr "没有匹配“{0}”的头像框。"
+
 #: src/lib/chain-run.ts
 msgid "No free slot for that."
 msgstr "没有空位了。"
@@ -18809,6 +18837,11 @@ msgstr "最佳成绩里没有模组"
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "No MSD rating"
 #~ msgstr "无 MSD 评级"
+
+#. placeholder {0}: query.trim()
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "No name style matches \"{0}\"."
+msgstr "没有匹配“{0}”的名字样式。"
 
 #: src/components/farm-helper/FarmersList.tsx
 msgid "No nearby players have farmed this yet."
@@ -19391,6 +19424,10 @@ msgstr "尚未设置。<0>去皮肤页面挑一个</0>。"
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "None yet. Yours could be the first."
 msgstr "还没有作品。你的可能是第一个。"
+
+#: src/components/supporter/loadout.ts
+msgid "Noodle bowl"
+msgstr "面条碗"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/components/supporter/frames/FrameLayersPanel.tsx
@@ -20917,6 +20954,7 @@ msgstr "其他"
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/maps/UserCollectionsSection.tsx
 #: src/components/player/ActivityPanel.tsx
+#: src/components/supporter/loadout.ts
 #: src/components/ui/BeatmapStatusBadge.tsx
 #: src/routes/maps.tsx
 #: src/routes/replay_.community.tsx
@@ -24699,6 +24737,7 @@ msgstr "继续这张谱面"
 msgid "Retention And Controls"
 msgstr "数据保留与控制"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-name-fonts.ts
 msgid "Retro"
 msgstr "复古"
@@ -24720,6 +24759,10 @@ msgstr "复古手写体"
 #: src/routes/skins.tsx
 msgid "Retry"
 msgstr "重试"
+
+#: src/components/supporter/loadout.ts
+msgid "Retry counter"
+msgstr "重试计数"
 
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Retrying"
@@ -24832,6 +24875,10 @@ msgstr "单点"
 #: src/lib/profile-stats.ts
 msgid "Rice / LN"
 msgstr "Rice / LN"
+
+#: src/components/supporter/loadout.ts
+msgid "Rice bowl"
+msgstr "米饭碗"
 
 #: src/components/packs/StreakGame.tsx
 msgid "right"
@@ -25570,6 +25617,10 @@ msgstr "在上方搜索玩家来浏览他们的可用回放"
 msgid "Search for any beatmap to see this player's scores on it"
 msgstr "搜索任意谱面，查看这名玩家在上面的成绩"
 
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Search frames"
+msgstr "搜索头像框"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Search images by file name"
 msgstr "按文件名搜索图片"
@@ -25601,6 +25652,10 @@ msgstr "搜索谱面、玩家、上传者或模组..."
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "search maps..."
 msgstr "搜索谱面…"
+
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Search name styles"
+msgstr "搜索名字样式"
 
 #: src/components/maps/UserCollectionEditor.tsx
 msgid "Search on the right, then tap a difficulty to drop it in. Three maps minimum"
@@ -27163,6 +27218,7 @@ msgstr "大小差异"
 msgid "Sketch crown"
 msgstr "手绘王冠"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Sketchbook"
 msgstr "素描本"
@@ -34288,6 +34344,10 @@ msgstr "Wind Up"
 #: src/routes/hashi.tsx
 msgid "Windows and Linux"
 msgstr "Windows 和 Linux"
+
+#: src/components/supporter/loadout.ts
+msgid "Wings"
+msgstr "翅膀"
 
 #: src/components/supporter/loadout.ts
 msgid "Winter pine"

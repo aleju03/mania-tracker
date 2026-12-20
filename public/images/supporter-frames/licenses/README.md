@@ -57,3 +57,7 @@ external models, textures or photographs; the lettering on its lanterns is Noto 
 
 The Arcade frame (December 2026) is a Blender model built and rendered for this site, with no
 external models, textures or photographs; its sign is lettered in Bungee (SIL OFL 1.1).
+
+The Rice bowl, Noodle bowl, Retry counter and Cassette frames (December 2026) are Blender models built
+and rendered for this site, with no external models, textures or photographs. The lettering on the
+Retry counter and Cassette is Permanent Marker (Apache 2.0).

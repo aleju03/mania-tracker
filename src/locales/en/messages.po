@@ -4770,6 +4770,7 @@ msgstr "all"
 #: src/components/player/BestScoresControls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/rankings/UnratedPlaysBoard.tsx
+#: src/components/supporter/LoadoutSlots.tsx
 #: src/routes/developers.tsx
 #: src/routes/discord.tsx
 #: src/routes/snipes.tsx
@@ -5386,6 +5387,10 @@ msgstr "Arc"
 #: src/lib/supporter-profile-themes.ts
 msgid "Arcade"
 msgstr "Arcade"
+
+#: src/components/supporter/loadout.ts
+msgid "Arcade and music"
+msgstr "Arcade and music"
 
 #: src/components/me/MyDataPanel.tsx
 msgid "Archive filter"
@@ -6873,6 +6878,7 @@ msgstr "Cases"
 msgid "Cases, binders and wrappers"
 msgstr "Cases, binders and wrappers"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-pack-style.ts
 msgid "Cassette"
 msgstr "Cassette"
@@ -6880,6 +6886,10 @@ msgstr "Cassette"
 #: src/components/supporter/loadout.ts
 msgid "Cat parade"
 msgstr "Cat parade"
+
+#: src/components/supporter/loadout.ts
+msgid "Cats"
+msgstr "Cats"
 
 #: src/lib/supporter-foils.ts
 #: src/lib/supporter-name-styles.ts
@@ -7473,6 +7483,7 @@ msgstr "Clear player filter"
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/supporter/LoadoutSlots.tsx
 #: src/routes/maps.tsx
 #: src/routes/recommendations.tsx
 #: src/routes/replay_.community.tsx
@@ -12802,6 +12813,10 @@ msgstr "Gale"
 msgid "Gallery"
 msgstr "Gallery"
 
+#: src/components/supporter/loadout.ts
+msgid "Games"
+msgstr "Games"
+
 #: src/components/supporter/frames/FrameInspector.tsx
 msgid "Gap"
 msgstr "Gap"
@@ -16872,6 +16887,10 @@ msgstr "manager"
 msgid "Maneki-neko"
 msgstr "Maneki-neko"
 
+#: src/components/supporter/loadout.ts
+msgid "Mania"
+msgstr "Mania"
+
 #: src/routes/maps.tsx
 msgid "Mania maps"
 msgstr "Mania maps"
@@ -18076,6 +18095,10 @@ msgstr "Named {0}"
 msgid "Nameplate"
 msgstr "Nameplate"
 
+#: src/components/supporter/loadout.ts
+msgid "Nature"
+msgstr "Nature"
+
 #: src/components/player/DanEvidenceModal.tsx
 msgid "Near clear"
 msgstr "Near clear"
@@ -18681,6 +18704,11 @@ msgstr "No foil"
 msgid "No frame"
 msgstr "No frame"
 
+#. placeholder {0}: query.trim()
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "No frame matches \"{0}\"."
+msgstr "No frame matches \"{0}\"."
+
 #: src/lib/chain-run.ts
 msgid "No free slot for that."
 msgstr "No free slot for that."
@@ -18847,6 +18875,11 @@ msgstr "No mods in top plays"
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "No MSD rating"
 #~ msgstr "No MSD rating"
+
+#. placeholder {0}: query.trim()
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "No name style matches \"{0}\"."
+msgstr "No name style matches \"{0}\"."
 
 #: src/components/farm-helper/FarmersList.tsx
 msgid "No nearby players have farmed this yet."
@@ -19429,6 +19462,10 @@ msgstr "None set. <0>Pick one from the skins page</0>."
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "None yet. Yours could be the first."
 msgstr "None yet. Yours could be the first."
+
+#: src/components/supporter/loadout.ts
+msgid "Noodle bowl"
+msgstr "Noodle bowl"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/components/supporter/frames/FrameLayersPanel.tsx
@@ -20955,6 +20992,7 @@ msgstr "other"
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/maps/UserCollectionsSection.tsx
 #: src/components/player/ActivityPanel.tsx
+#: src/components/supporter/loadout.ts
 #: src/components/ui/BeatmapStatusBadge.tsx
 #: src/routes/maps.tsx
 #: src/routes/replay_.community.tsx
@@ -24737,6 +24775,7 @@ msgstr "Resume this map"
 msgid "Retention And Controls"
 msgstr "Retention And Controls"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-name-fonts.ts
 msgid "Retro"
 msgstr "Retro"
@@ -24758,6 +24797,10 @@ msgstr "Retro script"
 #: src/routes/skins.tsx
 msgid "Retry"
 msgstr "Retry"
+
+#: src/components/supporter/loadout.ts
+msgid "Retry counter"
+msgstr "Retry counter"
 
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Retrying"
@@ -24870,6 +24913,10 @@ msgstr "Rice"
 #: src/lib/profile-stats.ts
 msgid "Rice / LN"
 msgstr "Rice / LN"
+
+#: src/components/supporter/loadout.ts
+msgid "Rice bowl"
+msgstr "Rice bowl"
 
 #: src/components/packs/StreakGame.tsx
 msgid "right"
@@ -25608,6 +25655,10 @@ msgstr "Search for a player above to browse their available replays"
 msgid "Search for any beatmap to see this player's scores on it"
 msgstr "Search for any beatmap to see this player's scores on it"
 
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Search frames"
+msgstr "Search frames"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Search images by file name"
 msgstr "Search images by file name"
@@ -25639,6 +25690,10 @@ msgstr "Search maps, players, uploaders or mods..."
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "search maps..."
 msgstr "search maps..."
+
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Search name styles"
+msgstr "Search name styles"
 
 #: src/components/maps/UserCollectionEditor.tsx
 msgid "Search on the right, then tap a difficulty to drop it in. Three maps minimum"
@@ -27209,6 +27264,7 @@ msgstr "Size variety"
 msgid "Sketch crown"
 msgstr "Sketch crown"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Sketchbook"
 msgstr "Sketchbook"
@@ -34354,6 +34410,10 @@ msgstr "Wind Up"
 #: src/routes/hashi.tsx
 msgid "Windows and Linux"
 msgstr "Windows and Linux"
+
+#: src/components/supporter/loadout.ts
+msgid "Wings"
+msgstr "Wings"
 
 #: src/components/supporter/loadout.ts
 msgid "Winter pine"
