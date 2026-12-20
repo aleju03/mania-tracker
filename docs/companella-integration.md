@@ -914,11 +914,14 @@ the checksum osu! gave for the map, the cached file's md5, or an earlier
 revision of that file with the same notes (`same_chart_md5s`). A cached file
 osu! has since replaced is not read, since its notes may differ. A copy of
 the map in another file (an unsubmitted pack's, a renamed difficulty) counts
-too (`boardCopies`): the chart matcher's `strict_note_rate_copy` at the same
-rate, matched against the file the map has now (`beatmap_chart_families.file_hash`),
+too (`boardCopies`): the chart matcher's `strict_note_rate_copy`, matched
+against the file the map has now (`beatmap_chart_families.file_hash`),
 differing at most in the BPM its header names and in OD when the copy's is
-the higher one. Rate edits, copies with other scroll speeds or breaks, and
-copies with a lower OD are different charts and stay off. An import shows under
+the higher one. A copy at another rate (a rate edit, 0.5x to 2.0x) is the map
+played at that rate: its plays are read as DT or HT at the file's rate times
+the play's own (`atCopyRate`), so a play on a 1.2x file stands on the DT board
+at 1.2x beside lazer's custom rates. Copies with other scroll speeds or breaks
+and copies with a lower OD are different charts and stay off. An import shows under
 the feed's listing rules (see "Privacy"), and its owner must not be an
 inactive account, like the board's osu! plays: the feed's exception for
 accounts osu! turned away is about their own profile.
@@ -946,7 +949,9 @@ unknown. It answers the top
 50 plus the token's own row as `self` when it falls outside them;
 `unknown_chart` when neither finds the map. A copy's md5 answers the board
 of the map it is a copy of (`resolveBoardMapByMd5`; live spectating keeps
-`resolveMapByMd5`, since a copy can sit at another offset). An accepted receipt's
+`resolveMapByMd5`, since a copy can sit at another offset), and a rate copy's
+md5 that map's DT or HT board unless the request names a `speed` (`speed=` is
+the usual one). An accepted receipt's
 `leaderboard` is the play's standing (`getImportBoardStanding`): the
 player's position, the board's size, and whether this play is their best,
 on the map it was priced on, else the one its md5 resolves to. It is there
