@@ -91,9 +91,9 @@ async function readArchiveSkinIni(archive: OskArchive): Promise<string | null> {
 // Redraws the preview for the latest settings; a change that lands while a
 // render runs waits for it and only the newest one renders next.
 function usePreviewRender(settings: ReplaySkinSettings | null, keys: number, keyShift: number, keyScale: number) {
-  // The frame and the keymode it shows, so a keymode switch never shows the
-  // previous keymode's playfield while the new one loads.
-  const [frame, setFrame] = useState<{ url: string; keys: number } | null>(null);
+  // The last frame of every keymode rendered so far: switching back to one is
+  // instant, and a switch never shows another keymode's playfield.
+  const [frames, setFrames] = useState<Record<number, string>>({});
   const busy = useRef(false);
   const queued = useRef<{ settings: ReplaySkinSettings; keys: number; keyShift: number; keyScale: number } | null>(null);
   const run = useCallback(async (next: { settings: ReplaySkinSettings; keys: number; keyShift: number; keyScale: number }) => {
@@ -105,9 +105,9 @@ function usePreviewRender(settings: ReplaySkinSettings | null, keys: number, key
     try {
       const result = await renderSkinPreview(next.settings, next.keys, { keyShift: next.keyShift, keyScale: next.keyScale });
       const nextUrl = URL.createObjectURL(result.blob);
-      setFrame((old) => {
-        if (old) URL.revokeObjectURL(old.url);
-        return { url: nextUrl, keys: next.keys };
+      setFrames((old) => {
+        if (old[next.keys]) URL.revokeObjectURL(old[next.keys]);
+        return { ...old, [next.keys]: nextUrl };
       });
     } catch {
       // A failed frame keeps the last good one on screen.
@@ -122,12 +122,12 @@ function usePreviewRender(settings: ReplaySkinSettings | null, keys: number, key
     if (settings) void run({ settings, keys, keyShift, keyScale });
   }, [settings, keys, keyShift, keyScale, run]);
   useEffect(() => () => {
-    setFrame((old) => {
-      if (old) URL.revokeObjectURL(old.url);
-      return null;
+    setFrames((old) => {
+      for (const url of Object.values(old)) URL.revokeObjectURL(url);
+      return {};
     });
   }, []);
-  return frame && frame.keys === keys ? frame.url : null;
+  return frames[keys] ?? null;
 }
 
 export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; open: boolean; onClose: () => void }) {
@@ -291,7 +291,9 @@ export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; op
             </div>
 
             <PreviewPane
+              keys={keys}
               url={previewUrl}
+              placeholderUrl={skin.previews.find((preview) => preview.keys === keys)?.url ?? null}
               state={state}
               stageCenter={stageCenter}
               onRetry={() => void load(keys)}
@@ -310,6 +312,10 @@ export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; op
                         role="tab"
                         aria-selected={k === keys}
                         onClick={() => setKeys(k)}
+                        // A head start: the kit starts loading on hover.
+                        onPointerEnter={() => {
+                          if (!states[k]) void load(k);
+                        }}
                         className={`relative shrink-0 rounded-full px-3.5 py-1 text-[12.5px] font-bold tabular-nums transition cursor-pointer ${k === keys ? "bg-osu-pink text-white" : "bg-osu-b4 text-osu-l2 hover:brightness-110"}`}
                       >
                         {k}K
@@ -380,13 +386,19 @@ export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; op
 // around the stage when the pane is narrower than 16:9 (tablets, phones), so
 // the hit line and the whole stage stay in view at every size.
 function PreviewPane({
+  keys,
   url,
+  placeholderUrl,
   state,
   stageCenter,
   onRetry,
   className,
 }: {
+  keys: number;
   url: string | null;
+  // The skin page's own preview of this keymode (already in the browser's
+  // cache from the page), shown dimmed while the editor's files load.
+  placeholderUrl: string | null;
   state: KeymodeState | undefined;
   stageCenter: number;
   onRetry: () => void;
@@ -404,37 +416,62 @@ function PreviewPane({
     return () => observer.disconnect();
   }, []);
 
-  let imageStyle: React.CSSProperties | undefined;
-  if (box && box.width > 0 && box.height > 0) {
+  const styleFor = (center: number): React.CSSProperties | undefined => {
+    if (!box || box.width <= 0 || box.height <= 0) return undefined;
     const scale = box.height / SKIN_PREVIEW_HEIGHT;
     const width = SKIN_PREVIEW_WIDTH * scale;
     const left = width <= box.width
       ? (box.width - width) / 2
-      : Math.max(box.width - width, Math.min(0, box.width / 2 - stageCenter * scale));
-    imageStyle = { width, height: box.height, left };
-  }
-  const loading = !state || state.status === "loading";
+      : Math.max(box.width - width, Math.min(0, box.width / 2 - center * scale));
+    return { width, height: box.height, left };
+  };
+  const imageStyle = styleFor(stageCenter);
+  const loading = !url && (!state || state.status === "loading");
+  const failed = !url && state?.status === "error";
   return (
     <div ref={boxRef} className={`relative overflow-hidden bg-black sm:h-[min(405px,48dvh)] lg:h-auto ${className}`}>
-      {url && imageStyle && <img src={url} alt="" draggable={false} className="absolute top-0 max-w-none select-none" style={imageStyle} />}
-      {(loading || state?.status === "error") && !url && (
+      {placeholderUrl && imageStyle && (
+        <img
+          src={placeholderUrl}
+          alt=""
+          draggable={false}
+          className={`absolute top-0 max-w-none select-none transition-opacity duration-200 ${url ? "opacity-0" : "opacity-45"}`}
+          style={styleFor(SKIN_PREVIEW_WIDTH / 2)}
+        />
+      )}
+      {url && imageStyle && (
+        /* Keyed by keymode: a new keymode fades in over the placeholder,
+           while slider edits within one keymode swap frames in place. */
+        <img
+          key={keys}
+          src={url}
+          alt=""
+          draggable={false}
+          onLoad={(event) => {
+            event.currentTarget.style.opacity = "1";
+          }}
+          className="absolute top-0 max-w-none select-none transition-opacity duration-200"
+          style={{ ...imageStyle, opacity: 0 }}
+        />
+      )}
+      {(loading || failed) && (
         <div className="absolute inset-0 grid place-items-center px-6 text-center">
-          {state?.status === "error" ? (
-            <div>
+          {failed ? (
+            <div className="rounded-xl bg-black/55 px-5 py-3">
               <p className="text-[13px] font-semibold text-osu-l2"><Trans>The skin files did not load.</Trans></p>
               <button type="button" onClick={onRetry} className="mt-2 text-[12px] font-bold text-osu-pink-light transition-colors cursor-pointer hover:text-white">
                 <Trans>Try again</Trans>
               </button>
             </div>
           ) : (
-            <div className="w-40">
-              <div className="h-1 overflow-hidden rounded-full bg-white/[0.08]">
+            <div className="w-44 rounded-xl bg-black/55 px-4 py-3">
+              <div className="h-1 overflow-hidden rounded-full bg-white/[0.12]">
                 <div
                   className={`h-full rounded-full bg-osu-pink transition-[width] duration-150 ${state?.progress == null ? "w-1/3 animate-pulse" : ""}`}
                   style={state?.progress != null ? { width: `${Math.max(4, state.progress * 100)}%` } : undefined}
                 />
               </div>
-              <p className="mt-2 text-[11px] font-semibold text-osu-f1"><Trans>Loading skin files</Trans></p>
+              <p className="mt-2 text-[11px] font-semibold text-osu-l2"><Trans>Loading skin files</Trans></p>
             </div>
           )}
         </div>
