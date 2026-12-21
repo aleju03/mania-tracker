@@ -1573,7 +1573,8 @@ with a row in `companella_name_holds`) for an admin. The receipt says
 | Press timing at 0.6 to 0.8 | held |
 | Presses that look generated (independent of each other, or spread under 3 ms) | held |
 | A stable version more than 2 days newer than the play | held |
-| Under another name: another site player's username, over 1.3 times the player's level, or no level in that keymode | held by name |
+| Under another name: another site player's username, over 1.3 times the player's level, or no level in that keymode | flagged: counts until an admin rejects it |
+| Under a name an admin refused | held by name |
 | Under their own name (or an earlier username osu! lists) | never held on level |
 
 The press timing is how far off each of up to 512 notes was. It is read from
@@ -1581,11 +1582,18 @@ the other plays' replays the first time something is compared with them and
 kept in `companella_timing_signatures` (512 bytes a play). A changed name,
 date or score, or a shift of every press, leaves it as it was.
 
-Held plays are on `/admin/bridgers?tab=holds` (`import-holds.ts`), one row per
-player, the most plays first. An admin counts them or keeps them hidden for the
-whole player, one name or one play. A name's decision covers its later plays
-too. "Keep hidden" only takes the plays off the list (`dismissed_at`, or a
-refused name); nobody has to decide for the rest to work.
+Flagged and held plays are on `/admin/bridgers?tab=holds` (`import-holds.ts`),
+one row per player, the most plays first. A flag is a `companella_name_holds`
+row on a play still `clear`. The name rules flag rather than hold because they
+catch a strong player's other keymode and joke names as often as someone
+else's play; holding on them would leave the admin approving plays one by one.
+An admin rejects or dismisses a flagged play, and counts or keeps hidden a held
+one, for the whole player, one name or one play. A name's decision covers its
+later plays too. Rejecting holds a flagged play; "Keep hidden" leaves a held
+one held. Either takes the plays off the list (`dismissed_at`, or a refused
+name); nobody has to decide for the rest to work. Plays held by name before
+flags existed were let through, flagged, once at startup
+(`name-flag-conversion.ts`).
 
 The player's level in a keymode is their osu! skill rating, or their fifth best
 live or admin-imported play under their own name when that is higher; local
@@ -1616,8 +1624,9 @@ A careful edit of one's own replay still passes, and so does a copy of a play
 the site has never seen.
 
 The Held imports tab on `/admin/bridgers` lists both kinds. A name is decided
-once (`companella_name_rulings`): trusted lets its held plays and every later
-one count, refused keeps them held. A play held for its timing or date is let
+once (`companella_name_rulings`): trusted takes its flags off and lets every
+later play under it through unflagged, refused holds its plays and every later
+one. A play held for its timing or date is let
 through or removed on its own, whatever its name's ruling.
 
 ## Admin replay imports

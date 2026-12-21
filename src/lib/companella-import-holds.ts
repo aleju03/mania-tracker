@@ -3,8 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { adminAuthHeaders } from "./live-backend-tokens";
 import { getServerLiveBackendUrl } from "./live-backend";
 
-/* Local imports that do not count until an admin says so
-   (/admin/bridgers?tab=holds), one entry per player. */
+/* Local imports waiting for an admin (/admin/bridgers?tab=holds), one entry
+   per player: flagged ones count until rejected, held ones only once counted. */
 
 export type HoldReason = "other_player_name" | "above_level" | "no_level" | "refused_name" | "copied_inputs" | "generated_inputs" | "date_mismatch";
 
@@ -12,6 +12,8 @@ export interface HeldName {
   nameKey: string;
   playerName: string;
   plays: number;
+  /** Flagged plays, which count while they wait. */
+  counting: number;
   reasons: HoldReason[];
   best: { keyCount: number; overall: number; level: number | null } | null;
 }
@@ -22,6 +24,7 @@ export interface HeldPlayer {
   avatarUrl: string | null;
   countryCode: string | null;
   plays: number;
+  counting: number;
   lastHeldAt: string;
   names: HeldName[];
   replays: Array<{ reason: HoldReason; plays: number }>;
@@ -30,6 +33,7 @@ export interface HeldPlayer {
 export interface HeldPlayersPage {
   players: number;
   plays: number;
+  counting: number;
   entries: HeldPlayer[];
 }
 
@@ -37,6 +41,8 @@ export interface HeldPlay {
   scoreId: string;
   playerName: string;
   reason: HoldReason;
+  /** Flagged: it counts until it is rejected. */
+  counting: boolean;
   other: { userId: number; username: string; correlation: number } | null;
   chart: { title: string | null; version: string | null };
   keyCount: number | null;
@@ -93,7 +99,7 @@ export const listHeldPlays = createServerFn({ method: "GET" })
     return (await response.json() as { plays: HeldPlay[] }).plays;
   });
 
-/** Counts or keeps hidden one play, one name (and its later plays), or everything the player has waiting. */
+/** Counts (or takes the flag off) or keeps hidden (holding a flagged play) one play, one name (and its later plays), or everything the player has waiting. */
 export const decideHeldImports = createServerFn({ method: "POST" })
   .validator((data: { userId?: unknown; count?: unknown; nameKey?: unknown; scoreId?: unknown }) => {
     if (data?.nameKey != null && (typeof data.nameKey !== "string" || data.nameKey.length > 128)) throw new Error("Invalid name.");

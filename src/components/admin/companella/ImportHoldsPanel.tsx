@@ -46,11 +46,27 @@ function Best({ best }: { best: HeldName["best"] }) {
   );
 }
 
-function Actions({ busy, countLabel = "Count", onCount, onHide }: { busy: boolean; countLabel?: string; onCount: () => void; onHide: () => void }) {
+/**
+ * A flagged play already counts, so rejecting it is the action and dismissing
+ * the flag the quiet one. A held play is the other way round.
+ */
+function Actions({ busy, flagged, all = false, onCount, onHide }: {
+  busy: boolean; flagged: boolean; all?: boolean; onCount: () => void; onHide: () => void;
+}) {
+  const suffix = all ? " all" : "";
   return (
     <div className="ml-auto flex flex-shrink-0 items-center gap-1">
-      <button disabled={busy} onClick={onHide} className={QUIET}>Keep hidden</button>
-      <button disabled={busy} onClick={onCount} className={`${BUTTON} min-w-[78px]`}>{countLabel}</button>
+      {flagged ? (
+        <>
+          <button disabled={busy} onClick={onCount} className={QUIET}>Dismiss</button>
+          <button disabled={busy} onClick={onHide} className={`${BUTTON} min-w-[78px]`}>Reject{suffix}</button>
+        </>
+      ) : (
+        <>
+          <button disabled={busy} onClick={onHide} className={QUIET}>Keep hidden</button>
+          <button disabled={busy} onClick={onCount} className={`${BUTTON} min-w-[78px]`}>Count{suffix}</button>
+        </>
+      )}
     </div>
   );
 }
@@ -80,7 +96,7 @@ function PlayerPlays({ player, busy, onDecide }: { player: HeldPlayer; busy: boo
             </div>
             <div className="truncate text-[12px] text-osu-f1">
               {player.names.length > 1 ? <>as {play.playerName || "no name"}, </> : null}
-              {REASONS[play.reason].toLowerCase()}
+              {play.counting ? "flagged, " : null}{REASONS[play.reason].toLowerCase()}
               {play.other ? <> from {play.other.username || `#${play.other.userId}`} ({Math.round(play.other.correlation * 100)}%)</> : null}
               {play.playedAt ? `, ${formatTimeAgo(play.playedAt)}` : null}
             </div>
@@ -92,6 +108,7 @@ function PlayerPlays({ player, busy, onDecide }: { player: HeldPlayer; busy: boo
             <span className="sm:w-[60px] sm:text-right">{play.accuracy == null ? "" : formatAccuracy(play.accuracy)}</span>
             <Actions
               busy={busy}
+              flagged={play.counting}
               onCount={() => onDecide(player, true, { scoreId: play.scoreId })}
               onHide={() => onDecide(player, false, { scoreId: play.scoreId })}
             />
@@ -119,12 +136,13 @@ function PlayerNames({ player, busy, onDecide }: { player: HeldPlayer; busy: boo
         <div key={name.nameKey} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.05] py-2 text-[12px] text-osu-f1">
           <div className="min-w-0 flex-1 basis-[240px]">
             <div className="truncate text-[13px] font-semibold text-white">{name.playerName || "no name"}</div>
-            <div className="truncate">{plays(name.plays)}, {name.reasons.map((reason) => REASONS[reason].toLowerCase()).join(", ")}</div>
+            <div className="truncate">{plays(name.plays)}{name.counting === name.plays ? " flagged" : ""}, {name.reasons.map((reason) => REASONS[reason].toLowerCase()).join(", ")}</div>
           </div>
           <div className="flex w-full items-center gap-x-4 sm:w-auto">
             <Best best={name.best} />
             <Actions
               busy={busy}
+              flagged={name.counting === name.plays}
               onCount={() => onDecide(player, true, { nameKey: name.nameKey })}
               onHide={() => onDecide(player, false, { nameKey: name.nameKey })}
             />
@@ -192,7 +210,7 @@ function PlayerRow({ player, open, busy, onToggle, onDecide }: {
           </div>
           <div className="text-right leading-tight">
             <div className="text-[17px] font-bold tabular-nums text-white">{formatNumber(player.plays)}</div>
-            <div className="text-[11px] text-osu-f1">{player.plays === 1 ? "play" : "plays"}</div>
+            <div className="text-[11px] text-osu-f1">{player.counting === player.plays ? "flagged" : player.counting === 0 ? "held" : player.plays === 1 ? "play" : "plays"}</div>
           </div>
         </div>
         <div className="flex w-full items-center gap-3 sm:w-auto">
@@ -202,7 +220,8 @@ function PlayerRow({ player, open, busy, onToggle, onDecide }: {
           </div>
           <Actions
             busy={busy}
-            countLabel={player.plays === 1 ? "Count" : "Count all"}
+            flagged={player.counting === player.plays}
+            all={player.plays > 1}
             onCount={() => onDecide(player, true)}
             onHide={() => onDecide(player, false)}
           />
@@ -234,6 +253,7 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
   const [openId, setOpenId] = useState<number | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [countAsk, setCountAsk] = useState<HeldPlayer | null>(null);
+  const [rejectAsk, setRejectAsk] = useState<HeldPlayer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const requestRef = useRef(0);
 
@@ -254,6 +274,7 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
 
   const decide = useCallback(async (player: HeldPlayer, count: boolean, target: Decision = {}) => {
     setCountAsk(null);
+    setRejectAsk(null);
     setBusyId(player.userId);
     try {
       await decideHeldImports({ data: { userId: player.userId, count, ...target } });
@@ -269,7 +290,13 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="basis-full text-[13px] text-osu-f1 sm:basis-auto">
-          {held && held.players > 0 ? <><span className="font-semibold text-white">{held.players === 1 ? "1 player" : `${formatNumber(held.players)} players`}</span>, {plays(held.plays)} not counted</> : null}
+          {held && held.players > 0 ? (
+            <>
+              <span className="font-semibold text-white">{held.players === 1 ? "1 player" : `${formatNumber(held.players)} players`}</span>
+              {held.counting > 0 ? `, ${plays(held.counting)} flagged` : null}
+              {held.plays > held.counting ? `, ${plays(held.plays - held.counting)} not counted` : null}
+            </>
+          ) : null}
         </p>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
           <div className="relative w-full min-w-0 sm:w-[260px]">
@@ -305,7 +332,7 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
       {held === null ? (error ? null : (
         <div className="space-y-2">{Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-[56px] w-full rounded-md" />)}</div>
       )) : held.entries.length === 0 ? (
-        <p className="py-6 text-center text-[13px] text-osu-f1">{query ? "Nothing held for that player." : "No imports are held."}</p>
+        <p className="py-6 text-center text-[13px] text-osu-f1">{query ? "Nothing flagged or held for that player." : "No imports are flagged or held."}</p>
       ) : (
         <>
           <div>
@@ -317,7 +344,8 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
                 busy={busyId === player.userId}
                 onToggle={() => setOpenId((current) => (current === player.userId ? null : player.userId))}
                 onDecide={(target, count, decision) => {
-                  if (count && !decision && target.plays > 1) setCountAsk(target);
+                  if (count && !decision && target.plays > target.counting && target.plays > 1) setCountAsk(target);
+                  else if (!count && !decision && target.counting > 1) setRejectAsk(target);
                   else void decide(target, count, decision);
                 }}
               />
@@ -340,6 +368,15 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
           confirmLabel="Count all"
           onConfirm={() => void decide(countAsk, true)}
           onClose={() => setCountAsk(null)}
+        />
+      ) : null}
+      {rejectAsk ? (
+        <ConfirmModal
+          title={`Reject all ${formatNumber(rejectAsk.plays)} plays?`}
+          body={`They stop counting on ${rejectAsk.username}'s profile, ratings and map boards${rejectAsk.names.length > 0 ? `, and later plays under ${rejectAsk.names.length === 1 ? "this name" : "these names"} are held` : ""}.`}
+          confirmLabel="Reject all"
+          onConfirm={() => void decide(rejectAsk, false)}
+          onClose={() => setRejectAsk(null)}
         />
       ) : null}
     </div>
