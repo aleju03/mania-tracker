@@ -54,6 +54,18 @@ describe("readProfileCard", () => {
     expect(stand(undefined)).toBeNull();
   });
 
+  it("reads a theme as its still: one of the site's own, or a custom theme's", () => {
+    const theme = (th: unknown) => {
+      const [payload, signature] = signed({ ...profile, th });
+      return readProfileCard(payload, signature, "secret")?.theme;
+    };
+    expect(theme("maple")).toBe("/images/profile-themes/cards/maple.webp");
+    expect(theme("a".repeat(64))).toBe(`https://cdn.mania-tracker.com/theme-assets/${"a".repeat(64)}.webp`);
+    expect(theme("custom")).toBeNull();
+    expect(theme("../x")).toBeNull();
+    expect(theme(undefined)).toBeNull();
+  });
+
     it("leaves out a rank history that is not one", () => {
     const [payload, signature] = signed({ ...profile, rh: [10, -20, 5] });
     expect(readProfileCard(payload, signature, "secret")).toMatchObject({ history: [], historyDays: null });

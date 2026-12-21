@@ -18,6 +18,7 @@ import { drawNameTag, type OgNameTag } from "./og-name-tag";
 import { ogFontList } from "./og-render";
 import { lookLayer, readOgSupporterLook, type OgLookSources, type OgSupporterLook } from "./og-supporter-look";
 import { builtInCompanion } from "./supporter-companions";
+import { isSupporterProfileTheme } from "./supporter-profile-themes";
 
 export const PROFILE_CARD_WIDTH = 1100;
 const PAD_X = 44;
@@ -39,6 +40,8 @@ const STAND_HEIGHT = 84;
 const STAND_MAX_WIDTH = 100;
 const STAND_GAP = 24;
 
+// The card is laid out in these pixels and drawn at SCALE times as many.
+const SCALE = 2;
 const BACKGROUND = { r: 28, g: 23, b: 25 };
 const BAND_RGB = "40,33,36";
 const MUTED = "#b9acb1";
@@ -86,6 +89,8 @@ export interface ProfileCardData {
   look: OgSupporterLook | null;
   /** A supporter's stand as a still: a site path or an uploaded picture's URL. */
   stand: string | null;
+  /** A supporter's profile theme as a still: a site path or a custom theme's URL. */
+  theme: string | null;
 }
 
 // The kind is signed with the payload: another picture's signed payload is not this one's.
@@ -130,6 +135,13 @@ function readStand(raw: unknown): string | null {
   const value = text(raw, 64);
   if (/^[a-f0-9]{64}$/.test(value)) return `https://cdn.mania-tracker.com/companions/${value}.webp`;
   return builtInCompanion(value)?.thumb ?? null;
+}
+
+// One of the site's themes by id, or a custom theme's still by its file name.
+function readTheme(raw: unknown): string | null {
+  const value = text(raw, 64);
+  if (/^[a-f0-9]{64}$/.test(value)) return `https://cdn.mania-tracker.com/theme-assets/${value}.webp`;
+  return value !== "custom" && isSupporterProfileTheme(value) ? `/images/profile-themes/cards/${value}.webp` : null;
 }
 
 function readMode(raw: unknown): ProfileCardMode | null {
@@ -184,6 +196,7 @@ export function readProfileCard(payload: string | null, signature: string | null
       modes: Array.isArray(raw.k) ? raw.k.slice(0, PROFILE_CARD_MODES).map(readMode).filter((mode): mode is ProfileCardMode => mode != null) : [],
       look: readOgSupporterLook(raw.lk),
       stand: readStand(raw.sd),
+      theme: readTheme(raw.th),
     };
   } catch {
     return null;
@@ -211,6 +224,8 @@ export interface ProfileCardParts {
   lookSources?: OgLookSources;
   /** The stand's still; without it no stand is drawn. */
   stand?: Buffer | null;
+  /** The profile theme's still, dimmed behind the whole card; without it the card is flat. */
+  theme?: Buffer | null;
 }
 
 type Style = Record<string, string | number>;
@@ -372,13 +387,15 @@ function playerColumn(data: ProfileCardData, avatar: string | null, flag: string
   );
 }
 
-function playBand(play: ProfileCardPlay, index: number, gradeIcon: string | null, modIcons: Array<string | null>) {
+function playBand(play: ProfileCardPlay, index: number, gradeIcon: string | null, modIcons: Array<string | null>, themed: boolean) {
+  // Over a theme the band lets a little of it through.
+  const alpha = themed ? 0.8 : 1;
   const width = PROFILE_CARD_WIDTH - LEFT;
   return box({ ...at(index * (BAND + BAND_GAP), LEFT, width, BAND) },
     // Solid under the text, thinning over the cover so the picture stays a picture.
     box({
       ...at(0, 0, width, BAND),
-      backgroundImage: `linear-gradient(90deg, rgba(${BAND_RGB},1) 0%, rgba(${BAND_RGB},1) 54%, rgba(${BAND_RGB},0.86) 66%, rgba(${BAND_RGB},0.3) 86%, rgba(${BAND_RGB},0) 100%)`,
+      backgroundImage: `linear-gradient(90deg, rgba(${BAND_RGB},${alpha}) 0%, rgba(${BAND_RGB},${alpha}) 54%, rgba(${BAND_RGB},${0.86 * alpha}) 66%, rgba(${BAND_RGB},${0.3 * alpha}) 86%, rgba(${BAND_RGB},0) 100%)`,
     }),
     col({ ...at(0, 30, 440, BAND), justifyContent: "center" },
       row({ height: "40px" },
@@ -428,11 +445,24 @@ export async function drawProfileCard(parts: ProfileCardParts): Promise<Buffer> 
   const height = profileCardHeight(data);
   const layers: Array<{ input: Buffer; left: number; top: number }> = [];
 
+  // The theme fills the card, dimmed so the text keeps its contrast.
+  let theme: Buffer | null = null;
+  if (parts.theme) {
+    try {
+      const width = PROFILE_CARD_WIDTH * SCALE;
+      const dim = Buffer.from(`<svg width="${width}" height="${height * SCALE}"><rect width="100%" height="100%" fill="rgb(10,8,10)" fill-opacity="0.5"/></svg>`);
+      theme = await sharp(parts.theme).resize(width, height * SCALE, { fit: "cover", position: "centre" }).removeAlpha().composite([{ input: dim }]).png({ compressionLevel: 0 }).toBuffer();
+      layers.push({ input: theme, left: 0, top: 0 });
+    } catch {
+      // A still sharp cannot read leaves the card flat.
+    }
+  }
+
   for (const [index, cover] of parts.covers.slice(0, data.plays.length).entries()) {
     if (!cover) continue;
     try {
-      const art = await sharp(cover).resize(ART_WIDTH, BAND, { fit: "cover", position: "centre" }).removeAlpha().png({ compressionLevel: 0 }).toBuffer();
-      layers.push({ input: art, left: PROFILE_CARD_WIDTH - ART_WIDTH, top: index * (BAND + BAND_GAP) });
+      const art = await sharp(cover).resize(ART_WIDTH * SCALE, BAND * SCALE, { fit: "cover", position: "centre" }).removeAlpha().png({ compressionLevel: 0 }).toBuffer();
+      layers.push({ input: art, left: (PROFILE_CARD_WIDTH - ART_WIDTH) * SCALE, top: index * (BAND + BAND_GAP) * SCALE });
     } catch {
       // A file sharp cannot read leaves the band flat.
     }
@@ -461,19 +491,34 @@ export async function drawProfileCard(parts: ProfileCardParts): Promise<Buffer> 
   // A supporter's frame goes round their avatar, their name in its style and font.
   const sources = parts.lookSources;
   const framedAvatar = sources && data.look?.frame && parts.avatar
-    ? await drawFramedAvatar({ avatar: parts.avatar, frame: data.look.frame, size: AVATAR, round: true, room: { left: PAD_X - 6, top: AVATAR_TOP - 6, bottom: 20 }, loadArt: sources.loadArt })
+    ? await drawFramedAvatar({ avatar: parts.avatar, frame: data.look.frame, size: AVATAR * SCALE, round: true, room: { left: (PAD_X - 6) * SCALE, top: (AVATAR_TOP - 6) * SCALE, bottom: 20 * SCALE }, loadArt: sources.loadArt })
     : null;
-  const look: DrawnLook = { nameTag: null, framedAvatar };
+  // The look is drawn at SCALE; the layout reads its sizes in layout pixels.
+  const look: DrawnLook = {
+    nameTag: null,
+    framedAvatar: framedAvatar && {
+      ...framedAvatar,
+      width: framedAvatar.width / SCALE,
+      height: framedAvatar.height / SCALE,
+      avatar: { x: framedAvatar.avatar.x / SCALE, y: framedAvatar.avatar.y / SCALE, size: framedAvatar.avatar.size / SCALE },
+    },
+  };
   if (sources && data.look?.name) {
-    look.nameTag = await drawNameTag({
+    const tag = await drawNameTag({
       name: data.username,
       look: data.look.name,
-      fontSize: nameSize(data.username),
+      fontSize: nameSize(data.username) * SCALE,
       lineHeight: NAME_LINE,
       color: SOFT,
-      maxWidth: nameRoom(data, look, Boolean(parts.avatar), Boolean(parts.flag)),
+      maxWidth: nameRoom(data, look, Boolean(parts.avatar), Boolean(parts.flag)) * SCALE,
       fonts: sources.fonts,
     });
+    look.nameTag = tag && {
+      ...tag,
+      width: tag.width / SCALE,
+      height: tag.height / SCALE,
+      line: { x: tag.line.x / SCALE, y: tag.line.y / SCALE, width: tag.line.width / SCALE, height: tag.line.height / SCALE },
+    };
   }
 
   // The still trimmed to the figure, so it stands on the same line whatever its margins.
@@ -498,7 +543,7 @@ export async function drawProfileCard(parts: ProfileCardParts): Promise<Buffer> 
   const overlay = await renderOgPng(
     box({ position: "relative", width: `${PROFILE_CARD_WIDTH}px`, height: `${height}px`, fontFamily: fontList[0].name },
       playerColumn(data, avatar, flag, look, Boolean(parts.avatar)),
-      ...data.plays.map((play, index) => playBand(play, index, parts.gradeIcons[index] ?? null, parts.modIcons[index] ?? [])),
+      ...data.plays.map((play, index) => playBand(play, index, parts.gradeIcons[index] ?? null, parts.modIcons[index] ?? [], Boolean(theme))),
       lines.length && stand
         // The stand takes the card's side margins: three keymodes and the stand need the width.
         ? row({ ...at(standingHeight(data), 0, PROFILE_CARD_WIDTH, height - standingHeight(data)), justifyContent: "center", alignItems: "center" },
@@ -513,26 +558,27 @@ export async function drawProfileCard(parts: ProfileCardParts): Promise<Buffer> 
           )
           : null,
     ),
-    { width: PROFILE_CARD_WIDTH, height, fonts: fontList },
+    { width: PROFILE_CARD_WIDTH, height, fonts: fontList, scale: SCALE },
   );
   layers.push({ input: overlay, left: 0, top: 0 });
   if (framedAvatar) {
     // Centred where the bare avatar sits, its art over whatever is beside it.
-    const inset = (AVATAR - framedAvatar.avatar.size) / 2;
-    const layer = await lookLayer(framedAvatar.png, Math.round(PAD_X + inset - framedAvatar.avatar.x), Math.round(AVATAR_TOP + inset - framedAvatar.avatar.y), PROFILE_CARD_WIDTH, height);
+    const inset = (AVATAR * SCALE - framedAvatar.avatar.size) / 2;
+    const layer = await lookLayer(framedAvatar.png, Math.round(PAD_X * SCALE + inset - framedAvatar.avatar.x), Math.round(AVATAR_TOP * SCALE + inset - framedAvatar.avatar.y), PROFILE_CARD_WIDTH * SCALE, height * SCALE);
     if (layer) layers.push(layer);
   }
   if (look.nameTag) {
     const tag = look.nameTag;
     const left = PAD_X + (parts.avatar ? AVATAR + avatarGap(look) : 0);
     const top = AVATAR_TOP + (AVATAR - Math.ceil(tag.line.height)) / 2;
-    const layer = await lookLayer(tag.png, Math.round(left - tag.line.x), Math.round(top - tag.line.y), PROFILE_CARD_WIDTH, height);
+    const layer = await lookLayer(tag.png, Math.round((left - tag.line.x) * SCALE), Math.round((top - tag.line.y) * SCALE), PROFILE_CARD_WIDTH * SCALE, height * SCALE);
     if (layer) layers.push(layer);
   }
 
-  return sharp({ create: { width: PROFILE_CARD_WIDTH, height, channels: 3, background: BACKGROUND } })
+  return sharp({ create: { width: PROFILE_CARD_WIDTH * SCALE, height: height * SCALE, channels: 3, background: BACKGROUND } })
     .composite(layers)
-    .jpeg({ quality: 88 })
+    // Full colour detail: the pink and orange text smears at 4:2:0.
+    .jpeg({ quality: 92, chromaSubsampling: "4:4:4", mozjpeg: true })
     .toBuffer();
 }
 

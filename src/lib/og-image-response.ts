@@ -19,6 +19,8 @@ export interface OgImageOptions {
   height: number;
   /** Leave out only for a picture with no text in it. */
   fonts?: OgFont[];
+  /** Pixels per layout pixel: 2 draws the same layout twice as sharp. */
+  scale?: number;
 }
 
 const LANGUAGE_FONTS: Record<string, string | string[]> = {
@@ -143,7 +145,7 @@ export async function renderOgPng(element: ReactNode, options: OgImageOptions): 
   // scanning the system's would cost ~70ms a render.
   const { renderAsync } = await import("@resvg/resvg-js");
   const image = await renderAsync(svg, {
-    fitTo: { mode: "width", value: options.width },
+    fitTo: { mode: "width", value: Math.round(options.width * (options.scale ?? 1)) },
     font: { loadSystemFonts: false },
   });
   return image.asPng();
