@@ -1536,6 +1536,10 @@ it only when it is there. Etterna plays are not taken.
   the open-play checks read a partial index of plays in flight, so an upload
   costs the same at a player's 20,000th play as at the first (about 3 to 4 ms
   of the serving thread, measured with 100 players at once).
+- **Check cost.** A check takes up to 1,000 plays and costs a few statements
+  whatever its size: the plays sit outside each join, so each is an index seek
+  into the player's own rows. 2,000 plays take about 25 ms, so 8,000 saved
+  plays are checked in a handful of calls a few seconds apart at most.
 - **Processing.** `local-import-runner.ts`, not the job queue: a waiting play is
   its submission row in `queued`. The runner takes players in turn, retries with
   the job's own waits, and puts back what a restart left half done. It has no
