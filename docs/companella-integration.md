@@ -1449,6 +1449,17 @@ flips each row and then deletes the object. The bytes are written before the
 row flips, so a crash leaves an extra copy and never a row pointing at
 nothing. Replays stay in the object store.
 
+R2 bills per write, so a bundle's replays (local imports) go out up to 128 or
+about 2 MB to an object (`storeReplayGroup`). Each keeps its own registry row and key, with
+`pack_id` and `pack_offset` naming the object (`companella_replay_packs`) and
+its place in it; a play sent on its own, live or not, still has its own object
+and null there. Read a replay through `readReplay(db, storage, key)`, never
+`readArtifact`, which finds nothing under a packed replay's key. A pack holds
+one player's replays only and is never added to. Deleting a play makes its
+replay unreadable at once, and the object goes with the last replay in it, so
+an account wipe removes everything. An emptied pack whose delete failed is
+retried by the staged-artifact sweep.
+
 Chart files are different: they are the site's own map data, not a score. A
 reservation first looks for the exact bytes in the pool, then in the site's own
 `beatmap_osu_files` copy by declared md5 (re-hashed against the manifest before
@@ -1509,7 +1520,7 @@ last file to arrive completes the submission (`auto_complete`), and
 it only when it is there. Etterna plays are not taken.
 
 - **Check.** `POST local-imports/check` (scope `companella:submissions:read`)
-  takes up to 200 plays, each with `id`, `replay_sha256`, `chart_md5`,
+  takes up to 1,000 plays, each with `id`, `replay_sha256`, `chart_md5`,
   `played_at` and an optional `online_score_id`, and answers `new`, `tracked`
   (`source` `app` or `osu`), `deleted` or `rejected` (with the receipt's
   error), plus `chart_known`. It reads the player's own rows only, so it never
@@ -1523,7 +1534,18 @@ it only when it is there. Etterna plays are not taken.
 - **Chart.** Without the map's file the manifest may carry `chart: { md5 }`
   alone. The site fills in the rest from its own copy, or answers
   `422 chart_unavailable`. osu! is not asked.
-- **Status.** `POST local-imports/status` (same scope) takes up to 200
+- **Bundles.** `local-import-bundles.ts`, advertised as `local_import.bundle`.
+  `POST local-imports/reserve` takes up to 250 manifests and answers each
+  one's receipt or error in the order given; `PUT local-imports/files` takes
+  the files it asked for in one body of up to 12 MiB: a 4-byte big-endian length, a JSON
+  header of that length (`{ files: [{ submission_id, asset, byte_length,
+  encoding? }] }`, `encoding: "gzip"` for a chart sent compressed) and the
+  files in that order, charts first. There is no bundle record: each play is
+  the ordinary submission row under its ordinary key, so a broken upload is
+  repaired by reserving the same plays again, and the per-play routes can
+  finish any of them. A chart several plays share is sent once. A play or file
+  that is refused holds back only itself.
+- **Status.** `POST local-imports/status` (same scope) takes up to 1,000
   `submission_ids` and answers each one's `state`, `review` and `error`, in the
   order asked. An unknown id, or another account's, reads `gone`.
 - **Limits.** Reservations, open plays and daily bytes are counted apart from
@@ -1536,6 +1558,12 @@ it only when it is there. Etterna plays are not taken.
   the open-play checks read a partial index of plays in flight, so an upload
   costs the same at a player's 20,000th play as at the first (about 3 to 4 ms
   of the serving thread, measured with 100 players at once).
+- **Bundle cost.** About 0.3 ms of the serving thread a play against 1.8 ms
+  through the per-play functions, before each request's own sign-in (measured
+  with 20,000 plays behind the player). The body is read as it arrives and
+  replays are stored about 2 MB at a time, one group while the next is read, so an
+  upload never sits in memory whole and holds an upload turn only while it is
+  storing. The bundle's own writes go to the serve-write thread.
 - **Check cost.** A check takes up to 1,000 plays and costs a few statements
   whatever its size: the plays sit outside each join, so each is an index seek
   into the player's own rows. 2,000 plays take about 25 ms, so 8,000 saved

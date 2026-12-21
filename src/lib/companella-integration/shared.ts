@@ -30,6 +30,8 @@ export const COMPANELLA_NATIVE_ROUTES = {
   submissionComplete: "submissions/:id/complete",
   localImportCheck: "local-imports/check",
   localImportStatus: "local-imports/status",
+  localImportReserve: "local-imports/reserve",
+  localImportFiles: "local-imports/files",
   presence: "presence",
   bugReports: "bug-reports",
   chartLeaderboard: "charts/:md5/leaderboard",

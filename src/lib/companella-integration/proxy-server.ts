@@ -50,10 +50,15 @@ const REPLAY_BODY_BYTES = 32 * MIB;
 const BEATMAP_BODY_BYTES = 32 * MIB;
 /** A bug report with the app's log: 1 MiB of log, escaped into JSON. */
 const BUG_REPORT_BODY_BYTES = 4 * MIB;
+/** Lists of saved plays: a check or a bundle of manifests. */
+const LOCAL_IMPORT_LIST_BYTES = 512 * 1024;
+const LOCAL_IMPORT_FILES_BYTES = 16 * MIB;
 /** One piece of an asset sent in parts; the backend allows 16 KiB. */
 const PART_BODY_BYTES = 64 * 1024;
 
 const REQUEST_TIMEOUT_MS = 30_000;
+/** A bundle on charts new to the import pool reads and stores each of them first. */
+const LOCAL_IMPORT_RESERVE_TIMEOUT_MS = 90_000;
 /** The backend answers an upload only once it has the whole file, so a slow
     connection needs longer than a JSON call does. It must stay under Node's
     request timeout (5 minutes, counted from the first byte), which both this
@@ -92,9 +97,12 @@ const ROUTE_RULES: Record<NativeRouteId, RouteRule> = {
   submissionReplayV2: { maxBodyBytes: REPLAY_V2_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: UPLOAD_TIMEOUT_MS },
   submissionReplayV2Part: { maxBodyBytes: PART_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
   submissionComplete: { maxBodyBytes: 0, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
-  // Up to 200 saved plays at a time; the backend holds the body to 64 KiB.
-  localImportCheck: { maxBodyBytes: JSON_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
+  // Up to 1,000 saved plays at a time; the backend holds the body to 512 KiB.
+  localImportCheck: { maxBodyBytes: LOCAL_IMPORT_LIST_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
   localImportStatus: { maxBodyBytes: JSON_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
+  // Up to 250 saved plays' manifests, then their files in one upload of 12 MiB at most.
+  localImportReserve: { maxBodyBytes: LOCAL_IMPORT_LIST_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: LOCAL_IMPORT_RESERVE_TIMEOUT_MS },
+  localImportFiles: { maxBodyBytes: LOCAL_IMPORT_FILES_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: UPLOAD_TIMEOUT_MS },
   presence: { maxBodyBytes: JSON_BODY_BYTES, requires: "token_and_proof", oauth: false, timeoutMs: REQUEST_TIMEOUT_MS },
   // Signed in or not: the backend checks a token only when one is sent.
   bugReports: { maxBodyBytes: BUG_REPORT_BODY_BYTES, requires: "nothing", oauth: false, timeoutMs: UPLOAD_TIMEOUT_MS, forwardsClientIp: true },

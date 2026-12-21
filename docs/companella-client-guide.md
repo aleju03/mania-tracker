@@ -382,6 +382,23 @@ already saved. Read the limits from it and hide the feature when it is null.
    `chart_known: true`, send `"chart": { "md5": "…" }` alone.
    With `auto_complete`, the last file completes the play: skip `complete` once
    an upload's receipt is past `awaiting_assets`.
+   With `bundle`, send many at once instead: `POST /local-imports/reserve` with
+   `{ "plays": [manifest, …] }`, up to `max_plays`. Each answer, in the same
+   order, has `submission_id`, `state`, `needs_replay`, `needs_beatmap` and
+   `error`. Then `PUT /local-imports/files` with a body of at most `max_bytes`:
+
+   ```text
+   4 bytes   length of the header, big-endian
+   header    {"files":[{"submission_id":"…","asset":"beatmap","byte_length":2100,"encoding":"gzip"},
+                       {"submission_id":"…","asset":"replay","byte_length":17000}]}
+   files     back to back, in that order
+   ```
+
+   `byte_length` is the length in this body. Put charts first, and send one
+   that several plays share once. The answer has each play's `state`; past
+   `awaiting_assets` it is done. After a broken upload reserve the same plays
+   again and send only what is still needed. A play still `awaiting_assets`
+   after a whole upload goes through the ordinary steps, which say why.
 3. Honour `Retry-After` on any `429` without pausing new plays.
 4. Once everything is sent the app can close. For results, send
    `POST /local-imports/status` with `{ "submission_ids": ["…"] }`, up to
