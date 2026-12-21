@@ -293,7 +293,6 @@ export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; op
             <PreviewPane
               keys={keys}
               url={previewUrl}
-              placeholderUrl={skin.previews.find((preview) => preview.keys === keys)?.url ?? null}
               state={state}
               stageCenter={stageCenter}
               onRetry={() => void load(keys)}
@@ -394,12 +393,12 @@ interface CrossfadeLayer {
 }
 
 let crossfadeLayerId = 0;
-const CROSSFADE_MS = 200;
+const CROSSFADE_MS = 120;
 
 // Never shows black between two pictures: a new image is decoded first, then
-// laid over the one on screen, which stays until the new one is fully in. A
-// new scene (another keymode, or the live preview replacing the page's) fades
-// in; a new frame of the same scene (a slider move) swaps at once.
+// laid over the one on screen, which stays until the new one is fully in.
+// Another keymode comes in with a short fade (none with reduced motion); a
+// new frame of the same keymode (a slider move) swaps at once.
 function useCrossfadeLayers(shown: { src: string; center: number; scene: string } | null): CrossfadeLayer[] {
   const [layers, setLayers] = useState<CrossfadeLayer[]>([]);
   const lastScene = useRef<string | null>(null);
@@ -417,7 +416,8 @@ function useCrossfadeLayers(shown: { src: string; center: number; scene: string 
       // A frame superseded (and released) before it decoded is skipped
       // rather than shown as an empty picture.
       if (cancelled || !decoded) return;
-      const fade = lastScene.current !== null && lastScene.current !== scene;
+      const reduceMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const fade = !reduceMotion && lastScene.current !== null && lastScene.current !== scene;
       lastScene.current = scene;
       const id = ++crossfadeLayerId;
       // The picture underneath stays put; anything older is already covered.
@@ -445,7 +445,6 @@ function useCrossfadeLayers(shown: { src: string; center: number; scene: string 
 function PreviewPane({
   keys,
   url,
-  placeholderUrl,
   state,
   stageCenter,
   onRetry,
@@ -453,9 +452,6 @@ function PreviewPane({
 }: {
   keys: number;
   url: string | null;
-  // The skin page's own preview of this keymode (already in the browser's
-  // cache from the page), shown dimmed while the editor's files load.
-  placeholderUrl: string | null;
   state: KeymodeState | undefined;
   stageCenter: number;
   onRetry: () => void;
@@ -482,13 +478,11 @@ function PreviewPane({
       : Math.max(box.width - width, Math.min(0, box.width / 2 - center * scale));
     return { width, height: box.height, left };
   };
-  // What the pane shows: this keymode's live frame, else the page's own
-  // preview of it while its files load.
-  const shown = url
-    ? { src: url, center: stageCenter, scene: `${keys}:live` }
-    : placeholderUrl
-      ? { src: placeholderUrl, center: SKIN_PREVIEW_WIDTH / 2, scene: `${keys}:page` }
-      : null;
+  // This keymode's live frame. While another keymode loads, the picture on
+  // screen stays where it is (with the loading box over it) and changes once,
+  // straight to the new keymode: one change per switch, no stand-in picture
+  // with a different background in between.
+  const shown = url ? { src: url, center: stageCenter, scene: `${keys}` } : null;
   const layers = useCrossfadeLayers(shown);
   const loading = !url && (!state || state.status === "loading");
   const failed = !url && state?.status === "error";
@@ -502,7 +496,7 @@ function PreviewPane({
             src={layer.src}
             alt=""
             draggable={false}
-            className="absolute top-0 max-w-none select-none transition-opacity duration-200 ease-out"
+            className="absolute top-0 max-w-none select-none transition-opacity duration-[120ms] ease-out motion-reduce:transition-none"
             style={{ ...style, opacity: layer.visible ? 1 : 0 }}
           />
         ) : null;
