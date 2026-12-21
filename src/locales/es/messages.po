@@ -7705,6 +7705,7 @@ msgstr "Relojería"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/OwnerReplaySkinCustomizeModal.tsx
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
@@ -7939,14 +7940,17 @@ msgid "Column presses"
 msgstr "Pulsaciones por columna"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column spacing"
 msgstr "Espaciado de columnas"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column start"
 msgstr "Inicio de columnas"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column width"
 msgstr "Ancho de columnas"
 
@@ -7995,6 +7999,10 @@ msgstr "El combo baja un {0}% por cada pack ya jugado en esta canción."
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Combo font"
 msgstr "Fuente del combo"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Combo position"
+msgstr "Posición del combo"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "ComboPosition"
@@ -10280,6 +10288,7 @@ msgstr "Duplica el combo antes de puntuar."
 msgid "Download"
 msgstr "Descargar"
 
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/routes/skins_.$id.tsx
 msgid "Download .osk"
 msgstr "Descargar .osk"
@@ -10298,6 +10307,11 @@ msgstr "Descargar .osz"
 #: src/components/skins/SkinCard.tsx
 msgid "Download {0}"
 msgstr "Descargar {0}"
+
+#. placeholder {0}: skin.name
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Download {0} with your layout"
+msgstr "Descargar {0} con tu layout"
 
 #: src/components/replay/ReplayExportPanel.tsx
 msgid "Download again"
@@ -10343,6 +10357,10 @@ msgstr "Descargar la plantilla"
 #: src/components/replay/ShareClipButton.tsx
 msgid "Download the video instead"
 msgstr "Mejor descargar el video"
+
+#: src/routes/skins_.$id.tsx
+msgid "Download with my layout"
+msgstr "Descargar con mi layout"
 
 #: src/routes/replay.tsx
 msgid "Downloading replay and beatmap{elapsedLabel}"
@@ -13760,8 +13778,9 @@ msgid "Hit offsets"
 msgstr "Offsets de hits"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Hit position"
-msgstr "Posición de hits"
+msgstr "Hit position"
 
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "hit result art"
@@ -13773,7 +13792,7 @@ msgstr "Ventanas de acierto"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Hitburst and judgement height."
-msgstr "Altura del hitburst y del juicio."
+msgstr "Altura del hitburst y del judgement."
 
 #: src/lib/replay-overlays.ts
 msgid "Hits only"
@@ -15008,37 +15027,42 @@ msgstr "Juzgadas"
 msgid "Judged at OD {0}, the original map's, instead of this file's OD {1}."
 msgstr "Juzgado con OD {0}, el del mapa original, en vez del OD {1} de este archivo."
 
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/supporter/loadout.ts
 msgid "Judgement line"
-msgstr "Línea de juicio"
+msgstr "Línea de judgement"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Judgement position"
+msgstr "Posición del judgement"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Judgement rain"
-msgstr "Lluvia de juicios"
+msgstr "Lluvia de judgements"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Judgement set"
-msgstr "Conjunto de juicios"
+msgstr "Set de judgements"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Judgement size"
-msgstr "Tamaño de los juicios"
+msgstr "Tamaño del judgement"
 
 #: src/components/me/MyStatsInsights.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/supporter/loadout.ts
 #: src/lib/replay-overlays.ts
 msgid "Judgements"
-msgstr "Juicios"
+msgstr "Judgements"
 
 #: src/components/maps/PlayResults.tsx
 #: src/components/replay/ReplayInfo.tsx
 msgid "Judgments"
-msgstr "Juicios"
+msgstr "Judgements"
 
 #: src/components/maps/PlayResults.tsx
 msgid "Judgments unavailable"
-msgstr "Juicios no disponibles"
+msgstr "Judgements no disponibles"
 
 #: src/lib/pack-run.ts
 msgid "Jump"
@@ -15268,6 +15292,7 @@ msgstr "Claves"
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/lib/chain-run.ts
 #: src/routes/dan-estimates.tsx
 #: src/routes/discord.tsx
@@ -16410,6 +16435,10 @@ msgstr "Cargando scores..."
 #: src/components/player/SharedSkillPlay.tsx
 #~ msgid "Loading shared score…"
 #~ msgstr "Cargando puntuación compartida…"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Loading skin files"
+msgstr "Cargando archivos de la skin"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Loading skin…"
@@ -25531,7 +25560,7 @@ msgstr "Velocidad de scroll:"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Scrolling judgement-colored notes with actual hit offsets and long-note releases."
-msgstr "Notas en movimiento coloreadas según el juicio, con los desfases reales de pulsación y las sueltas de notas largas."
+msgstr "Notas en movimiento coloreadas según el judgement, con los desfases reales de pulsación y las sueltas de notas largas."
 
 #: src/lib/supporter-pack-style.ts
 msgid "Sealed envelope"
@@ -25848,7 +25877,7 @@ msgstr "Seleccionar {0}"
 #. placeholder {0}: getJudgementSetLabel(set, i18n)
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Select {0} judgement set"
-msgstr "Seleccionar el set de juicios {0}"
+msgstr "Seleccionar el set de judgements {0}"
 
 #: src/components/packs/CollectionPanel.tsx
 #: src/components/packs/PackSummary.tsx
@@ -27408,6 +27437,10 @@ msgstr "Skillsets"
 msgid "Skin"
 msgstr "Skin"
 
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "skin {skinValue}"
+msgstr "skin {skinValue}"
+
 #: src/components/settings/settings-tabs.ts
 msgid "skin & layout"
 msgstr "skin y diseño"
@@ -27447,6 +27480,10 @@ msgstr "Ajustes de skin"
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "skin.ini references:"
 msgstr "referencias de skin.ini:"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Skin's layout"
+msgstr "Layout de la skin"
 
 #: src/components/layout/Nav.tsx
 msgid "skins"
@@ -28174,6 +28211,10 @@ msgstr "Etapa superada"
 #: src/components/supporter/loadout.ts
 msgid "Stage curtains"
 msgstr "Telón"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Stage hint"
+msgstr "Stage hint"
 
 #: src/components/packs/run/RunEnd.tsx
 msgid "Stage reached"
@@ -30511,7 +30552,7 @@ msgstr "Los datos de judgement de esta jugada se perdieron, así que no hay prec
 
 #: src/components/companella/SubmissionDetail.tsx
 msgid "The judgements saved in this replay don't match its key presses, so it's hidden and not counted."
-msgstr "Los juicios guardados en este replay no coinciden con sus teclas, así que está oculta y no cuenta."
+msgstr "Los judgements guardados en este replay no coinciden con sus teclas, así que está oculta y no cuenta."
 
 #: src/routes/developers.tsx
 msgid "The key is missing, wrong or revoked, or your access is paused."
@@ -30999,6 +31040,10 @@ msgstr "No se pudo leer el archivo de la skin, así que no se pueden volver a re
 #: src/components/skins/SkinPreviewEditorModal.tsx
 msgid "The skin file is not in storage, so its previews cannot be re-rendered."
 msgstr "El archivo de la skin no está en el almacenamiento, así que no se pueden volver a renderizar sus vistas previas."
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "The skin files did not load."
+msgstr "No cargaron los archivos de la skin."
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "The skin list could not be loaded. Try again."
@@ -32473,6 +32518,7 @@ msgstr "Prueba con un rango más amplio o vuelve más tarde."
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/settings/LazySettingsPanel.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/routes/replay_.community.tsx
 msgid "Try again"
@@ -33339,6 +33385,10 @@ msgstr "Usar en mi carta"
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use screenshot {0} as the card cover"
 msgstr "Usar la captura {0} como portada de la carta"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Use the skin's layout"
+msgstr "Usar el layout de la skin"
 
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use this screenshot as the card cover"
@@ -34766,7 +34816,7 @@ msgstr "Puedes cambiar tu nombre una vez por semana."
 
 #: src/routes/hashi.tsx
 msgid "You can edit your skin and see it on the map you have selected. Change column colors, make each part's art narrower or wider, and move the hit position, columns, judgements and combo around. Edits save straight to your skin, on stable or lazer."
-msgstr "Puedes editar tu skin y verla en el mapa que tienes seleccionado. Cambia el color de las columnas, haz el arte de cada parte más angosto o más ancho, y mueve el hit position, las columnas, los juicios y el combo. Los cambios se guardan directo en tu skin, en stable o lazer."
+msgstr "Puedes editar tu skin y verla en el mapa que tienes seleccionado. Cambia el color de las columnas, haz el arte de cada parte más angosto o más ancho, y mueve el hit position, las columnas, los judgements y el combo. Los cambios se guardan directo en tu skin, en stable o lazer."
 
 #: src/routes/hashi.tsx
 #~ msgid "You can edit your skin in Hashi and see it on the map you have selected. Change column colors, make each part's art narrower or wider, and move the hit position, columns, judgements and combo around. Edits save straight to your skin, on stable or lazer."

@@ -7732,6 +7732,7 @@ msgstr "Clockwork"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/OwnerReplaySkinCustomizeModal.tsx
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
@@ -7966,14 +7967,17 @@ msgid "Column presses"
 msgstr "Column presses"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column spacing"
 msgstr "Column spacing"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column start"
 msgstr "Column start"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column width"
 msgstr "Column width"
 
@@ -8022,6 +8026,10 @@ msgstr "Combo drops {0}% for each pack already played this song."
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Combo font"
 msgstr "Combo font"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Combo position"
+msgstr "Combo position"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "ComboPosition"
@@ -10307,6 +10315,7 @@ msgstr "Doubles the combo before it scores."
 msgid "Download"
 msgstr "Download"
 
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/routes/skins_.$id.tsx
 msgid "Download .osk"
 msgstr "Download .osk"
@@ -10325,6 +10334,11 @@ msgstr "Download .osz"
 #: src/components/skins/SkinCard.tsx
 msgid "Download {0}"
 msgstr "Download {0}"
+
+#. placeholder {0}: skin.name
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Download {0} with your layout"
+msgstr "Download {0} with your layout"
 
 #: src/components/replay/ReplayExportPanel.tsx
 msgid "Download again"
@@ -10370,6 +10384,10 @@ msgstr "Download the template"
 #: src/components/replay/ShareClipButton.tsx
 msgid "Download the video instead"
 msgstr "Download the video instead"
+
+#: src/routes/skins_.$id.tsx
+msgid "Download with my layout"
+msgstr "Download with my layout"
 
 #: src/routes/replay.tsx
 msgid "Downloading replay and beatmap{elapsedLabel}"
@@ -13798,6 +13816,7 @@ msgid "Hit offsets"
 msgstr "Hit offsets"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Hit position"
 msgstr "Hit position"
 
@@ -15058,9 +15077,14 @@ msgstr "Judged"
 msgid "Judged at OD {0}, the original map's, instead of this file's OD {1}."
 msgstr "Judged at OD {0}, the original map's, instead of this file's OD {1}."
 
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/supporter/loadout.ts
 msgid "Judgement line"
 msgstr "Judgement line"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Judgement position"
+msgstr "Judgement position"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Judgement rain"
@@ -15318,6 +15342,7 @@ msgstr "Keyframes"
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/lib/chain-run.ts
 #: src/routes/dan-estimates.tsx
 #: src/routes/discord.tsx
@@ -16460,6 +16485,10 @@ msgstr "Loading scores..."
 #: src/components/player/SharedSkillPlay.tsx
 #~ msgid "Loading shared score…"
 #~ msgstr "Loading shared score…"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Loading skin files"
+msgstr "Loading skin files"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Loading skin…"
@@ -27466,6 +27495,10 @@ msgstr "Skillsets"
 msgid "Skin"
 msgstr "Skin"
 
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "skin {skinValue}"
+msgstr "skin {skinValue}"
+
 #: src/components/settings/settings-tabs.ts
 msgid "skin & layout"
 msgstr "skin & layout"
@@ -27505,6 +27538,10 @@ msgstr "Skin settings"
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "skin.ini references:"
 msgstr "skin.ini references:"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Skin's layout"
+msgstr "Skin's layout"
 
 #: src/components/layout/Nav.tsx
 msgid "skins"
@@ -28232,6 +28269,10 @@ msgstr "Stage cleared"
 #: src/components/supporter/loadout.ts
 msgid "Stage curtains"
 msgstr "Stage curtains"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Stage hint"
+msgstr "Stage hint"
 
 #: src/components/packs/run/RunEnd.tsx
 msgid "Stage reached"
@@ -31074,6 +31115,10 @@ msgstr "The skin file could not be read, so its previews cannot be re-rendered."
 msgid "The skin file is not in storage, so its previews cannot be re-rendered."
 msgstr "The skin file is not in storage, so its previews cannot be re-rendered."
 
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "The skin files did not load."
+msgstr "The skin files did not load."
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "The skin list could not be loaded. Try again."
 msgstr "The skin list could not be loaded. Try again."
@@ -32551,6 +32596,7 @@ msgstr "Try a wider range or check back later."
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/settings/LazySettingsPanel.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/routes/replay_.community.tsx
 msgid "Try again"
@@ -33417,6 +33463,10 @@ msgstr "Use on my card"
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use screenshot {0} as the card cover"
 msgstr "Use screenshot {0} as the card cover"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Use the skin's layout"
+msgstr "Use the skin's layout"
 
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use this screenshot as the card cover"

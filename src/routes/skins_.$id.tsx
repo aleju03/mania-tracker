@@ -12,6 +12,8 @@ import { SimilarSkins } from "../components/skins/SimilarSkins";
 import { SkinPreviewEditorModal } from "../components/skins/SkinPreviewEditorModal";
 import { SkinSettingsModal } from "../components/skins/SkinSettingsModal";
 import { SkinReportModal } from "../components/skins/SkinReportModal";
+import { SkinLayoutModal } from "../components/skins/SkinLayoutModal";
+import { SKIN_LAYOUT_MAX_KEYS } from "../lib/skin-layout";
 import { SkinUpdateModal } from "../components/skins/SkinUpdateModal";
 import { Avatar } from "../components/ui/Avatar";
 import { useAuth } from "../lib/auth-context";
@@ -111,6 +113,7 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
   const historyIndex = useRouterState({ select: (state) => state.location.state.__TSR_index });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
   const [editingPreviews, setEditingPreviews] = useState(false);
   const [updatingFile, setUpdatingFile] = useState(false);
 
@@ -238,6 +241,9 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
 
   const isOwner = skin != null && auth.viewer?.id === skin.ownerUserId;
   const isPrivate = skin?.visibility === "private";
+  const layoutDownloadable = Boolean(
+    skin && !isPrivate && skin.status === "published" && skin.oskUrl && skin.keymodes.some((k) => k <= SKIN_LAYOUT_MAX_KEYS),
+  );
   const canReport = skin != null && !isOwner && skin.status === "published" && !isPrivate;
   // Only a skin everyone can see can be liked.
   const likeable = skin?.status === "published" && !isPrivate;
@@ -448,19 +454,36 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
                       </p>
                     )}
                     {(skin.oskUrl || likeable) && (
-                      <div className="mt-4 flex gap-2">
+                      <div className="@container mt-4 flex gap-2">
                         {skin.oskUrl && (
-                          <a
-                            href={(isPrivate ? null : skinDownloadUrl(skin.id)) ?? skin.oskUrl}
-                            onClick={() => track("skin_download", skinEventProperties(skin))}
-                            className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-osu-pink px-5 py-2 text-[13px] font-bold text-white transition hover:brightness-110"
-                          >
-                            <Download className="h-4 w-4" aria-hidden="true" />
-                            <Trans>Download .osk</Trans>
-                            {skin.oskSizeBytes ? (
-                              <span className="font-semibold text-white/75 tabular-nums">{formatSkinFileSize(skin.oskSizeBytes)}</span>
-                            ) : null}
-                          </a>
+                          /* One pill, two parts: the plain download, and at its
+                             right end the layout download (public skins only; a
+                             counted download streamed with a rewritten skin.ini). */
+                          <div className="flex min-w-0 flex-1 overflow-hidden rounded-full">
+                            <a
+                              href={(isPrivate ? null : skinDownloadUrl(skin.id)) ?? skin.oskUrl}
+                              onClick={() => track("skin_download", skinEventProperties(skin))}
+                              className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 bg-osu-pink py-2 pl-5 pr-4 text-[13px] font-bold text-white transition hover:brightness-110"
+                            >
+                              <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                              <span className="whitespace-nowrap"><Trans>Download .osk</Trans></span>
+                              {/* Dropped when the row is tight; the size is also a fact row below. */}
+                              {skin.oskSizeBytes ? (
+                                <span className="hidden whitespace-nowrap font-semibold text-white/75 tabular-nums @[19rem]:inline">{formatSkinFileSize(skin.oskSizeBytes)}</span>
+                              ) : null}
+                            </a>
+                            {layoutDownloadable && (
+                              <button
+                                type="button"
+                                onClick={() => setLayoutOpen(true)}
+                                aria-label={t`Download with my layout`}
+                                title={t`Download with my layout`}
+                                className="grid shrink-0 place-items-center border-l border-white/25 bg-osu-pink pl-3 pr-3.5 text-white transition cursor-pointer hover:brightness-110"
+                              >
+                                <EditLayoutIcon className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
                         )}
                         {likeable && <SkinLikeButton key={skin.id} skin={skin} />}
                       </div>
@@ -565,6 +588,7 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
                   </dl>
 
                   {canReport && <SkinReportModal skin={skin} open={reportOpen} onClose={() => setReportOpen(false)} />}
+                  {!isPrivate && skin.oskUrl && <SkinLayoutModal skin={skin} open={layoutOpen} onClose={() => setLayoutOpen(false)} />}
 
                   {(isOwner || auth.isAdmin || isKeymodeModerator) && (
                     <>
@@ -660,5 +684,15 @@ function FactRow({ label, children }: { label: string; children: React.ReactNode
       <dt className="shrink-0 text-osu-f1">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
+  );
+}
+
+// The layout download's icon: a pencil, "edit before you download".
+function EditLayoutIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M10.6 2.4l3 3L6 13H3v-3z" />
+      <path d="M9.1 3.9l3 3" />
+    </svg>
   );
 }

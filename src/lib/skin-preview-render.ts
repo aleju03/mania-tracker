@@ -341,6 +341,12 @@ export interface SkinPreviewRenderOptions {
   // synthetic pattern, which is what every preview drawn before the picker
   // existed used. A snippet for the wrong keymode is ignored.
   pattern?: SkinPreviewChartSnippet | null;
+  // Skin.ini units the key images sit above the stage bottom (positive: up).
+  // The layout editor moves receptors with the hit line this way, the same
+  // offset its download bakes into the key images.
+  keyShift?: number;
+  // Height factor on the key images, for the same edit (see lib/skin-layout).
+  keyScale?: number;
 }
 
 // Real ranked mania sets whose covers back the preview like in-game map art.
@@ -557,7 +563,7 @@ export async function renderSkinPreview(
   // receptor from the note and LightingN art that should overlap it. This is
   // the same positioning rule as ReplayCanvas.renderReceptors.
   const drawReceptors = () => {
-    const stageEdge = hitGap;
+    const stageEdge = hitGap - (options.keyShift ?? 0) * layout.scale;
     for (let col = 0; col < keys; col += 1) {
       const column = profile.assets.columns[col];
       const asset = isPressed(col) ? column?.receptorPressed ?? column?.receptor : column?.receptor;
@@ -567,7 +573,7 @@ export async function renderSkinPreview(
       if (image) {
         const assetScale = asset?.scale && asset.scale > 0 ? asset.scale : 1;
         const nativeHeight = (asset?.height && asset.height > 0 ? asset.height : image.naturalHeight || 1) / assetScale;
-        const height = Math.max(1, nativeHeight * (480 / 768) * layout.scale);
+        const height = Math.max(1, nativeHeight * (480 / 768) * layout.scale * (options.keyScale ?? 1));
         const top = upscroll
           ? judgmentLineY - stageEdge
           : judgmentLineY + stageEdge - height;

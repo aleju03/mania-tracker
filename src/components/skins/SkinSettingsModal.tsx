@@ -237,7 +237,7 @@ export function SkinSettingsModal({
             role="dialog"
             aria-modal="true"
             aria-label={t`Settings for ${skin.name}`}
-            className="modal-card-mobile-safe relative isolate z-10 flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[440px] flex-col overflow-hidden rounded-2xl bg-osu-b5 ring-1 ring-white/10 shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
+            className={`modal-card-mobile-safe relative isolate z-10 flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[440px] flex-col ${keymodesOnly ? "" : "md:max-w-[820px]"} overflow-hidden rounded-2xl bg-osu-b5 ring-1 ring-white/10 shadow-2xl sm:max-h-[calc(100dvh-3rem)]`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -259,68 +259,11 @@ export function SkinSettingsModal({
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-5">
-              {!keymodesOnly && (
-                <SettingsRow label={t`Name and description`}>
-                  <form
-                    className="flex flex-col gap-2"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      submitDetails();
-                    }}
-                  >
-                    <input
-                      type="text"
-                      value={nameDraft}
-                      maxLength={SKIN_NAME_MAX_LENGTH}
-                      disabled={busy}
-                      onChange={(event) => setNameDraft(event.target.value)}
-                      aria-label={t`Skin name`}
-                      className="min-w-0 rounded-lg border border-osu-b3/30 bg-osu-b4 px-3 py-2 text-[13px] text-osu-l1 transition-colors focus:border-osu-pink/50 focus:outline-none"
-                    />
-                    <textarea
-                      value={descriptionDraft}
-                      maxLength={SKIN_DESCRIPTION_MAX_LENGTH}
-                      rows={3}
-                      disabled={busy}
-                      onChange={(event) => setDescriptionDraft(event.target.value)}
-                      aria-label={t`Skin description`}
-                      placeholder={t`A line about the skin`}
-                      className="min-w-0 resize-y rounded-lg border border-osu-b3/30 bg-osu-b4 px-3 py-2 text-[13px] leading-relaxed text-osu-l1 transition-colors placeholder:text-osu-f1/45 focus:border-osu-pink/50 focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={resolutionDraft}
-                      maxLength={12}
-                      disabled={busy}
-                      list="skin-settings-resolution-presets"
-                      onChange={(event) => setResolutionDraft(event.target.value)}
-                      aria-label={t`Made for resolution`}
-                      placeholder={t`Made for, e.g. 1920x1080`}
-                      className={`min-w-0 rounded-lg border bg-osu-b4 px-3 py-2 text-[13px] text-osu-l1 transition-colors placeholder:text-osu-f1/45 focus:outline-none ${
-                        resolutionDraft.trim() && !normalizeSkinResolution(resolutionDraft)
-                          ? "border-osu-red-light/60 focus:border-osu-red-light/60"
-                          : "border-osu-b3/30 focus:border-osu-pink/50"
-                      }`}
-                    />
-                    <datalist id="skin-settings-resolution-presets">
-                      {SKIN_RESOLUTION_PRESETS.map((preset) => (
-                        <option key={preset} value={preset} />
-                      ))}
-                    </datalist>
-                    {detailsDirty && (
-                      <button
-                        type="submit"
-                        disabled={busy}
-                        className="self-start rounded-full bg-osu-pink px-4 py-1.5 text-[12px] font-bold text-white transition cursor-pointer hover:brightness-110 disabled:opacity-50"
-                      >
-                        <Trans>Save</Trans>
-                      </button>
-                    )}
-                  </form>
-                  <p className="mt-1.5 text-[11px] text-osu-f1/70"><Trans>The link and the .osk filename stay as published.</Trans></p>
-                </SettingsRow>
-              )}
-
+              {/* The owner's settings use the width on wider screens: name,
+                  file and danger in one column, the toggles in the other. The
+                  moderator's keymode-only view stays a single narrow column. */}
+              {keymodesOnly ? (
+                <>
               {/* Skins often ship keymodes they were never made for, which
                   render as default-skin fallbacks. Hiding one takes it off
                   the tags, the render strip and the keymode filter; the last
@@ -445,8 +388,139 @@ export function SkinSettingsModal({
                 </SettingsRow>
               )}
 
-              {!keymodesOnly && (
+                </>
+              ) : (
                 <>
+                  {/* Source order is the phone order (danger last); on wider
+                      screens file and danger move up under the name. */}
+                  <div className="md:grid md:grid-cols-2 md:grid-rows-[auto_auto_1fr] md:gap-x-8">
+                    <div className="border-b border-osu-b3/25 md:col-start-1 md:row-start-1">
+                <SettingsRow label={t`Name and description`}>
+                  <form
+                    className="flex flex-col gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      submitDetails();
+                    }}
+                  >
+                    <input
+                      type="text"
+                      value={nameDraft}
+                      maxLength={SKIN_NAME_MAX_LENGTH}
+                      disabled={busy}
+                      onChange={(event) => setNameDraft(event.target.value)}
+                      aria-label={t`Skin name`}
+                      className="min-w-0 rounded-lg border border-osu-b3/30 bg-osu-b4 px-3 py-2 text-[13px] text-osu-l1 transition-colors focus:border-osu-pink/50 focus:outline-none"
+                    />
+                    <textarea
+                      value={descriptionDraft}
+                      maxLength={SKIN_DESCRIPTION_MAX_LENGTH}
+                      rows={3}
+                      disabled={busy}
+                      onChange={(event) => setDescriptionDraft(event.target.value)}
+                      aria-label={t`Skin description`}
+                      placeholder={t`A line about the skin`}
+                      className="min-w-0 resize-y rounded-lg border border-osu-b3/30 bg-osu-b4 px-3 py-2 text-[13px] leading-relaxed text-osu-l1 transition-colors placeholder:text-osu-f1/45 focus:border-osu-pink/50 focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={resolutionDraft}
+                      maxLength={12}
+                      disabled={busy}
+                      list="skin-settings-resolution-presets"
+                      onChange={(event) => setResolutionDraft(event.target.value)}
+                      aria-label={t`Made for resolution`}
+                      placeholder={t`Made for, e.g. 1920x1080`}
+                      className={`min-w-0 rounded-lg border bg-osu-b4 px-3 py-2 text-[13px] text-osu-l1 transition-colors placeholder:text-osu-f1/45 focus:outline-none ${
+                        resolutionDraft.trim() && !normalizeSkinResolution(resolutionDraft)
+                          ? "border-osu-red-light/60 focus:border-osu-red-light/60"
+                          : "border-osu-b3/30 focus:border-osu-pink/50"
+                      }`}
+                    />
+                    <datalist id="skin-settings-resolution-presets">
+                      {SKIN_RESOLUTION_PRESETS.map((preset) => (
+                        <option key={preset} value={preset} />
+                      ))}
+                    </datalist>
+                    {detailsDirty && (
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className="self-start rounded-full bg-osu-pink px-4 py-1.5 text-[12px] font-bold text-white transition cursor-pointer hover:brightness-110 disabled:opacity-50"
+                      >
+                        <Trans>Save</Trans>
+                      </button>
+                    )}
+                  </form>
+                  <p className="mt-1.5 text-[11px] text-osu-f1/70"><Trans>The link and the .osk filename stay as published.</Trans></p>
+                </SettingsRow>
+                    </div>
+                    <div className="border-b border-osu-b3/25 md:col-start-2 md:row-span-3 md:row-start-1 md:border-b-0">
+              {/* Skins often ship keymodes they were never made for, which
+                  render as default-skin fallbacks. Hiding one takes it off
+                  the tags, the render strip and the keymode filter; the last
+                  shown keymode cannot be hidden. */}
+              {shippedKeymodes.length > 1 && (
+                <SettingsRow label={t`Shown keymodes`}>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {shippedKeymodes.map((keys) => {
+                      const hidden = skin.hiddenKeymodes?.includes(keys) ?? false;
+                      const lastShown = !hidden && skin.keymodes.length <= 1;
+                      return (
+                        <button
+                          key={keys}
+                          type="button"
+                          onClick={() => toggleHiddenKeymode(keys)}
+                          disabled={busy || lastShown}
+                          aria-pressed={!hidden}
+                          title={hidden ? t`Show ${keys}K` : t`Hide ${keys}K`}
+                          className={`rounded-full px-3 py-1.5 text-[12px] font-bold tabular-nums transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50 ${
+                            hidden
+                              ? "border border-osu-b3/40 text-osu-f1 line-through hover:border-osu-b3/70 hover:text-osu-l2"
+                              : "bg-osu-b3/60 text-white hover:brightness-110"
+                          }`}
+                        >
+                          {keymodeLabel(keys, skin.specialKeymodes)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-osu-f1/70">
+                    <Trans>Tap a keymode to hide or show it.</Trans>
+                  </p>
+                </SettingsRow>
+              )}
+
+              {relabelable.length > 0 && (
+                <SettingsRow label={t`Keymodes`}>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {relabelable.map((keys) => {
+                      const special = skin.specialKeymodes?.includes(keys) ?? false;
+                      return (
+                        <button
+                          key={keys}
+                          type="button"
+                          onClick={() => toggleSpecialKeymode(keys)}
+                          disabled={busy}
+                          aria-pressed={special}
+                          title={special ? t`Label as a plain ${keys}K layout` : t`Label as ${keys - 1}K+1`}
+                          className={`rounded-full px-3 py-1.5 text-[12px] font-bold tabular-nums transition-colors cursor-pointer disabled:opacity-50 ${
+                            special
+                              ? "bg-osu-pink/25 text-osu-pink-light hover:bg-osu-pink/35"
+                              : "border border-osu-b3/50 text-osu-l2 hover:border-osu-pink/45 hover:text-white"
+                          }`}
+                        >
+                          {keymodeLabel(keys, skin.specialKeymodes)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-osu-f1/70">
+                    <Trans>Tap a keymode to toggle its label.</Trans>
+                  </p>
+                </SettingsRow>
+              )}
+
                   <SettingsRow label={t`Client`}>
                     <div className="inline-flex items-center gap-1 rounded-lg bg-osu-b4/70 p-1">
                       {(["stable", "lazer"] as const).map((option) => (
@@ -491,6 +565,8 @@ export function SkinSettingsModal({
                     </div>
                   </SettingsRow>
 
+                    </div>
+                    <div className="border-b border-osu-b3/25 md:col-start-1 md:row-start-2">
                   <SettingsRow label={t`File and previews`}>
                     <div className="flex flex-wrap items-center gap-2">
                       <button
@@ -519,6 +595,8 @@ export function SkinSettingsModal({
                     </div>
                   </SettingsRow>
 
+                    </div>
+                    <div className="md:col-start-1 md:row-start-3 md:self-end">
                   <SettingsRow label={t`Danger`}>
                     {confirmingDelete ? (
                       <span className="flex flex-wrap items-center gap-2 text-[12px]">
@@ -553,6 +631,8 @@ export function SkinSettingsModal({
                       </button>
                     )}
                   </SettingsRow>
+                    </div>
+                  </div>
                 </>
               )}
 
@@ -566,9 +646,9 @@ export function SkinSettingsModal({
   );
 }
 
-function SettingsRow({ label, children }: { label: string; children: React.ReactNode }) {
+function SettingsRow({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return (
-    <div className="border-b border-osu-b3/25 py-3.5 last:border-b-0">
+    <div className={`border-b border-osu-b3/25 py-3.5 last:border-b-0 ${className}`}>
       <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-osu-f1/55">{label}</div>
       {children}
     </div>

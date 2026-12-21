@@ -7717,6 +7717,7 @@ msgstr "钟表机芯"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/OwnerReplaySkinCustomizeModal.tsx
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
@@ -7951,14 +7952,17 @@ msgid "Column presses"
 msgstr "按键落点"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column spacing"
 msgstr "列间距"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column start"
 msgstr "起始位置"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Column width"
 msgstr "列宽"
 
@@ -8007,6 +8011,10 @@ msgstr "本曲目中每已开过一个卡包，连击下降 {0}%。"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Combo font"
 msgstr "连击数字体"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Combo position"
+msgstr "连击位置"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "ComboPosition"
@@ -10292,6 +10300,7 @@ msgstr "计分前将连击翻倍。"
 msgid "Download"
 msgstr "下载"
 
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/routes/skins_.$id.tsx
 msgid "Download .osk"
 msgstr "下载 .osk"
@@ -10310,6 +10319,11 @@ msgstr "下载 .osz"
 #: src/components/skins/SkinCard.tsx
 msgid "Download {0}"
 msgstr "下载 {0}"
+
+#. placeholder {0}: skin.name
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Download {0} with your layout"
+msgstr "按你的布局下载 {0}"
 
 #: src/components/replay/ReplayExportPanel.tsx
 msgid "Download again"
@@ -10355,6 +10369,10 @@ msgstr "下载模板"
 #: src/components/replay/ShareClipButton.tsx
 msgid "Download the video instead"
 msgstr "改为下载视频"
+
+#: src/routes/skins_.$id.tsx
+msgid "Download with my layout"
+msgstr "按我的布局下载"
 
 #: src/routes/replay.tsx
 msgid "Downloading replay and beatmap{elapsedLabel}"
@@ -13772,6 +13790,7 @@ msgid "Hit offsets"
 msgstr "击打偏移"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 msgid "Hit position"
 msgstr "判定线位置"
 
@@ -15020,9 +15039,14 @@ msgstr "已判定"
 msgid "Judged at OD {0}, the original map's, instead of this file's OD {1}."
 msgstr "按原谱面的 OD {0} 判定，而不是这个文件的 OD {1}。"
 
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/supporter/loadout.ts
 msgid "Judgement line"
 msgstr "判定线"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Judgement position"
+msgstr "判定位置"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Judgement rain"
@@ -15280,6 +15304,7 @@ msgstr "关键帧"
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/lib/chain-run.ts
 #: src/routes/dan-estimates.tsx
 #: src/routes/discord.tsx
@@ -16422,6 +16447,10 @@ msgstr "正在加载成绩…"
 #: src/components/player/SharedSkillPlay.tsx
 #~ msgid "Loading shared score…"
 #~ msgstr "正在加载分享的成绩…"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Loading skin files"
+msgstr "正在加载皮肤文件"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Loading skin…"
@@ -27420,6 +27449,10 @@ msgstr "技能组"
 msgid "Skin"
 msgstr "皮肤"
 
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "skin {skinValue}"
+msgstr "皮肤 {skinValue}"
+
 #: src/components/settings/settings-tabs.ts
 msgid "skin & layout"
 msgstr "皮肤与布局"
@@ -27459,6 +27492,10 @@ msgstr "皮肤设置"
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "skin.ini references:"
 msgstr "skin.ini 中引用："
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Skin's layout"
+msgstr "皮肤布局"
 
 #: src/components/layout/Nav.tsx
 msgid "skins"
@@ -28186,6 +28223,10 @@ msgstr "关卡通过"
 #: src/components/supporter/loadout.ts
 msgid "Stage curtains"
 msgstr "舞台幕布"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Stage hint"
+msgstr "判定线底图"
 
 #: src/components/packs/run/RunEnd.tsx
 msgid "Stage reached"
@@ -31012,6 +31053,10 @@ msgstr "皮肤文件无法读取，因此无法重新渲染预览。"
 msgid "The skin file is not in storage, so its previews cannot be re-rendered."
 msgstr "存储里没有这个皮肤文件，因此无法重新渲染预览。"
 
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "The skin files did not load."
+msgstr "皮肤文件加载失败。"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "The skin list could not be loaded. Try again."
 msgstr "无法加载皮肤列表，请再试一次。"
@@ -32485,6 +32530,7 @@ msgstr "试试更大的范围，或稍后再来。"
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/settings/LazySettingsPanel.tsx
+#: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/routes/replay_.community.tsx
 msgid "Try again"
@@ -33351,6 +33397,10 @@ msgstr "用在我的卡片上"
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use screenshot {0} as the card cover"
 msgstr "把第 {0} 张截图设为卡片封面"
+
+#: src/components/skins/SkinLayoutModal.tsx
+msgid "Use the skin's layout"
+msgstr "使用皮肤自带布局"
 
 #: src/components/skins/SkinScreenshotFields.tsx
 msgid "Use this screenshot as the card cover"
