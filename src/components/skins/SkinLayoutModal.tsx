@@ -385,6 +385,63 @@ export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; op
 // The rendered playfield, filling the pane's height and cropped sideways
 // around the stage when the pane is narrower than 16:9 (tablets, phones), so
 // the hit line and the whole stage stay in view at every size.
+interface CrossfadeLayer {
+  id: number;
+  src: string;
+  center: number;
+  scene: string;
+  visible: boolean;
+}
+
+let crossfadeLayerId = 0;
+const CROSSFADE_MS = 200;
+
+// Never shows black between two pictures: a new image is decoded first, then
+// laid over the one on screen, which stays until the new one is fully in. A
+// new scene (another keymode, or the live preview replacing the page's) fades
+// in; a new frame of the same scene (a slider move) swaps at once.
+function useCrossfadeLayers(shown: { src: string; center: number; scene: string } | null): CrossfadeLayer[] {
+  const [layers, setLayers] = useState<CrossfadeLayer[]>([]);
+  const lastScene = useRef<string | null>(null);
+  const src = shown?.src ?? null;
+  const center = shown?.center ?? 0;
+  const scene = shown?.scene ?? null;
+  const centerRef = useRef(center);
+  centerRef.current = center;
+  useEffect(() => {
+    if (!src || !scene) return;
+    let cancelled = false;
+    const image = new Image();
+    image.src = src;
+    void image.decode().then(() => true, () => false).then((decoded) => {
+      // A frame superseded (and released) before it decoded is skipped
+      // rather than shown as an empty picture.
+      if (cancelled || !decoded) return;
+      const fade = lastScene.current !== null && lastScene.current !== scene;
+      lastScene.current = scene;
+      const id = ++crossfadeLayerId;
+      // The picture underneath stays put; anything older is already covered.
+      setLayers((prev) => [...prev.slice(-1), { id, src, center: centerRef.current, scene, visible: !fade }]);
+      if (fade) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          setLayers((prev) => prev.map((layer) => (layer.id === id ? { ...layer, visible: true } : layer)));
+        }));
+      }
+      window.setTimeout(() => {
+        setLayers((prev) => (prev.some((layer) => layer.id === id) ? prev.filter((layer) => layer.id >= id) : prev));
+      }, fade ? CROSSFADE_MS + 50 : 0);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [src, scene]);
+  // Same frame, new crop (the stage moved): follow it without a new layer.
+  useEffect(() => {
+    setLayers((prev) => prev.map((layer) => (layer.src === src && layer.scene === scene ? { ...layer, center } : layer)));
+  }, [src, scene, center]);
+  return layers;
+}
+
 function PreviewPane({
   keys,
   url,
@@ -425,35 +482,31 @@ function PreviewPane({
       : Math.max(box.width - width, Math.min(0, box.width / 2 - center * scale));
     return { width, height: box.height, left };
   };
-  const imageStyle = styleFor(stageCenter);
+  // What the pane shows: this keymode's live frame, else the page's own
+  // preview of it while its files load.
+  const shown = url
+    ? { src: url, center: stageCenter, scene: `${keys}:live` }
+    : placeholderUrl
+      ? { src: placeholderUrl, center: SKIN_PREVIEW_WIDTH / 2, scene: `${keys}:page` }
+      : null;
+  const layers = useCrossfadeLayers(shown);
   const loading = !url && (!state || state.status === "loading");
   const failed = !url && state?.status === "error";
   return (
     <div ref={boxRef} className={`relative overflow-hidden bg-black sm:h-[min(405px,48dvh)] lg:h-auto ${className}`}>
-      {placeholderUrl && imageStyle && (
-        <img
-          src={placeholderUrl}
-          alt=""
-          draggable={false}
-          className={`absolute top-0 max-w-none select-none transition-opacity duration-200 ${url ? "opacity-0" : "opacity-45"}`}
-          style={styleFor(SKIN_PREVIEW_WIDTH / 2)}
-        />
-      )}
-      {url && imageStyle && (
-        /* Keyed by keymode: a new keymode fades in over the placeholder,
-           while slider edits within one keymode swap frames in place. */
-        <img
-          key={keys}
-          src={url}
-          alt=""
-          draggable={false}
-          onLoad={(event) => {
-            event.currentTarget.style.opacity = "1";
-          }}
-          className="absolute top-0 max-w-none select-none transition-opacity duration-200"
-          style={{ ...imageStyle, opacity: 0 }}
-        />
-      )}
+      {layers.map((layer) => {
+        const style = styleFor(layer.center);
+        return style ? (
+          <img
+            key={layer.id}
+            src={layer.src}
+            alt=""
+            draggable={false}
+            className="absolute top-0 max-w-none select-none transition-opacity duration-200 ease-out"
+            style={{ ...style, opacity: layer.visible ? 1 : 0 }}
+          />
+        ) : null;
+      })}
       {(loading || failed) && (
         <div className="absolute inset-0 grid place-items-center px-6 text-center">
           {failed ? (
