@@ -1529,6 +1529,13 @@ it only when it is there. Etterna plays are not taken.
 - **Limits.** Reservations, open plays and daily bytes are counted apart from
   live plays (`local-import-limits.ts`; see `companella-operations.md`). What
   an account keeps is still one total. An app can send a whole folder and close.
+- **Upload cost.** Upload requests take turns (`UploadTurns`, four at once), so
+  a rush of them waits in line instead of in front of page loads; none is
+  refused for it. A reservation's chart lookup by md5 is shared and kept ten
+  minutes, a player's stored and sent bytes are read at most every 30 s, and
+  the open-play checks read a partial index of plays in flight, so an upload
+  costs the same at a player's 20,000th play as at the first (about 3 to 4 ms
+  of the serving thread, measured with 100 players at once).
 - **Processing.** `local-import-runner.ts`, not the job queue: a waiting play is
   its submission row in `queued`. The runner takes players in turn, retries with
   the job's own waits, and puts back what a restart left half done. It has no
