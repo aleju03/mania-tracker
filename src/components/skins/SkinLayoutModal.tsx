@@ -91,7 +91,9 @@ async function readArchiveSkinIni(archive: OskArchive): Promise<string | null> {
 // Redraws the preview for the latest settings; a change that lands while a
 // render runs waits for it and only the newest one renders next.
 function usePreviewRender(settings: ReplaySkinSettings | null, keys: number, keyShift: number, keyScale: number) {
-  const [url, setUrl] = useState<string | null>(null);
+  // The frame and the keymode it shows, so a keymode switch never shows the
+  // previous keymode's playfield while the new one loads.
+  const [frame, setFrame] = useState<{ url: string; keys: number } | null>(null);
   const busy = useRef(false);
   const queued = useRef<{ settings: ReplaySkinSettings; keys: number; keyShift: number; keyScale: number } | null>(null);
   const run = useCallback(async (next: { settings: ReplaySkinSettings; keys: number; keyShift: number; keyScale: number }) => {
@@ -103,9 +105,9 @@ function usePreviewRender(settings: ReplaySkinSettings | null, keys: number, key
     try {
       const result = await renderSkinPreview(next.settings, next.keys, { keyShift: next.keyShift, keyScale: next.keyScale });
       const nextUrl = URL.createObjectURL(result.blob);
-      setUrl((old) => {
-        if (old) URL.revokeObjectURL(old);
-        return nextUrl;
+      setFrame((old) => {
+        if (old) URL.revokeObjectURL(old.url);
+        return { url: nextUrl, keys: next.keys };
       });
     } catch {
       // A failed frame keeps the last good one on screen.
@@ -120,12 +122,12 @@ function usePreviewRender(settings: ReplaySkinSettings | null, keys: number, key
     if (settings) void run({ settings, keys, keyShift, keyScale });
   }, [settings, keys, keyShift, keyScale, run]);
   useEffect(() => () => {
-    setUrl((old) => {
-      if (old) URL.revokeObjectURL(old);
+    setFrame((old) => {
+      if (old) URL.revokeObjectURL(old.url);
       return null;
     });
   }, []);
-  return url;
+  return frame && frame.keys === keys ? frame.url : null;
 }
 
 export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; open: boolean; onClose: () => void }) {
@@ -245,7 +247,10 @@ export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; op
   };
 
   const switches: SkinLayoutField[] = ["judgementLine", "stageHint"];
-  const fields: SkinLayoutField[] = base?.lazer
+  // Lazer is a property of the skin, not the keymode: while a keymode loads,
+  // keep the rows the loaded ones had so the panel does not change height.
+  const lazer = base?.lazer ?? Object.values(states).find((loaded) => loaded.base)?.base?.lazer ?? Boolean(skin.lazer);
+  const fields: SkinLayoutField[] = lazer
     ? ["hitPosition", "columnWidth", "columnSpacing", "scorePosition", "comboPosition"]
     : ["hitPosition", "columnWidth", "columnSpacing", "columnStart", "scorePosition", "comboPosition"];
 
@@ -320,7 +325,7 @@ export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; op
                     key={field}
                     label={i18n._(FIELD_LABELS[field])}
                     field={field}
-                    value={current?.[field] ?? base?.values[field] ?? SKIN_LAYOUT_RANGES[field].min}
+                    value={current?.[field] ?? base?.values[field] ?? null}
                     skinValue={base?.values[field] ?? null}
                     onChange={(value) => setField(field, value)}
                   />
@@ -331,7 +336,7 @@ export function SkinLayoutModal({ skin, open, onClose }: { skin: SkinSummary; op
                   <LayoutSwitch
                     key={field}
                     label={i18n._(FIELD_LABELS[field])}
-                    on={(current?.[field] ?? base?.values[field] ?? 1) === 1}
+                    on={(current?.[field] ?? base?.values[field] ?? 0) === 1}
                     onChange={(on) => setField(field, on ? 1 : 0)}
                   />
                 ))}
@@ -467,12 +472,13 @@ function LayoutSlider({
 }: {
   label: string;
   field: SkinLayoutField;
-  value: number;
+  // Null while the keymode loads: the row keeps its place, empty.
+  value: number | null;
   skinValue: number | null;
   onChange: (value: number) => void;
 }) {
   const { min, max } = SKIN_LAYOUT_RANGES[field];
-  const changed = skinValue != null && value !== skinValue;
+  const changed = value != null && skinValue != null && value !== skinValue;
   const [draft, setDraft] = useState<string | null>(null);
   const commit = () => {
     if (draft == null) return;
@@ -498,7 +504,8 @@ function LayoutSlider({
             type="text"
             inputMode="numeric"
             aria-label={label}
-            value={draft ?? String(value)}
+            value={draft ?? (value == null ? "" : String(value))}
+            disabled={value == null}
             onChange={(event) => setDraft(event.target.value.replace(/[^\d]/g, "").slice(0, 3))}
             onBlur={commit}
             onKeyDown={(event) => {
@@ -525,7 +532,7 @@ function SliderTrack({
 }: {
   min: number;
   max: number;
-  value: number;
+  value: number | null;
   skinValue: number | null;
   label: string;
   onChange: (value: number) => void;
@@ -537,7 +544,7 @@ function SliderTrack({
     const rect = ref.current!.getBoundingClientRect();
     return Math.round(min + Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * (max - min));
   };
-  const changed = skinValue != null && value !== skinValue;
+  const changed = value != null && skinValue != null && value !== skinValue;
   return (
     <div
       role="slider"
@@ -545,7 +552,7 @@ function SliderTrack({
       aria-label={label}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-valuenow={value}
+      aria-valuenow={value ?? undefined}
       onPointerDown={(event) => {
         event.preventDefault();
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -560,6 +567,7 @@ function SliderTrack({
       onPointerCancel={() => setDragging(false)}
       onKeyDown={(event) => {
         const step = event.shiftKey ? 10 : 1;
+        if (value == null) return;
         if (event.key === "ArrowRight" || event.key === "ArrowUp") onChange(Math.min(max, value + step));
         else if (event.key === "ArrowLeft" || event.key === "ArrowDown") onChange(Math.max(min, value - step));
         else if (event.key === "Home") onChange(min);
@@ -571,20 +579,24 @@ function SliderTrack({
     >
       <div ref={ref} className="relative h-[5px]">
         <div className="absolute inset-0 rounded-full bg-white/[0.08]" />
-        <div
-          className={`absolute inset-y-0 left-0 rounded-full ${changed ? "bg-osu-pink" : "bg-osu-l2/40"}`}
-          style={{ width: `${fraction(value) * 100}%` }}
-        />
+        {value != null && (
+          <div
+            className={`absolute inset-y-0 left-0 rounded-full ${changed ? "bg-osu-pink" : "bg-osu-l2/40"}`}
+            style={{ width: `${fraction(value) * 100}%` }}
+          />
+        )}
         {changed && (
           <div
             className="absolute top-1/2 h-[11px] w-[2px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/50"
             style={{ left: `${fraction(skinValue!) * 100}%` }}
           />
         )}
-        <div
-          className={`absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-osu-b5 bg-white transition-transform group-focus-visible:ring-2 group-focus-visible:ring-osu-pink/60 ${dragging ? "scale-125" : "group-hover:scale-110"}`}
-          style={{ left: `${fraction(value) * 100}%` }}
-        />
+        {value != null && (
+          <div
+            className={`absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-osu-b5 bg-white transition-transform group-focus-visible:ring-2 group-focus-visible:ring-osu-pink/60 ${dragging ? "scale-125" : "group-hover:scale-110"}`}
+            style={{ left: `${fraction(value) * 100}%` }}
+          />
+        )}
       </div>
     </div>
   );
