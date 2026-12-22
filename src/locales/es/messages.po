@@ -6228,6 +6228,10 @@ msgstr "Blitz"
 msgid "Block"
 msgstr "Block"
 
+#: src/components/supporter/loadout.ts
+msgid "Block portal"
+msgstr "Portal de bloques"
+
 #: src/components/layout/ThemePicker.tsx
 msgid "blue"
 msgstr "azul"
@@ -6292,6 +6296,10 @@ msgstr "Aquí no se cuentan los pp de bonificación por número de jugadas, así
 #: src/components/packs/run/chain/ChainReel.tsx
 msgid "Bonus spin"
 msgstr "Giro extra"
+
+#: src/components/supporter/loadout.ts
+msgid "Boombox"
+msgstr "Radiocasetera"
 
 #: src/routes/communities_.$id.tsx
 msgid "boosts"
@@ -12566,6 +12574,10 @@ msgstr "Cuatro mapas por fila"
 msgid "Four traits"
 msgstr "Cuatro rasgos"
 
+#: src/components/supporter/loadout.ts
+msgid "Fox ears"
+msgstr "Orejas de zorro"
+
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "fps"
 msgstr "fps"
@@ -14015,6 +14027,10 @@ msgstr "Horizontal"
 #: src/lib/supporter-name-fonts.ts
 msgid "Horror"
 msgstr "Terror"
+
+#: src/components/supporter/loadout.ts
+msgid "Horse ears"
+msgstr "Orejas de caballo"
 
 #: src/routes/replay.tsx
 msgid "Host failed!"
@@ -16923,6 +16939,10 @@ msgid "Maneki-neko"
 msgstr "Maneki-neko"
 
 #: src/components/supporter/loadout.ts
+msgid "Mango box"
+msgstr "Caja de mangos"
+
+#: src/components/supporter/loadout.ts
 msgid "Mania"
 msgstr "Mania"
 
@@ -17458,6 +17478,10 @@ msgstr "mid"
 #: src/routes/replay.tsx
 msgid "Middle lane thumb"
 msgstr "Pulgar de la columna central"
+
+#: src/components/supporter/loadout.ts
+msgid "Miku hair"
+msgstr "Pelo de Miku"
 
 #: src/lib/supporter-companions.ts
 msgid "Miku plush"
@@ -28546,6 +28570,10 @@ msgstr "Stencil"
 #: src/lib/supporter-name-styles.ts
 msgid "Sticker"
 msgstr "Sticker"
+
+#: src/components/supporter/loadout.ts
+msgid "Sticker laptop"
+msgstr "Laptop con stickers"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 msgid "Still"

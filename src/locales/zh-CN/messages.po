@@ -6240,6 +6240,10 @@ msgstr "闪电战"
 msgid "Block"
 msgstr "方块"
 
+#: src/components/supporter/loadout.ts
+msgid "Block portal"
+msgstr "方块传送门"
+
 #: src/components/layout/ThemePicker.tsx
 msgid "blue"
 msgstr "蓝"
@@ -6304,6 +6308,10 @@ msgstr "这里不计入游玩次数带来的奖励 pp，所以数值会比 osu! 
 #: src/components/packs/run/chain/ChainReel.tsx
 msgid "Bonus spin"
 msgstr "奖励转盘"
+
+#: src/components/supporter/loadout.ts
+msgid "Boombox"
+msgstr "手提音响"
 
 #: src/routes/communities_.$id.tsx
 msgid "boosts"
@@ -12578,6 +12586,10 @@ msgstr "每行四张谱面"
 msgid "Four traits"
 msgstr "四个特征"
 
+#: src/components/supporter/loadout.ts
+msgid "Fox ears"
+msgstr "狐耳"
+
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "fps"
 msgstr "fps"
@@ -14027,6 +14039,10 @@ msgstr "横向"
 #: src/lib/supporter-name-fonts.ts
 msgid "Horror"
 msgstr "恐怖"
+
+#: src/components/supporter/loadout.ts
+msgid "Horse ears"
+msgstr "马耳"
 
 #: src/routes/replay.tsx
 msgid "Host failed!"
@@ -16935,6 +16951,10 @@ msgid "Maneki-neko"
 msgstr "招财猫"
 
 #: src/components/supporter/loadout.ts
+msgid "Mango box"
+msgstr "芒果箱"
+
+#: src/components/supporter/loadout.ts
 msgid "Mania"
 msgstr "Mania"
 
@@ -17470,6 +17490,10 @@ msgstr "中"
 #: src/routes/replay.tsx
 msgid "Middle lane thumb"
 msgstr "中间轨道拇指"
+
+#: src/components/supporter/loadout.ts
+msgid "Miku hair"
+msgstr "Miku 发型"
 
 #: src/lib/supporter-companions.ts
 msgid "Miku plush"
@@ -28558,6 +28582,10 @@ msgstr "模板体"
 #: src/lib/supporter-name-styles.ts
 msgid "Sticker"
 msgstr "贴纸"
+
+#: src/components/supporter/loadout.ts
+msgid "Sticker laptop"
+msgstr "贴纸笔记本电脑"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 msgid "Still"

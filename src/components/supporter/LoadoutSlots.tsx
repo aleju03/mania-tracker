@@ -695,6 +695,18 @@ function useWorkshopFrameEntries(): FrameEntry[] {
   return made.map((entry) => ({ id: entry.id, label: { id: `workshop-frame:${entry.id}`, message: entry.name }, by: shown(entry.submittedBy.id, entry.submittedBy.username) }));
 }
 
+/* A tile without a maker's line, made as tall as one with it: half of that
+   line (with its gap) above the content and half below. */
+function CreditSpace({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <span aria-hidden="true" className="-mb-[5px] h-[0.5lh]" />
+      {children}
+      <span aria-hidden="true" className="-mt-[5px] h-[0.5lh]" />
+    </>
+  );
+}
+
 /* Three rows of frames at a time: all of them (the built-in ones in
    FRAME_GROUPS order, then the workshop's), one category, or what a search
    finds among all of them. */
@@ -726,27 +738,35 @@ function FrameDrawer({ current, disabled, avatar, onTry, onPick }: DrawerProps) 
   const at = entries.findIndex((entry) => holds(entry, frame));
   const shownPage = Math.min(page ?? (at < 0 ? 0 : Math.floor((at + lead) / perPage)), pages - 1);
   const first = shownPage * perPage;
+  // every page of a list is as tall as its tallest, so the page arrows stay under the pointer
+  const paged = pages > 1;
+  const credited = paged && entries.some((entry) => "id" in entry && entry.by);
+  const uncredited = (content: ReactNode) => (credited ? <CreditSpace>{content}</CreditSpace> : content);
   const search = (value: string) => {
     setQuery(value);
     setPage(value.trim() ? 0 : null);
   };
 
   const tileFor = (entry: FrameEntry) => {
+    const active = "id" in entry ? frame === entry.id : entry === activeSet;
+    const shown = "id" in entry ? entry.id : active ? frame! : entry.variants[entry.shown].id;
+    const content = (
+      <>
+        <FrameThumb frame={shown} avatar={avatar} size={68} />
+        <span className="w-full truncate text-center">{i18n._(entry.label)}</span>
+      </>
+    );
     if ("id" in entry) {
       return (
-        <Item key={entry.id} active={frame === entry.id} disabled={disabled} onTry={tryOn(entry.id)} onPick={() => onPick("frame", entry.id)}>
-          <FrameThumb frame={entry.id} avatar={avatar} size={68} />
-          <span className="w-full truncate text-center">{i18n._(entry.label)}</span>
+        <Item key={entry.id} active={active} disabled={disabled} onTry={tryOn(shown)} onPick={() => onPick("frame", shown)}>
+          {entry.by ? content : uncredited(content)}
           {entry.by && <span className="-mt-1 w-full truncate text-center font-normal text-osu-f1">{t`by ${entry.by}`}</span>}
         </Item>
       );
     }
-    const active = entry === activeSet;
-    const shown = active ? frame! : entry.variants[entry.shown].id;
     return (
       <Item key={entry.set} active={active} disabled={disabled} onTry={tryOn(shown)} onPick={() => !active && onPick("frame", shown)}>
-        <FrameThumb frame={shown} avatar={avatar} size={68} />
-        <span className="w-full truncate text-center">{i18n._(entry.label)}</span>
+        {uncredited(content)}
       </Item>
     );
   };
@@ -764,19 +784,23 @@ function FrameDrawer({ current, disabled, avatar, onTry, onPick }: DrawerProps) 
         }}
       />
       {searching && entries.length === 0 && <p className="py-10 text-center text-[12px] text-osu-f1">{t`No frame matches "${query.trim()}".`}</p>}
-      <div ref={gridRef} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      <div ref={gridRef} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: paged ? `repeat(${FRAME_ROWS}, 1fr)` : undefined }}>
         {first === 0 && !searching && (
           <Item active={frame === null} disabled={disabled} onTry={tryOn(null)} onPick={() => onPick("frame", null)}>
-            <FrameThumb frame={null} avatar={avatar} size={68} />
-            {t`No frame`}
+            {uncredited(
+              <>
+                <FrameThumb frame={null} avatar={avatar} size={68} />
+                {t`No frame`}
+              </>,
+            )}
           </Item>
         )}
         {entries.slice(Math.max(0, first - lead), first + perPage - lead).map(tileFor)}
       </div>
-      {pages > 1 && (
+      {paged && (
         <div className="mt-3 flex items-center justify-center gap-3">
           <PageTurn direction={-1} label={t`Previous page`} disabled={shownPage === 0} onClick={() => setPage(shownPage - 1)} />
-          <span className="min-w-[4ch] text-center text-[12px] tabular-nums text-osu-f1">{shownPage + 1} / {pages}</span>
+          <span className="text-center text-[12px] tabular-nums text-osu-f1" style={{ minWidth: `${2 * String(pages).length + 3}ch` }}>{shownPage + 1} / {pages}</span>
           <PageTurn direction={1} label={t`Next page`} disabled={shownPage === pages - 1} onClick={() => setPage(shownPage + 1)} />
         </div>
       )}

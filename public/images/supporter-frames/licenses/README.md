@@ -74,3 +74,7 @@ operating system artwork, icons, logos or screenshots.
 
 The Knight helmet, Christmas hat, iMac G3, Washing machine and Claw machine frames (December 2026) are Blender models built and rendered for this site, with no
 external models, textures or photographs.
+
+The Mango box, Miku hair, Sticker laptop, Block portal, Horse ears, Fox ears and Boombox frames (December 2026) are modelled,
+painted and rendered for this site, with no external models, textures, photographs or game art. The Miku hair frame
+shows Hatsune Miku's hairstyle; the character belongs to Crypton Future Media, not the site.
