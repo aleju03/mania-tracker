@@ -773,7 +773,9 @@ describe("ManiaReplayRenderer skin customization", () => {
     expect(source).toContain('const stageEdge = getSkinStagePositionUnits(this.stagePosition("hitPosition")) * layout.layoutScale;');
     expect(source).toContain("this.drawSkinImage(receptorAsset, x + colWidth / 2, judgmentY + stageEdge - height, colWidth, height, 0.5, 0, 1);");
     expect(source).toContain("this.drawSkinImage(receptorAsset, x + colWidth / 2, judgmentY - stageEdge, colWidth, height, 0.5, 0, 1, 0xffffff, true);");
-    expect(cardSource).toContain("const stageEdge = hitGap;");
+    // The layout editor's key shift moves the art off the edge; every other
+    // preview passes none and stays on it.
+    expect(cardSource).toContain("const stageEdge = hitGap - (options.keyShift ?? 0) * layout.scale;");
     expect(cardSource).toContain("judgmentLineY + stageEdge - height");
     expect(cardSource).not.toContain("ctx.drawImage(image, laneX, SKIN_PREVIEW_HEIGHT - height, laneWidth, height)");
     // skin.ini KeysUnderNotes flips the draw order, nothing else.
