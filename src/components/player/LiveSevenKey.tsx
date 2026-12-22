@@ -4,8 +4,7 @@ import { KeysHint } from "./KeysHint";
 
 /* The 7K board frame's secret, like DFJK's: pressing S D F Space J K L (by
    position) plays its keys. While the viewer plays, the looping video steps
-   aside for the board drawn live exactly as the video draws it
-   (~/Projects/foundry/designs/seven-key/page.html): caps sink and light, and
+   aside for the board drawn live exactly as the video draws it: caps sink and light, and
    every press leaves its own bar that rises away above the board, like a key
    overlay, so a played pattern reads as a chart. Once the last bar is gone,
    the loop takes over again.

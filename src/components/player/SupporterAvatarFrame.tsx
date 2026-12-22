@@ -191,7 +191,7 @@ export function SupporterAvatarFrame({ frame, still: holdStill = false, round = 
    inside over a light in the badge's colour. Playing, on a 6 s clock
    (styles.css): a display light glides along the shelf, each plaque catching
    it in turn, then the last plaque lifts a little and settles. Units are the
-   design's (foundry/designs/trophy-shelf): the avatar is 124 wide at 30,30. */
+   design's: the avatar is 124 wide at 30,30. */
 const SHELF_W = 17.4, SHELF_GAP = 9, SHELF_FOOT = 181.2, SHELF_CHAMFER = 3.4;
 function LiveTrophyShelf({ frame, dans, playing, className, style }: { frame: SupporterAvatarFrameId; dans: FrameDan[]; playing: boolean; className: string; style: CSSProperties }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -276,8 +276,7 @@ const DESKTOP_LABEL_MAX = 116;
 /* The Desktop icon frame, drawn live because its label is the wearer's name:
    a shortcut arrow on the avatar's corner and the name on a plate under it.
    Playing, a rubber band drags across and selects it (the clock is in
-   styles.css); at rest it stays selected. The design it follows is
-   foundry/designs/desktop-icon. */
+   styles.css); at rest it stays selected. */
 function LiveDesktopIcon({ name, playing, className, style }: { name: string | null; playing: boolean; className: string; style: CSSProperties }) {
   const text = useRef<SVGTextElement>(null);
   const [measured, setMeasured] = useState<{ name: string; width: number } | null>(null);

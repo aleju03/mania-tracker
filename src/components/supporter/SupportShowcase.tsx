@@ -618,7 +618,7 @@ function CardHand({ foil }: { foil: SupporterFoilId }) {
 /* --- Packs ----------------------------------------------------------------------- */
 
 /* An opening's slash on loop: the live swatch (BladeSwatch) recorded on black
-   at 116x84 (2x), one 1.7 s cycle (foundry's grab-blades), and played with screen
+   at 116x84 (2x), one 1.7 s cycle, and played with screen
    blending so its light adds onto the tile the way the WebGL does. A short
    video starts at once; four live WebGL swatches each waited their turn for a
    context. Encoded at CRF 10: at a low bitrate the dark glow breaks into

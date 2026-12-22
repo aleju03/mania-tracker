@@ -13,8 +13,7 @@ import {
   type Object3D,
 } from "three";
 
-/* Materials and motion for companion models exported from Blender (the
-   3d-modelling repo's tools/web_export.py), read from their glTF extras
+/* Materials and motion for companion models exported from Blender, read from their glTF extras
    (userData in three.js).
 
    Toon materials (extras.toon) get cel shading: two bands split on N.L, a

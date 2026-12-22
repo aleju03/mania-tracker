@@ -1,7 +1,7 @@
 /* The Note highway frame drawn live, so its chart never repeats: an endless
    4K chart is written a second ahead of the line as it plays (streams with no
    jacks, jumps, short LNs with taps under them, a breath now and then). The
-   drawing is the design page's own (~/Projects/foundry/designs/note-highway),
+   drawing is the design page's own,
    in the same 0..184 x -28..184 units, so it matches the exported still. */
 
 const NS = "http://www.w3.org/2000/svg";

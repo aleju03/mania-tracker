@@ -99,7 +99,7 @@ function ContractIcon({ id, size, ink }: { id: ChainContractId; size: number; in
   );
 }
 
-/* The rendered slips (3d-modelling/overjoy/build_contract_slip.py): cream
+/* The rendered slips: cream
    paper pinned with a gold pin (pink once signed), its shadow baked in. */
 const SLIP = {
   narrow: { src: "/images/packs/run/contract-slip-narrow-v1.webp", signed: "/images/packs/run/contract-slip-narrow-signed-v1.webp" },

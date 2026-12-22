@@ -33,11 +33,11 @@ re-encoded as WebP at most 1024 px.
 
 cat-maxwell.glb also has its animation removed, so it stands still in its rest pose.
 
-plush-miku.glb is remodelled here from the Chubby Teto plush above: its texture recoloured to Miku's teal (dark charcoal on the boots), the drill twintails, hair curl and a stray tail piece removed, and long twintails and hair ties modelled in Blender (~/Projects/foundry/designs/miku-plush/build.py).
+plush-miku.glb is remodelled here from the Chubby Teto plush above: its texture recoloured to Miku's teal (dark charcoal on the boots), the drill twintails, hair curl and a stray tail piece removed, and long twintails and hair ties modelled in Blender.
 
-blob-pink.glb is the site's own model, built by local-notes/companions/blob/make_blob.py.
-leek.glb is the site's own model, made in Blender (~/Projects/3d-modelling/leek); its cel shading is drawn by src/lib/companion-toon.ts from the materials' toon extras.
-fairy-white.glb, fairy-red.glb and fairy-blue.glb are the site's own models, made in Blender (~/Projects/3d-modelling/fairies/build_navi.py); src/lib/companion-toon.ts draws their light and wings from the materials' extras (extras.light, extras.wing) and beats the wings and hovers the fairy from the nodes' extras (extras.flap, extras.hover).
-taiko-don.glb and taiko-ka.glb are the site's own models, made in Blender (~/Projects/3d-modelling/donchan/build_donchan.py); the characters, Don-chan and Ka-chan, are Bandai Namco's (Taiko no Tatsujin). src/lib/companion-toon.ts draws their flat cel colour from the materials' toon extras; they sit still (no motion extras).
-makiba.glb is the site's own model, made in Blender (~/Projects/3d-modelling/makiba/build_makiba.py) from a 2D drawing of the anime cat Makiba; the character is not the site's. src/lib/companion-toon.ts draws its cel shading from the materials' toon extras; it sits still (no motion extras). makiba-chubby.glb is the same build with `--chubby`, a warp that widens the body and head before the outlines are made.
-paperclip.glb is the site's own model, built in three.js by ~/Projects/foundry/designs/paperclip-companion/paperclip.js, with no external models or textures.
+blob-pink.glb is the site's own model.
+leek.glb is the site's own model, made in Blender; its cel shading is drawn by src/lib/companion-toon.ts from the materials' toon extras.
+fairy-white.glb, fairy-red.glb and fairy-blue.glb are the site's own models, made in Blender; src/lib/companion-toon.ts draws their light and wings from the materials' extras (extras.light, extras.wing) and beats the wings and hovers the fairy from the nodes' extras (extras.flap, extras.hover).
+taiko-don.glb and taiko-ka.glb are the site's own models, made in Blender; the characters, Don-chan and Ka-chan, are Bandai Namco's (Taiko no Tatsujin). src/lib/companion-toon.ts draws their flat cel colour from the materials' toon extras; they sit still (no motion extras).
+makiba.glb is the site's own model, made in Blender from a 2D drawing of the anime cat Makiba; the character is not the site's. src/lib/companion-toon.ts draws its cel shading from the materials' toon extras; it sits still (no motion extras). makiba-chubby.glb is the same model with a warp that widens the body and head before the outlines are made.
+paperclip.glb is the site's own model, built in three.js, with no external models or textures.

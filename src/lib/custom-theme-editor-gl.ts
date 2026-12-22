@@ -403,7 +403,7 @@ export interface RowFraming {
 
 /* A list row's banner from a frame: cropped to 16:10 at the framing, with
    the fade the built-in strips have (clear on the left, 0.2 at 28%, 0.62 at
-   the right; foundry designs/row-banner/make_strips.py), so a row lays it
+   the right), so a row lays it
    under its right side with no mask. */
 /* The crop a framing takes out of a frame, as fractions of it: the largest
    box of the output's shape that fits, shrunk by the zoom and slid by x, y. */

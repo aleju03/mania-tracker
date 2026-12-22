@@ -4,8 +4,7 @@ import { KeysHint } from "./KeysHint";
 
 /* The DFJK frame's secret: pressing D, F, J or K (by position, as mania binds
    them) plays its keycaps. While the viewer plays, the looping video steps
-   aside for these caps, drawn exactly as the video draws them
-   (local-notes/supporter-decorations/designs/dfjk-keys/page.html); a moment
+   aside for these caps, drawn exactly as the video draws them; a moment
    after the last key comes up, the loop takes over again. KeysHint shows
    which keys, where there is a keyboard. */
 

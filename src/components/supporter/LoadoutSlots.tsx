@@ -239,8 +239,8 @@ function SlotThumb({ slot, loadout, avatar }: { slot: SlotId; loadout: Loadout; 
 }
 
 /* Each case, empty: a still of the stage's real 3D case, rendered ahead of
-   time (150x210, 5:7) so a row of them costs no GPU work. Re-render them with
-   foundry's grab-cases (EMPTY=1) if a case's look changes. */
+   time (150x210, 5:7) so a row of them costs no GPU work. Re-render them
+   if a case's look changes. */
 export function SleeveCard({ sleeve, className }: { sleeve: SupporterCardSleeveId; className: string }) {
   return (
     <img

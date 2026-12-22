@@ -1,4 +1,4 @@
-/* Written by foundry/designs/trophy-shelf/parts.mjs; do not edit by hand.
+/* Written by a script; do not edit by hand.
    For each plain dan badge: the box its drawing fills inside its square image
    ([left, top, right, bottom] as fractions) and a light in the badge's own
    colour. The Trophy shelf frame sizes each badge by its drawing, not its

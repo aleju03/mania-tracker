@@ -439,7 +439,7 @@ export interface ChainButtonItem {
    pink one, the others dark with an icon. `compact` (phones) shows the side
    buttons as icons only. */
 /* The primary button's face: the rendered pink enamel pill with its cream rim
-   and embossed chain (3d-modelling/overjoy/build_button.py), in three pieces
+   and embossed chain, in three pieces
    so its caps keep their shape at any width: the full render's 96px ends as
    caps, and its 144px middle (cropped to its own file) repeating whole links
    between them. The pieces overlap a pixel; a border-image's slices left
