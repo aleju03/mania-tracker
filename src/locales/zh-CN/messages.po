@@ -123,6 +123,7 @@ msgstr "· 已计入 {0}/{averageWindow}"
 msgid "(optional, up to {SKIN_MAX_SCREENSHOTS})"
 msgstr "（可选，最多 {SKIN_MAX_SCREENSHOTS} 张）"
 
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "(optional)"
 msgstr "（可选）"
@@ -9272,6 +9273,10 @@ msgstr "段位"
 #: src/lib/pack-run.ts
 msgid "Cover"
 msgstr "Cover"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Cover picture"
+msgstr "封面图"
 
 #: src/components/layout/SupportGoalBar.tsx
 #~ msgid "Covered"
@@ -20624,10 +20629,6 @@ msgstr "查看结算中"
 msgid "On the shelf"
 msgstr "架上展示"
 
-#: src/components/skins/SkinUploadForm.tsx
-msgid "On the skins page"
-msgstr "在皮肤页面上"
-
 #: src/routes/report.tsx
 msgid "on the to-do list"
 msgstr "已列入待办"
@@ -26035,12 +26036,9 @@ msgstr "截图"
 
 #: src/components/skins/SkinScreenshotFields.tsx
 #: src/components/skins/SkinSettingsModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Screenshots"
 msgstr "截图"
-
-#: src/components/skins/SkinUploadForm.tsx
-msgid "Screenshots from the game"
-msgstr "游戏截图"
 
 #: src/lib/supporter-name-fonts.ts
 msgid "Script"
@@ -33772,8 +33770,8 @@ msgid "Up to {max}★"
 msgstr "最高 {max}★"
 
 #: src/components/skins/SkinUploadForm.tsx
-msgid "Up to {SKIN_MAX_SCREENSHOTS}, if you have any"
-msgstr "最多 {SKIN_MAX_SCREENSHOTS} 张，可不添加"
+msgid "Up to {SKIN_MAX_SCREENSHOTS}, from the game"
+msgstr "最多 {SKIN_MAX_SCREENSHOTS} 张游戏截图"
 
 #: src/routes/support.tsx
 msgid "Up to 200 MB"
@@ -34801,6 +34799,10 @@ msgstr "什么是接近通过"
 #: src/routes/recommendations.tsx
 msgid "what nearby players actually farm"
 msgstr "附近玩家实际在刷的谱面"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "What people see on the skins page"
+msgstr "大家在皮肤页面上看到的图"
 
 #: src/routes/recommendations.tsx
 msgid "what players near you played last"

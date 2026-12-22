@@ -111,6 +111,7 @@ msgstr "· {0}/{averageWindow} contados"
 msgid "(optional, up to {SKIN_MAX_SCREENSHOTS})"
 msgstr "(opcional, hasta {SKIN_MAX_SCREENSHOTS})"
 
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "(optional)"
 msgstr "(opcional)"
@@ -9260,6 +9261,10 @@ msgstr "Dans"
 #: src/lib/pack-run.ts
 msgid "Cover"
 msgstr "Tapa"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Cover picture"
+msgstr "Imagen de portada"
 
 #: src/components/layout/SupportGoalBar.tsx
 #~ msgid "Covered"
@@ -20612,10 +20617,6 @@ msgstr "En la pantalla de resultados"
 msgid "On the shelf"
 msgstr "En la repisa"
 
-#: src/components/skins/SkinUploadForm.tsx
-msgid "On the skins page"
-msgstr "En la página de skins"
-
 #: src/routes/report.tsx
 msgid "on the to-do list"
 msgstr "en la lista de pendientes"
@@ -26023,12 +26024,9 @@ msgstr "capturas"
 
 #: src/components/skins/SkinScreenshotFields.tsx
 #: src/components/skins/SkinSettingsModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Screenshots"
 msgstr "Capturas"
-
-#: src/components/skins/SkinUploadForm.tsx
-msgid "Screenshots from the game"
-msgstr "Capturas del juego"
 
 #: src/lib/supporter-name-fonts.ts
 msgid "Script"
@@ -33760,8 +33758,8 @@ msgid "Up to {max}★"
 msgstr "Hasta {max}★"
 
 #: src/components/skins/SkinUploadForm.tsx
-msgid "Up to {SKIN_MAX_SCREENSHOTS}, if you have any"
-msgstr "Hasta {SKIN_MAX_SCREENSHOTS}, si tienes"
+msgid "Up to {SKIN_MAX_SCREENSHOTS}, from the game"
+msgstr "Hasta {SKIN_MAX_SCREENSHOTS}, del juego"
 
 #: src/routes/support.tsx
 msgid "Up to 200 MB"
@@ -34789,6 +34787,10 @@ msgstr "Qué es un casi clear"
 #: src/routes/recommendations.tsx
 msgid "what nearby players actually farm"
 msgstr "lo que los jugadores cercanos realmente farmean"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "What people see on the skins page"
+msgstr "Lo que la gente ve en la página de skins"
 
 #: src/routes/recommendations.tsx
 msgid "what players near you played last"

@@ -201,6 +201,10 @@ export function SkinUploadForm(props: SkinUploadFormProps) {
   );
 }
 
+function Optional() {
+  return <span className="text-[13px] font-semibold text-osu-f1"><Trans>(optional)</Trans></span>;
+}
+
 function Pill({ on, children, ...rest }: { on: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
@@ -442,7 +446,7 @@ function DetailsPage({
         <p className={`mt-2 ${HINT}`}><Trans>If you edited someone's skin, put their name here.</Trans></p>
       </div>
       <label className="block">
-        <span className={HEADING}><Trans>Anything people should know?</Trans></span>
+        <span className={HEADING}><Trans>Anything people should know?</Trans> <Optional /></span>
         <textarea
           value={description}
           maxLength={SKIN_DESCRIPTION_MAX_LENGTH}
@@ -590,13 +594,14 @@ function PublishPage({
         disabled={uploading}
         heading={(
           <div>
-            <h3 className={HEADING}><Trans>Screenshots from the game</Trans></h3>
-            <p className={`mt-1 ${HINT}`}><Trans>Up to {SKIN_MAX_SCREENSHOTS}, if you have any</Trans></p>
+            <h3 className={HEADING}><Trans>Screenshots</Trans> <Optional /></h3>
+            <p className={`mt-1 ${HINT}`}><Trans>Up to {SKIN_MAX_SCREENSHOTS}, from the game</Trans></p>
           </div>
         )}
       />
       <section>
-        <h3 className={HEADING}><Trans>On the skins page</Trans></h3>
+        <h3 className={HEADING}><Trans>Cover picture</Trans></h3>
+        <p className={`mt-1 ${HINT}`}><Trans>What people see on the skins page</Trans></p>
         {shown.length + screenshots.length > 1 && (
           <div className="mt-3 flex flex-wrap gap-2">
             {shown.map((keys) => (
