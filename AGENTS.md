@@ -62,7 +62,7 @@ The dan estimator (`backend/src/dan/`, including the chart classifier), the vend
 - Companella imports are never official data: they write only `companella_*` tables (plus merged-rating rows in `player_skill_history` and `unrated_plays`) and never feed the ingestor, `score_events`, `player_skill_ratings`, `users.pp`, rankings, goals, packs or snipes. Their replays stay out of the upload flow (public only for a listed import on an official file). The sanctioned exceptions are listed in `docs/companella-integration.md`; read it before touching any.
 - Admin reset-local-db and delete-country are destructive.
 - Several agent sessions share this working tree; uncommitted changes may be someone else's. Never `git stash`, `git restore`, `git clean` or `git checkout -- <path>` files you didn't author; use `git show HEAD:<path>` to compare.
-- Pushing `main` (including `git ship`) is a production release: only when asked, every time. "Push it" covers both `develop` and `main` (plain `git ship`); a backend deploy (`git ship --vps`) needs its own go-ahead.
+- Pushing `main` (including `git ship`) is a production release: only when asked, every time. "Push" means the current branch only (normally `develop`), never `main`; `main` needs the word "main" or "ship" (plain `git ship`), and a backend deploy (`git ship --vps`) needs its own go-ahead.
 - Prod DB over SSH: only `sqlite3 'file:<path>?immutable=1'` (`-readonly` blocks WAL checkpoints and once stalled the backend). Locally, use `pragma query_only=1` (`immutable=1` reads torn pages while processes write). The local DB is an old snapshot plus dev activity, not prod truth.
 - Secrets live in `.env` and `backend/.env`; never commit them.
 
