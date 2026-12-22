@@ -95,7 +95,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   worldedge: ["/images/profile-themes/worldedge-sky.webp", "/images/profile-themes/worldedge-ship-4.webp"],
   dandan: "/images/profile-themes/dandan-logos.webp",
   ferris: ["/images/profile-themes/ferris-picture.webp?v=ed83cd16", "/images/profile-themes/ferris-lights.webp?v=1045f4ab", "/images/profile-themes/ferris-wheel.webp?v=8ffb7f3c"],
-  whale: ["/images/profile-themes/whale-picture.webp?v=35d5e401", "/images/profile-themes/whale-lights.webp?v=94f772d4", "/images/profile-themes/whale-swim.webp?v=96ab7ced"],
+  whale: ["/images/profile-themes/whale-picture.webp?v=35d5e401", "/images/profile-themes/whale-lights.webp?v=94f772d4", "/images/profile-themes/whale-swim.webp?v=d2380225"],
   terraces: ["/images/profile-themes/terraces-picture.webp?v=5c3bdba0", "/images/profile-themes/terraces-lights.webp?v=fcfdca16"],
   balloons: ["/images/profile-themes/balloons-picture.webp?v=57f97564", "/images/profile-themes/balloons-lights.webp?v=f06ef015", "/images/profile-themes/balloons-set.webp?v=6c200572", "/images/profile-themes/balloons-sky.webp?v=4cb76d32"],
   viaduct: ["/images/profile-themes/viaduct-picture.webp?v=f1c0c4a4", "/images/profile-themes/viaduct-lights.webp?v=eab9e302", "/images/profile-themes/viaduct-train.webp?v=9b746733", "/images/profile-themes/viaduct-sky.webp?v=cc9a385c"],
@@ -135,6 +135,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   stairs: "/images/profile-themes/stairs-picture.webp?v=03bbf866",
   treehouse: ["/images/profile-themes/treehouse-picture.webp?v=cba8fbc4", "/images/profile-themes/treehouse-lights.webp?v=f58c159f"],
   chess: ["/images/profile-themes/chess-picture.webp?v=283bf23a", "/images/profile-themes/chess-lights.webp?v=3ef57b22", "/images/profile-themes/chess-pieces.webp?v=8219e39c"],
+  sakurarealm: ["/images/profile-themes/sakurarealm-picture.webp?v=4b246f62", "/images/profile-themes/sakurarealm-lights.webp?v=895376a9", "/images/profile-themes/sakurarealm-near.webp?v=8f07b14a", "/images/profile-themes/sakurarealm-petals.webp?v=04beb600"],
 };
 
 /* Geometry a theme draws over its shader, in the same canvas. */

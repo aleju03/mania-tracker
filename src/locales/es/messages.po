@@ -25553,6 +25553,10 @@ msgstr "Oxidado"
 msgid "Sakura"
 msgstr "Sakura"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Sakura 2"
+msgstr "Sakura 2"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Same frame, new art. Whoever wears it gets this."
 msgstr "El mismo marco con arte nuevo. Quien lo use recibe este."

@@ -25565,6 +25565,10 @@ msgstr "生锈"
 msgid "Sakura"
 msgstr "樱花"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Sakura 2"
+msgstr "樱花 2"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Same frame, new art. Whoever wears it gets this."
 msgstr "同一个头像框，换上新图。佩戴的人都会看到新版本。"

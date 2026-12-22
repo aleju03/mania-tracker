@@ -5898,15 +5898,15 @@ vec3 theme(vec2 uv, vec2 p, float t) {
 }
 `),
 
-  // Sky whale: a humpback swims over a sea of clouds at last light. Clouds and whale were modelled and rendered in Blender, the whale at 24 moments of one beat, body and flippers each apart, its tail at 72;
+  // Sky whale: a humpback swims over a sea of clouds at last light. Clouds and whale were modelled and rendered in Blender, the whale's body at 8 moments of one beat, its flippers at 24 and its tail at 72, each apart;
   // the clouds drift here, and the moments are bent into each other, so the beat runs without a step.
   whale: shader(`
-const float BK_H = 8000.;
+const float BK_H = 6184.;
 ${BAKED_SCENE}
 const vec2 SW_O = vec2(0.51200, 0.50000), SW_X = vec2(0.03532, 0.00312), SW_Z = vec2(0.00454, 0.07594); const mat2 SW_M = mat2(28.46465, -1.16916, -1.70294, 13.23886); const float SW_K = .2617994;     // on the whale's own frame: the middle, a metre ahead, a metre up, and back again; a step of the beat
 
 // one layer at moment k: box is where it lies on the frame, row how many to a row and where the first one is
-vec4 swCell(vec2 q, float k, vec4 box, vec3 row, float lod) { k = mod(k, 24.); vec2 c = (vec2(q.x * 1024., (1. - q.y) * 512.) - box.xy) / box.zw; return bkCut(vec2(c.x, 1. - c.y), vec4(row.y + mod(k, row.x) * box.z, row.z + floor(k / row.x) * box.w, box.zw), lod); }
+vec4 swCell(vec2 q, float k, vec4 box, vec3 row, float lod) { vec2 c = (vec2(q.x * 1024., (1. - q.y) * 512.) - box.xy) / box.zw; return bkCut(vec2(c.x, 1. - c.y), vec4(row.y + mod(k, row.x) * box.z, row.z + floor(k / row.x) * box.w, box.zw), lod); }
 // where a bit of skin is, m metres ahead along the spine and h above it, ph into the beat
 vec2 swSkin(float m, float h, float ph) {
   float x = m * .1, s = sin(ph), c = cos(ph), z = -0.06116 + x * (0.38928 + x * (-0.52214 + x * (-0.40127 + x * (0.47123 + x * (0.16451 + x * (-0.23238)))))) + (0.09808 + x * (-0.01879 + x * (-0.52013 + x * (1.14830 + x * (-0.81050 + x * (-0.23952 + x * (0.26822))))))) * s + (-0.26466 + x * (0.69181 + x * (-1.07324 + x * (0.48705 + x * (0.52119 + x * (-0.46151 + x * (0.03025))))))) * c, d = 0.03893 + x * (-0.10443 + x * (-0.12038 + x * (0.18849 + x * (0.08225 + x * (-0.13943))))) + (-0.00188 + x * (-0.10403 + x * (0.34449 + x * (-0.32420 + x * (-0.11976 + x * (0.16093)))))) * s + (0.06918 + x * (-0.21465 + x * (0.14612 + x * (0.20848 + x * (-0.23076 + x * (0.01815)))))) * c, r = inversesqrt(1. + d * d);
@@ -5921,17 +5921,19 @@ vec3 swFin(vec2 q, float ph, float k, vec2 a, vec2 as, vec2 ac, vec2 at, vec2 ad
   return vec3(on - (swAt(J0, k) * w0 + swAt(J1, k) * w1 + swAt(J2, k) * w2), 1. / (dot(r, r) + 1e-4));
 }
 // the tail at moment k of 72, in a box that goes with it
-vec4 swTail(vec2 q, float k, float lod) { k = mod(k, 72.); vec2 c = (vec2(q.x * 1024., (1. - q.y) * 512.) - swAt(SwJoint(vec2(139.05903, 288.27431), vec2(-3.25108, 76.21570), vec2(-0.31049, 14.92914), vec2(-1.37158, 1.21469), vec2(2.62388, 0.19183)), k * SW_K / 3.)) * 1.41996 / vec2(292., 224.) + .5; return bkCut(vec2(c.x, 1. - c.y), vec4(mod(k, 7.) * 292., 5536. + floor(k / 7.) * 224., 292., 224.), lod); }
+vec4 swTail(vec2 q, float k, float lod) { k = mod(k, 72.); vec2 c = (vec2(q.x * 1024., (1. - q.y) * 512.) - swAt(SwJoint(vec2(139.05903, 288.27431), vec2(-3.25108, 76.21570), vec2(-0.31049, 14.92914), vec2(-1.37158, 1.21469), vec2(2.62388, 0.19183)), k * SW_K / 3.)) * 1.41996 / vec2(292., 224.) + .5; return bkCut(vec2(c.x, 1. - c.y), vec4(mod(k, 7.) * 292., 3720. + floor(k / 7.) * 224., 292., 224.), lod); }
 vec4 swOver(vec4 under, vec4 v) { return under * (1. - v.a) + v; }
 vec4 swWhale(vec2 q, float ph, float lod) {
   if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return vec4(0.);
   vec2 w = SW_M * (q - SW_O); float m = clamp(w.x, -11., 10.); vec2 n = swSkin(m, 0., ph); float h = w.y - n.y; n = swSkin(m, h, ph); m = clamp(m - (n.x - w.x), -11., 10.); h += w.y - n.y; n = swSkin(m, h, ph);
   float i = ph / SW_K, a = floor(i), t = bkS(.0, 1., i - a); vec4 body = vec4(0.), near = body, far = body, tail = body;
   for (int j = 0; j < 2; j++) {
-    float k = a + float(j), p = k * SW_K, g = j == 0 ? 1. - t : t; vec2 d = n - swSkin(m, h, p); body += g * swCell(q - SW_X * d.x - SW_Z * d.y, k, vec4(140., 144., 768., 256.), vec3(2., 0., 1728.), max(lod, 0.));
-    vec3 f = swFin(q, ph, p, vec2(0.61858, 0.47008), vec2(-0.00004, 0.00320), vec2(-0.00010, -0.01137), vec2(-0.00010, 0.00006), vec2(-0.00002, -0.00004), vec2(0.51369, 0.44009), vec2(-0.00449, 0.07894), vec2(0.00108, -0.00855), vec2(-0.00011, 0.00051), vec2(-0.00164, -0.00052), vec2(0.40491, 0.40648), vec2(-0.00738, 0.12322), vec2(0.00639, -0.05741), vec2(-0.00163, 0.00064), vec2(-0.00133, -0.00194)); near += g * swCell(q - f.xy, k, vec4(386., 208., 272., 184.), vec3(7., 0., 4800.), max(lod, 0.));
-    f = swFin(q, ph, p, vec2(0.65632, 0.41835), vec2(0.00007, 0.00306), vec2(-0.00021, -0.01122), vec2(0.00005, -0.00015), vec2(-0.00001, -0.00005), vec2(0.63171, 0.27831), vec2(0.00930, 0.06004), vec2(0.00257, -0.01059), vec2(-0.00025, 0.00071), vec2(0.00100, -0.00414), vec2(0.58838, 0.15496), vec2(0.01534, 0.09207), vec2(0.00249, -0.05207), vec2(0.00055, -0.00235), vec2(0.00080, -0.00485)); far += g * swCell(q - f.xy, k, vec4(562., 272., 152., 232.), vec3(3., 1536., 1728.), max(lod, 0.));
+    float k = a + float(j), p = k * SW_K, g = j == 0 ? 1. - t : t; float c = mod(k, 24.);
+    vec3 f = swFin(q, ph, p, vec2(0.61858, 0.47008), vec2(-0.00004, 0.00320), vec2(-0.00010, -0.01137), vec2(-0.00010, 0.00006), vec2(-0.00002, -0.00004), vec2(0.51369, 0.44009), vec2(-0.00449, 0.07894), vec2(0.00108, -0.00855), vec2(-0.00011, 0.00051), vec2(-0.00164, -0.00052), vec2(0.40491, 0.40648), vec2(-0.00738, 0.12322), vec2(0.00639, -0.05741), vec2(-0.00163, 0.00064), vec2(-0.00133, -0.00194)); near += g * swCell(q - f.xy, c, vec4(386., 208., 272., 184.), vec3(7., 0., 2984.), max(lod, 0.));
+    f = swFin(q, ph, p, vec2(0.65632, 0.41835), vec2(0.00007, 0.00306), vec2(-0.00021, -0.01122), vec2(0.00005, -0.00015), vec2(-0.00001, -0.00005), vec2(0.63171, 0.27831), vec2(0.00930, 0.06004), vec2(0.00257, -0.01059), vec2(-0.00025, 0.00071), vec2(0.00100, -0.00414), vec2(0.58838, 0.15496), vec2(0.01534, 0.09207), vec2(0.00249, -0.05207), vec2(0.00055, -0.00235), vec2(0.00080, -0.00485)); far += g * swCell(q - f.xy, c, vec4(562., 272., 152., 232.), c < 12. ? vec3(3., 1536., 1728.) : vec3(24., -1824., 2752.), max(lod, 0.));
   }
+  i = ph / SW_K / 3.; a = floor(i); t = bkS(.0, 1., i - a);
+  for (int j = 0; j < 2; j++) { float k = a + float(j); vec2 d = n - swSkin(m, h, k * SW_K * 3.); body += (j == 0 ? 1. - t : t) * swCell(q - SW_X * d.x - SW_Z * d.y, mod(k, 8.), vec4(140., 144., 768., 256.), vec3(2., 0., 1728.), max(lod, 0.)); }
   i = ph / SW_K * 3.; a = floor(i); t = bkS(.2, .8, i - a); float fine = clamp(lod + log2(1.41996), 0., 4.);
   for (int j = 0; j < 2; j++) {
     float k = a + float(j), p = k * SW_K / 3.; vec3 f = swFin(q, ph, p, vec2(0.18478, 0.43657), vec2(-0.00455, -0.11197), vec2(-0.00493, -0.11506), vec2(0.00397, 0.00066), vec2(-0.00235, -0.00033), vec2(0.12315, 0.47958), vec2(-0.00661, -0.13751), vec2(-0.00237, -0.07315), vec2(-0.00031, 0.00028), vec2(-0.00119, -0.00009), vec2(0.05729, 0.51774), vec2(-0.00853, -0.16328), vec2(0.00187, -0.00284), vec2(-0.00689, -0.00117), vec2(0.00284, -0.00051)), f2 = swFin(q, ph, p, vec2(0.18478, 0.43657), vec2(-0.00455, -0.11197), vec2(-0.00493, -0.11506), vec2(0.00397, 0.00066), vec2(-0.00235, -0.00033), vec2(0.18682, 0.39230), vec2(-0.00663, -0.13749), vec2(-0.00243, -0.07307), vec2(-0.00037, 0.00036), vec2(-0.00128, 0.00002), vec2(0.17927, 0.35052), vec2(-0.00875, -0.16298), vec2(0.00119, -0.00190), vec2(-0.00799, 0.00033), vec2(0.00130, 0.00161)); float w1 = f.z * f.z, w2 = f2.z * f2.z; tail += (j == 0 ? 1. - t : t) * swTail(q - (f.xy * w1 + f2.xy * w2) / (w1 + w2), k, fine);
@@ -7991,6 +7993,65 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   // a leaf coming down now and then
   { float P = 11., c = floor(t / P), v = fract(t / P) * 1.5; vec2 a = vec2(.30 + .5 * ihash(ivec2(int(c), 4)), 1.12 - v * 1.25) + vec2(.045 * sin(v * 9. + c), 0.), q = rot(sin(v * 9. + c + 1.) * 1.1 + c) * ((f - a) * vec2(1.7778, 1.)) / .020; q.y /= .35 + .65 * abs(cos(v * 11. + c)); float r = length(vec2(q.x / (.55 + .1 * q.y), q.y)); col = mix(col, mix(vec3(.62, .30, .06), vec3(.72, .50, .10), bkS(-.1, .1, q.x)), bkS(1.05, .95, r)); }
   return bkShade(col, p, .34, .40) * .95;
+}
+`),
+
+  // Sakura 2: inside the blossom. Limbs, flowers and the turning petals were modelled and rendered in Blender, the near sprays on a
+  // picture of their own. Here a breeze goes through them, the light flickers between the flowers, and loose petals tumble past.
+  sakurarealm: shader(`
+const float BK_H = 3392.;
+${BAKED_SCENE}
+
+// How the wind bends a place: slow swells that travel from the light across the picture, and a quick shiver on top while a gust passes.
+vec2 skWind(vec2 f, float t, float gust) {
+  float a = t * .62 - (1. - f.x) * 2.6 + f.y * 1.2;
+  vec2 w = vec2(sin(a) + .45 * sin(a * 1.93 + 1.7), .55 * sin(a * 1.21 + .6));
+  vec2 q = vec2(sin(t * 3.1 + f.x * 31. + f.y * 17.), sin(t * 2.7 + f.x * 23. - f.y * 37.));
+  return w * (.6 + .7 * gust) + q * (.10 + .30 * gust);
+}
+// One petal: 32 steps of a full turn, the two nearest mixed. q is centred, -.5 to .5; v which petal, k turns.
+vec4 skPetal(vec2 q, float v, float k, float lod) {
+  float s = fract(k) * 32., i = floor(s), j = mod(i + 1., 32.);
+  vec4 r = vec4(0., 2880. + v * 256., 128., 128.); q += .5;
+  return mix(bkCut(q, r + vec4(mod(i, 16.) * 128., floor(i / 16.) * 128., 0., 0.), lod), bkCut(q, r + vec4(mod(j, 16.) * 128., floor(j / 16.) * 128., 0., 0.), lod), s - i);
+}
+// A depth of falling petals: cells n to the screen's height, each with at most one. They drift down and to the left on the wind.
+vec3 skFall(vec3 col, vec2 p, vec2 f, float n, float speed, float share, float size, float blur, float t, int seed) {
+  vec2 g = p + pointerP() * vec2(.10, .06) / n * 4.; g.y += t * speed + u_scroll * 2. / n; g.x += t * speed * .62 + .022 * sin(t * .5 + g.y * 5. + float(seed)); g *= n;
+  ivec2 id = ivec2(floor(g)) + seed * 57; float h = ihash(id); if (h > share) return col;
+  float a = ihash(id + 5), c = ihash(id + 11), d = ihash(id + 23); vec2 q = fract(g) - .5 - .68 * (1. - size) * (vec2(a, c) - .5);
+  q += (1. - size) * .16 * vec2(sin(t * (.7 + a) + c * 40.), .5 * cos(t * (1.4 + 2. * a) + c * 80.)); q = rot(d * 6.28 + .5 * sin(t * (.6 + c) + a * 30.)) * q / size;
+  vec4 s = skPetal(q, step(.5, d), t * (.16 + .22 * a) * (c > .5 ? 1. : -1.) + a * 9., max(log2(128. * n / (size * u_res.y)), 0.) + blur);
+  float lit = exp(-dot((f - vec2(.73, .80)) * vec2(1.7778, 1.), (f - vec2(.73, .80)) * vec2(1.7778, 1.)) * 1.7);
+  return col * (1. - s.a) + s.rgb * mix(vec3(.50, .33, .58), vec3(1.12, .93, .95), lit);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.07, .47, .0), l = pointerP(); float gust = bkS(.35, 1., .5 + .5 * sin(t * .41 + .8 * sin(t * .17)));
+  // behind: the limbs keep still, the flowers on them stir, the nearer ones more
+  vec2 b = bkLean(f, vec2(.010, .006)); vec4 m = bkMap(b, 1.); vec2 w = skWind(b, t, gust);
+  vec2 bw = b + w * bkS(.55, 1., m.g) * vec2(.0016, .0011) * (.35 + 1.1 * m.r);
+  vec3 col = bkPic(bw);
+  // light finding its way between moving flowers: patches of it wander over everything the sun reaches
+  float dap = inoise(b * vec2(7.1, 4.) + vec2(-t * .16, t * .11)) * .65 + inoise(b * vec2(16., 9.) + vec2(t * .22, -t * .15) + w * .12) * .35;
+  float sun = (dap - .5) * 1.9; col = bkLight(col, bw, vec3(1. + sun * .85, 1. + .12 * sin(t * .5), 1.));
+  vec3 dim = 1. + min(sun, 0.) * vec3(.02, .26, .16);                 // out of the light a white petal goes pink, not grey
+  col = col * dim + vec3(1., .52, .50) * m.b * .05 * sun;
+  // shafts of it, fanning out from the opening
+  vec2 s = (f - vec2(.80, 1.02)) * vec2(1.7778, 1.); float an = atan(s.x, -s.y), sl = length(s);
+  float ray = inoise(vec2(an * 5. + t * .05, 2. + t * .03)) * .6 + inoise(vec2(an * 13. - t * .07, 9.)) * .4;
+  float beam = bkS(.42, .82, ray) * exp(-sl * 1.5) * bkS(.05, .30, sl) * (1. - .85 * m.b);
+  col += vec3(1., .60, .56) * beam * .30;
+  col = skFall(col, p, f, 9., .030, .30, .34, .0, t, 1);
+  col = skFall(col, p, f, 5.6, .046, .30, .36, .0, t, 2);
+  // the near sprays hang from outside the picture, so they swing more the further in they reach
+  vec2 e = min(f, 1. - f); float hang = .35 + bkS(.0, .30, min(e.x, e.y)); vec2 nw = clamp(f + l * vec2(.019, .012) + skWind(f + .13, t + .5, gust) * vec2(.0044, .0034) * hang, .0005, .9995);
+  vec4 near = texture(u_sprite, vec2(nw.x, (1728.5 + (1. - nw.y) * 1151.) / BK_H));
+  col = col * (1. - near.a) + near.rgb * mix(vec3(1.), dim * (1. + .22 * max(sun, 0.) + .10 * min(sun, 0.)), bkS(.30, .75, f.x)) + vec3(1., .60, .56) * beam * .10 * near.a;
+  col = skFall(col, p, f, 3.4, .070, .24, .38, .0, t, 3);
+  // the ones right at the lens would cover a phone's stats: wide screens only
+  col = skFall(col, p, f, 1.9, .115, .14 * bkS(.7, 1.2, u_res.x / u_res.y), .36, .9, t, 4);
+  return bkShade(col, p, .22, .34);
 }
 `),
 };

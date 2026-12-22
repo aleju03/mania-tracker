@@ -60,3 +60,4 @@ Art the profile theme shaders draw (`src/lib/profile-theme-gl.ts`, `THEME_SPRITE
 | `stairs-picture.webp` | Endless stairs | The scene, modelled and rendered for it in Blender (Cycles), with the share of each light, nearness and movement in the second file | Own work |
 | `treehouse-picture.webp`, `treehouse-lights.webp` | Treehouses | The scene, modelled and rendered for it in Blender (Cycles), with the share of each light, nearness and movement in the second file | Own work |
 | `chess-picture.webp`, `chess-lights.webp`, `chess-pieces.webp` | Chess | The scene, modelled and rendered for it in Blender (Cycles), with the share of each light, nearness and movement in the second file | Own work |
+| `sakurarealm-picture.webp`, `sakurarealm-lights.webp`, `sakurarealm-near.webp`, `sakurarealm-petals.webp` | Sakura 2 | The scene, modelled and rendered for it in Blender (Cycles), with the share of each light, nearness and movement in the second file | Own work |

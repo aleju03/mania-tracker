@@ -21,7 +21,7 @@ export const SUPPORTER_PROFILE_THEMES = [
   "ferris", "whale", "terraces", "balloons", "viaduct", "castle", "startrails", "tulips", "islands", "ringed", "jelly", "reef",
   "mushrooms", "supercell", "dandelions", "wisteria", "village", "orbit", "papersea", "minicity", "soap", "tide", "library",
   "marbles", "ironhand", "lanterns", "tung", "airships", "pool", "circuit", "sushi", "pinball", "sand", "canyon", "snowglobe",
-  "lava", "autumn", "flipdots", "pixel", "knit", "dominoes", "blocks", "stairs", "honey", "treehouse", "chess",
+  "lava", "autumn", "flipdots", "pixel", "knit", "dominoes", "blocks", "stairs", "honey", "treehouse", "chess", "sakurarealm",
 ] as const;
 
 export type SupporterProfileThemeId = (typeof SUPPORTER_PROFILE_THEMES)[number];
@@ -125,6 +125,7 @@ export const PROFILE_THEME_LOOKS: Record<SupporterProfileThemeId, ProfileThemeLo
   honey: { hue: 38, sat: 0.62, base: "#100802", swatch: "radial-gradient(34% 44% at 78% 55%,#f89a0e 0%,transparent 100%),linear-gradient(180deg,#824a13 0%,#945610 52%,#6a370c 100%)", cover: 0.1 },
   treehouse: { hue: 34, sat: 0.5, base: "#0a0905", swatch: "radial-gradient(34% 44% at 65% 45%,#955622 0%,transparent 100%),linear-gradient(180deg,#281f0f 0%,#2d2110 52%,#1a180d 100%)", cover: 0.1 },
   chess: { hue: 32, sat: 0.4, base: "#100d09", swatch: "radial-gradient(34% 44% at 65% 35%,#d1a97e 0%,transparent 100%),linear-gradient(180deg,#664f38 0%,#7d664d 52%,#846d49 100%)", cover: 0.1 },
+  sakurarealm: { hue: 340, sat: 0.55, base: "#10070c", swatch: "radial-gradient(34% 44% at 84% 25%,#fffbf3 0%,transparent 100%),linear-gradient(180deg,#7f4858 0%,#8e5166 52%,#4b2137 100%)", cover: 0.1 },
 };
 
 export const SUPPORTER_PROFILE_THEME_LABELS: Record<SupporterProfileThemeId, MessageDescriptor> = {
@@ -210,6 +211,7 @@ export const SUPPORTER_PROFILE_THEME_LABELS: Record<SupporterProfileThemeId, Mes
   honey: msg`Honeycomb`,
   treehouse: msg`Treehouses`,
   chess: msg`Chess`,
+  sakurarealm: msg`Sakura 2`,
 };
 
 /* A theme's own switches, saved with the pick (the backend keeps the same

@@ -25603,6 +25603,10 @@ msgstr "Rusty"
 msgid "Sakura"
 msgstr "Sakura"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Sakura 2"
+msgstr "Sakura 2"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Same frame, new art. Whoever wears it gets this."
 msgstr "Same frame, new art. Whoever wears it gets this."
