@@ -1638,8 +1638,12 @@ msgstr "{DEFAULT_EXPORT_CLIP_SECONDS}s from here"
 #~ msgstr "{DEFAULT_RATE} requests a minute per key, and each player or beatmap in a batch counts as one request. Responses can be cached for 10 minutes, rankings for 5. Over the limit you get a 429 with a <0>Retry-After</0> header."
 
 #: src/routes/developers.tsx
-msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
-msgstr "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
+msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings and recommendations for 5, and beatmap search, top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
+msgstr "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings and recommendations for 5, and beatmap search, top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
+
+#: src/routes/developers.tsx
+#~ msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
+#~ msgstr "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
 
 #: src/components/skins/SkinCard.tsx
 msgid "{downloadCountLabel} downloads"
@@ -3019,6 +3023,14 @@ msgstr "<0>4K regular</0> uses the Mixed estimator from <1>Leo_Black's map analy
 msgid "<0>6K and 7K</0> use a Sunny star rating, mapped through the published 6K and 7K dan tables."
 msgstr "<0>6K and 7K</0> use a Sunny star rating, mapped through the published 6K and 7K dan tables."
 
+#: src/routes/developers.tsx
+msgid "<0>danMin</0> or <1>danMax</1> without one key count of 4, 6 or 7, or a dan that ladder doesn't have."
+msgstr "<0>danMin</0> or <1>danMax</1> without one key count of 4, 6 or 7, or a dan that ladder doesn't have."
+
+#: src/routes/developers.tsx
+msgid "<0>desc</0> (the default) or <1>asc</1>."
+msgstr "<0>desc</0> (the default) or <1>asc</1>."
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "<0>Every other keymode</0> gets no dan at all. There is no ladder to map it onto."
 #~ msgstr "<0>Every other keymode</0> gets no dan at all. There is no ladder to map it onto."
@@ -3026,6 +3038,14 @@ msgstr "<0>6K and 7K</0> use a Sunny star rating, mapped through the published 6
 #: src/routes/maps.tsx
 msgid "<0>First time loading {countryName} maps.</0> Scanning its top players' plays and favourites. This can take a minute, and the page will fill in on its own."
 msgstr "<0>First time loading {countryName} maps.</0> Scanning its top players' plays and favourites. This can take a minute, and the page will fill in on its own."
+
+#: src/routes/developers.tsx
+msgid "<0>gain</0> (the default) lists what would add the most pp, <1>popular</1> what players around their pp have in their top plays, and <2>skills</2> charts a little above their level on one skill."
+msgstr "<0>gain</0> (the default) lists what would add the most pp, <1>popular</1> what players around their pp have in their top plays, and <2>skills</2> charts a little above their level on one skill."
+
+#: src/routes/developers.tsx
+msgid "<0>hide</0> leaves vibro charts out, <1>only</1> keeps nothing else."
+msgstr "<0>hide</0> leaves vibro charts out, <1>only</1> keeps nothing else."
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "<0>It is not a ranking.</0> Two players a step apart on the dan leaderboard are not meaningfully apart, and a player who never farms accuracy will read lower than they play."
@@ -3051,6 +3071,10 @@ msgstr "<0>Log in with osu!</0> to lay your own cards down."
 msgid "<0>Log in with osu!</0> to put your own cards up here."
 msgstr "<0>Log in with osu!</0> to put your own cards up here."
 
+#: src/routes/developers.tsx
+msgid "<0>missing</0> (not in their top plays at that speed), <1>improve</1> (a score below what those players get), <2>stale</2> (an old score to redo), <3>push</3> (a little more accuracy) or <4>owned</4> (a good score already, on <5>popular</5> only)."
+msgstr "<0>missing</0> (not in their top plays at that speed), <1>improve</1> (a score below what those players get), <2>stale</2> (an old score to redo), <3>push</3> (a little more accuracy) or <4>owned</4> (a good score already, on <5>popular</5> only)."
+
 #: src/components/replay/ReplayBrowseView.tsx
 msgid "<0>osu!lazer</0> stores maps in its own database, so it has to export one: right-click the map at song select and choose Export, picking For compatibility (.osz) if it offers both. The file lands in the exports folder (Settings > open osu! folder)."
 msgstr "<0>osu!lazer</0> stores maps in its own database, so it has to export one: right-click the map at song select and choose Export, picking For compatibility (.osz) if it offers both. The file lands in the exports folder (Settings > open osu! folder)."
@@ -3064,8 +3088,16 @@ msgid "<0>Page</0><1/><2>of {totalPages}</2>"
 msgstr "<0>Page</0><1/><2>of {totalPages}</2>"
 
 #: src/routes/developers.tsx
+msgid "<0>playcount</0> (the default), <1>date</1>, <2>stars</2>, <3>dan</3>, <4>msd</4>, <5>bpm</5> or <6>length</6>."
+msgstr "<0>playcount</0> (the default), <1>date</1>, <2>stars</2>, <3>dan</3>, <4>msd</4>, <5>bpm</5> or <6>length</6>."
+
+#: src/routes/developers.tsx
 msgid "<0>ranked</0>, <1>loved</1>, <2>qualified</2>, <3>pending</3>, <4>graveyard</4> and so on, as on osu!."
 msgstr "<0>ranked</0>, <1>loved</1>, <2>qualified</2>, <3>pending</3>, <4>graveyard</4> and so on, as on osu!."
+
+#: src/routes/developers.tsx
+msgid "<0>ranked</0>, <1>qualified</1>, <2>loved</2>, <3>graveyard</3> or <4>other</4>, separated by commas. Leave it out for all."
+msgstr "<0>ranked</0>, <1>qualified</1>, <2>loved</2>, <3>graveyard</3> or <4>other</4>, separated by commas. Leave it out for all."
 
 #: src/routes/developers.tsx
 msgid "<0>ready</0>, <1>pending</1> (never rated) or <2>failed</2> (the last rating failed)."
@@ -3078,6 +3110,10 @@ msgstr "<0>recent</0> (the default), <1>pp</1>, or <2>gain</2> for the pp the pl
 #: src/routes/developers.tsx
 msgid "<0>sha256=</0> and the HMAC-SHA256 of the timestamp header, a dot and the raw body, keyed with the webhook's secret."
 msgstr "<0>sha256=</0> and the HMAC-SHA256 of the timestamp header, a dot and the raw body, keyed with the webhook's secret."
+
+#: src/routes/developers.tsx
+msgid "<0>skill</0> without <1>keys</1>, or on another view."
+msgstr "<0>skill</0> without <1>keys</1>, or on another view."
 
 #. placeholder {0}: topSharePercent(percentile)
 #. placeholder {1}: percentile.population.toLocaleString("en-US")
@@ -3349,6 +3385,10 @@ msgstr "38% 7K"
 #: src/components/player/maniacard3d/ManiaCard3DPanel.tsx
 msgid "3D card preview is unavailable on this device."
 msgstr "3D card preview is unavailable on this device."
+
+#: src/routes/developers.tsx
+msgid "4 or 7, and 6 too on <0>skills</0>. Leave it out for all."
+msgstr "4 or 7, and 6 too on <0>skills</0>. Leave it out for all."
 
 #: src/routes/dan-estimates.tsx
 msgid "4. Your dan is the average of your skills"
@@ -3720,6 +3760,10 @@ msgstr "A colour, a gradient or a picture behind everything"
 msgid "A customizable picture for your osu! profile that keeps itself updated."
 msgstr "A customizable picture for your osu! profile that keeps itself updated."
 
+#: src/routes/developers.tsx
+msgid "A dan as the site writes it, like <0>7</0>, <1>gamma</1> or <2>gamma-</2>, or a <3>value</3> from this API, like <4>8.71</4>. Both ends are included, and <5>gamma</5> covers everything from <6>gamma--</6> to <7>gamma++</7>. Needs <8>keys</8> set to just 4, 6 or 7."
+msgstr "A dan as the site writes it, like <0>7</0>, <1>gamma</1> or <2>gamma-</2>, or a <3>value</3> from this API, like <4>8.71</4>. Both ends are included, and <5>gamma</5> covers everything from <6>gamma--</6> to <7>gamma++</7>. Needs <8>keys</8> set to just 4, 6 or 7."
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "A dan course is a fixed set of charts, played back to back in one sitting, with an accuracy bar you have to finish above. Clearing the course awards you that level. Each keymode has its own community ladder, run by different people: 4K regular uses DDMythical's Reform courses, 4K LN uses the _Underjoy courses, 7K uses the JinJin courses, and 6K has two of its own, Arkman's ladder on the regular side and sunnyxxy's on the LN side."
 #~ msgstr "A dan course is a fixed set of charts, played back to back in one sitting, with an accuracy bar you have to finish above. Clearing the course awards you that level. Each keymode has its own community ladder, run by different people: 4K regular uses DDMythical's Reform courses, 4K LN uses the _Underjoy courses, 7K uses the JinJin courses, and 6K has two of its own, Arkman's ladder on the regular side and sunnyxxy's on the LN side."
@@ -3814,6 +3858,10 @@ msgstr "A live feed of your tracked plays, your playstyle fingerprint, when you 
 msgid "A lot of maps were added just now. Try again in a few minutes."
 msgstr "A lot of maps were added just now. Try again in a few minutes."
 
+#: src/routes/developers.tsx
+msgid "A main pattern: <0>jack</0>, <1>stream</1>, <2>jumpstream</2>, <3>handstream</3>, <4>stamina</4>, <5>chordjack</5>, <6>tech</6> or <7>ln</7>. Or a detected one, like <8>speedjack</8>, <9>quadstream</9>, <10>bracket</10> or <11>lnrelease</11>. A wrong one answers with the list."
+msgstr "A main pattern: <0>jack</0>, <1>stream</1>, <2>jumpstream</2>, <3>handstream</3>, <4>stamina</4>, <5>chordjack</5>, <6>tech</6> or <7>ln</7>. Or a detected one, like <8>speedjack</8>, <9>quadstream</9>, <10>bracket</10> or <11>lnrelease</11>. A wrong one answers with the list."
+
 #: src/routes/pull/$ownerId/$cardId.tsx
 msgid "A maniacard pulled from a booster pack. Open your own packs and build a collection."
 msgstr "A maniacard pulled from a booster pack. Open your own packs and build a collection."
@@ -3865,6 +3913,10 @@ msgstr "A one-time code that gives someone else a week of supporter."
 #: src/lib/pack-run.ts
 msgid "A pack scoring under {0}% of the target fails the song."
 msgstr "A pack scoring under {0}% of the target fails the song."
+
+#: src/routes/developers.tsx
+msgid "A parameter or value the search doesn't know answers with a 400, so a typo never comes back as unfiltered results."
+msgstr "A parameter or value the search doesn't know answers with a 400, so a typo never comes back as unfiltered results."
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "A pass at the bar credits the chart's full level, the same as passing the course, and so does the first point above it: a 96.9% on a 96% ladder is a normal clear, not a bonus. Above that the bonus stays small until 99%, then it climbs. Under the bar a pass still counts, as a clear of a lower level, down to a level and a quarter less at the cutoff. Regular ladders credit to 4 points under the bar and 6K/7K LN to 1. 4K LN uses its own numbers: it credits down to 94.5%, a level and a half less there, and its bonus tops out at 99.7%:"
@@ -4647,6 +4699,10 @@ msgid "Added beatmap scores."
 msgstr "Added beatmap scores."
 
 #: src/routes/developers.tsx
+msgid "Added beatmap search and recommendations."
+msgstr "Added beatmap search and recommendations."
+
+#: src/routes/developers.tsx
 msgid "Added beatmaps, rankings, top plays and snipes."
 msgstr "Added beatmaps, rankings, top plays and snipes."
 
@@ -5092,6 +5148,10 @@ msgstr "An osu! beatmap id (one difficulty, not the set)."
 #: src/routes/developers.tsx
 msgid "An osu! user id, or <0>@</0> and a username: <1>12345</1>, <2>@PlayerName</2>."
 msgstr "An osu! user id, or <0>@</0> and a username: <1>12345</1>, <2>@PlayerName</2>."
+
+#: src/routes/developers.tsx
+msgid "An osu! user id, or <0>@</0> and a username. The site needs to have their profile, so open it there once if you get a 404."
+msgstr "An osu! user id, or <0>@</0> and a username. The site needs to have their profile, so open it there once if you get a 404."
 
 #: src/routes/discord.tsx
 msgid "An osu!mania bot for Discord."
@@ -6051,6 +6111,18 @@ msgid "Beatmap scores"
 msgstr "Beatmap scores"
 
 #: src/routes/developers.tsx
+msgid "Beatmap search"
+msgstr "Beatmap search"
+
+#: src/routes/developers.tsx
+msgid "Beatmap search doesn't have that parameter. The response lists the ones it has."
+msgstr "Beatmap search doesn't have that parameter. The response lists the ones it has."
+
+#: src/routes/developers.tsx
+msgid "Beatmap search only, like <0>invalid_skills</0>. Not one of that parameter's choices. The response lists them."
+msgstr "Beatmap search only, like <0>invalid_skills</0>. Not one of that parameter's choices. The response lists them."
+
+#: src/routes/developers.tsx
 msgid "Beatmaps"
 msgstr "Beatmaps"
 
@@ -6438,6 +6510,10 @@ msgstr "bpm"
 #: src/routes/player/$username.tsx
 msgid "BPM"
 msgstr "BPM"
+
+#: src/routes/developers.tsx
+msgid "BPM as osu! shows it."
+msgstr "BPM as osu! shows it."
 
 #: src/components/player/InsightModals.tsx
 msgid "BPM Breakdown"
@@ -11387,6 +11463,10 @@ msgstr "every country"
 msgid "Every country"
 msgstr "Every country"
 
+#: src/routes/developers.tsx
+msgid "Every difficulty of the set that matched, easiest first. The fields mean the same as in <0>beatmaps</0>."
+msgstr "Every difficulty of the set that matched, easiest first. The fields mean the same as in <0>beatmaps</0>."
+
 #: src/routes/recommendations.tsx
 msgid "Every farm map the players around your pp actually play, ranked by how many of them have it. Cleared maps stay in, so you can see where you already stand."
 msgstr "Every farm map the players around your pp actually play, ranked by how many of them have it. Cleared maps stay in, so you can see where you already stand."
@@ -12646,6 +12726,10 @@ msgstr "for {0} players"
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "for {days} days"
 msgstr "for {days} days"
+
+#: src/routes/developers.tsx
+msgid "For <0>skills</0>, together with <1>keys</1>. One of the names in the response's <2>skills</2>, like <3>Stream</3>, or <4>dan:jack</4> for a skillset dan. Leave it out for the player's weakest skill."
+msgstr "For <0>skills</0>, together with <1>keys</1>. One of the names in the response's <2>skills</2>, like <3>Stream</3>, or <4>dan:jack</4> for a skillset dan. Leave it out for the player's weakest skill."
 
 #: src/routes/developers.tsx
 msgid "for 1 player"
@@ -14344,6 +14428,14 @@ msgstr "How long each key is held, one line per column."
 #~ msgid "How Mania Tracker gives every osu!mania chart a dan level, and how it reads a player's dan off the charts they have passed."
 #~ msgstr "How Mania Tracker gives every osu!mania chart a dan level, and how it reads a player's dan off the charts they have passed."
 
+#: src/routes/developers.tsx
+msgid "How many maps qualified, before the limit."
+msgstr "How many maps qualified, before the limit."
+
+#: src/routes/developers.tsx
+msgid "How many of those players have the map in their top plays (<0>count</0> of <1>sampleSize</1>, or <2>share</2> from 0 to 1), and their median pp on it."
+msgstr "How many of those players have the map in their top plays (<0>count</0> of <1>sampleSize</1>, or <2>share</2> from 0 to 1), and their median pp on it."
+
 #: src/routes/recommendations.tsx
 msgid "how many players near you farm it"
 msgstr "how many players near you farm it"
@@ -15562,6 +15654,10 @@ msgid "Key count, overall difficulty, BPM and length in seconds."
 msgstr "Key count, overall difficulty, BPM and length in seconds."
 
 #: src/routes/developers.tsx
+msgid "Key counts separated by commas, like <0>4,7</0>."
+msgstr "Key counts separated by commas, like <0>4,7</0>."
+
+#: src/routes/developers.tsx
 msgid "Key created"
 msgstr "Key created"
 
@@ -16162,6 +16258,10 @@ msgstr "Legendary charms and endless runs"
 #: src/routes/maps.tsx
 msgid "Length"
 msgstr "Length"
+
+#: src/routes/developers.tsx
+msgid "Length in seconds."
+msgstr "Length in seconds."
 
 #: src/lib/replay-overlays.ts
 msgid "Length, BPM and keys"
@@ -17000,6 +17100,10 @@ msgstr "long notes"
 #: src/components/maps/MapDetailModal.tsx
 msgid "Long Notes"
 msgstr "Long Notes"
+
+#: src/routes/developers.tsx
+msgid "Long notes as a share of the chart's objects, 0 to 1."
+msgstr "Long notes as a share of the chart's objects, 0 to 1."
 
 #: src/routes/developers.tsx
 msgid "Long notes, and their share of the chart's objects, 0 to 1."
@@ -18138,6 +18242,10 @@ msgstr "More than {MAX_BATCH} beatmaps in one request."
 msgid "More than {MAX_BATCH} players in one request."
 msgstr "More than {MAX_BATCH} players in one request."
 
+#: src/routes/developers.tsx
+msgid "More than 5,000 sets matched."
+msgstr "More than 5,000 sets matched."
+
 #: src/lib/streak-game.ts
 msgid "More watched"
 msgstr "More watched"
@@ -18363,6 +18471,10 @@ msgstr "MSD {minMsd} and up"
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "MSD plays"
 #~ msgstr "MSD plays"
+
+#: src/routes/developers.tsx
+msgid "MSD ranges by skillset, separated by commas: <0>Stream:24-26,Technical:23-</0>. Leave out either end to keep it open."
+msgstr "MSD ranges by skillset, separated by commas: <0>Stream:24-26,Technical:23-</0>. Leave out either end to keep it open."
 
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "MSD skill rating"
@@ -19941,6 +20053,10 @@ msgstr "not a bug"
 msgid "Not a country code."
 msgstr "Not a country code."
 
+#: src/routes/developers.tsx
+msgid "Not a number that parameter takes. <0>parameter</0> says which."
+msgstr "Not a number that parameter takes. <0>parameter</0> says which."
+
 #: src/components/player/ServerLinks.tsx
 msgid "Not a server we know yet."
 msgstr "Not a server we know yet."
@@ -20065,6 +20181,10 @@ msgstr "Not on osu! anymore"
 #: src/routes/developers.tsx
 msgid "Not one of that ranking's choices. The response lists them."
 msgstr "Not one of that ranking's choices. The response lists them."
+
+#: src/routes/developers.tsx
+msgid "Not one of the recommendation choices. The response lists them."
+msgstr "Not one of the recommendation choices. The response lists them."
 
 #: src/routes/developers.tsx
 msgid "Not one of the top plays choices. The response lists them."
@@ -20627,6 +20747,10 @@ msgstr "On a chart with both rice and LN, the dan of the other side, shaped like
 #~ msgid "On dense charts Stream and Technical often rate within a fraction of each other, and whichever edges ahead is close to a coin flip. Speed normally wins those near-ties, but when Technical sits that close and the chart analysis itself is confident the chart is tech, the pass files under tech instead."
 #~ msgstr "On dense charts Stream and Technical often rate within a fraction of each other, and whichever edges ahead is close to a coin flip. Speed normally wins those near-ties, but when Technical sits that close and the chart analysis itself is confident the chart is tech, the pass files under tech instead."
 
+#: src/routes/developers.tsx
+msgid "On gain and popular"
+msgstr "On gain and popular"
+
 #: src/routes/discord.tsx
 msgid "On in every channel."
 msgstr "On in every channel."
@@ -20646,6 +20770,10 @@ msgstr "On low OD charts the hit windows are wide enough that pressing every key
 #: src/components/packs/SetsView.tsx
 msgid "On Showcase"
 msgstr "On Showcase"
+
+#: src/routes/developers.tsx
+msgid "On skills"
+msgstr "On skills"
 
 #: src/routes/discord.tsx
 msgid "on stable"
@@ -20711,6 +20839,10 @@ msgstr "One copy for a friend. You keep {remaining}."
 #: src/routes/dan-estimates.tsx
 #~ msgid "One dan level is wide, so each is split into five steps. A chart can be 7--, 7-, 7, 7+ or 7++, from the easiest end of 7th dan to the hardest. Those suffixes are ordering inside a level, nothing more."
 #~ msgstr "One dan level is wide, so each is split into five steps. A chart can be 7--, 7-, 7, 7+ or 7++, from the easiest end of 7th dan to the hardest. Those suffixes are ordering inside a level, nothing more."
+
+#: src/routes/developers.tsx
+msgid "One entry per mapset, in the order asked."
+msgstr "One entry per mapset, in the order asked."
 
 #: src/routes/developers.tsx
 msgid "One entry per player found, in the order asked, shaped like the single-player response."
@@ -21409,6 +21541,10 @@ msgstr "osu! team"
 msgid "osu!'s star rating and Sunny's star rating at 1.0x."
 msgstr "osu!'s star rating and Sunny's star rating at 1.0x."
 
+#: src/routes/developers.tsx
+msgid "osu!'s star rating."
+msgstr "osu!'s star rating."
+
 #: src/routes/rankings.tsx
 msgid "osu!mania country rankings"
 msgstr "osu!mania country rankings"
@@ -21610,6 +21746,10 @@ msgstr "Overall difficulty"
 #: src/lib/pack-run.ts
 msgid "Overall Difficulty"
 msgstr "Overall Difficulty"
+
+#: src/routes/developers.tsx
+msgid "Overall difficulty."
+msgstr "Overall difficulty."
 
 #: src/components/player/OverallMethodToggle.tsx
 msgid "Overall method"
@@ -24399,9 +24539,9 @@ msgstr "receptor art"
 msgid "recommendations"
 msgstr "recommendations"
 
-#: src/routes/recommendations.tsx
-#~ msgid "Recommendations"
-#~ msgstr "Recommendations"
+#: src/routes/developers.tsx
+msgid "Recommendations"
+msgstr "Recommendations"
 
 #: src/routes/recommendations.tsx
 msgid "Recommendations need a player's top 200, and this account has never been loaded here. Opening their profile once is enough."
@@ -26831,9 +26971,17 @@ msgstr "Setlist"
 msgid "Sets"
 msgstr "Sets"
 
+#: src/routes/developers.tsx
+msgid "Sets a page, {SEARCH_PAGE_SIZE} if left out, up to {SEARCH_MAX_PAGE_SIZE}."
+msgstr "Sets a page, {SEARCH_PAGE_SIZE} if left out, up to {SEARCH_MAX_PAGE_SIZE}."
+
 #: src/components/packs/SetsView.tsx
 msgid "Sets are kept with your account, so sign in to make one."
 msgstr "Sets are kept with your account, so sign in to make one."
+
+#: src/routes/developers.tsx
+msgid "Sets that matched. It stops counting at 5,000, and so do the pages."
+msgstr "Sets that matched. It stops counting at 5,000, and so do the pages."
 
 #: src/routes/skins_.$id.tsx
 msgid "Setting the replay skin failed. Try again."
@@ -30013,6 +30161,10 @@ msgstr "Text color"
 msgid "Text color…"
 msgstr "Text color…"
 
+#: src/routes/developers.tsx
+msgid "Text in the title, artist, mapper or difficulty name."
+msgstr "Text in the title, artist, mapper or difficulty name."
+
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/routes/bbcode.tsx
 msgid "Text size"
@@ -30148,6 +30300,10 @@ msgstr "That doesn't look like a {name} score link."
 #: src/components/player/AddScoreModal.tsx
 msgid "That doesn't look like an osu! score link."
 msgstr "That doesn't look like an osu! score link."
+
+#: src/routes/developers.tsx
+msgid "That endpoint doesn't cover that key count."
+msgstr "That endpoint doesn't cover that key count."
 
 #: src/lib/bug-report-screenshots.ts
 msgid "That file is empty."
@@ -30476,8 +30632,12 @@ msgstr "The 4K LN courses are meant to be played on ScoreV2. The problem is that
 #~ msgstr "The 4K LN courses are written for the ScoreV2 mod, and osu! only files a play under that formula if you are on lazer. Most people are on stable, so the site works ScoreV2 accuracy out from your judgements rather than asking for a ScoreV2 play at all. On an old archived pass with nothing left but its accuracy, a stable play has to reach 97.5% instead of 97%, because the same hands read about half a point higher on the stable formula."
 
 #: src/routes/developers.tsx
-msgid "The account is gone from osu!, restricted, or the player hides their ratings."
-msgstr "The account is gone from osu!, restricted, or the player hides their ratings."
+#~ msgid "The account is gone from osu!, restricted, or the player hides their ratings."
+#~ msgstr "The account is gone from osu!, restricted, or the player hides their ratings."
+
+#: src/routes/developers.tsx
+msgid "The account is gone from osu!, restricted, or the player hides their ratings. On recommendations, also when the site doesn't have their profile."
+msgstr "The account is gone from osu!, restricted, or the player hides their ratings. On recommendations, also when the site doesn't have their profile."
 
 #: src/components/player/SkillPlaysExplorer.tsx
 #~ msgid "The accuracy is too far under this ladder's pass bar to count."
@@ -30655,6 +30815,10 @@ msgstr "The chart file isn't available, so only the replay will load."
 #: src/components/live/LiveSpectatePage.tsx
 msgid "The chart for this play could not be loaded."
 msgstr "The chart for this play could not be loaded."
+
+#: src/routes/developers.tsx
+msgid "The chart's dan, on a <0>dan:</0> skill."
+msgstr "The chart's dan, on a <0>dan:</0> skill."
 
 #: src/components/player/AddScoreModal.tsx
 msgid "The chart's file couldn't be fetched. Try again in a minute."
@@ -30940,6 +31104,10 @@ msgstr "the chart's level +1.5"
 #: src/routes/discord.tsx
 msgid "The chart's MSD at the speed it was played."
 msgstr "The chart's MSD at the speed it was played."
+
+#: src/routes/developers.tsx
+msgid "The chart's own rating on that skill, at <0>rate</0>."
+msgstr "The chart's own rating on that skill, at <0>rate</0>."
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "The checker is busy. Save again in a moment."
@@ -31290,6 +31458,10 @@ msgstr "The loop is 3 seconds. Moving layers make the frame a looping video; pla
 msgid "The map's own samples and keysounds, when it has them."
 msgstr "The map's own samples and keysounds, when it has them."
 
+#: src/routes/developers.tsx
+msgid "The maps the Recommendations page suggests to a player, either for pp or to practice one skill."
+msgstr "The maps the Recommendations page suggests to a player, either for pp or to practice one skill."
+
 #. placeholder {0}: N.spaceKey.xMult
 #: src/lib/pack-run.ts
 msgid "The middle card gives x{0} combo."
@@ -31355,6 +31527,10 @@ msgstr "The next time anyone pulls this card, there's a 50% chance it comes with
 #: src/routes/dan-estimates.tsx
 #~ msgid "The OD counts the same way. A chart is rated at the OD you actually played it at: <0/> sets it outright and <1/> raises it, and the chart is then worth what it is at that OD. On 4K it can also decide which ladder the pass lands on, because holds you can release inside a wide low-OD window stop counting as LN work."
 #~ msgstr "The OD counts the same way. A chart is rated at the OD you actually played it at: <0/> sets it outright and <1/> raises it, and the chart is then worth what it is at that OD. On 4K it can also decide which ladder the pass lands on, because holds you can release inside a wide low-OD window stop counting as LN work."
+
+#: src/routes/developers.tsx
+msgid "The one the list is for. <0>min</0> and <1>max</1> are the range the charts were picked from."
+msgstr "The one the list is for. <0>min</0> and <1>max</1> are the range the charts were picked from."
 
 #: src/components/skins/SkinUploadForm.tsx
 msgid "The ones you turn off stay in the file but don't show on the page."
@@ -31429,6 +31605,14 @@ msgstr "The player's avatar, name and country."
 msgid "The player's osu! username as the site last saw it."
 msgstr "The player's osu! username as the site last saw it."
 
+#: src/routes/developers.tsx
+msgid "The player's skills and their rating on each."
+msgstr "The player's skills and their rating on each."
+
+#: src/routes/developers.tsx
+msgid "The players the list is built from: how many, and their pp range."
+msgstr "The players the list is built from: how many, and their pp range."
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "The pool is your osu! top plays plus every play the site tracked for you, deduplicated down to your best play on each chart at each speed. That tracked half only exists if you are on your country's roster, which is its top 100 plus anyone who turned tracking on themselves, and it starts the day tracking does. Charts flagged as vibro are thrown out everywhere, because the rating engines read a mash wall as enormous density and rate it absurdly."
 #~ msgstr "The pool is your osu! top plays plus every play the site tracked for you, deduplicated down to your best play on each chart at each speed. That tracked half only exists if you are on your country's roster, which is its top 100 plus anyone who turned tracking on themselves, and it starts the day tracking does. Charts flagged as vibro are thrown out everywhere, because the rating engines read a mash wall as enormous density and rate it absurdly."
@@ -31452,6 +31636,10 @@ msgstr "The player's osu! username as the site last saw it."
 #: src/components/rankings/SkillLeaderboardBoard.tsx
 #~ msgid "The population baseline has not been built yet, so these are raw ratings and will not match the numbers on player profiles."
 #~ msgstr "The population baseline has not been built yet, so these are raw ratings and will not match the numbers on player profiles."
+
+#: src/routes/developers.tsx
+msgid "The pp to aim for, and what it would add to their total."
+msgstr "The pp to aim for, and what it would add to their total."
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
@@ -31480,8 +31668,8 @@ msgid "The rankings are here, but this country was added recently. New plays wil
 msgstr "The rankings are here, but this country was added recently. New plays will start showing up once players submit them."
 
 #: src/routes/developers.tsx
-msgid "The rankings don't cover that key count."
-msgstr "The rankings don't cover that key count."
+#~ msgid "The rankings don't cover that key count."
+#~ msgstr "The rankings don't cover that key count."
 
 #: src/components/packs/album/AlbumView.tsx
 msgid "The rankings lookup failed."
@@ -31590,6 +31778,10 @@ msgstr "The saved video couldn't be read back. Export it again to share it."
 #: src/components/skins/SkinPreviewEditorModal.tsx
 msgid "The screenshot names could not be saved. Try again."
 msgstr "The screenshot names could not be saved. Try again."
+
+#: src/routes/developers.tsx
+msgid "The search from the Maps page, for finding beatmap ids. A beatmap has to match every filter you send. In a filter that takes a list, matching one of its values is enough."
+msgstr "The search from the Maps page, for finding beatmap ids. A beatmap has to match every filter you send. In a filter that takes a list, matching one of its values is enough."
 
 #: src/lib/chain-run.ts
 msgid "The second card in a row also gets every trait of the first card."
@@ -31712,6 +31904,10 @@ msgstr "The skill and dan rankings from the Rankings page, {RANKING_PAGE_SIZE} p
 #~ msgstr "The skill breakdown"
 
 #: src/routes/developers.tsx
+msgid "The skillsets a rice chart files under: <0>speed</0>, <1>stamina</1>, <2>tech</2> and <3>jack</3> on 4K, <4>speed</4>, <5>tech</5>, <6>jack</6> and <7>stream</7> on 6K and 7K. Leaves vibro charts out unless you set <8>vibro</8>."
+msgstr "The skillsets a rice chart files under: <0>speed</0>, <1>stamina</1>, <2>tech</2> and <3>jack</3> on 4K, <4>speed</4>, <5>tech</5>, <6>jack</6> and <7>stream</7> on 6K and 7K. Leaves vibro charts out unless you set <8>vibro</8>."
+
+#: src/routes/developers.tsx
 msgid "The skillsets the chart files under, strongest first. LN charts list their LN skillsets."
 msgstr "The skillsets the chart files under, strongest first. LN charts list their LN skillsets."
 
@@ -31773,6 +31969,10 @@ msgstr "The song's target drops {0}% after every pack that does not clear it."
 #: src/routes/developers.tsx
 msgid "The speed the play ran at: 1, 1.5 or 0.75."
 msgstr "The speed the play ran at: 1, 1.5 or 0.75."
+
+#: src/routes/developers.tsx
+msgid "The speed to play it at (0.75, 1 or 1.5) and the mod for it. BPM and length are at that speed, stars at 1.0x."
+msgstr "The speed to play it at (0.75, 1 or 1.5) and the mod for it. BPM and length are at that speed, stars at 1.0x."
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "The split matters because the two say nothing about each other. Accuracy on an LN chart is earned almost entirely on the holds and the releases, so passing it is not evidence about your regular level, and the other way around."
@@ -31878,6 +32078,10 @@ msgstr "The vote just closed."
 #: src/routes/gift.$code.tsx
 msgid "The week is yours."
 msgstr "The week is yours."
+
+#: src/routes/developers.tsx
+msgid "Their best at that speed, if it's in their top plays."
+msgstr "Their best at that speed, if it's in their top plays."
 
 #: src/components/supporter/SupportShowcase.tsx
 #~ msgid "Their collection"
@@ -32878,6 +33082,10 @@ msgstr "Too many requests right now, so the skin file did not come down."
 #: src/components/player/AddScoreModal.tsx
 msgid "Too many requests right now. Try again later."
 msgstr "Too many requests right now. Try again later."
+
+#: src/routes/developers.tsx
+msgid "Too many searches or recommendations are being worked out at once, or they are down for a moment. Wait the number of seconds in <0>Retry-After</0>. Asking one at a time avoids most of these."
+msgstr "Too many searches or recommendations are being worked out at once, or they are down for a moment. Wait the number of seconds in <0>Retry-After</0>. Asking one at a time avoids most of these."
 
 #: src/components/player/AddScoreModal.tsx
 msgid "Too many submissions right now. Try again later."
@@ -34997,6 +35205,10 @@ msgid "When someone pulls my card"
 msgstr "When someone pulls my card"
 
 #: src/routes/developers.tsx
+msgid "When the list was worked out. It's kept for 5 minutes."
+msgstr "When the list was worked out. It's kept for 5 minutes."
+
+#: src/routes/developers.tsx
 msgid "When the play was set."
 msgstr "When the play was set."
 
@@ -35039,6 +35251,10 @@ msgstr "Where to send it"
 #: src/components/packs/GiftSpareDialog.tsx
 msgid "Which copy"
 msgstr "Which copy"
+
+#: src/routes/developers.tsx
+msgid "Which dans <0>danMin</0> and <1>danMax</1> mean: <2>rc</2> (rice, the default) or <3>ln</3>."
+msgstr "Which dans <0>danMin</0> and <1>danMax</1> mean: <2>rc</2> (rice, the default) or <3>ln</3>."
 
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Which keymodes is it for?"

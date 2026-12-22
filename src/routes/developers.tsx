@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -66,6 +66,10 @@ const DEFAULT_RATE = 60;
 const BEATMAP_PATH = "/api/public/v1/beatmaps/{beatmap}";
 const MAX_RATES = 4;
 const BEATMAPS_PATH = "/api/public/v1/beatmaps?ids={ids}";
+const BEATMAP_SEARCH_PATH = "/api/public/v1/beatmaps/search";
+const SEARCH_PAGE_SIZE = 24;
+const SEARCH_MAX_PAGE_SIZE = 48;
+const RECOMMENDATIONS_PATH = "/api/public/v1/players/{user}/recommendations";
 const BEATMAP_SCORES_PATH = "/api/public/v1/beatmaps/{beatmap}/scores";
 const SKILL_RANKINGS_PATH = "/api/public/v1/rankings/skills";
 const DAN_RANKINGS_PATH = "/api/public/v1/rankings/dan";
@@ -243,6 +247,106 @@ const BEATMAP_RESPONSE = `{
   ]
 }`;
 
+const SEARCH_RESPONSE = `{
+  "page": 1,
+  "pageSize": 24,
+  "total": 36,
+  "totalCapped": false,
+  "sets": [
+    {
+      "beatmapsetId": 54321,
+      "title": "Song Title",
+      "artist": "Artist",
+      "creator": "Mapper",
+      "rankedDate": "2025-03-14T09:12:40Z",
+      "beatmaps": [
+        {
+          "beatmapId": 123456,
+          "version": "[4K] Insane",
+          "status": "ranked",
+          "keyCount": 4,
+          "od": 8,
+          "bpm": 180,
+          "length": 142,
+          "stars": 6.12,
+          "sunnyStars": 6.4,
+          "dan": { "label": "gamma+", "family": "rc", "value": 13.21 },
+          "skillsets": ["jack"],
+          "msd": { "Overall": 27.42, "Chordjack": 27.9, ... },
+          "patterns": ["speedjack"],
+          "lnShare": 0.01,
+          "vibro": false,
+          "playCount": 34120
+        }
+      ]
+    }
+  ]
+}`;
+
+const RECOMMENDATIONS_RESPONSE = `{
+  "userId": 12345,
+  "username": "PlayerName",
+  "view": "gain",
+  "keyCount": 4,
+  "generatedAt": "2026-12-22T18:05:00.000Z",
+  "peers": { "count": 400, "minPp": 8749.71, "maxPp": 9081.42 },
+  "skill": null,
+  "skills": [],
+  "total": 133,
+  "recommendations": [
+    {
+      "beatmapId": 123456,
+      "beatmapsetId": 54321,
+      "title": "Song Title",
+      "artist": "Artist",
+      "creator": "Mapper",
+      "version": "[4K] Insane",
+      "status": "ranked",
+      "keyCount": 4,
+      "rate": 1.5,
+      "mods": ["DT"],
+      "stars": 5.37,
+      "bpm": 270,
+      "length": 95,
+      "reason": "missing",
+      "ppGain": 12.35,
+      "targetPp": 514.35,
+      "playerPp": null,
+      "peers": {
+        "count": 161,
+        "sampleSize": 400,
+        "share": 0.4,
+        "medianPp": 520.89
+      },
+      "skillValue": null,
+      "danLabel": null
+    }
+  ]
+}`;
+
+const SKILL_RECOMMENDATIONS_RESPONSE = `{
+  "view": "skills",
+  "keyCount": 4,
+  "peers": null,
+  "skill": {
+    "skill": "Stream",
+    "keyCount": 4,
+    "rating": 24.02,
+    "danLabel": null,
+    "min": 24.1,
+    "max": 25.1
+  },
+  "skills": [
+    { "skill": "Stream", "keyCount": 4, "rating": 24.02, "danLabel": null },
+    { "skill": "dan:jack", "keyCount": 4, "rating": 8.71, "danLabel": "9-" }
+  ],
+  "total": 60,
+  "recommendations": [
+    { "beatmapId": 123456, "rate": 1, "skillValue": 24.6, ... }
+  ],
+  ...
+}`;
+
 const BEATMAP_SCORES_RESPONSE = `{
   "beatmapId": 123456,
   "country": null,
@@ -378,6 +482,24 @@ function beatmapSamples(base: string): Record<string, string> {
   };
 }
 
+function searchSamples(base: string): Record<string, string> {
+  const url = `${base}${BEATMAP_SEARCH_PATH}?keys=4&skills=jack&danMin=beta&danMax=gamma&bpmMin=160`;
+  return {
+    cURL: `curl "${url}" \\\n  -H "Authorization: Bearer $MANIA_TRACKER_KEY"`,
+    Node: `const res = await fetch(\n  "${url}",\n  { headers: { Authorization: \`Bearer \${process.env.MANIA_TRACKER_KEY}\` } },\n);\nconst { sets } = await res.json();\nconst ids = sets.flatMap((set) => set.beatmaps.map((map) => map.beatmapId));`,
+    Python: `import os, requests\n\nres = requests.get(\n    "${base}${BEATMAP_SEARCH_PATH}",\n    params={"keys": 4, "skills": "jack", "danMin": "beta", "danMax": "gamma", "bpmMin": 160},\n    headers={"Authorization": f"Bearer {os.environ['MANIA_TRACKER_KEY']}"},\n)\nids = [m["beatmapId"] for s in res.json()["sets"] for m in s["beatmaps"]]`,
+  };
+}
+
+function recommendationsSamples(base: string): Record<string, string> {
+  const url = `${base}/api/public/v1/players/12345/recommendations?view=skills&keys=4&skill=Stream`;
+  return {
+    cURL: `curl "${url}" \\\n  -H "Authorization: Bearer $MANIA_TRACKER_KEY"`,
+    Node: `const res = await fetch(\n  "${url}",\n  { headers: { Authorization: \`Bearer \${process.env.MANIA_TRACKER_KEY}\` } },\n);\nconst { recommendations } = await res.json();`,
+    Python: `import os, requests\n\nres = requests.get(\n    "${base}/api/public/v1/players/12345/recommendations",\n    params={"view": "skills", "keys": 4, "skill": "Stream"},\n    headers={"Authorization": f"Bearer {os.environ['MANIA_TRACKER_KEY']}"},\n)\nrecommendations = res.json()["recommendations"]`,
+  };
+}
+
 function beatmapScoresSamples(base: string): Record<string, string> {
   const url = `${base}/api/public/v1/beatmaps/123456/scores?user=@Player`;
   return {
@@ -414,7 +536,7 @@ function snipesSamples(base: string): Record<string, string> {
   };
 }
 
-const SECTIONS = ["keys", "webhooks", "auth", "skills", "batch", "beatmaps", "scores", "rankings", "top-plays", "snipes", "limits", "errors", "changelog"] as const;
+const SECTIONS = ["keys", "webhooks", "auth", "skills", "batch", "recommendations", "beatmaps", "search", "scores", "rankings", "top-plays", "snipes", "limits", "errors", "changelog"] as const;
 type SectionId = (typeof SECTIONS)[number];
 
 function DevelopersPage() {
@@ -428,7 +550,9 @@ function DevelopersPage() {
     [t`Reference`, [
       ["skills", t`Player skills`],
       ["batch", t`Several players`],
+      ["recommendations", t`Recommendations`],
       ["beatmaps", t`Beatmaps`],
+      ["search", t`Beatmap search`],
       ["scores", t`Beatmap scores`],
       ["rankings", t`Rankings`],
       ["top-plays", t`Top plays`],
@@ -472,7 +596,9 @@ function DevelopersPage() {
             <AuthSection />
             <SkillsSection apiBase={apiBase} />
             <BatchSection apiBase={apiBase} />
+            <RecommendationsSection apiBase={apiBase} />
             <BeatmapsSection apiBase={apiBase} />
+            <SearchSection apiBase={apiBase} />
             <BeatmapScoresSection apiBase={apiBase} />
             <RankingsSection apiBase={apiBase} />
             <TopPlaysSection apiBase={apiBase} />
@@ -482,7 +608,7 @@ function DevelopersPage() {
               <p className="max-w-2xl text-sm leading-6">
                 <Trans>
                   {DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap.
-                  Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with
+                  Responses can be cached for 10 minutes, rankings and recommendations for 5, and beatmap search, top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with
                   a{" "}
                   <Code>Retry-After</Code> header.
                 </Trans>
@@ -1501,6 +1627,133 @@ function BeatmapsSection({ apiBase }: { apiBase: string }) {
   );
 }
 
+function SearchSection({ apiBase }: { apiBase: string }) {
+  const { t } = useLingui();
+  return (
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="min-w-0 space-y-6">
+        <div>
+          <H2 id="search"><Trans>Beatmap search</Trans></H2>
+          <div className="mt-3"><Endpoint path={BEATMAP_SEARCH_PATH} /></div>
+          <p className="mt-3 text-sm leading-6">
+            <Trans>The search from the Maps page, for finding beatmap ids. A beatmap has to match every filter you send. In a filter that takes a list, matching one of its values is enough.</Trans>
+          </p>
+        </div>
+        <div>
+          <SubHeading><Trans>Query parameters</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["q", "string", t`Text in the title, artist, mapper or difficulty name.`],
+              ["keys", "string", <Trans key="keys">Key counts separated by commas, like <Code>4,7</Code>.</Trans>],
+              ["skills", "string", <Trans key="skills">The skillsets a rice chart files under: <Code>speed</Code>, <Code>stamina</Code>, <Code>tech</Code> and <Code>jack</Code> on 4K, <Code>speed</Code>, <Code>tech</Code>, <Code>jack</Code> and <Code>stream</Code> on 6K and 7K. Leaves vibro charts out unless you set <Code>vibro</Code>.</Trans>],
+              ["patterns", "string", <Trans key="patterns">A main pattern: <Code>jack</Code>, <Code>stream</Code>, <Code>jumpstream</Code>, <Code>handstream</Code>, <Code>stamina</Code>, <Code>chordjack</Code>, <Code>tech</Code> or <Code>ln</Code>. Or a detected one, like <Code>speedjack</Code>, <Code>quadstream</Code>, <Code>bracket</Code> or <Code>lnrelease</Code>. A wrong one answers with the list.</Trans>],
+              ["danMin / danMax", "string", <Trans key="dan">A dan as the site writes it, like <Code>7</Code>, <Code>gamma</Code> or <Code>gamma-</Code>, or a <Code>value</Code> from this API, like <Code>8.71</Code>. Both ends are included, and <Code>gamma</Code> covers everything from <Code>gamma--</Code> to <Code>gamma++</Code>. Needs <Code>keys</Code> set to just 4, 6 or 7.</Trans>],
+              ["side", "string", <Trans key="side">Which dans <Code>danMin</Code> and <Code>danMax</Code> mean: <Code>rc</Code> (rice, the default) or <Code>ln</Code>.</Trans>],
+              ["msd", "string", <Trans key="msd">MSD ranges by skillset, separated by commas: <Code>Stream:24-26,Technical:23-</Code>. Leave out either end to keep it open.</Trans>],
+              ["starsMin / starsMax", "number", t`osu!'s star rating.`],
+              ["bpmMin / bpmMax", "number", t`BPM as osu! shows it.`],
+              ["lengthMin / lengthMax", "number", t`Length in seconds.`],
+              ["odMin / odMax", "number", t`Overall difficulty.`],
+              ["lnShareMin / lnShareMax", "number", t`Long notes as a share of the chart's objects, 0 to 1.`],
+              ["status", "string", <Trans key="status"><Code>ranked</Code>, <Code>qualified</Code>, <Code>loved</Code>, <Code>graveyard</Code> or <Code>other</Code>, separated by commas. Leave it out for all.</Trans>],
+              ["vibro", "string", <Trans key="vibro"><Code>hide</Code> leaves vibro charts out, <Code>only</Code> keeps nothing else.</Trans>],
+              ["sort", "string", <Trans key="sort"><Code>playcount</Code> (the default), <Code>date</Code>, <Code>stars</Code>, <Code>dan</Code>, <Code>msd</Code>, <Code>bpm</Code> or <Code>length</Code>.</Trans>],
+              ["dir", "string", <Trans key="dir"><Code>desc</Code> (the default) or <Code>asc</Code>.</Trans>],
+              ["limit", "integer", t`Sets a page, ${SEARCH_PAGE_SIZE} if left out, up to ${SEARCH_MAX_PAGE_SIZE}.`],
+              ["page", "integer", t`1 if left out.`],
+            ]}
+          />
+        </div>
+        <div>
+          <SubHeading><Trans>Response</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["sets", "object[]", t`One entry per mapset, in the order asked.`],
+              ["sets.*.beatmaps", "object[]", <Trans key="beatmaps">Every difficulty of the set that matched, easiest first. The fields mean the same as in <a href="#beatmaps" className="text-osu-l1 underline underline-offset-2 hover:text-white">beatmaps</a>.</Trans>],
+              ["total", "integer", t`Sets that matched. It stops counting at 5,000, and so do the pages.`],
+              ["totalCapped", "boolean", t`More than 5,000 sets matched.`],
+            ]}
+          />
+          <p className="mt-3 text-[13px]">
+            <Trans>A parameter or value the search doesn't know answers with a 400, so a typo never comes back as unfiltered results.</Trans>
+          </p>
+        </div>
+      </div>
+      <div className="min-w-0 space-y-4 xl:sticky xl:top-20 xl:self-start">
+        <CodeWindow tabs={searchSamples(apiBase)} />
+        <CodeWindow response={SEARCH_RESPONSE} status="200 OK" />
+      </div>
+    </section>
+  );
+}
+
+function RecommendationsSection({ apiBase }: { apiBase: string }) {
+  const { t } = useLingui();
+  return (
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="min-w-0 space-y-6">
+        <div>
+          <H2 id="recommendations"><Trans>Recommendations</Trans></H2>
+          <div className="mt-3"><Endpoint path={RECOMMENDATIONS_PATH} /></div>
+          <p className="mt-3 text-sm leading-6">
+            <Trans>The maps the Recommendations page suggests to a player, either for pp or to practice one skill.</Trans>
+          </p>
+        </div>
+        <div>
+          <SubHeading><Trans>Parameters</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["user", "string", <Trans key="user">An osu! user id, or <Code>@</Code> and a username. The site needs to have their profile, so open it there once if you get a 404.</Trans>],
+              ["view", "string", <Trans key="view"><Code>gain</Code> (the default) lists what would add the most pp, <Code>popular</Code> what players around their pp have in their top plays, and <Code>skills</Code> charts a little above their level on one skill.</Trans>],
+              ["keys", "integer", <Trans key="keys">4 or 7, and 6 too on <Code>skills</Code>. Leave it out for all.</Trans>],
+              ["skill", "string", <Trans key="skill">For <Code>skills</Code>, together with <Code>keys</Code>. One of the names in the response's <Code>skills</Code>, like <Code>Stream</Code>, or <Code>dan:jack</Code> for a skillset dan. Leave it out for the player's weakest skill.</Trans>],
+              ["limit", "integer", t`How many, 50 if left out, up to 100.`],
+            ]}
+          />
+        </div>
+        <div>
+          <SubHeading><Trans>Response</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["generatedAt", "string", t`When the list was worked out. It's kept for 5 minutes.`],
+              ["total", "integer", t`How many maps qualified, before the limit.`],
+              ["recommendations.*.rate / mods", "number / string[]", t`The speed to play it at (0.75, 1 or 1.5) and the mod for it. BPM and length are at that speed, stars at 1.0x.`],
+            ]}
+          />
+        </div>
+        <div>
+          <SubHeading><Trans>On gain and popular</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["peers", "object | null", t`The players the list is built from: how many, and their pp range.`],
+              ["recommendations.*.reason", "string", <Trans key="reason"><Code>missing</Code> (not in their top plays at that speed), <Code>improve</Code> (a score below what those players get), <Code>stale</Code> (an old score to redo), <Code>push</Code> (a little more accuracy) or <Code>owned</Code> (a good score already, on <Code>popular</Code> only).</Trans>],
+              ["recommendations.*.targetPp / ppGain", "number", t`The pp to aim for, and what it would add to their total.`],
+              ["recommendations.*.playerPp", "number | null", t`Their best at that speed, if it's in their top plays.`],
+              ["recommendations.*.peers", "object", <Trans key="peers">How many of those players have the map in their top plays (<Code>count</Code> of <Code>sampleSize</Code>, or <Code>share</Code> from 0 to 1), and their median pp on it.</Trans>],
+            ]}
+          />
+        </div>
+        <div>
+          <SubHeading><Trans>On skills</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["skills", "object[]", t`The player's skills and their rating on each.`],
+              ["skill", "object | null", <Trans key="skill">The one the list is for. <Code>min</Code> and <Code>max</Code> are the range the charts were picked from.</Trans>],
+              ["recommendations.*.skillValue", "number", <Trans key="skillValue">The chart's own rating on that skill, at <Code>rate</Code>.</Trans>],
+              ["recommendations.*.danLabel", "string | null", <Trans key="danLabel">The chart's dan, on a <Code>dan:</Code> skill.</Trans>],
+            ]}
+          />
+        </div>
+      </div>
+      <div className="min-w-0 space-y-4 xl:sticky xl:top-20 xl:self-start">
+        <CodeWindow tabs={recommendationsSamples(apiBase)} />
+        <CodeWindow response={SKILL_RECOMMENDATIONS_RESPONSE} status="view=skills" />
+        <CodeWindow response={RECOMMENDATIONS_RESPONSE} status="view=gain" />
+      </div>
+    </section>
+  );
+}
+
 function BeatmapScoresSection({ apiBase }: { apiBase: string }) {
   const { t } = useLingui();
   return (
@@ -1693,14 +1946,21 @@ function ErrorsSection() {
     ["400", "invalid_beatmap_id", t`The beatmap isn't a number.`],
     ["400", "too_many_ids", t`More than ${MAX_BATCH} beatmaps in one request.`],
     ["400", "invalid_rate / too_many_rates", t`A rate outside 0.5 to 2, or more than ${MAX_RATES} rates.`],
-    ["400", "invalid_keys", t`The rankings don't cover that key count.`],
+    ["400", "invalid_keys", t`That endpoint doesn't cover that key count.`],
     ["400", "invalid_axis / invalid_skillset", t`Not one of that ranking's choices. The response lists them.`],
     ["400", "invalid_country", t`Not a two-letter country code.`],
     ["400", "invalid_window / invalid_sort", t`Not one of the top plays choices. The response lists them.`],
+    ["400", "unknown_parameter", t`Beatmap search doesn't have that parameter. The response lists the ones it has.`],
+    ["400", "invalid_{parameter}", <Trans key="searchChoice">Beatmap search only, like <Code>invalid_skills</Code>. Not one of that parameter's choices. The response lists them.</Trans>],
+    ["400", "dan_needs_keys / invalid_dan", <Trans key="dan"><Code>danMin</Code> or <Code>danMax</Code> without one key count of 4, 6 or 7, or a dan that ladder doesn't have.</Trans>],
+    ["400", "invalid_number", <Trans key="number">Not a number that parameter takes. <Code>parameter</Code> says which.</Trans>],
+    ["400", "invalid_view / invalid_skill", t`Not one of the recommendation choices. The response lists them.`],
+    ["400", "skill_needs_keys / skill_needs_skills_view", <Trans key="skill"><Code>skill</Code> without <Code>keys</Code>, or on another view.</Trans>],
     ["401", "invalid_api_key", t`The key is missing, wrong or revoked, or your access is paused.`],
-    ["404", "player_not_found", t`The account is gone from osu!, restricted, or the player hides their ratings.`],
+    ["404", "player_not_found", t`The account is gone from osu!, restricted, or the player hides their ratings. On recommendations, also when the site doesn't have their profile.`],
     ["404", "beatmap_not_found", t`The site doesn't have that beatmap.`],
     ["429", "rate_limited", <Trans key="429">Wait the number of seconds in the <Code>Retry-After</Code> header.</Trans>],
+    ["503", "busy / unavailable", <Trans key="503">Too many searches or recommendations are being worked out at once, or they are down for a moment. Wait the number of seconds in <Code>Retry-After</Code>. Asking one at a time avoids most of these.</Trans>],
   ];
   return (
     <section className="space-y-2">
@@ -1723,6 +1983,10 @@ function ErrorsSection() {
 /* Every change to the API, newest first. Add a line in the same commit as the
    change. Names in backticks render as code. */
 const API_CHANGELOG: Array<{ date: string; lines: MessageDescriptor[] }> = [
+  {
+    date: "2026-12-22",
+    lines: [msg`Added beatmap search and recommendations.`],
+  },
   {
     date: "2026-12-03",
     lines: [
@@ -1798,7 +2062,7 @@ function FieldList({ rows }: { rows: Array<[string, string, ReactNode]> }) {
       {rows.map(([name, type, what]) => (
         <div key={name} className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr]">
           <div className="min-w-0">
-            <div className="break-words font-mono text-[13px] text-white">{name}</div>
+            <div className="break-words font-mono text-[13px] text-white">{name.split(/(?<=\.)/).map((part, index) => <Fragment key={index}>{part}<wbr /></Fragment>)}</div>
             <div className="font-mono text-[11px] text-osu-f1">{type}</div>
           </div>
           <div className="text-sm leading-6">{what}</div>
