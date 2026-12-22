@@ -7,6 +7,8 @@ import type { BulkPreparedRender } from "../../lib/skin-bulk-upload";
 import type { SkinBackdropRowPool } from "./SkinBackdropPicker";
 import { useSkinPatternPool } from "./SkinPatternPicker";
 import { SkinPreviewPickers } from "./SkinPreviewPickers";
+import { hudRenderOptions, hudSignature } from "../../lib/lazer-hud/render";
+import { useSkinHud } from "../../lib/lazer-hud/use-skin-hud";
 import type { SkinPreviewChartSnippet } from "../../lib/skin-preview-patterns";
 import {
   applyBackdropPick,
@@ -90,6 +92,15 @@ export function SkinBulkDetailsEditor({
   const [selectedKeymode, setSelectedKeymode] = useState(initialDetails?.coverKeymode ?? 4);
   const [coverKeymode, setCoverKeymode] = useState(initialDetails?.coverKeymode ?? 4);
   const [coverShot, setCoverShot] = useState<number | null>(initialDetails?.coverScreenshot ?? null);
+
+  // As in the single upload: the skin's lazer HUD is on its previews by default.
+  const skinHud = useSkinHud(file);
+  const [showHud, setShowHud] = useState(() => !initialDetails?.renders.some((render) => render.recipe.hud === false));
+  const drawnHud = showHud ? skinHud : null;
+  const hudWords = `${name}\n${description}`;
+  const hudKey = hudSignature(drawnHud, hudWords);
+  const hudWordsRef = useRef(hudWords);
+  hudWordsRef.current = hudWords;
 
   // A reopened row starts from its saved renders, so the editor shows the
   // previous session's previews immediately instead of a blank hero.
@@ -316,16 +327,20 @@ export function SkinBulkDetailsEditor({
   // whose backdrop actually moved, previews held on screen while a new cover
   // decodes.
   useEffect(() => {
-    if (!imported) return;
+    if (!imported || drawnHud === undefined) return;
     const keymodes = [...imported.summary.keymodes].sort((a, b) => (a === 4 ? -1 : b === 4 ? 1 : a - b));
     const patternFor = (keys: number) => patterns.get(keys) ?? null;
-    const signatureFor = (keys: number) => `${backdropFor(keys)}|${patternFor(keys)?.beatmapId ?? "builtin"}`;
+    const signatureFor = (keys: number) => `${backdropFor(keys)}|${patternFor(keys)?.beatmapId ?? "builtin"}|${hudKey}`;
     const pending = keymodes.filter((keys) => renderedSignatures.get(keys) !== signatureFor(keys));
     if (pending.length === 0) return;
     let cancelled = false;
     setPreviewBusy(true);
     const renderOne = async (keys: number, background: HTMLImageElement | null) => {
-      const render = await renderSkinPreview(imported.settings, keys, { background, pattern: patternFor(keys) });
+      const render = await renderSkinPreview(imported.settings, keys, {
+        background,
+        pattern: patternFor(keys),
+        ...hudRenderOptions(drawnHud, keys, hudWordsRef.current),
+      });
       if (cancelled) return;
       const url = URL.createObjectURL(render.blob);
       ownedUrlsRef.current.add(url);
@@ -343,7 +358,11 @@ export function SkinBulkDetailsEditor({
           width: render.width,
           height: render.height,
           accent: render.accent,
-          recipe: { backdrop: backdropFor(keys), pattern: patternFor(keys) },
+          recipe: {
+            backdrop: backdropFor(keys),
+            pattern: patternFor(keys),
+            ...(skinHud && !showHud ? { hud: false as const } : {}),
+          },
           url,
         });
       });
@@ -368,6 +387,8 @@ export function SkinBulkDetailsEditor({
         const background = await backgroundFor(backdropFor(keys));
         if (cancelled) return;
         await renderOne(keys, background);
+        // A render cut off by a newer pass put nothing on screen.
+        if (cancelled) return;
         renderedSignatures.set(keys, signature);
       }
     })()
@@ -380,7 +401,7 @@ export function SkinBulkDetailsEditor({
     return () => {
       cancelled = true;
     };
-  }, [imported, backdropFor, patterns, ensureBackdropImage, renderedSignatures]);
+  }, [imported, backdropFor, patterns, ensureBackdropImage, renderedSignatures, drawnHud, hudKey, skinHud, showHud]);
 
   const addScreenshots = useCallback(async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -617,6 +638,7 @@ export function SkinBulkDetailsEditor({
                     selected: patterns.get(selectedKeymode) ?? null,
                     onPick: pickPattern,
                   }}
+                  hud={skinHud ? { shown: showHud, onChange: setShowHud } : undefined}
                 />
               </div>
 

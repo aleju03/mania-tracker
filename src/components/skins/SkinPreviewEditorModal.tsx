@@ -7,6 +7,8 @@ import { msg } from "@lingui/core/macro";
 import { useSkinBackdropPool } from "./SkinBackdropPicker";
 import { useSkinPatternPool } from "./SkinPatternPicker";
 import { SkinPreviewPickers } from "./SkinPreviewPickers";
+import { hudRenderOptions, hudSignature } from "../../lib/lazer-hud/render";
+import { useSkinHud } from "../../lib/lazer-hud/use-skin-hud";
 import { SkinScreenshotFields } from "./SkinScreenshotFields";
 import { track } from "../../lib/analytics";
 import { skinEventProperties } from "../../lib/analytics-skins";
@@ -138,6 +140,14 @@ export function SkinPreviewEditorModal({
   // moving the cover to another keymode needs no re-render, and the archive
   // runs to 50MB.
   const [needsSkinFile, setNeedsSkinFile] = useState(false);
+  // The downloaded .osk, for the lazer HUD in it, which goes on every preview
+  // drawn here unless the skin's uploader left it out before.
+  const [skinFile, setSkinFile] = useState<File | null>(null);
+  const skinHud = useSkinHud(skinFile);
+  const [showHud, setShowHud] = useState(() => !skin.previews.some((preview) => preview.recipe?.hud === false));
+  const offeredHud = skin.lazer === false ? null : skinHud;
+  const drawnHud = showHud ? offeredHud : null;
+  const hudWords = `${skin.name}\n${skin.description ?? ""}`;
   // A download this size fails on things that have nothing to do with the file
   // - a backend restart mid-stream, a phone changing networks - and used to
   // dead-end the editor: none of the download effect's deps changed after the
@@ -290,6 +300,7 @@ export function SkinPreviewEditorModal({
         },
       });
       if (cancelled) return;
+      setSkinFile(file);
       setImported(result);
     })()
       .catch(() => {
@@ -334,12 +345,12 @@ export function SkinPreviewEditorModal({
   // than the pool itself, which changes identity as covers are drawn.
   const poolImage = pool.image;
   useEffect(() => {
-    if (!imported) return;
+    if (!imported || drawnHud === undefined) return;
     const queue = [...new Set([...pending.keys(), ...pendingPatterns.keys()])]
       .map((keys) => {
         const backdrop = backdropFor(keys) ?? "flat";
         const pattern = patternFor(keys) ?? null;
-        return { keys, backdrop, pattern, signature: `${backdrop}|${pattern?.beatmapId ?? "builtin"}` };
+        return { keys, backdrop, pattern, signature: `${backdrop}|${pattern?.beatmapId ?? "builtin"}|${hudSignature(drawnHud, hudWords)}` };
       })
       .filter((entry) => renderedRef.current.get(entry.keys) !== entry.signature)
       .sort((a, b) => (a.keys === selectedKeymode ? -1 : b.keys === selectedKeymode ? 1 : a.keys - b.keys));
@@ -351,7 +362,11 @@ export function SkinPreviewEditorModal({
         if (cancelled) return;
         const background = backdrop === "flat" ? null : await poolImage(backdrop);
         if (cancelled) return;
-        const render = await renderSkinPreview(imported.settings, keys, { background, pattern });
+        const render = await renderSkinPreview(imported.settings, keys, {
+          background,
+          pattern,
+          ...hudRenderOptions(drawnHud, keys, hudWords),
+        });
         if (cancelled) return;
         const url = URL.createObjectURL(render.blob);
         renderUrlsRef.current.push(url);
@@ -384,7 +399,7 @@ export function SkinPreviewEditorModal({
     return () => {
       cancelled = true;
     };
-  }, [imported, pending, pendingPatterns, selectedKeymode, poolImage, backdropFor, patternFor, t]);
+  }, [imported, pending, pendingPatterns, selectedKeymode, poolImage, backdropFor, patternFor, drawnHud, hudWords, t]);
 
   // "All keymodes" retargets everything the skin ships, which is also how a
   // per-keymode pick is undone; "this keymode only" touches the one on screen.
@@ -421,6 +436,12 @@ export function SkinPreviewEditorModal({
     setPending(backdrops);
     setPendingPatterns(patterns);
   }, [pool.candidates, keymodes, backdropFor, patternFor]);
+
+  // The HUD is on every keymode or none, so changing it redraws them all.
+  const changeHud = useCallback((shown: boolean) => {
+    setShowHud(shown);
+    rerenderAll();
+  }, [rerenderAll]);
 
   const revertPreviews = useCallback(() => {
     setPending(new Map());
@@ -551,6 +572,7 @@ export function SkinPreviewEditorModal({
             recipe: {
               backdrop: backdropFor(keys) ?? "flat",
               pattern: patternFor(keys) ?? null,
+              ...(offeredHud && !showHud ? { hud: false as const } : {}),
             },
           })),
         );
@@ -848,6 +870,7 @@ export function SkinPreviewEditorModal({
                     selected: patternFor(selectedKeymode),
                     onPick: pickPattern,
                   }}
+                  hud={offeredHud ? { shown: showHud, onChange: changeHud } : undefined}
                 />
                 <p className="mt-2 text-[11px] leading-relaxed text-osu-f1/70">
                   <Trans>

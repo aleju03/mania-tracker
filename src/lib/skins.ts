@@ -35,6 +35,8 @@ export interface SkinKeymodePreview extends SkinImage {
 }
 
 export interface SkinPreviewRecipe {
+  // Only ever false: the skin's lazer HUD was left out of the render.
+  hud?: false;
   backdrop: PreviewBackdrop;
   pattern: SkinPreviewChartSnippet | null;
 }
@@ -78,8 +80,6 @@ export interface SkinSummary {
   // The client was picked by hand in the skin's settings (setSkinClient), so
   // renders follow lazer over what the .osk's own files say.
   lazerManual?: boolean;
-  // Ships a gameplay HUD made in lazer's skin editor, which its page draws.
-  lazerHud?: boolean;
   // The holds are Percy LNs: a tall body strip with its end drawn in.
   percy?: boolean | null;
   // Every distinct tap-note shape across the skin's keymodes, with the

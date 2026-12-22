@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import JSZip from "jszip";
-import { Check, ChevronDown, Copy, Eye, EyeOff, Star, Upload, X } from "lucide-react";
+import { Check, Copy, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -11,12 +11,13 @@ import { track } from "../../lib/analytics";
 import { importReplaySkinFromOsk, type ReplaySkinImportResult } from "../../lib/replay-skin-import";
 import { buildSkinAssetGroups, type SkinAssetGroup } from "../../lib/skin-asset-explorer";
 import { findSkinDeadWeightInZip, stripBlockedSkinFiles, trimSkinArchive, type SkinDeadWeight } from "../../lib/skin-dead-weight";
-import { SkinAssetTiles } from "./SkinAssetExplorer";
+import { hudRenderOptions, hudSignature } from "../../lib/lazer-hud/render";
+import { useSkinHud } from "../../lib/lazer-hud/use-skin-hud";
 import { DriftTriangles } from "../ui/DriftTriangles";
 import { SkinCard } from "./SkinCard";
 import type { SkinBackdropRowPool } from "./SkinBackdropPicker";
-import { useSkinPatternPool, type SkinPatternPool } from "./SkinPatternPicker";
-import { SkinPreviewPickers } from "./SkinPreviewPickers";
+import { useSkinPatternPool } from "./SkinPatternPicker";
+import { SkinUploadForm, type RenderedPreview, type SkinUploadPage } from "./SkinUploadForm";
 import type { SkinPreviewChartSnippet } from "../../lib/skin-preview-patterns";
 import {
   applyBackdropPick,
@@ -29,19 +30,15 @@ import {
 } from "../../lib/skin-preview-backdrops";
 import { loadSkinPreviewBackgroundForSet, renderSkinPreview } from "../../lib/skin-preview-render";
 import { processScreenshot, type DraftScreenshot } from "../../lib/skin-screenshot-process";
-import { SkinScreenshotFields } from "./SkinScreenshotFields";
 import {
   type DuplicateSkinRef,
   finishSkinUpload,
   formatSkinFileSize,
   hashOskFile,
   markSkinsListStale,
-  normalizeSkinResolution,
-  SKIN_DESCRIPTION_MAX_LENGTH,
   SKIN_MAX_SCREENSHOTS,
   SKIN_AUTHOR_MAX_LENGTH,
   SKIN_OSK_MAX_BYTES,
-  SKIN_RESOLUTION_PRESETS,
   SkinUploadError,
   startSkinUpload,
   uploadErrorMessage,
@@ -55,31 +52,21 @@ import {
 import { useBodyScrollLock } from "../../lib/use-body-scroll-lock";
 
 
-const CLIENT_LABELS: Record<SkinsClient, ReturnType<typeof msg>> = {
-  stable: msg`stable`,
-  lazer: msg`lazer`,
-};
-
-const VISIBILITY_CHOICES: ReadonlyArray<{ value: SkinVisibility; label: ReturnType<typeof msg>; hint: ReturnType<typeof msg> }> = [
-  { value: "public", label: msg`Everyone`, hint: msg`On /skins, anyone can download the .osk.` },
-  { value: "private", label: msg`Only me`, hint: msg`Off the list, no download. Your replays still play in it.` },
-];
-
 // The publish flow, entirely client-driven: parse the .osk in the browser
 // (jszip via the replay-skin importer), compose the preview on a canvas, then
 // stream preview + screenshots + the .osk itself straight to the live backend
 // against a ticket minted through the authenticated server fn. Lives in a
 // centered modal so opening it never reflows the browse grid underneath.
 
-type UploadStep = "pick" | "form" | "uploading" | "done";
+// Three pages of one form, in the order they are walked. Any of them can be
+// opened from the top at any time.
+const FORM_PAGES: ReadonlyArray<{ value: SkinUploadPage; label: ReturnType<typeof msg> }> = [
+  { value: "look", label: msg`Look` },
+  { value: "details", label: msg`Details` },
+  { value: "publish", label: msg`Publish` },
+];
 
-interface RenderedPreview {
-  blob: Blob;
-  width: number;
-  height: number;
-  url: string;
-  accent: string;
-}
+type UploadStep = "pick" | "form" | "uploading" | "done";
 
 interface UploadTicket {
   id: string;
@@ -101,6 +88,7 @@ export function SkinUploadModal({
 }) {
   const { t, i18n } = useLingui();
   const [step, setStep] = useState<UploadStep>("pick");
+  const [page, setPage] = useState<SkinUploadPage>("look");
   const [dragActive, setDragActive] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [imported, setImported] = useState<ReplaySkinImportResult | null>(null);
@@ -150,6 +138,10 @@ export function SkinUploadModal({
   // A lazer edition zipped by hand has none of lazer's editor files, so it
   // reads as stable until its uploader says otherwise.
   const [clientPick, setClientPick] = useState<SkinsClient | null>(null);
+  // The skin's own lazer HUD goes on its previews unless the uploader turns it
+  // off. Stable has no such HUD, so a skin picked as stable shows none.
+  const skinHud = useSkinHud(file);
+  const [showHud, setShowHud] = useState(true);
   const [screenshots, setScreenshots] = useState<DraftScreenshot[]>([]);
   // A screenshot the uploader would rather have on the browse card than any of
   // the rendered playfields; null leaves the card to the cover keymode.
@@ -401,6 +393,7 @@ export function SkinUploadModal({
   const resetAll = useCallback(() => {
     revokeAllUrls();
     setStep("pick");
+    setPage("look");
     setDragActive(false);
     setFile(null);
     setImported(null);
@@ -414,6 +407,7 @@ export function SkinUploadModal({
     setName("");
     setAuthor("");
     setDescription("");
+    setResolution("");
     setScreenshots([]);
     setCoverShot(null);
     setPublished(null);
@@ -509,6 +503,7 @@ export function SkinUploadModal({
       setName(result.summary.name.slice(0, 80));
       setAuthor((result.summary.author ?? "").slice(0, SKIN_AUTHOR_MAX_LENGTH));
       setDescription("");
+      setResolution("");
       const keymodes = result.summary.keymodes;
       // 4K is the keymode people recognise a skin by, so it fronts the card
       // whenever the skin ships it.
@@ -524,7 +519,9 @@ export function SkinUploadModal({
       // A different .osk is a different set of keymodes, so its patterns are
       // dealt afresh rather than inherited from the file just dropped.
       setPatterns(new Map());
+      setShowHud(true);
       ticketRef.current = null;
+      setPage("look");
       setStep("form");
       // Asset detection reads only the zip's central directory plus name
       // matching, so it fills in quickly after the form appears.
@@ -563,18 +560,32 @@ export function SkinUploadModal({
   // backdrop changes (4K first so the hero fills fast); switching keymodes
   // afterwards just swaps images. Only the keymodes whose backdrop actually
   // moved are redrawn, so retargeting one leaves the rest untouched.
+  const client: SkinsClient = clientPick
+    ?? (imported && Object.values(imported.settings.keymodeProfiles).some((profile) => profile.lazerBodies) ? "lazer" : "stable");
+  const offeredHud = client === "lazer" ? skinHud : null;
+  const drawnHud = showHud ? offeredHud : null;
+  // Only the UI scale in these words matters, so typing a name redraws nothing.
+  const hudWords = `${name}\n${description}`;
+  const hudKey = hudSignature(drawnHud, hudWords);
+  const hudWordsRef = useRef(hudWords);
+  hudWordsRef.current = hudWords;
+
   useEffect(() => {
-    if (!imported) return;
+    if (!imported || drawnHud === undefined) return;
     const keymodes = [...imported.summary.keymodes].sort((a, b) => (a === 4 ? -1 : b === 4 ? 1 : a - b));
     const patternFor = (keys: number) => patterns.get(keys) ?? null;
     // The client is part of the signature: picking the other one redraws.
-    const signatureFor = (keys: number) => `${backdropFor(keys)}|${patternFor(keys)?.beatmapId ?? "builtin"}|${imported.settings.keymodeProfiles[String(keys)]?.lazerBodies ? "lazer" : "stable"}`;
+    const signatureFor = (keys: number) => `${backdropFor(keys)}|${patternFor(keys)?.beatmapId ?? "builtin"}|${imported.settings.keymodeProfiles[String(keys)]?.lazerBodies ? "lazer" : "stable"}|${hudKey}`;
     const pending = keymodes.filter((keys) => renderedRef.current.get(keys) !== signatureFor(keys));
     if (pending.length === 0) return;
     let cancelled = false;
     setPreviewBusy(true);
     const renderOne = async (keys: number, background: HTMLImageElement | null) => {
-      const render = await renderSkinPreview(imported.settings, keys, { background, pattern: patternFor(keys) });
+      const render = await renderSkinPreview(imported.settings, keys, {
+        background,
+        pattern: patternFor(keys),
+        ...hudRenderOptions(drawnHud, keys, hudWordsRef.current),
+      });
       if (cancelled) return;
       const url = URL.createObjectURL(render.blob);
       previewUrlsRef.current.push(url);
@@ -613,6 +624,8 @@ export function SkinUploadModal({
         const background = await backgroundFor(backdropFor(keys));
         if (cancelled) return;
         await renderOne(keys, background);
+        // A render cut off by a newer pass put nothing on screen.
+        if (cancelled) return;
         renderedRef.current.set(keys, signature);
       }
     })()
@@ -625,10 +638,8 @@ export function SkinUploadModal({
     return () => {
       cancelled = true;
     };
-  }, [imported, backdropFor, patterns, ensureBackdropImage, t]);
+  }, [imported, backdropFor, patterns, ensureBackdropImage, drawnHud, hudKey, t]);
 
-  const client: SkinsClient = clientPick
-    ?? (imported && Object.values(imported.settings.keymodeProfiles).some((profile) => profile.lazerBodies) ? "lazer" : "stable");
   // Flips every keymode's hold drawing to the picked client; the render
   // effect above sees the changed signature and redraws the previews.
   const pickClient = useCallback((next: SkinsClient) => {
@@ -718,6 +729,7 @@ export function SkinUploadModal({
     if (!file || previewEntries.length === 0 || !previews.get(coverKeymode)) return;
     const trimmedName = name.trim();
     if (!trimmedName) {
+      setPage("details");
       setError(t`The skin needs a name.`);
       return;
     }
@@ -735,6 +747,7 @@ export function SkinUploadModal({
         });
         if (!started.ok) {
           setStep("form");
+          if (started.error === "invalid_name") setPage("details");
           setError(i18n._(startErrorMessage(started.error)));
           if (started.error === "duplicate") setDuplicate(started.duplicate);
           return;
@@ -830,6 +843,7 @@ export function SkinUploadModal({
           recipe: {
             backdrop: backdropFor(keys),
             pattern: patterns.get(keys) ?? null,
+            ...(offeredHud && !showHud ? { hud: false as const } : {}),
           },
         })),
         [...hiddenKeymodes].sort((a, b) => a - b),
@@ -862,9 +876,10 @@ export function SkinUploadModal({
       }
       setStep("form");
     }
-  }, [file, name, author, description, resolution, visibility, clientPick, onPublished, previews, screenshots, coverKeymode, coverShot, hiddenKeymodes, backdropFor, patterns, t, i18n]);
+  }, [file, name, author, description, resolution, visibility, clientPick, onPublished, previews, screenshots, coverKeymode, coverShot, hiddenKeymodes, backdropFor, patterns, offeredHud, showHud, t, i18n]);
 
   const uploading = step === "uploading";
+  const onForm = step === "form" || uploading;
 
   if (typeof document === "undefined") return null;
 
@@ -884,7 +899,10 @@ export function SkinUploadModal({
             role="dialog"
             aria-modal="true"
             aria-label={t`Upload a skin`}
-            className="modal-card-mobile-safe relative isolate z-10 flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[880px] flex-col overflow-hidden rounded-2xl bg-osu-b5 ring-1 ring-white/10 shadow-2xl sm:max-h-[calc(100dvh-3rem)]"
+            className={`modal-card-mobile-safe relative isolate z-10 flex max-h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl bg-osu-b5 ring-1 ring-white/10 shadow-2xl sm:max-h-[calc(100dvh-3rem)] ${
+              // One height for the three pages, so walking them moves nothing.
+              onForm ? "h-[calc(100dvh-1.5rem)] max-w-[1180px] sm:h-[calc(100dvh-3rem)] lg:h-[min(700px,calc(100dvh-3rem))]" : "max-w-[880px]"
+            }`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -893,23 +911,44 @@ export function SkinUploadModal({
           >
             <div className="pointer-events-none absolute inset-0 bg-osu-b5" aria-hidden="true" />
             <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-osu-b3/30 px-4 py-3 sm:px-5">
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-osu-pink-light"><Trans>upload a skin</Trans></span>
-                {!uploading && (
-                  <button
-                    type="button"
-                    onClick={handleDismiss}
-                    aria-label={t`Close`}
-                    className="grid h-7 w-7 place-items-center rounded-full text-osu-f1 transition-colors cursor-pointer hover:bg-osu-b3/50 hover:text-white"
-                  >
-                    <X className="h-4 w-4" strokeWidth={2.4} />
-                  </button>
+              <div className="flex shrink-0 items-center gap-3 px-4 pb-2 pt-4 sm:px-7 sm:pt-5">
+                <span className={`flex-1 truncate text-[17px] font-bold text-white ${onForm ? "hidden lg:block" : ""}`}><Trans>Upload a skin</Trans></span>
+                {onForm && (
+                  <nav className="flex flex-1 items-center gap-6 lg:flex-none lg:gap-8" aria-label={t`Steps`}>
+                    {FORM_PAGES.map(({ value, label }) => (
+                      <button
+                        key={value}
+                        type="button"
+                        disabled={uploading}
+                        onClick={() => setPage(value)}
+                        aria-current={page === value ? "step" : undefined}
+                        className={`border-b-[3px] pb-1 text-[16px] font-bold transition-colors cursor-pointer disabled:cursor-default ${
+                          page === value ? "border-osu-pink text-white" : "border-transparent text-osu-f1 enabled:hover:text-osu-l1"
+                        }`}
+                      >
+                        {i18n._(label)}
+                      </button>
+                    ))}
+                  </nav>
                 )}
+                <div className={`flex justify-end ${onForm ? "lg:flex-1" : ""}`}>
+                  {!uploading && (
+                    <button
+                      type="button"
+                      onClick={handleDismiss}
+                      aria-label={t`Close`}
+                      className="grid h-8 w-8 place-items-center rounded-full text-osu-f1 transition-colors cursor-pointer hover:bg-osu-b3/50 hover:text-white"
+                    >
+                      <X className="h-[18px] w-[18px]" strokeWidth={2.4} />
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+              {!onForm ? (
+                <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:px-7 sm:pb-7 sm:pt-3">
                 {step === "done" && published ? (
                   <DoneStep published={published} onUploadAnother={resetAll} onDismiss={handleDismiss} />
-                ) : step === "pick" ? (
+                ) : (
                   <PickStep
                     dragActive={dragActive}
                     setDragActive={setDragActive}
@@ -918,8 +957,12 @@ export function SkinUploadModal({
                     fileInputRef={fileInputRef}
                     onFiles={handleOskFiles}
                   />
-                ) : (
-                  <FormStep
+                )}
+                </div>
+              ) : (
+                  <SkinUploadForm
+                    page={page}
+                    setPage={setPage}
                     imported={imported}
                     file={file}
                     uploading={uploading}
@@ -929,11 +972,11 @@ export function SkinUploadModal({
                     pickBackdrop={pickBackdrop}
                     backdropScope={backdropScope}
                     setBackdropScope={setBackdropScope}
-                    overriddenKeymodes={backdropOverrides}
                     backdropPool={backdropRowPool}
                     patternPool={patternPool}
                     pattern={patterns.get(selectedKeymode) ?? null}
                     pickPattern={pickPattern}
+                    hud={offeredHud ? { shown: showHud, onChange: setShowHud } : undefined}
                     assetGroups={assetGroups}
                     resolveAssetUrl={resolveAssetUrl}
                     selectedKeymode={selectedKeymode}
@@ -983,8 +1026,7 @@ export function SkinUploadModal({
                     onTrim={() => void trimDeadWeight()}
                     onDismiss={handleDismiss}
                   />
-                )}
-              </div>
+              )}
             </div>
           </motion.div>
         </motion.div>
@@ -1191,619 +1233,6 @@ function DoneStep({
       </div>
 
       {!isPrivate && <code className="max-w-full truncate text-[10.5px] text-osu-f1/60">{shareUrl}</code>}
-    </div>
-  );
-}
-
-function FormStep({
-  imported,
-  file,
-  uploading,
-  previews,
-  previewBusy,
-  backdrop,
-  pickBackdrop,
-  backdropScope,
-  setBackdropScope,
-  overriddenKeymodes,
-  backdropPool,
-  patternPool,
-  pattern,
-  pickPattern,
-  assetGroups,
-  resolveAssetUrl,
-  selectedKeymode,
-  setSelectedKeymode,
-  hiddenKeymodes,
-  toggleHiddenKeymode,
-  hideKeymodes,
-  coverKeymode,
-  setCoverKeymode,
-  name,
-  setName,
-  author,
-  setAuthor,
-  description,
-  setDescription,
-  resolution,
-  setResolution,
-  visibility,
-  setVisibility,
-  client,
-  pickClient,
-  screenshots,
-  addScreenshots,
-  renameScreenshot,
-  removeScreenshot,
-  coverShot,
-  setCoverShot,
-  error,
-  duplicate,
-  progress,
-  onPublish,
-  onRepick,
-  onDismiss,
-  deadWeight,
-  trimming,
-  trimmedBytes,
-  blockedRemoved,
-  onTrim,
-}: {
-  imported: ReplaySkinImportResult | null;
-  file: File | null;
-  uploading: boolean;
-  previews: Map<number, RenderedPreview>;
-  previewBusy: boolean;
-  // The backdrop behind the keymode on screen, which is what the picker marks
-  // as selected; other keymodes can be on a different one.
-  backdrop: PreviewBackdrop;
-  pickBackdrop: (backdrop: PreviewBackdrop) => void;
-  backdropScope: BackdropScope;
-  setBackdropScope: (scope: BackdropScope) => void;
-  overriddenKeymodes: Map<number, PreviewBackdrop>;
-  backdropPool: SkinBackdropRowPool;
-  patternPool: SkinPatternPool;
-  // The chart the keymode on screen renders its notes from; null is the
-  // built-in layout.
-  pattern: SkinPreviewChartSnippet | null;
-  pickPattern: (pattern: SkinPreviewChartSnippet | null) => void;
-  assetGroups: SkinAssetGroup[] | null;
-  resolveAssetUrl: (path: string) => Promise<string | null>;
-  selectedKeymode: number;
-  setSelectedKeymode: (keys: number) => void;
-  hiddenKeymodes: Set<number>;
-  toggleHiddenKeymode: (keys: number) => void;
-  hideKeymodes: (keys: number[]) => void;
-  coverKeymode: number;
-  setCoverKeymode: (keys: number) => void;
-  name: string;
-  setName: (name: string) => void;
-  author: string;
-  setAuthor: (author: string) => void;
-  description: string;
-  setDescription: (description: string) => void;
-  resolution: string;
-  setResolution: (resolution: string) => void;
-  visibility: SkinVisibility;
-  setVisibility: (visibility: SkinVisibility) => void;
-  client: SkinsClient;
-  pickClient: (client: SkinsClient) => void;
-  screenshots: DraftScreenshot[];
-  addScreenshots: (files: FileList | null) => Promise<void>;
-  renameScreenshot: (index: number, label: string) => void;
-  removeScreenshot: (index: number) => void;
-  // The screenshot that fronts the browse card, when the uploader picked one
-  // over the rendered playfields.
-  coverShot: number | null;
-  setCoverShot: (index: number | null) => void;
-  error: string | null;
-  // The already-published skin behind a duplicate error, linked from it.
-  duplicate: DuplicateSkinRef | null;
-  progress: { done: number; total: number; label: string };
-  onPublish: () => void;
-  onRepick: () => void;
-  onDismiss: () => void;
-  deadWeight: SkinDeadWeight | null;
-  trimming: boolean;
-  trimmedBytes: number | null;
-  blockedRemoved: string[];
-  onTrim: () => void;
-}) {
-  const { t, i18n } = useLingui();
-  const keymodes = imported?.summary.keymodes ?? [];
-  const percent = progress.total > 0 ? Math.min(100, Math.round((progress.done / progress.total) * 100)) : 0;
-  const heroPreview = previews.get(selectedKeymode);
-  const selectedHidden = hiddenKeymodes.has(selectedKeymode);
-  const removedSize = trimmedBytes != null ? formatSkinFileSize(trimmedBytes) : "";
-  const firstRemoved = blockedRemoved.slice(0, 3).join(", ");
-  const moreRemoved = blockedRemoved.length - 3;
-  const removedNames = moreRemoved > 0 ? t`${firstRemoved} and ${moreRemoved} more` : firstRemoved;
-  // Publishing needs the cover's render, which is not always the one on screen.
-  const coverPreview = previews.get(coverKeymode);
-  // Keymodes whose [Mania] block resolved no note images render with flat
-  // colour fallbacks; flag them so a broken block is obvious before publish.
-  const keymodesWithoutNoteArt = useMemo(() => {
-    if (!imported) return new Set<number>();
-    const missing = new Set<number>();
-    for (const keys of imported.summary.keymodes) {
-      const profile = imported.settings.keymodeProfiles[String(keys)];
-      const hasNoteArt = profile?.assets.columns.some((column) => column.tap || column.lnHead || column.lnBody);
-      if (!hasNoteArt) missing.add(keys);
-    }
-    return missing;
-  }, [imported]);
-  const shownWithoutNoteArt = keymodes.filter((keys) => keymodesWithoutNoteArt.has(keys) && !hiddenKeymodes.has(keys));
-
-  return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="min-w-0">
-        <div className="relative overflow-hidden rounded-xl border border-osu-b3/30 bg-osu-b4">
-          <div className="aspect-video w-full">
-            {heroPreview ? (
-              <img src={heroPreview.url} alt={t`${selectedKeymode}K preview`} className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full items-center justify-center text-[12px] text-osu-f1"><Trans>Rendering the {selectedKeymode}K playfield...</Trans></div>
-            )}
-          </div>
-          {/* The previews on screen stay put while a new backdrop decodes, so
-              the wait needs saying out loud instead of showing as a flash. */}
-          {heroPreview && previewBusy && (
-            <div className="pointer-events-none absolute right-2 top-2 rounded bg-osu-b5/85 px-1.5 py-0.5 text-[10px] font-bold text-osu-l2">
-              <Trans>updating</Trans>
-            </div>
-          )}
-        </div>
-        {/* Which keymode fronts the browse card is its own choice: clicking
-            through the previews only changes what is on screen. A starred
-            screenshot outranks all of them, so the star moves down there. */}
-        <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-          <span className="text-osu-f1"><Trans>Viewing <span className="font-bold text-osu-l2 tabular-nums">{selectedKeymode}K</span></Trans></span>
-          <span className="flex items-center gap-3">
-            {keymodes.length > 1 && (
-              <button
-                type="button"
-                disabled={uploading || (!selectedHidden && keymodes.length - hiddenKeymodes.size <= 1)}
-                onClick={() => toggleHiddenKeymode(selectedKeymode)}
-                className="flex items-center gap-1 font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-l1 disabled:cursor-default disabled:opacity-50"
-              >
-                {selectedHidden ? <Eye size={11} aria-hidden="true" /> : <EyeOff size={11} aria-hidden="true" />}
-                {selectedHidden ? <Trans>Show {selectedKeymode}K</Trans> : <Trans>Hide {selectedKeymode}K</Trans>}
-              </button>
-            )}
-            {selectedHidden ? null : selectedKeymode === coverKeymode && coverShot == null ? (
-              <span className="flex items-center gap-1 font-bold text-osu-pink">
-                <Star size={11} aria-hidden="true" />
-                <Trans>card cover</Trans>
-              </span>
-            ) : (
-              <button
-                type="button"
-                disabled={uploading}
-                onClick={() => setCoverKeymode(selectedKeymode)}
-                className="flex items-center gap-1 font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-l1 disabled:cursor-default"
-              >
-                <Star size={11} aria-hidden="true" />
-                <Trans>Use {selectedKeymode}K as the card cover</Trans>
-              </button>
-            )}
-          </span>
-        </div>
-        {/* Every keymode read from the skin, rendered with the skin's own
-            notes; the starred one is what the browse card shows. */}
-        <div className="mt-2 flex flex-wrap items-start gap-2">
-          {keymodes.map((keys) => {
-            const preview = previews.get(keys);
-            const selected = selectedKeymode === keys;
-            const isCover = coverKeymode === keys && coverShot == null;
-            const missingNoteArt = keymodesWithoutNoteArt.has(keys);
-            const hidden = hiddenKeymodes.has(keys);
-            return (
-              <button
-                key={keys}
-                type="button"
-                disabled={uploading}
-                onClick={() => setSelectedKeymode(keys)}
-                aria-pressed={selected}
-                title={missingNoteArt ? t`The ${keys}K block resolves no note images; the preview shows flat colours.` : undefined}
-                className={`w-[104px] overflow-hidden rounded-lg border text-left transition-colors duration-100 cursor-pointer disabled:cursor-default ${
-                  selected ? "border-osu-pink" : "border-osu-b3/40 hover:border-osu-f1/40"
-                }`}
-              >
-                <div className="aspect-video w-full bg-osu-b4">
-                  {preview ? (
-                    <img src={preview.url} alt={t`${keys}K thumbnail`} className={`h-full w-full object-cover ${hidden ? "opacity-30" : ""}`} />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-[10px] text-osu-f1/60"><Trans>rendering</Trans></div>
-                  )}
-                </div>
-                <div className={`flex items-center gap-1 px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums ${selected ? "bg-osu-pink text-white" : "bg-osu-b4 text-osu-l2"}`}>
-                  {keys}K
-                  {isCover && <Star size={9} className={selected ? "text-white" : "text-osu-pink"} aria-label={t`card cover`} />}
-                  {/* Its backdrop was set on its own, so an "all keymodes"
-                      pick is what puts it back with the rest. */}
-                  {overriddenKeymodes.has(keys) && (
-                    <span className={selected ? "text-white/80" : "text-osu-f1/70"} title={t`Has its own backdrop`} aria-hidden="true">*</span>
-                  )}
-                  {missingNoteArt && !hidden && <span className={selected ? "text-white/80" : "text-osu-yellow"} aria-hidden="true">!</span>}
-                  {hidden && <EyeOff size={9} className={selected ? "text-white/80" : "text-osu-f1"} aria-label={t`hidden`} />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        {keymodesWithoutNoteArt.has(selectedKeymode) && !selectedHidden && (
-          <p className="mt-2 text-[11px] font-semibold text-osu-yellow">
-            <Trans>The {selectedKeymode}K block resolves no note images, so this preview uses flat colours.</Trans>
-          </p>
-        )}
-        {/* One click for the usual case: a skin made for one or two keymodes
-            whose other blocks all fall back to flat colours. Offered only
-            while some keymode with its own note images stays shown. */}
-        {shownWithoutNoteArt.length > 0 && keymodes.some((keys) => !keymodesWithoutNoteArt.has(keys)) && (
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => hideKeymodes(shownWithoutNoteArt)}
-            className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-l1 disabled:cursor-default"
-          >
-            <EyeOff size={11} aria-hidden="true" />
-            <Trans>Hide the keymodes with no note images</Trans>
-          </button>
-        )}
-
-        {/* The backdrop behind the field, and the notes on it: a pattern is cut
-            from a real chart of this keymode, and each keymode is dealt its
-            own so the previews of one upload are not the same frame three
-            times. */}
-        <SkinPreviewPickers
-          disabled={uploading || previewBusy}
-          backdrop={{
-            pool: backdropPool,
-            selected: backdrop,
-            onPick: pickBackdrop,
-            scope: backdropScope,
-            onScopeChange: setBackdropScope,
-            keymodeLabel: `${selectedKeymode}K`,
-            hint: overriddenKeymodes.size > 0 ? (
-              <span className="text-[10px] text-osu-f1/55">
-                <Trans>{[...overriddenKeymodes.keys()].sort((a, b) => a - b).map((keys) => `${keys}K`).join(", ")} on their own</Trans>
-              </span>
-            ) : null,
-          }}
-          pattern={{ pool: patternPool, selected: pattern, onPick: pickPattern }}
-        />
-
-        {assetGroups && assetGroups.length > 0 && (
-          <DetectedAssets groups={assetGroups} resolve={resolveAssetUrl} />
-        )}
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-3.5">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55"><Trans>Name</Trans></span>
-          <input
-            type="text"
-            value={name}
-            maxLength={80}
-            disabled={uploading}
-            onChange={(event) => setName(event.target.value)}
-            className="w-full rounded-lg border border-osu-b3/30 bg-osu-b4 px-3 py-2 text-[13.5px] text-osu-l1 transition-colors focus:border-osu-pink/50 focus:outline-none"
-          />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55">
-            <Trans>Made by <span className="normal-case tracking-normal text-osu-f1/70">(from skin.ini, credited on the card)</span></Trans>
-          </span>
-          <input
-            type="text"
-            value={author}
-            maxLength={SKIN_AUTHOR_MAX_LENGTH}
-            disabled={uploading}
-            onChange={(event) => setAuthor(event.target.value)}
-            placeholder={t`The skin's original creator`}
-            className="w-full rounded-lg border border-osu-b3/30 bg-osu-b4 px-3 py-2 text-[13.5px] text-osu-l1 transition-colors placeholder:text-osu-f1/45 focus:border-osu-pink/50 focus:outline-none"
-          />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55">
-            <Trans>Description <span className="normal-case tracking-normal text-osu-f1/70">(optional)</span></Trans>
-          </span>
-          <textarea
-            value={description}
-            maxLength={SKIN_DESCRIPTION_MAX_LENGTH}
-            rows={3}
-            disabled={uploading}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder={t`A line about the skin`}
-            className="w-full resize-y rounded-lg border border-osu-b3/30 bg-osu-b4 px-3 py-2 text-[13px] leading-relaxed text-osu-l1 transition-colors placeholder:text-osu-f1/45 focus:border-osu-pink/50 focus:outline-none"
-          />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55">
-            <Trans>Made for <span className="normal-case tracking-normal text-osu-f1/70">(resolution, optional)</span></Trans>
-          </span>
-          <input
-            type="text"
-            value={resolution}
-            maxLength={12}
-            disabled={uploading}
-            list="skin-resolution-presets"
-            onChange={(event) => setResolution(event.target.value)}
-            placeholder="1920x1080"
-            className={`w-full rounded-lg border bg-osu-b4 px-3 py-2 text-[13.5px] text-osu-l1 transition-colors placeholder:text-osu-f1/45 focus:outline-none ${
-              resolution.trim() && !normalizeSkinResolution(resolution)
-                ? "border-osu-red-light/60 focus:border-osu-red-light/60"
-                : "border-osu-b3/30 focus:border-osu-pink/50"
-            }`}
-          />
-          <datalist id="skin-resolution-presets">
-            {SKIN_RESOLUTION_PRESETS.map((preset) => (
-              <option key={preset} value={preset} />
-            ))}
-          </datalist>
-        </label>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55"><Trans>Client</Trans></span>
-          <div className="inline-flex items-center gap-1 self-start rounded-lg bg-osu-b4 p-1">
-            {(["stable", "lazer"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                disabled={uploading}
-                onClick={() => pickClient(option)}
-                aria-pressed={client === option}
-                className={`rounded-md px-4 py-1.5 text-[12px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
-                  client === option ? "bg-osu-pink/25 text-osu-pink-light" : "text-osu-f1 hover:text-osu-l2"
-                }`}
-              >
-                {i18n._(CLIENT_LABELS[option])}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55"><Trans>Visibility</Trans></span>
-          <div className="flex gap-2">
-            {VISIBILITY_CHOICES.map((choice) => (
-              <button
-                key={choice.value}
-                type="button"
-                disabled={uploading}
-                onClick={() => setVisibility(choice.value)}
-                aria-pressed={visibility === choice.value}
-                className={`flex-1 rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer disabled:opacity-50 ${
-                  visibility === choice.value
-                    ? "border-osu-pink/55 bg-osu-pink/10"
-                    : "border-osu-b3/30 bg-osu-b4 hover:border-osu-f1/40"
-                }`}
-              >
-                <span className={`block text-[12.5px] font-bold ${visibility === choice.value ? "text-white" : "text-osu-l2"}`}>
-                  {i18n._(choice.label)}
-                </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-osu-f1">{i18n._(choice.hint)}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <SkinScreenshotFields
-          screenshots={screenshots}
-          onAdd={(files) => void addScreenshots(files)}
-          onRename={renameScreenshot}
-          onRemove={removeScreenshot}
-          cover={coverShot}
-          onCover={setCoverShot}
-          disabled={uploading}
-        />
-
-        <div className="mt-auto flex flex-col gap-2.5 pt-1">
-          {deadWeight && !uploading && (
-            <SkinDeadWeightNotice deadWeight={deadWeight} trimming={trimming} onTrim={onTrim} />
-          )}
-          {blockedRemoved.length > 0 && (
-            <p className="text-[11.5px] text-osu-f1">
-              <Trans>Left out {removedNames} because skins can't include programs, shortcuts or other archives.</Trans>
-            </p>
-          )}
-          {removedSize && !deadWeight && (
-            <p className="text-[11.5px] text-osu-f1">
-              <Trans>Removed {removedSize} of files osu! never loads.</Trans>
-            </p>
-          )}
-          {error && (
-            <div className="text-[12px] font-semibold text-osu-red-light">
-              {error}
-              {duplicate && (
-                <>
-                  {" "}
-                  <Link
-                    to="/skins/$id"
-                    params={{ id: duplicate.slug ?? duplicate.id }}
-                    onClick={onDismiss}
-                    className="underline underline-offset-2 hover:text-osu-l1"
-                  >
-                    {duplicate.name || t`View it`}
-                  </Link>
-                  {duplicate.ownerUsername ? ` ${t`(uploaded by ${duplicate.ownerUsername})`}` : ""}
-                </>
-              )}
-            </div>
-          )}
-          {uploading ? (
-            <div className="flex flex-col gap-1.5">
-              <div className="h-2 overflow-hidden rounded-full bg-osu-b4">
-                <div className="h-full bg-osu-pink transition-[width] duration-150" style={{ width: `${percent}%` }} />
-              </div>
-              <div className="flex items-baseline justify-between gap-2 text-[11.5px] text-osu-f1">
-                <span className="truncate">{progress.label}</span>
-                <span className="shrink-0 tabular-nums">{percent}%</span>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onPublish}
-                disabled={previewBusy || !heroPreview || !coverPreview}
-                className="rounded-full bg-osu-pink px-6 py-2 text-[13px] font-bold text-white transition cursor-pointer hover:brightness-110 disabled:cursor-default disabled:opacity-50"
-              >
-                <Trans>Upload skin</Trans>
-              </button>
-              <button
-                type="button"
-                onClick={onRepick}
-                className="text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-l1"
-              >
-                <Trans>Pick a different file</Trans>
-              </button>
-              {file && <span className="text-[11px] text-osu-f1 tabular-nums">{formatSkinFileSize(file.size)}</span>}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const DEAD_WEIGHT_LABELS = {
-  archive: msg`Another skin or archive inside it`,
-  leftover: msg`Editor and system files`,
-  unreferenced: msg`Files in folders skin.ini doesn't use`,
-  copy: msg`Copies of files`,
-} as const;
-
-// Files in the .osk that osu! never loads: one line with what they cost, the
-// button that uploads a copy without them, and the files grouped by reason.
-function SkinDeadWeightNotice({
-  deadWeight,
-  trimming,
-  onTrim,
-}: {
-  deadWeight: SkinDeadWeight;
-  trimming: boolean;
-  onTrim: () => void;
-}) {
-  const { t, i18n } = useLingui();
-  const [expanded, setExpanded] = useState(false);
-  const size = formatSkinFileSize(deadWeight.bytes);
-  const fileCount = deadWeight.files.length;
-  const groups = (Object.keys(DEAD_WEIGHT_LABELS) as Array<keyof typeof DEAD_WEIGHT_LABELS>)
-    .map((kind) => {
-      const files = deadWeight.files.filter((entry) => entry.kind === kind);
-      return { kind, files, bytes: files.reduce((total, entry) => total + entry.bytes, 0) };
-    })
-    .filter((group) => group.files.length > 0)
-    .sort((a, b) => b.bytes - a.bytes);
-
-  return (
-    <div className="flex flex-col gap-1.5 border-t border-white/[0.07] pt-2.5">
-      <p className="text-[12px] leading-snug text-osu-l2">
-        <Trans>{size} of this .osk is files osu! never loads.</Trans>
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={onTrim}
-          disabled={trimming}
-          className="rounded-full bg-osu-b3/60 px-3.5 py-1.5 text-[12px] font-bold text-white transition cursor-pointer hover:brightness-110 disabled:cursor-default disabled:opacity-50"
-        >
-          {trimming ? <Trans>Removing...</Trans> : <Trans>Upload without them</Trans>}
-        </button>
-        <button
-          type="button"
-          onClick={() => setExpanded(!expanded)}
-          aria-expanded={expanded}
-          className="flex items-center gap-1 text-[11.5px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-l1"
-        >
-          {t`${plural(fileCount, { one: "# file", other: "# files" })}`}
-          <ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
-        </button>
-      </div>
-      {expanded && (
-        <div className="max-h-[200px] overflow-y-auto text-[11px]">
-          {groups.map((group) => (
-            <div key={group.kind} className="pb-1.5">
-              <div className="flex justify-between gap-3 py-0.5 font-bold text-osu-l2">
-                <span>{i18n._(DEAD_WEIGHT_LABELS[group.kind])}</span>
-                <span className="shrink-0 tabular-nums">{formatSkinFileSize(group.bytes)}</span>
-              </div>
-              <ul className="text-osu-f1">
-                {group.files.map((entry) => (
-                  <li key={entry.path} className="flex justify-between gap-3 py-px">
-                    <span className="min-w-0 truncate" title={entry.path}>{entry.path}</span>
-                    <span className="shrink-0 tabular-nums">{formatSkinFileSize(entry.bytes)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// What the archive holds, as one line most uploaders can skip past. Opening it
-// lists a chip per group, and a chip expands into the same asset tiles the skin
-// page explorer renders, so anyone who wants to can inspect every file before
-// publishing.
-function DetectedAssets({
-  groups,
-  resolve,
-}: {
-  groups: SkinAssetGroup[];
-  resolve: (path: string) => Promise<string | null>;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const open = groups.find((group) => group.key === openGroup) ?? null;
-  const files = groups.reduce((total, group) => total + group.entries.length, 0);
-  const groupCount = groups.length;
-
-  return (
-    <div className="mt-3 flex flex-col gap-1.5">
-      <button
-        type="button"
-        onClick={() => {
-          setExpanded(!expanded);
-          setOpenGroup(null);
-        }}
-        aria-expanded={expanded}
-        className="flex items-center gap-1.5 self-start text-osu-f1/55 transition-colors cursor-pointer hover:text-osu-l2"
-      >
-        <span className="text-[10px] font-bold uppercase tracking-[0.08em]"><Trans>Detected in the .osk</Trans></span>
-        <span className="text-[11px] tabular-nums">
-          <Trans>{files} files in {groupCount} groups</Trans>
-        </span>
-        <ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
-      </button>
-      {expanded && (
-        <div className="flex flex-wrap gap-1.5" title="Grouped by osu!'s known asset names; click a group to see its files">
-          {groups.map((group) => {
-            const selected = group.key === openGroup;
-            return (
-              <button
-                key={group.key}
-                type="button"
-                onClick={() => setOpenGroup(selected ? null : group.key)}
-                aria-pressed={selected}
-                className={`rounded px-2 py-0.5 text-[11px] transition-colors cursor-pointer ${
-                  selected ? "bg-osu-pink text-white" : "bg-osu-b5 text-osu-l2 hover:text-white"
-                }`}
-              >
-                {group.title.toLowerCase()}{" "}
-                <span className={`font-bold tabular-nums ${selected ? "text-white" : "text-osu-l1"}`}>{group.entries.length}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-      {open && (
-        <SkinAssetTiles
-          entries={open.entries}
-          resolve={resolve}
-          className="mt-1 flex max-h-[240px] flex-wrap gap-2 overflow-y-auto rounded-lg border border-osu-b3/30 bg-osu-b5/40 p-2.5"
-        />
-      )}
     </div>
   );
 }

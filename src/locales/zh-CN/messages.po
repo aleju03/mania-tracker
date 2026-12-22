@@ -128,7 +128,7 @@ msgid "(optional)"
 msgstr "（可选）"
 
 #. placeholder {0}: duplicate.ownerUsername
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "(uploaded by {0})"
 msgstr "(由 {0} 上传)"
 
@@ -927,8 +927,8 @@ msgstr "该电脑上的 {0} 会立即停止上传成绩。"
 
 #. placeholder {0}: [...overriddenKeymodes.keys()].sort((a, b) => a - b).map((keys) => `${keys}K`).join(", ")
 #: src/components/skins/SkinUploadModal.tsx
-msgid "{0} on their own"
-msgstr "只有 {0}"
+#~ msgid "{0} on their own"
+#~ msgstr "只有 {0}"
 
 #. placeholder {0}: item.label
 #: src/routes/tracker.tsx
@@ -1665,13 +1665,13 @@ msgstr "{error}。按回车或点击重试回放 #{scoreId}。"
 msgid "{feedCount} feeds"
 msgstr "{feedCount} 个推送"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, other {# 个文件}}"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "{files} files in {groupCount} groups"
-msgstr "{groupCount} 组共 {files} 个文件"
+#~ msgid "{files} files in {groupCount} groups"
+#~ msgstr "{groupCount} 组共 {files} 个文件"
 
 #: src/components/layout/SupportGoalBar.tsx
 #~ msgid "{filling} hosting"
@@ -1690,7 +1690,7 @@ msgid "{firstName} only"
 msgstr "仅 {firstName}"
 
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "{firstRemoved} and {moreRemoved} more"
 msgstr "{firstRemoved} 等 {moreRemoved} 个"
 
@@ -1802,7 +1802,6 @@ msgstr "仅 {keymodeLabel}"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "{keys}K thumbnail"
 msgstr "{keys}K 缩略图"
 
@@ -2255,7 +2254,7 @@ msgstr "{selectedImageCount, plural, other {已选择 # 张图片}}"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "{selectedKeymode}K preview"
 msgstr "{selectedKeymode}K 预览"
 
@@ -2317,7 +2316,7 @@ msgstr "{sideLabel} 段位估算：高于 {chip}，即 {keys}K {sideLabel} 段�
 #~ msgid "{sideLabel} dan estimate: above {chip}, where the {keys}K {sideLabel} course ladder ends, with {clears} passes at or above it (96%+ accuracy) · click for the clears behind it"
 #~ msgstr "{sideLabel} 段位估算：高于 {chip}，即 {keys}K {sideLabel} 段位的最高级，有 {clears} 次达到或超过该段位的通过(准确率 96% 以上) · 点击查看这些通过记录"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "{size} of this .osk is files osu! never loads."
 msgstr "这个 .osk 中有 {size} 是 osu! 从不加载的文件。"
 
@@ -2939,6 +2938,10 @@ msgstr "<0>{collectorLabel}</0> 还没有开过卡包。"
 #: src/components/maps/SearchCard.tsx
 msgid "<0>{count}</0> diffs"
 msgstr "<0>{count}</0> 个难度"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "<0>{fileWord}</0> in the .osk, {size}"
+msgstr ".osk 中有 <0>{fileWord}</0>，{size}"
 
 #: src/routes/packs_.collections_.history.$collector.tsx
 #~ msgid "<0>{label}</0> has not opened a pack."
@@ -3780,7 +3783,6 @@ msgid "A light with rays, that can pulse and turn"
 msgstr "带光线的光源，可以脉动和旋转"
 
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "A line about the skin"
 msgstr "一句关于皮肤的介绍"
 
@@ -4367,6 +4369,7 @@ msgid "Adapted from <0>Mania Replay Master</0>."
 msgstr "改编自 <0>Mania Replay Master</0>。"
 
 #: src/components/player/AddScoreModal.tsx
+#: src/components/skins/SkinScreenshotFields.tsx
 msgid "Add"
 msgstr "添加"
 
@@ -5133,6 +5136,10 @@ msgstr "天使翅膀"
 msgid "Angle"
 msgstr "角度"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Another one"
+msgstr "其他"
+
 #: src/components/player/DisplayNameEditor.tsx
 #: src/components/player/ServerLinks.tsx
 msgid "Another player already goes by that name."
@@ -5158,7 +5165,7 @@ msgstr "已有其他玩家在显示这个 {name} 账号的名字。如果它是�
 msgid "Another replay video is still exporting. Finish or cancel it first."
 msgstr "已有一个回放视频正在导出，请先完成或取消它。"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Another skin or archive inside it"
 msgstr "里面还有另一个皮肤或压缩包"
 
@@ -5187,6 +5194,7 @@ msgstr "不限"
 #: src/components/maps/UserCollectionsSection.tsx
 #: src/components/me/MyDataPanel.tsx
 #: src/components/packs/collections/board/CardBoard.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/routes/maps.tsx
 #: src/routes/replay_.community.tsx
 #: src/routes/tracker.tsx
@@ -5274,6 +5282,10 @@ msgstr "其他补充"
 #: src/routes/report.tsx
 msgid "Anything else that might help?"
 msgstr "还有什么可能有帮助的信息吗？"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Anything people should know?"
+msgstr "有什么想让大家知道的吗？"
 
 #: src/routes/supporter.tsx
 msgid "Anything you change here is a preview until you support again."
@@ -5708,6 +5720,7 @@ msgstr "返回"
 #: src/components/player/DanEvidenceModal.tsx
 #: src/components/replay/ReplayInfo.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Back"
 msgstr "返回"
 
@@ -5801,6 +5814,7 @@ msgid "Backdrop"
 msgstr "背景"
 
 #: src/components/me/dynamic-renders/controls.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Background"
 msgstr "背景"
@@ -6754,7 +6768,6 @@ msgstr "卡片收藏册"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "card cover"
 msgstr "卡片封面"
 
@@ -7012,6 +7025,7 @@ msgstr "更换"
 #: src/components/packs/GiftSpareDialog.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Change"
 msgstr "更换"
 
@@ -7535,6 +7549,7 @@ msgid "Clear it"
 msgstr "清空"
 
 #: src/components/skins/SkinBackdropPicker.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Clear map search"
 msgstr "清除谱面搜索"
 
@@ -7748,7 +7763,6 @@ msgstr "客户端"
 
 #: src/components/replay/ReplayInfo.tsx
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 #: src/routes/discord.tsx
 msgid "Client"
 msgstr "客户端"
@@ -7807,6 +7821,7 @@ msgstr "钟表机芯"
 #: src/components/skins/SkinReportModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/GiftCodeReminder.tsx
@@ -8416,7 +8431,7 @@ msgstr "数量"
 msgid "copies in circulation"
 msgstr "流通中的卡片"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Copies of files"
 msgstr "文件副本"
 
@@ -10058,7 +10073,6 @@ msgid "Descending"
 msgstr "降序"
 
 #: src/components/maps/UserCollectionEditor.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "Description <0>(optional)</0>"
 msgstr "简介 <0>(可选)</0>"
 
@@ -10082,8 +10096,12 @@ msgid "Desktop icon"
 msgstr "桌面图标"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Detected in the .osk"
-msgstr "在 .osk 中检测到"
+msgid "Details"
+msgstr "详情"
+
+#: src/components/skins/SkinUploadModal.tsx
+#~ msgid "Detected in the .osk"
+#~ msgstr "在 .osk 中检测到"
 
 #: src/routes/developers.tsx
 msgid "Detected pattern tags, strongest first."
@@ -10674,10 +10692,6 @@ msgstr "正在抽取封面"
 msgid "Drawing player..."
 msgstr "正在抽取玩家…"
 
-#: src/routes/skins_.$id.tsx
-msgid "Drawing the HUD"
-msgstr "正在绘制 HUD"
-
 #: src/components/me/dynamic-renders/controls.tsx
 msgid "Drawing..."
 msgstr "绘制中…"
@@ -11056,7 +11070,7 @@ msgstr "编辑中"
 #~ msgid "Edition crafted"
 #~ msgstr "特别版制作完成"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Editor and system files"
 msgstr "编辑器和系统文件"
 
@@ -11506,7 +11520,7 @@ msgstr "所有已追踪玩家，概率相同"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/maps/UserCollectionsSection.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/routes/discord.tsx
 msgid "Everyone"
 msgstr "所有人"
@@ -12057,7 +12071,7 @@ msgstr "当前"
 msgid "Files have to be under 5MB."
 msgstr "文件需小于 5MB。"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Files in folders skin.ini doesn't use"
 msgstr "skin.ini 未使用的文件夹中的文件"
 
@@ -12159,6 +12173,10 @@ msgstr "查找收藏者…"
 #: src/components/skins/SkinBackdropPicker.tsx
 msgid "find a map"
 msgstr "找谱面"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Find a map"
+msgstr "搜索谱面"
 
 #: src/components/packs/CollectionPanel.tsx
 msgid "find a missing card..."
@@ -13578,8 +13596,8 @@ msgid "Has a draft you haven't published"
 msgstr "有尚未发布的草稿"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Has its own backdrop"
-msgstr "自带背景"
+#~ msgid "Has its own backdrop"
+#~ msgstr "自带背景"
 
 #: src/routes/hashi.tsx
 #~ msgid "Hashi before connecting to Mania Tracker"
@@ -13727,7 +13745,6 @@ msgid "Hid {name}"
 msgstr "隐藏了 {name}"
 
 #: src/components/skins/SkinCard.tsx
-#: src/components/skins/SkinUploadModal.tsx
 #: src/routes/skins_.$id.tsx
 msgid "hidden"
 msgstr "已隐藏"
@@ -13776,8 +13793,8 @@ msgid "Hide {keys}K"
 msgstr "隐藏 {keys}K"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Hide {selectedKeymode}K"
-msgstr "隐藏 {selectedKeymode}K"
+#~ msgid "Hide {selectedKeymode}K"
+#~ msgstr "隐藏 {selectedKeymode}K"
 
 #: src/components/replay/ReplayExportPanel.tsx
 msgid "Hide export details"
@@ -13846,8 +13863,8 @@ msgid "Hide the guides"
 msgstr "隐藏参考线"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Hide the keymodes with no note images"
-msgstr "隐藏没有音符图片的键数"
+#~ msgid "Hide the keymodes with no note images"
+#~ msgstr "隐藏没有音符图片的键数"
 
 #: src/routes/dan-estimates.tsx
 msgid "hide the note"
@@ -14535,6 +14552,10 @@ msgstr "如果你被限制了，你仍可以通过这种方式继续上传成绩
 #~ msgid "If you donate through Ko-fi or lava.top, the site receives the amount, currency, and date of the payment, plus the name and message you gave. These are kept privately to link supporter status to your osu! account and are not shown publicly."
 #~ msgstr "如果你通过 Ko-fi 或 lava.top 捐助，本站会收到付款的金额、币种和日期，以及你填写的名字和留言。这些信息会被私下保存，用于将支持者身份关联到你的 osu! 账号，不会公开显示。"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "If you edited someone's skin, put their name here."
+msgstr "如果你改的是别人的皮肤，请填写原作者的名字。"
+
 #: src/components/rankings/ClearLeaderboardBoard.tsx
 #~ msgid "If you have a clear that isn't here, you can <0>sign in and submit a video of it</0>"
 #~ msgstr "如果你有不在这里的通过记录，可以<0>登录并提交视频</0>"
@@ -15141,6 +15162,10 @@ msgstr "它会从这个浏览器和你的账号中删除。"
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "It's heavier than the limit."
 msgstr "它的开销超出了上限。"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "It's on the skins page and anyone can download it"
+msgstr "显示在皮肤页面，任何人都可以下载"
 
 #: src/routes/workshop.themes.gallery.tsx
 msgid "It's on your profile now."
@@ -15928,7 +15953,6 @@ msgid "Layout"
 msgstr "布局"
 
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 #: src/routes/skins.tsx
 msgid "lazer"
 msgstr "lazer"
@@ -15953,10 +15977,6 @@ msgstr "lazer 和 stable"
 #: src/routes/skins_.$id.tsx
 msgid "lazer edits"
 msgstr "lazer 改动"
-
-#: src/routes/skins_.$id.tsx
-msgid "Lazer HUD"
-msgstr "Lazer HUD"
 
 #: src/components/prism/PrismUpdates.tsx
 #~ msgid "Lazer mods"
@@ -16050,7 +16070,7 @@ msgstr "左键按星级从高到低，右键从低到高"
 #~ msgstr ""
 
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Left out {removedNames} because skins can't include programs, shortcuts or other archives."
 msgstr "已移除 {removedNames}，皮肤不能包含程序、快捷方式或其他压缩包。"
 
@@ -16969,9 +16989,14 @@ msgstr "最长连续游玩"
 msgid "Longest streak"
 msgstr "最长连续天数"
 
+#: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Look"
 msgstr "外观"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Look inside"
+msgstr "查看内容"
 
 #: src/components/maps/AddMapPrompt.tsx
 msgid "Look it up on osu!"
@@ -16996,6 +17021,14 @@ msgstr "正在查找成绩{elapsedLabel}"
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "Looks fine"
 msgstr "没问题"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Looks right at <0>{looksRight}</0>"
+msgstr "适合的分辨率：<0>{looksRight}</0>"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Looks right at <0>any resolution</0>"
+msgstr "适合的分辨率：<0>任意</0>"
 
 #: src/components/packs/StreakGame.tsx
 msgid "Lost the run. The board could not be reached."
@@ -17064,8 +17097,8 @@ msgid "made by"
 msgstr "作者"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Made by <0>(from skin.ini, credited on the card)</0>"
-msgstr "作者 <0>(取自 skin.ini，会署名在卡片上)</0>"
+#~ msgid "Made by <0>(from skin.ini, credited on the card)</0>"
+#~ msgstr "作者 <0>(取自 skin.ini，会署名在卡片上)</0>"
 
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "Made by players"
@@ -17076,8 +17109,12 @@ msgid "Made for"
 msgstr "适配"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Made for <0>(resolution, optional)</0>"
-msgstr "适配 <0>(分辨率，可选)</0>"
+#~ msgid "Made for <0>(resolution, optional)</0>"
+#~ msgstr "适配 <0>(分辨率，可选)</0>"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Made for <0>{madeFor}</0>"
+msgstr "适用于 <0>{madeFor}</0>"
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Made for resolution"
@@ -17388,6 +17425,7 @@ msgid "Map search"
 msgstr "谱面搜索"
 
 #: src/components/skins/SkinPreviewPickers.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "map search unavailable"
 msgstr "谱面搜索不可用"
 
@@ -18372,7 +18410,7 @@ msgstr "无"
 msgid "name"
 msgstr "名称"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
@@ -18716,6 +18754,7 @@ msgstr "最新的最佳成绩"
 #: src/components/packs/GiftInbox.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
 #: src/components/packs/run/chain/tutorial/ChainTutorial.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/ui/ImageLightbox.tsx
 #: src/components/ui/Pagination.tsx
 msgid "Next"
@@ -19161,6 +19200,7 @@ msgid "No Maniacard history has been recorded yet."
 msgstr "暂无 Maniacard 历史记录。"
 
 #: src/components/skins/SkinPreviewPickers.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "no maps match"
 msgstr "没有匹配的谱面"
 
@@ -19251,6 +19291,10 @@ msgstr "还没有水平相近的玩家刷过这张。"
 #: src/components/player/maniacard3d/ManiacardHistory.tsx
 #~ msgid "No new top-play maps in this update."
 #~ msgstr ""
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "No note images found for {missingList}."
+msgstr "未找到 {missingList} 的音符图片。"
 
 #: src/components/prism/PrismVisualizer.tsx
 msgid "No notes"
@@ -20109,6 +20153,10 @@ msgstr "音符"
 msgid "Notes hit"
 msgstr "命中音符"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Notes in {selectedKeymode}K"
+msgstr "{selectedKeymode}K 的音符"
+
 #: src/components/prism/PrismVisualizer.tsx
 #~ msgid "Notes take the colour of the pattern Prism files their row under, and hold bodies are drawn faint. The strip under the controls is each half second's demand, coloured by its main pattern, or LN where holds make up as much of its notes as on a chart Prism rates LN."
 #~ msgstr ""
@@ -20402,8 +20450,8 @@ msgid "Off means you are only part of the count. Needs you signed in."
 msgstr "关闭后你只计入人数统计。需要登录。"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Off the list, no download. Your replays still play in it."
-msgstr "不在列表中，也无法下载。你的回放仍然用它播放。"
+#~ msgid "Off the list, no download. Your replays still play in it."
+#~ msgstr "不在列表中，也无法下载。你的回放仍然用它播放。"
 
 #: src/routes/developers.tsx
 msgid "Off: Discord says this webhook was deleted."
@@ -20501,8 +20549,8 @@ msgid "On /skins for anyone to download"
 msgstr "出现在 /skins，任何人都可以下载"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "On /skins, anyone can download the .osk."
-msgstr "出现在 /skins，任何人都可以下载 .osk。"
+#~ msgid "On /skins, anyone can download the .osk."
+#~ msgstr "出现在 /skins，任何人都可以下载 .osk。"
 
 #: src/routes/developers.tsx
 msgid "on 4K"
@@ -20575,6 +20623,10 @@ msgstr "查看结算中"
 #: src/components/supporter/LoadoutSlots.tsx
 msgid "On the shelf"
 msgstr "架上展示"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "On the skins page"
+msgstr "在皮肤页面上"
 
 #: src/routes/report.tsx
 msgid "on the to-do list"
@@ -20704,12 +20756,16 @@ msgstr "只批准你自己发起的请求。如果这个链接是别人发给你
 msgid "Only at this rate"
 msgstr "仅在此倍速下"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Only change {selectedKeymode}K"
+msgstr "只更改 {selectedKeymode}K"
+
 #: src/routes/discord.tsx
 #~ msgid "Only channels with something on"
 #~ msgstr "只显示已开启功能的频道"
 
 #: src/components/settings/SkillVisibilitySetting.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Only me"
 msgstr "仅自己"
 
@@ -22167,7 +22223,7 @@ msgstr "选择 {0}"
 msgid "Pick a colour"
 msgstr "选择颜色"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Pick a different file"
 msgstr "换一个文件"
 
@@ -23456,6 +23512,7 @@ msgstr "点"
 msgid "public"
 msgstr "公开"
 
+#: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Publish"
 msgstr "发布"
@@ -24751,7 +24808,7 @@ msgstr "移除这张截图"
 msgid "Remove wish"
 msgstr "移出心愿单"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Removed {removedSize} of files osu! never loads."
 msgstr "已移除 {removedSize} osu! 从不加载的文件。"
 
@@ -24771,7 +24828,7 @@ msgstr "移除截图失败。请重试。"
 msgid "Removing the unused files failed. The original file will upload instead."
 msgstr "移除未使用的文件失败，将上传原始文件。"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Removing..."
 msgstr "正在移除..."
 
@@ -24806,7 +24863,6 @@ msgstr "已重命名为 {0}"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "rendering"
 msgstr "正在渲染"
 
@@ -24815,7 +24871,7 @@ msgid "Rendering"
 msgstr "渲染中"
 
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Rendering the {selectedKeymode}K playfield..."
 msgstr "正在渲染 {selectedKeymode}K 游玩区域…"
 
@@ -25154,6 +25210,10 @@ msgstr "缩放至"
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Resizing image..."
 msgstr "正在缩放图片…"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Resolution"
+msgstr "分辨率"
 
 #: src/routes/developers.tsx
 msgid "Response"
@@ -25978,6 +26038,10 @@ msgstr "截图"
 msgid "Screenshots"
 msgstr "截图"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Screenshots from the game"
+msgstr "游戏截图"
+
 #: src/lib/supporter-name-fonts.ts
 msgid "Script"
 msgstr "手写体"
@@ -26132,6 +26196,7 @@ msgid "Search maps"
 msgstr "搜索谱面"
 
 #: src/components/skins/SkinBackdropPicker.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Search maps for a backdrop"
 msgstr "搜索谱面作为背景"
 
@@ -26230,6 +26295,7 @@ msgid "Search..."
 msgstr "搜索..."
 
 #: src/components/skins/SkinPreviewPickers.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "searching"
 msgstr "搜索中"
 
@@ -26989,6 +27055,7 @@ msgstr "较短的排计分 x3。"
 
 #. placeholder {0}: index + 1
 #: src/components/skins/SkinScreenshotFields.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Shot {0}"
 msgstr "截图 {0}"
 
@@ -27064,8 +27131,8 @@ msgid "Show {keys}K"
 msgstr "显示 {keys}K"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Show {selectedKeymode}K"
-msgstr "显示 {selectedKeymode}K"
+#~ msgid "Show {selectedKeymode}K"
+#~ msgstr "显示 {selectedKeymode}K"
 
 #: src/components/maps/MapSearchSection.tsx
 msgid "Show {totalLabel} maps"
@@ -27148,6 +27215,10 @@ msgstr "显示更多"
 #: src/components/player/ServerLinks.tsx
 msgid "Show my {name} name"
 msgstr "显示我的 {name} 名字"
+
+#: src/components/skins/SkinPreviewPickers.tsx
+msgid "Show my lazer HUD in the previews"
+msgstr "在预览图中显示我的 lazer HUD"
 
 #: src/components/player/ServerLinks.tsx
 msgid "Show my name as {accountName}"
@@ -27242,6 +27313,10 @@ msgstr "在你的资料页和排行榜上显示你在 osu! 中的动态"
 #: src/components/supporter/frames/FrameEditor.tsx
 msgid "Show your avatar"
 msgstr "显示你的头像"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Show your lazer HUD"
+msgstr "显示你的 lazer HUD"
 
 #: src/components/packs/collections/CollectorShelf.tsx
 msgid "showcase"
@@ -27393,6 +27468,10 @@ msgstr "神社缎带"
 
 #: src/components/skins/SkinPreviewPickers.tsx
 msgid "shuffle"
+msgstr "换一批"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Shuffle"
 msgstr "换一批"
 
 #: src/routes/snipes.tsx
@@ -28347,6 +28426,7 @@ msgid "Song 2 of every stage carries a mod."
 msgstr "每个关卡的曲目 2 都带有模组。"
 
 #: src/components/maps/UserCollectionEditor.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Song, artist or mapper"
 msgstr "歌曲、艺术家或谱师"
 
@@ -28623,7 +28703,6 @@ msgid "SSR card"
 msgstr "SSR 卡"
 
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 #: src/routes/skins.tsx
 msgid "stable"
 msgstr "stable"
@@ -28981,6 +29060,10 @@ msgstr "模板体"
 #: src/routes/dan-estimates.tsx
 #~ msgid "Step 7: clearing a real course overrides all of it"
 #~ msgstr "第七步：通过真正的课题会盖过以上一切"
+
+#: src/components/skins/SkinUploadModal.tsx
+msgid "Steps"
+msgstr "步骤"
 
 #: src/lib/supporter-name-styles.ts
 msgid "Sticker"
@@ -30293,16 +30376,16 @@ msgid "The {keyCount}K {sideLabel} course ladder ends at {0}, so the analyzer ca
 msgstr "{keyCount}K {sideLabel} 段位止步于 {0}，因此分析器无法评定更高的等级。实际水平可能更高。"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "The {keys}K block resolves no note images; the preview shows flat colours."
-msgstr "{keys}K 配置没有解析出任何音符图像，预览只显示纯色。"
+#~ msgid "The {keys}K block resolves no note images; the preview shows flat colours."
+#~ msgstr "{keys}K 配置没有解析出任何音符图像，预览只显示纯色。"
 
 #: src/components/player/DanEvidenceModal.tsx
 msgid "The {level} chart of this skillset ladder: a run within one point of the bar sets {credited}, and a higher estimate is kept"
 msgstr "这条技能组段位表的 {level} 谱面：距离门槛不到一个百分点的成绩会确定为 {credited}，更高的估算会被保留"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "The {selectedKeymode}K block resolves no note images, so this preview uses flat colours."
-msgstr "{selectedKeymode}K 配置没有解析出任何音符图像，所以这个预览使用纯色。"
+#~ msgid "The {selectedKeymode}K block resolves no note images, so this preview uses flat colours."
+#~ msgstr "{selectedKeymode}K 配置没有解析出任何音符图像，所以这个预览使用纯色。"
 
 #: src/routes/hashi.tsx
 #~ msgid "The <0>README</0> lists everything the app sends. It reads osu! on its own, so tosu isn't needed anymore."
@@ -31213,6 +31296,10 @@ msgstr "下次有人抽到这张卡片时，有 50% 的几率拿到这个编号�
 #~ msgid "The OD counts the same way. A chart is rated at the OD you actually played it at: <0/> sets it outright and <1/> raises it, and the chart is then worth what it is at that OD. On 4K it can also decide which ladder the pass lands on, because holds you can release inside a wide low-OD window stop counting as LN work."
 #~ msgstr "OD 也一样。谱面按你实际打的 OD 来评：<0/> 直接设定它，<1/> 会把它提高，谱面就按那个 OD 的难度来算。在 4K 上它还可能决定这次通过算进哪个段位系统，因为在低 OD 的宽判定窗里可以随手松开的长条，不再算作 LN 的工作量。"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "The ones you turn off stay in the file but don't show on the page."
+msgstr "关闭的键数仍保留在文件中，但不会显示在页面上。"
+
 #: src/components/packs/collections/CardMarks.tsx
 msgid "The only one ever pulled"
 msgstr "唯一一张被抽到的"
@@ -31603,8 +31690,8 @@ msgid "The skin page keeps its name, description, link and download count. Only 
 msgstr "皮肤页面的名称、描述、链接和下载次数都会保留，只有别人下载到的文件以及由它渲染的预览图会被替换。"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "The skin's original creator"
-msgstr "皮肤的原作者"
+#~ msgid "The skin's original creator"
+#~ msgstr "皮肤的原作者"
 
 #: src/routes/skins.tsx
 msgid "The skins list could not be loaded."
@@ -33190,6 +33277,7 @@ msgstr "开启音乐"
 
 #: src/components/me/dynamic-renders/controls.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/routes/developers.tsx
 msgid "Turn off"
 msgstr "关闭"
@@ -33683,6 +33771,10 @@ msgstr "最多 {BUG_REPORT_MAX_SCREENSHOTS} 个文件。"
 msgid "Up to {max}★"
 msgstr "最高 {max}★"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Up to {SKIN_MAX_SCREENSHOTS}, if you have any"
+msgstr "最多 {SKIN_MAX_SCREENSHOTS} 张，可不添加"
+
 #: src/routes/support.tsx
 msgid "Up to 200 MB"
 msgstr "最大 200 MB"
@@ -33758,7 +33850,7 @@ msgid "Updates"
 msgstr "更新"
 
 #: src/components/player/SkillBreakdown.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "updating"
 msgstr "更新中"
 
@@ -33778,8 +33870,8 @@ msgid "Upload a replay"
 msgstr "上传回放"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "upload a skin"
-msgstr "上传皮肤"
+#~ msgid "upload a skin"
+#~ msgstr "上传皮肤"
 
 #: src/components/skins/SkinUploadModal.tsx
 msgid "Upload a skin"
@@ -33798,12 +33890,12 @@ msgstr "再上传一个"
 msgid "Upload image"
 msgstr "上传图片"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/routes/skins.tsx
 msgid "Upload skin"
 msgstr "上传皮肤"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Upload without them"
 msgstr "不含这些文件上传"
 
@@ -33922,7 +34014,6 @@ msgstr "把 {0} 用作背景"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "Use {selectedKeymode}K as the card cover"
 msgstr "把 {selectedKeymode}K 用作卡片封面"
 
@@ -34209,7 +34300,7 @@ msgstr "查看谱面 →"
 msgid "View details"
 msgstr "查看详情"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "View it"
 msgstr "查看"
 
@@ -34295,7 +34386,6 @@ msgstr "取景器"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "Viewing <0>{selectedKeymode}K</0>"
 msgstr "正在查看 <0>{selectedKeymode}K</0>"
 
@@ -34320,7 +34410,6 @@ msgid "Visa, Mastercard, Discover, JCB, Diners Club, PayPal, Apple Pay in US dol
 msgstr "Visa、Mastercard、Discover、JCB、Diners Club、PayPal、Apple Pay（美元）、Venmo（美国）"
 
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "Visibility"
 msgstr "可见范围"
 
@@ -34754,6 +34843,10 @@ msgstr "发送什么"
 msgid "What would you add or change?"
 msgstr "你想增加或修改什么？"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "What you changed, whose skin it was, settings to use"
+msgstr "你改了什么、原本是谁的皮肤、推荐的设置"
+
 #: src/routes/hashi.tsx
 #~ msgid "What you need"
 #~ msgstr "需要什么"
@@ -34879,6 +34972,10 @@ msgstr "发到哪里"
 msgid "Which copy"
 msgstr "送哪一份"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Which keymodes is it for?"
+msgstr "这个皮肤适用于哪些键数？"
+
 #: src/routes/discord.tsx
 msgid "Which maps"
 msgstr "哪些谱面"
@@ -34941,6 +35038,10 @@ msgstr "谁能用"
 msgid "Who can join"
 msgstr "谁可以加入"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Who can see it?"
+msgstr "谁可以看到？"
+
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Who can use it"
 msgstr "谁可以使用"
@@ -34956,6 +35057,10 @@ msgstr "谁在刷这张"
 #: src/components/packs/CardCollectors.tsx
 msgid "Who has your card"
 msgstr "谁拥有你的卡片"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Who made it?"
+msgstr "作者是谁？"
 
 #: src/routes/developers.tsx
 msgid "Who set the score, and the highest-placed player they passed."
@@ -35488,6 +35593,10 @@ msgstr "几分钟后可以再次载入好友。"
 #: src/routes/news_.companella.tsx
 msgid "You can revoke Companella's connection in <0>Settings</0>, under Preferences. It stops sending plays right away."
 msgstr "你可以在<0>设置</0>的偏好设置中撤销 Companella 的连接。撤销后它会立即停止上传成绩。"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "You can still use it in your replays"
+msgstr "你仍然可以在自己的回放中使用"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "You can't make themes anymore."

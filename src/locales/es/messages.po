@@ -116,7 +116,7 @@ msgid "(optional)"
 msgstr "(opcional)"
 
 #. placeholder {0}: duplicate.ownerUsername
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "(uploaded by {0})"
 msgstr "(subido por {0})"
 
@@ -915,8 +915,8 @@ msgstr "{0} en esa computadora deja de enviar plays de inmediato."
 
 #. placeholder {0}: [...overriddenKeymodes.keys()].sort((a, b) => a - b).map((keys) => `${keys}K`).join(", ")
 #: src/components/skins/SkinUploadModal.tsx
-msgid "{0} on their own"
-msgstr "{0} por separado"
+#~ msgid "{0} on their own"
+#~ msgstr "{0} por separado"
 
 #. placeholder {0}: item.label
 #: src/routes/tracker.tsx
@@ -1653,13 +1653,13 @@ msgstr "{error}. Presiona Enter o haz clic para intentar con el replay #{scoreId
 msgid "{feedCount} feeds"
 msgstr "{feedCount} feeds"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "{fileCount, plural, one {# file} other {# files}}"
 msgstr "{fileCount, plural, one {# archivo} other {# archivos}}"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "{files} files in {groupCount} groups"
-msgstr "{files} archivos en {groupCount} grupos"
+#~ msgid "{files} files in {groupCount} groups"
+#~ msgstr "{files} archivos en {groupCount} grupos"
 
 #: src/components/layout/SupportGoalBar.tsx
 #~ msgid "{filling} hosting"
@@ -1678,7 +1678,7 @@ msgid "{firstName} only"
 msgstr "Solo {firstName}"
 
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "{firstRemoved} and {moreRemoved} more"
 msgstr "{firstRemoved} y {moreRemoved} más"
 
@@ -1790,7 +1790,6 @@ msgstr "Solo {keymodeLabel}"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "{keys}K thumbnail"
 msgstr "Miniatura {keys}K"
 
@@ -2243,7 +2242,7 @@ msgstr "{selectedImageCount, plural, one {# imagen seleccionada} other {# imáge
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "{selectedKeymode}K preview"
 msgstr "Vista previa {selectedKeymode}K"
 
@@ -2305,7 +2304,7 @@ msgstr "Estimación de dan {sideLabel}: por encima de {chip}, donde termina la e
 #~ msgid "{sideLabel} dan estimate: above {chip}, where the {keys}K {sideLabel} course ladder ends, with {clears} passes at or above it (96%+ accuracy) · click for the clears behind it"
 #~ msgstr "Estimación de dan {sideLabel}: por encima de {chip}, donde termina la escala {sideLabel} de {keys}K, con {clears} clears de ese nivel o superior (96%+ de acc) · clic para ver los clears detrás"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "{size} of this .osk is files osu! never loads."
 msgstr "{size} de este .osk son archivos que osu! nunca carga."
 
@@ -2927,6 +2926,10 @@ msgstr "<0>{collectorLabel}</0> no ha abierto ningún pack."
 #: src/components/maps/SearchCard.tsx
 msgid "<0>{count}</0> diffs"
 msgstr "<0>{count}</0> diffs"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "<0>{fileWord}</0> in the .osk, {size}"
+msgstr "<0>{fileWord}</0> en el .osk, {size}"
 
 #: src/routes/packs_.collections_.history.$collector.tsx
 #~ msgid "<0>{label}</0> has not opened a pack."
@@ -3768,7 +3771,6 @@ msgid "A light with rays, that can pulse and turn"
 msgstr "Una luz con rayos que puede pulsar y girar"
 
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "A line about the skin"
 msgstr "Una línea sobre la skin"
 
@@ -4355,6 +4357,7 @@ msgid "Adapted from <0>Mania Replay Master</0>."
 msgstr "Adaptado de <0>Mania Replay Master</0>."
 
 #: src/components/player/AddScoreModal.tsx
+#: src/components/skins/SkinScreenshotFields.tsx
 msgid "Add"
 msgstr "Agregar"
 
@@ -5121,6 +5124,10 @@ msgstr "Alas de ángel"
 msgid "Angle"
 msgstr "Ángulo"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Another one"
+msgstr "Otra"
+
 #: src/components/player/DisplayNameEditor.tsx
 #: src/components/player/ServerLinks.tsx
 msgid "Another player already goes by that name."
@@ -5146,7 +5153,7 @@ msgstr "Otro jugador ya muestra el nombre de esa cuenta de {name}. Si es tuya, p
 msgid "Another replay video is still exporting. Finish or cancel it first."
 msgstr "Todavía se está exportando otro video. Termínalo o cancélalo primero."
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Another skin or archive inside it"
 msgstr "Otra skin o archivo comprimido dentro"
 
@@ -5175,6 +5182,7 @@ msgstr "todos"
 #: src/components/maps/UserCollectionsSection.tsx
 #: src/components/me/MyDataPanel.tsx
 #: src/components/packs/collections/board/CardBoard.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/routes/maps.tsx
 #: src/routes/replay_.community.tsx
 #: src/routes/tracker.tsx
@@ -5262,6 +5270,10 @@ msgstr "Otra cosa"
 #: src/routes/report.tsx
 msgid "Anything else that might help?"
 msgstr "¿Algo más que pueda ayudar?"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Anything people should know?"
+msgstr "¿Algo que la gente deba saber?"
 
 #: src/routes/supporter.tsx
 msgid "Anything you change here is a preview until you support again."
@@ -5696,6 +5708,7 @@ msgstr "atrás"
 #: src/components/player/DanEvidenceModal.tsx
 #: src/components/replay/ReplayInfo.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Back"
 msgstr "Volver"
 
@@ -5789,6 +5802,7 @@ msgid "Backdrop"
 msgstr "Fondo"
 
 #: src/components/me/dynamic-renders/controls.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Background"
 msgstr "Fondo"
@@ -6742,7 +6756,6 @@ msgstr "Colección de cartas"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "card cover"
 msgstr "portada de carta"
 
@@ -7000,6 +7013,7 @@ msgstr "cambiar"
 #: src/components/packs/GiftSpareDialog.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Change"
 msgstr "Cambiar"
 
@@ -7523,6 +7537,7 @@ msgid "Clear it"
 msgstr "Borrar todo"
 
 #: src/components/skins/SkinBackdropPicker.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Clear map search"
 msgstr "Limpiar búsqueda de mapas"
 
@@ -7736,7 +7751,6 @@ msgstr "cliente"
 
 #: src/components/replay/ReplayInfo.tsx
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 #: src/routes/discord.tsx
 msgid "Client"
 msgstr "Cliente"
@@ -7795,6 +7809,7 @@ msgstr "Engranajes"
 #: src/components/skins/SkinReportModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/GiftCodeReminder.tsx
@@ -8404,7 +8419,7 @@ msgstr "Copias"
 msgid "copies in circulation"
 msgstr "copias en circulación"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Copies of files"
 msgstr "Copias de archivos"
 
@@ -10046,7 +10061,6 @@ msgid "Descending"
 msgstr "Descendente"
 
 #: src/components/maps/UserCollectionEditor.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "Description <0>(optional)</0>"
 msgstr "Descripción <0>(opcional)</0>"
 
@@ -10070,8 +10084,12 @@ msgid "Desktop icon"
 msgstr "Icono de escritorio"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Detected in the .osk"
-msgstr "Detectado en el .osk"
+msgid "Details"
+msgstr "Detalles"
+
+#: src/components/skins/SkinUploadModal.tsx
+#~ msgid "Detected in the .osk"
+#~ msgstr "Detectado en el .osk"
 
 #: src/routes/developers.tsx
 msgid "Detected pattern tags, strongest first."
@@ -10662,10 +10680,6 @@ msgstr "dibujando portadas"
 msgid "Drawing player..."
 msgstr "Dibujando jugador..."
 
-#: src/routes/skins_.$id.tsx
-msgid "Drawing the HUD"
-msgstr "Dibujando el HUD"
-
 #: src/components/me/dynamic-renders/controls.tsx
 msgid "Drawing..."
 msgstr "Dibujando..."
@@ -11044,7 +11058,7 @@ msgstr "Editando"
 #~ msgid "Edition crafted"
 #~ msgstr "Edición creada"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Editor and system files"
 msgstr "Archivos de editores y del sistema"
 
@@ -11494,7 +11508,7 @@ msgstr "Todos los jugadores con seguimiento, misma probabilidad"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/maps/UserCollectionsSection.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/routes/discord.tsx
 msgid "Everyone"
 msgstr "Todos"
@@ -12045,7 +12059,7 @@ msgstr "actual"
 msgid "Files have to be under 5MB."
 msgstr "Los archivos tienen que pesar menos de 5MB."
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Files in folders skin.ini doesn't use"
 msgstr "Archivos en carpetas que skin.ini no usa"
 
@@ -12147,6 +12161,10 @@ msgstr "buscar un coleccionista..."
 #: src/components/skins/SkinBackdropPicker.tsx
 msgid "find a map"
 msgstr "buscar un mapa"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Find a map"
+msgstr "Buscar un mapa"
 
 #: src/components/packs/CollectionPanel.tsx
 msgid "find a missing card..."
@@ -13566,8 +13584,8 @@ msgid "Has a draft you haven't published"
 msgstr "Tiene un borrador sin publicar"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Has its own backdrop"
-msgstr "Tiene su propio fondo"
+#~ msgid "Has its own backdrop"
+#~ msgstr "Tiene su propio fondo"
 
 #: src/routes/hashi.tsx
 #~ msgid "Hashi before connecting to Mania Tracker"
@@ -13715,7 +13733,6 @@ msgid "Hid {name}"
 msgstr "Ocultaste {name}"
 
 #: src/components/skins/SkinCard.tsx
-#: src/components/skins/SkinUploadModal.tsx
 #: src/routes/skins_.$id.tsx
 msgid "hidden"
 msgstr "oculta"
@@ -13764,8 +13781,8 @@ msgid "Hide {keys}K"
 msgstr "Ocultar {keys}K"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Hide {selectedKeymode}K"
-msgstr "Ocultar {selectedKeymode}K"
+#~ msgid "Hide {selectedKeymode}K"
+#~ msgstr "Ocultar {selectedKeymode}K"
 
 #: src/components/replay/ReplayExportPanel.tsx
 msgid "Hide export details"
@@ -13834,8 +13851,8 @@ msgid "Hide the guides"
 msgstr "Ocultar las guías"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Hide the keymodes with no note images"
-msgstr "Ocultar los keymodes sin imágenes de notas"
+#~ msgid "Hide the keymodes with no note images"
+#~ msgstr "Ocultar los keymodes sin imágenes de notas"
 
 #: src/routes/dan-estimates.tsx
 msgid "hide the note"
@@ -14523,6 +14540,10 @@ msgstr "Si estás restringido, puedes seguir enviando plays de esta forma, y tu 
 #~ msgid "If you donate through Ko-fi or lava.top, the site receives the amount, currency, and date of the payment, plus the name and message you gave. These are kept privately to link supporter status to your osu! account and are not shown publicly."
 #~ msgstr "Si donas a través de Ko-fi o lava.top, el sitio recibe el monto, la moneda y la fecha del pago, además del nombre y el mensaje que diste. Se guardan de forma privada para vincular el estado de supporter a tu cuenta de osu! y no se muestran públicamente."
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "If you edited someone's skin, put their name here."
+msgstr "Si editaste la skin de alguien, pon su nombre aquí."
+
 #: src/components/rankings/ClearLeaderboardBoard.tsx
 #~ msgid "If you have a clear that isn't here, you can <0>sign in and submit a video of it</0>"
 #~ msgstr "Si tienes un clear que no sale aquí, puedes <0>iniciar sesión y mandar un video</0>"
@@ -15129,6 +15150,10 @@ msgstr "Se elimina de este navegador y de tu cuenta."
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "It's heavier than the limit."
 msgstr "Pesa más de lo permitido."
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "It's on the skins page and anyone can download it"
+msgstr "Sale en la página de skins y cualquiera puede descargarla"
 
 #: src/routes/workshop.themes.gallery.tsx
 msgid "It's on your profile now."
@@ -15916,7 +15941,6 @@ msgid "Layout"
 msgstr "Diseño"
 
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 #: src/routes/skins.tsx
 msgid "lazer"
 msgstr "lazer"
@@ -15941,10 +15965,6 @@ msgstr "lazer y stable"
 #: src/routes/skins_.$id.tsx
 msgid "lazer edits"
 msgstr "lazer edits"
-
-#: src/routes/skins_.$id.tsx
-msgid "Lazer HUD"
-msgstr "HUD de lazer"
 
 #: src/components/prism/PrismUpdates.tsx
 #~ msgid "Lazer mods"
@@ -16038,7 +16058,7 @@ msgstr "Clic izquierdo para la SR más alta primero, clic derecho para la más b
 #~ msgstr ""
 
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Left out {removedNames} because skins can't include programs, shortcuts or other archives."
 msgstr "Se dejó fuera {removedNames} porque las skins no pueden incluir programas, accesos directos ni otros archivos comprimidos."
 
@@ -16957,9 +16977,14 @@ msgstr "Sesión más larga"
 msgid "Longest streak"
 msgstr "Racha más larga"
 
+#: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Look"
 msgstr "Aspecto"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Look inside"
+msgstr "Ver archivos"
 
 #: src/components/maps/AddMapPrompt.tsx
 msgid "Look it up on osu!"
@@ -16984,6 +17009,14 @@ msgstr "Buscando el score{elapsedLabel}"
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "Looks fine"
 msgstr "Está bien"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Looks right at <0>{looksRight}</0>"
+msgstr "Se ve bien en <0>{looksRight}</0>"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Looks right at <0>any resolution</0>"
+msgstr "Se ve bien en <0>cualquier resolución</0>"
 
 #: src/components/packs/StreakGame.tsx
 msgid "Lost the run. The board could not be reached."
@@ -17052,8 +17085,8 @@ msgid "made by"
 msgstr "creado por"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Made by <0>(from skin.ini, credited on the card)</0>"
-msgstr "Creado por <0>(desde skin.ini, con crédito en la carta)</0>"
+#~ msgid "Made by <0>(from skin.ini, credited on the card)</0>"
+#~ msgstr "Creado por <0>(desde skin.ini, con crédito en la carta)</0>"
 
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "Made by players"
@@ -17064,8 +17097,12 @@ msgid "Made for"
 msgstr "Hecho para"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Made for <0>(resolution, optional)</0>"
-msgstr "Hecho para <0>(resolución, opcional)</0>"
+#~ msgid "Made for <0>(resolution, optional)</0>"
+#~ msgstr "Hecho para <0>(resolución, opcional)</0>"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Made for <0>{madeFor}</0>"
+msgstr "Hecha para <0>{madeFor}</0>"
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Made for resolution"
@@ -17376,6 +17413,7 @@ msgid "Map search"
 msgstr "Búsqueda de mapas"
 
 #: src/components/skins/SkinPreviewPickers.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "map search unavailable"
 msgstr "búsqueda de mapas no disponible"
 
@@ -18360,7 +18398,7 @@ msgstr "N/D"
 msgid "name"
 msgstr "nombre"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
@@ -18704,6 +18742,7 @@ msgstr "Top play más reciente"
 #: src/components/packs/GiftInbox.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
 #: src/components/packs/run/chain/tutorial/ChainTutorial.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/components/ui/ImageLightbox.tsx
 #: src/components/ui/Pagination.tsx
 msgid "Next"
@@ -19149,6 +19188,7 @@ msgid "No Maniacard history has been recorded yet."
 msgstr "Todavía no hay historial de Maniacard."
 
 #: src/components/skins/SkinPreviewPickers.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "no maps match"
 msgstr "ningún mapa coincide"
 
@@ -19239,6 +19279,10 @@ msgstr "Ningún jugador cercano ha farmeado esto todavía."
 #: src/components/player/maniacard3d/ManiacardHistory.tsx
 #~ msgid "No new top-play maps in this update."
 #~ msgstr ""
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "No note images found for {missingList}."
+msgstr "No se encontraron imágenes de notas para {missingList}."
 
 #: src/components/prism/PrismVisualizer.tsx
 msgid "No notes"
@@ -20097,6 +20141,10 @@ msgstr "Notas"
 msgid "Notes hit"
 msgstr "Notas tocadas"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Notes in {selectedKeymode}K"
+msgstr "Notas en {selectedKeymode}K"
+
 #: src/components/prism/PrismVisualizer.tsx
 #~ msgid "Notes take the colour of the pattern Prism files their row under, and hold bodies are drawn faint. The strip under the controls is each half second's demand, coloured by its main pattern, or LN where holds make up as much of its notes as on a chart Prism rates LN."
 #~ msgstr ""
@@ -20390,8 +20438,8 @@ msgid "Off means you are only part of the count. Needs you signed in."
 msgstr "Desactivado significa que solo formas parte del conteo. Requiere que inicies sesión."
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Off the list, no download. Your replays still play in it."
-msgstr "Fuera de la lista, sin descarga. Tus replays la siguen usando."
+#~ msgid "Off the list, no download. Your replays still play in it."
+#~ msgstr "Fuera de la lista, sin descarga. Tus replays la siguen usando."
 
 #: src/routes/developers.tsx
 msgid "Off: Discord says this webhook was deleted."
@@ -20489,8 +20537,8 @@ msgid "On /skins for anyone to download"
 msgstr "En /skins para que cualquiera la descargue"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "On /skins, anyone can download the .osk."
-msgstr "En /skins, cualquiera puede descargar el .osk."
+#~ msgid "On /skins, anyone can download the .osk."
+#~ msgstr "En /skins, cualquiera puede descargar el .osk."
 
 #: src/routes/developers.tsx
 msgid "on 4K"
@@ -20563,6 +20611,10 @@ msgstr "En la pantalla de resultados"
 #: src/components/supporter/LoadoutSlots.tsx
 msgid "On the shelf"
 msgstr "En la repisa"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "On the skins page"
+msgstr "En la página de skins"
 
 #: src/routes/report.tsx
 msgid "on the to-do list"
@@ -20692,12 +20744,16 @@ msgstr "Aprueba solo una solicitud que hayas iniciado tú. Si alguien te mandó 
 msgid "Only at this rate"
 msgstr "Solo a esta velocidad"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Only change {selectedKeymode}K"
+msgstr "Cambiar solo {selectedKeymode}K"
+
 #: src/routes/discord.tsx
 #~ msgid "Only channels with something on"
 #~ msgstr "Solo los canales con algo activado"
 
 #: src/components/settings/SkillVisibilitySetting.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Only me"
 msgstr "Solo yo"
 
@@ -22155,7 +22211,7 @@ msgstr "Elige {0}"
 msgid "Pick a colour"
 msgstr "Elige un color"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Pick a different file"
 msgstr "Elige un archivo distinto"
 
@@ -23444,6 +23500,7 @@ msgstr "pts"
 msgid "public"
 msgstr "público"
 
+#: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Publish"
 msgstr "Publicar"
@@ -24739,7 +24796,7 @@ msgstr "Eliminar esta captura"
 msgid "Remove wish"
 msgstr "Quitar de deseos"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Removed {removedSize} of files osu! never loads."
 msgstr "Se quitaron {removedSize} de archivos que osu! nunca carga."
 
@@ -24759,7 +24816,7 @@ msgstr "No se pudo eliminar la captura. Inténtalo de nuevo."
 msgid "Removing the unused files failed. The original file will upload instead."
 msgstr "No se pudieron quitar los archivos sin usar. Se subirá el archivo original."
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Removing..."
 msgstr "Quitando..."
 
@@ -24794,7 +24851,6 @@ msgstr "Renombrado a {0}"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "rendering"
 msgstr "renderizando"
 
@@ -24803,7 +24859,7 @@ msgid "Rendering"
 msgstr "Renderizando"
 
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Rendering the {selectedKeymode}K playfield..."
 msgstr "Renderizando el playfield de {selectedKeymode}K..."
 
@@ -25142,6 +25198,10 @@ msgstr "Redimensionar a"
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Resizing image..."
 msgstr "Redimensionando imagen..."
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Resolution"
+msgstr "Resolución"
 
 #: src/routes/developers.tsx
 msgid "Response"
@@ -25966,6 +26026,10 @@ msgstr "capturas"
 msgid "Screenshots"
 msgstr "Capturas"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Screenshots from the game"
+msgstr "Capturas del juego"
+
 #: src/lib/supporter-name-fonts.ts
 msgid "Script"
 msgstr "Cursiva"
@@ -26120,6 +26184,7 @@ msgid "Search maps"
 msgstr "Buscar mapas"
 
 #: src/components/skins/SkinBackdropPicker.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Search maps for a backdrop"
 msgstr "Buscar mapas para usar de fondo"
 
@@ -26218,6 +26283,7 @@ msgid "Search..."
 msgstr "Buscar..."
 
 #: src/components/skins/SkinPreviewPickers.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "searching"
 msgstr "buscando"
 
@@ -26977,6 +27043,7 @@ msgstr "Las filas cortas puntúan x3."
 
 #. placeholder {0}: index + 1
 #: src/components/skins/SkinScreenshotFields.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Shot {0}"
 msgstr "Captura {0}"
 
@@ -27052,8 +27119,8 @@ msgid "Show {keys}K"
 msgstr "Mostrar {keys}K"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "Show {selectedKeymode}K"
-msgstr "Mostrar {selectedKeymode}K"
+#~ msgid "Show {selectedKeymode}K"
+#~ msgstr "Mostrar {selectedKeymode}K"
 
 #: src/components/maps/MapSearchSection.tsx
 msgid "Show {totalLabel} maps"
@@ -27136,6 +27203,10 @@ msgstr "Mostrar más"
 #: src/components/player/ServerLinks.tsx
 msgid "Show my {name} name"
 msgstr "Mostrar mi nombre de {name}"
+
+#: src/components/skins/SkinPreviewPickers.tsx
+msgid "Show my lazer HUD in the previews"
+msgstr "Mostrar mi HUD de lazer en los previews"
 
 #: src/components/player/ServerLinks.tsx
 msgid "Show my name as {accountName}"
@@ -27230,6 +27301,10 @@ msgstr "Mostrar lo que estás haciendo en osu! en tu perfil y en los rankings"
 #: src/components/supporter/frames/FrameEditor.tsx
 msgid "Show your avatar"
 msgstr "Mostrar tu avatar"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Show your lazer HUD"
+msgstr "Mostrar tu HUD de lazer"
 
 #: src/components/packs/collections/CollectorShelf.tsx
 msgid "showcase"
@@ -27382,6 +27457,10 @@ msgstr "Listón del santuario"
 #: src/components/skins/SkinPreviewPickers.tsx
 msgid "shuffle"
 msgstr "aleatorio"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Shuffle"
+msgstr "Mezclar"
 
 #: src/routes/snipes.tsx
 msgid "Shuffles the columns."
@@ -28335,6 +28414,7 @@ msgid "Song 2 of every stage carries a mod."
 msgstr "La canción 2 de cada etapa lleva un mod."
 
 #: src/components/maps/UserCollectionEditor.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Song, artist or mapper"
 msgstr "Canción, artista o mapper"
 
@@ -28611,7 +28691,6 @@ msgid "SSR card"
 msgstr "Carta SSR"
 
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 #: src/routes/skins.tsx
 msgid "stable"
 msgstr "stable"
@@ -28969,6 +29048,10 @@ msgstr "Stencil"
 #: src/routes/dan-estimates.tsx
 #~ msgid "Step 7: clearing a real course overrides all of it"
 #~ msgstr "Paso 7: superar un curso real manda sobre todo esto"
+
+#: src/components/skins/SkinUploadModal.tsx
+msgid "Steps"
+msgstr "Pasos"
 
 #: src/lib/supporter-name-styles.ts
 msgid "Sticker"
@@ -30281,16 +30364,16 @@ msgid "The {keyCount}K {sideLabel} course ladder ends at {0}, so the analyzer ca
 msgstr "La escala de dans {sideLabel} de {keyCount}K termina en {0}, así que el analizador no puede calificar nada por encima. El nivel real puede ser más alto."
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "The {keys}K block resolves no note images; the preview shows flat colours."
-msgstr "El bloque {keys}K no resuelve imágenes de notas; la vista previa usa colores planos."
+#~ msgid "The {keys}K block resolves no note images; the preview shows flat colours."
+#~ msgstr "El bloque {keys}K no resuelve imágenes de notas; la vista previa usa colores planos."
 
 #: src/components/player/DanEvidenceModal.tsx
 msgid "The {level} chart of this skillset ladder: a run within one point of the bar sets {credited}, and a higher estimate is kept"
 msgstr "El chart {level} de esta escalera de skillset: una run a menos de un punto de la barra fija {credited}, y se conserva una estimación más alta"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "The {selectedKeymode}K block resolves no note images, so this preview uses flat colours."
-msgstr "El bloque {selectedKeymode}K no resuelve imágenes de notas, así que esta vista previa usa colores planos."
+#~ msgid "The {selectedKeymode}K block resolves no note images, so this preview uses flat colours."
+#~ msgstr "El bloque {selectedKeymode}K no resuelve imágenes de notas, así que esta vista previa usa colores planos."
 
 #: src/routes/hashi.tsx
 #~ msgid "The <0>README</0> lists everything the app sends. It reads osu! on its own, so tosu isn't needed anymore."
@@ -31201,6 +31284,10 @@ msgstr "La próxima vez que alguien saque esta carta, hay un 50% de probabilidad
 #~ msgid "The OD counts the same way. A chart is rated at the OD you actually played it at: <0/> sets it outright and <1/> raises it, and the chart is then worth what it is at that OD. On 4K it can also decide which ladder the pass lands on, because holds you can release inside a wide low-OD window stop counting as LN work."
 #~ msgstr "El OD cuenta igual. Un mapa se califica con el OD con el que realmente lo jugaste: <0/> lo fija y <1/> lo sube, y el mapa vale lo que vale con ese OD. En 4K también puede decidir en qué ladder cae el pase, porque los holds que puedes soltar dentro de una ventana amplia de OD bajo dejan de contar como trabajo de LN."
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "The ones you turn off stay in the file but don't show on the page."
+msgstr "Los que desactives siguen en el archivo pero no salen en la página."
+
 #: src/components/packs/collections/CardMarks.tsx
 msgid "The only one ever pulled"
 msgstr "La única que se ha sacado"
@@ -31591,8 +31678,8 @@ msgid "The skin page keeps its name, description, link and download count. Only 
 msgstr "La página de la skin conserva su nombre, descripción, enlace y contador de descargas. Solo se reemplaza el archivo que la gente descarga y las vistas previas generadas a partir de él."
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "The skin's original creator"
-msgstr "El creador original de la skin"
+#~ msgid "The skin's original creator"
+#~ msgstr "El creador original de la skin"
 
 #: src/routes/skins.tsx
 msgid "The skins list could not be loaded."
@@ -33178,6 +33265,7 @@ msgstr "Poner la música"
 
 #: src/components/me/dynamic-renders/controls.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/routes/developers.tsx
 msgid "Turn off"
 msgstr "Desactivar"
@@ -33671,6 +33759,10 @@ msgstr "Hasta {BUG_REPORT_MAX_SCREENSHOTS} archivos."
 msgid "Up to {max}★"
 msgstr "Hasta {max}★"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Up to {SKIN_MAX_SCREENSHOTS}, if you have any"
+msgstr "Hasta {SKIN_MAX_SCREENSHOTS}, si tienes"
+
 #: src/routes/support.tsx
 msgid "Up to 200 MB"
 msgstr "Hasta 200 MB"
@@ -33746,7 +33838,7 @@ msgid "Updates"
 msgstr "Actualizaciones"
 
 #: src/components/player/SkillBreakdown.tsx
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "updating"
 msgstr "actualizando"
 
@@ -33766,8 +33858,8 @@ msgid "Upload a replay"
 msgstr "Subir un replay"
 
 #: src/components/skins/SkinUploadModal.tsx
-msgid "upload a skin"
-msgstr "subir una skin"
+#~ msgid "upload a skin"
+#~ msgstr "subir una skin"
 
 #: src/components/skins/SkinUploadModal.tsx
 msgid "Upload a skin"
@@ -33786,12 +33878,12 @@ msgstr "Subir otra"
 msgid "Upload image"
 msgstr "Subir imagen"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 #: src/routes/skins.tsx
 msgid "Upload skin"
 msgstr "Subir skin"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "Upload without them"
 msgstr "Subir sin ellos"
 
@@ -33910,7 +34002,6 @@ msgstr "Usar {0} como fondo"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "Use {selectedKeymode}K as the card cover"
 msgstr "Usar {selectedKeymode}K como portada de la carta"
 
@@ -34197,7 +34288,7 @@ msgstr "Ver beatmap →"
 msgid "View details"
 msgstr "Ver detalles"
 
-#: src/components/skins/SkinUploadModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "View it"
 msgstr "Verlo"
 
@@ -34283,7 +34374,6 @@ msgstr "Visor"
 
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinUpdateModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "Viewing <0>{selectedKeymode}K</0>"
 msgstr "Viendo <0>{selectedKeymode}K</0>"
 
@@ -34308,7 +34398,6 @@ msgid "Visa, Mastercard, Discover, JCB, Diners Club, PayPal, Apple Pay in US dol
 msgstr "Visa, Mastercard, Discover, JCB, Diners Club, PayPal, Apple Pay en dólares, Venmo en Estados Unidos"
 
 #: src/components/skins/SkinSettingsModal.tsx
-#: src/components/skins/SkinUploadModal.tsx
 msgid "Visibility"
 msgstr "Visibilidad"
 
@@ -34742,6 +34831,10 @@ msgstr "Qué enviar"
 msgid "What would you add or change?"
 msgstr "¿Qué agregarías o cambiarías?"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "What you changed, whose skin it was, settings to use"
+msgstr "Qué cambiaste, de quién era la skin, qué ajustes usar"
+
 #: src/routes/hashi.tsx
 #~ msgid "What you need"
 #~ msgstr "Qué necesitas"
@@ -34867,6 +34960,10 @@ msgstr "A dónde enviarlo"
 msgid "Which copy"
 msgstr "Qué copia"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Which keymodes is it for?"
+msgstr "¿Para qué keymodes es?"
+
 #: src/routes/discord.tsx
 msgid "Which maps"
 msgstr "Qué mapas"
@@ -34929,6 +35026,10 @@ msgstr "Quién"
 msgid "Who can join"
 msgstr "Quién puede unirse"
 
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Who can see it?"
+msgstr "¿Quién puede verla?"
+
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Who can use it"
 msgstr "Quién puede usarlo"
@@ -34944,6 +35045,10 @@ msgstr "Quién farmea este mapa"
 #: src/components/packs/CardCollectors.tsx
 msgid "Who has your card"
 msgstr "Quién tiene tu carta"
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "Who made it?"
+msgstr "¿Quién la hizo?"
 
 #: src/routes/developers.tsx
 msgid "Who set the score, and the highest-placed player they passed."
@@ -35476,6 +35581,10 @@ msgstr "Puedes volver a cargar tus amigos en unos minutos."
 #: src/routes/news_.companella.tsx
 msgid "You can revoke Companella's connection in <0>Settings</0>, under Preferences. It stops sending plays right away."
 msgstr "Puedes revocar la conexión de Companella en <0>Ajustes</0>, en Preferencias. Deja de enviar plays de inmediato."
+
+#: src/components/skins/SkinUploadForm.tsx
+msgid "You can still use it in your replays"
+msgstr "Igual puedes usarla en tus replays"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "You can't make themes anymore."

@@ -2,6 +2,10 @@
 
 Skin uploads on `/skins`: visibility, dates, likes, the trait filters and previews.
 
+## Upload form
+
+`SkinUploadModal.tsx` owns the state and the upload; `SkinUploadForm.tsx` is what shows once an .osk is read. Three pages, Look, Details and Publish, sit beside a preview that stays in place (on phones the preview is on Look only). Every page can be opened from the top at any time, and only Publish uploads. What the file already answers, such as the client, is a line with "Change" on it. The card on Publish is the real `SkinCard` over a draft summary.
+
 ## Private skins
 
 Skins carry a `visibility` (`public`/`private`) beside `status`.
@@ -29,13 +33,13 @@ A skin page can show which skin it was made from, as a row under the preview (`s
 - The copy says "uploaded by", because the credited uploader is not always the original maker.
 - `based-on-sweep.ts` filled in the existing catalog once, from each stored file's list of contents.
 
-## Lazer HUD picture
+## Lazer HUD in the previews
 
-A skin that ships a gameplay HUD from lazer's skin editor (`MainHUDComponents.json` or `Playfield.json`) gets a "Lazer HUD" picture on its page, beside the keymode previews. The browse cards and stored previews are unchanged.
+A skin that ships a gameplay HUD from lazer's skin editor (`MainHUDComponents.json` or `Playfield.json`) has it drawn on its keymode previews, in every form that renders them: upload, bulk upload, Update file and Edit previews. The previews are images stored at upload like any other, at 1080p when they carry a HUD.
 
-- It is drawn in the browser when the page opens (`src/lib/lazer-hud/`), from `/api/skins/file/<id>/hud-kit-<keys>k.zip`: the layout kit plus the images the HUD places (`backend/src/skins/layout-kit.ts`). Nothing is uploaded or stored. Public skins only.
-- `skins.lazer_hud` says which skins have one. It is written with the based-on facts, and the same one-time sweep filled it in for the catalog.
-- `pieces.ts` holds every component type, with sizes, colours and spacing taken from lazer's source and checked against uploaders' own lazer screenshots. A type it does not know is skipped. It shows a replay being watched, so key counters and the progress handle are visible and the spectator list is not. All values come from `SAMPLE_PLAY`.
+- It is on by default. "Show your lazer HUD" in the upload form ("Show my lazer HUD in the previews" elsewhere) turns it off for the whole skin; that is remembered as `hud: false` in the preview recipes, so a later re-render keeps it off. The choice only shows for a skin that has a HUD, and a skin set to stable draws none.
+- Previews stored before this have no HUD until their uploader (or an admin) re-renders them in Edit previews. Nothing redraws them in bulk.
+- `src/lib/lazer-hud/pieces.ts` holds every component type, with sizes, colours and spacing taken from lazer's source and checked against uploaders' own lazer screenshots. A type it does not know is skipped. It shows a replay being watched, so key counters and the progress handle are visible and the spectator list is not. All values come from `SAMPLE_PLAY`.
 - `text.ts` maps the site's Torus, Venera and Inter onto lazer's font sizes. `box.ts` is the small part of osu!framework's layout the pieces need.
 - A list missing from the file means lazer's classic layout (`layout-file.ts`).
 - Layouts are drawn at lazer's default UI scale unless the skin's name or description gives another one ("UI scale 0.95x").

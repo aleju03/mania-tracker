@@ -8,6 +8,8 @@ import { createPortal } from "react-dom";
 import { useSkinBackdropPool } from "./SkinBackdropPicker";
 import { useSkinPatternPool } from "./SkinPatternPicker";
 import { SkinPreviewPickers } from "./SkinPreviewPickers";
+import { hudRenderOptions, hudSignature } from "../../lib/lazer-hud/render";
+import { useSkinHud } from "../../lib/lazer-hud/use-skin-hud";
 import { track } from "../../lib/analytics";
 import { skinEventProperties } from "../../lib/analytics-skins";
 import { importReplaySkinFromOsk, type ReplaySkinImportResult } from "../../lib/replay-skin-import";
@@ -80,6 +82,14 @@ export function SkinUpdateModal({
   const [file, setFile] = useState<File | null>(null);
   const [blockedRemoved, setBlockedRemoved] = useState<string[]>([]);
   const [imported, setImported] = useState<ReplaySkinImportResult | null>(null);
+  // The new build's lazer HUD goes on its previews, unless the uploader left it
+  // out of the last ones or does so here.
+  const skinHud = useSkinHud(file);
+  const publishedShowHud = !skin.previews.some((preview) => preview.recipe?.hud === false);
+  const [showHud, setShowHud] = useState(publishedShowHud);
+  const offeredHud = skin.lazerManual && skin.lazer === false ? null : skinHud;
+  const drawnHud = showHud ? offeredHud : null;
+  const hudWords = `${skin.name}\n${skin.description ?? ""}`;
   const [error, setError] = useState<string | null>(null);
   // Set when the picked .osk already belongs to another published skin.
   const [duplicate, setDuplicate] = useState<DuplicateSkinRef | null>(null);
@@ -145,8 +155,9 @@ export function SkinUpdateModal({
     setScope("all");
     backdropTouchedRef.current = false;
     setPatterns(new Map());
+    setShowHud(publishedShowHud);
     ticketRef.current = null;
-  }, [releaseRenders]);
+  }, [releaseRenders, publishedShowHud]);
 
   // Closing throws the attempt away: the picked file, its renders and the
   // ticket all belong to one update, and reopening starts a fresh one. The
@@ -273,9 +284,9 @@ export function SkinUpdateModal({
   // backdrop moves. The keymode on screen goes first so the hero fills fast.
   const poolImage = pool.image;
   useEffect(() => {
-    if (!imported) return;
+    if (!imported || drawnHud === undefined) return;
     const patternFor = (keys: number) => patterns.get(keys) ?? null;
-    const signatureFor = (keys: number) => `${backdropFor(keys)}|${patternFor(keys)?.beatmapId ?? "builtin"}`;
+    const signatureFor = (keys: number) => `${backdropFor(keys)}|${patternFor(keys)?.beatmapId ?? "builtin"}|${hudSignature(drawnHud, hudWords)}`;
     const queue = imported.summary.keymodes
       .filter((keys) => renderedRef.current.get(keys) !== signatureFor(keys))
       .sort((a, b) => (a === selectedKeymode ? -1 : b === selectedKeymode ? 1 : a - b));
@@ -289,7 +300,11 @@ export function SkinUpdateModal({
         const choice = backdropFor(keys);
         const background = choice === "flat" ? null : await poolImage(choice);
         if (cancelled) return;
-        const render = await renderSkinPreview(imported.settings, keys, { background, pattern: patternFor(keys) });
+        const render = await renderSkinPreview(imported.settings, keys, {
+          background,
+          pattern: patternFor(keys),
+          ...hudRenderOptions(drawnHud, keys, hudWords),
+        });
         if (cancelled) return;
         const url = URL.createObjectURL(render.blob);
         renderUrlsRef.current.push(url);
@@ -319,7 +334,7 @@ export function SkinUpdateModal({
     return () => {
       cancelled = true;
     };
-  }, [imported, backdropFor, patterns, selectedKeymode, poolImage]);
+  }, [imported, backdropFor, patterns, selectedKeymode, poolImage, drawnHud, hudWords]);
 
   const save = useCallback(async () => {
     const previewEntries = [...renders.entries()].sort(([a], [b]) => a - b);
@@ -395,6 +410,7 @@ export function SkinUpdateModal({
           recipe: {
             backdrop: backdropFor(keys),
             pattern: patterns.get(keys) ?? null,
+            ...(offeredHud && !showHud ? { hud: false as const } : {}),
           },
         })),
       );
@@ -662,6 +678,7 @@ export function SkinUpdateModal({
                           selected: patterns.get(selectedKeymode) ?? null,
                           onPick: pickPattern,
                         }}
+                        hud={offeredHud ? { shown: showHud, onChange: setShowHud } : undefined}
                       />
                     )}
 

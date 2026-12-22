@@ -23,6 +23,7 @@ type PickerTab = "backdrop" | "pattern";
 export function SkinPreviewPickers({
   backdrop,
   pattern,
+  hud,
   disabled,
 }: {
   backdrop: {
@@ -42,6 +43,9 @@ export function SkinPreviewPickers({
     selected: SkinPreviewChartSnippet | null | undefined;
     onPick: (choice: SkinPreviewChartSnippet | null) => void;
   };
+  // Whether the skin's own lazer HUD is drawn on its previews. Left out for a
+  // skin that has none.
+  hud?: { shown: boolean; onChange: (shown: boolean) => void };
   disabled: boolean;
 }) {
   const { t } = useLingui();
@@ -67,6 +71,18 @@ export function SkinPreviewPickers({
 
   return (
     <div className="mt-3 flex flex-col gap-1.5">
+      {hud && (
+        <label className="mb-1.5 flex w-fit items-center gap-2 text-[12.5px] font-semibold text-osu-l2 cursor-pointer has-[:disabled]:cursor-default has-[:disabled]:opacity-50">
+          <input
+            type="checkbox"
+            checked={hud.shown}
+            disabled={disabled}
+            onChange={(event) => hud.onChange(event.target.checked)}
+            className="h-4 w-4 cursor-pointer accent-osu-pink disabled:cursor-default"
+          />
+          <Trans>Show my lazer HUD in the previews</Trans>
+        </label>
+      )}
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
         <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55"><Trans>Preview</Trans></span>
         {/* Switching tabs is free even mid-render, so it stays live while the

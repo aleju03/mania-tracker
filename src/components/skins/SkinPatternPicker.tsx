@@ -107,11 +107,14 @@ export function SkinPatternRow({
   selected,
   onPick,
   disabled,
+  // Tiles that fill the cells of a grid instead of small fixed thumbnails.
+  tiles = false,
 }: {
   pool: SkinPatternPool;
   selected: SkinPreviewChartSnippet | null | undefined;
   onPick: (choice: SkinPreviewChartSnippet | null) => void;
   disabled: boolean;
+  tiles?: boolean;
 }) {
   const { t } = useLingui();
   const builtIn = useMemo(() => patternFor(null, pool.keys), [pool.keys]);
@@ -123,6 +126,7 @@ export function SkinPatternRow({
         label={t`Built-in layout`}
         selected={selected === null}
         disabled={disabled}
+        tiles={tiles}
         onPick={() => onPick(null)}
       />
       {pool.candidates.map((snippet) => (
@@ -133,11 +137,12 @@ export function SkinPatternRow({
           label={snippet.stars ? t`${snippet.label} (${snippet.stars.toFixed(2)} stars)` : snippet.label}
           selected={selected?.beatmapId === snippet.beatmapId}
           disabled={disabled}
+          tiles={tiles}
           onPick={() => onPick(snippet)}
         />
       ))}
       {pool.candidates.length === 0 && (
-        <span className="text-[10px] text-osu-f1/50">
+        <span className={tiles ? "col-span-4 self-center text-[13px] text-osu-f1" : "text-[10px] text-osu-f1/50"}>
           {pool.drawing ? "drawing charts" : `no ${pool.keys}K charts to cut from`}
         </span>
       )}
@@ -151,6 +156,7 @@ function PatternButton({
   label,
   selected,
   disabled,
+  tiles,
   onPick,
 }: {
   pattern: SkinPreviewPattern;
@@ -158,6 +164,7 @@ function PatternButton({
   label: string;
   selected: boolean;
   disabled: boolean;
+  tiles: boolean;
   onPick: () => void;
 }) {
   return (
@@ -168,11 +175,11 @@ function PatternButton({
       aria-pressed={selected}
       aria-label={`Use the notes from ${label}`}
       title={label}
-      className={`shrink-0 overflow-hidden rounded border bg-osu-b4 transition-colors cursor-pointer disabled:cursor-default ${
-        selected ? "border-osu-pink" : "border-osu-b3/40 hover:border-osu-f1/40"
+      className={`overflow-hidden bg-osu-b4 transition-colors cursor-pointer disabled:cursor-default ${tiles ? "w-full rounded-lg border-[3px]" : "shrink-0 rounded border"} ${
+        selected ? "border-osu-pink" : tiles ? "border-transparent hover:border-osu-f1/40" : "border-osu-b3/40 hover:border-osu-f1/40"
       }`}
     >
-      <PatternThumbnail pattern={pattern} keys={keys} />
+      <PatternThumbnail pattern={pattern} keys={keys} fill={tiles} />
     </button>
   );
 }
@@ -184,7 +191,7 @@ function patternFor(snippet: SkinPreviewChartSnippet | null, keys: number): Skin
   return snippet ? buildChartPreviewPattern(snippet, options) : buildSkinPreviewPattern(keys, options);
 }
 
-function PatternThumbnail({ pattern, keys }: { pattern: SkinPreviewPattern; keys: number }) {
+function PatternThumbnail({ pattern, keys, fill }: { pattern: SkinPreviewPattern; keys: number; fill: boolean }) {
   const laneWidth = THUMB_WIDTH / Math.max(1, keys);
   const scale = THUMB_HEIGHT / SKIN_PREVIEW_HEIGHT;
   // Notes are a couple of pixels tall at this size whatever the card does with
@@ -197,7 +204,7 @@ function PatternThumbnail({ pattern, keys }: { pattern: SkinPreviewPattern; keys
       height={THUMB_HEIGHT}
       viewBox={`0 0 ${THUMB_WIDTH} ${THUMB_HEIGHT}`}
       aria-hidden="true"
-      className="block"
+      className={fill ? "block h-auto w-full" : "block"}
     >
       {pattern.longNotes.map((ln, index) => {
         const head = ln.headY * scale;

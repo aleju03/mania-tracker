@@ -25,6 +25,7 @@ export function SkinScreenshotFields({
   onRemove,
   cover,
   onCover,
+  heading,
   disabled = false,
 }: {
   screenshots: SkinScreenshotField[];
@@ -37,19 +38,38 @@ export function SkinScreenshotFields({
   // the star, for a form where the cover is not this component's business.
   cover?: number | null;
   onCover?: (index: number | null) => void;
+  // Replaces the small "Screenshots" label, for a form with headings of its
+  // own; the add button then sits beside it.
+  heading?: React.ReactNode;
   disabled?: boolean;
 }) {
   const { t } = useLingui();
   const inputRef = useRef<HTMLInputElement>(null);
+  const canAdd = !!onAdd && screenshots.length < SKIN_MAX_SCREENSHOTS && !disabled;
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55">
-        {t`Screenshots`}
-        {onAdd && (
-          <span className="normal-case tracking-normal text-osu-f1/70"> <Trans>(optional, up to {SKIN_MAX_SCREENSHOTS})</Trans></span>
-        )}
-      </span>
+      {heading ? (
+        <div className="flex items-center justify-between gap-4 pb-1">
+          {heading}
+          {canAdd && (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="shrink-0 rounded-full bg-osu-b3 px-5 py-2 text-[14px] font-bold text-white transition cursor-pointer hover:brightness-110"
+            >
+              <Trans>Add</Trans>
+            </button>
+          )}
+        </div>
+      ) : (
+        <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-osu-f1/55">
+          {t`Screenshots`}
+          {onAdd && (
+            <span className="normal-case tracking-normal text-osu-f1/70"> <Trans>(optional, up to {SKIN_MAX_SCREENSHOTS})</Trans></span>
+          )}
+        </span>
+      )}
       {screenshots.map((shot, index) => (
         <div key={shot.url} className="flex items-center gap-2">
           <img
@@ -96,7 +116,7 @@ export function SkinScreenshotFields({
           )}
         </div>
       ))}
-      {onAdd && screenshots.length < SKIN_MAX_SCREENSHOTS && !disabled && (
+      {!heading && canAdd && (
         <button
           type="button"
           onClick={() => inputRef.current?.click()}

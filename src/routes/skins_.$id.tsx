@@ -10,7 +10,6 @@ import { SKIN_FALLBACK_ACCENT, SkinKeymodeTags, SkinPreviewImage } from "../comp
 import { SkinAssetExplorer } from "../components/skins/SkinAssetExplorer";
 import { SimilarSkins } from "../components/skins/SimilarSkins";
 import { SkinPreviewEditorModal } from "../components/skins/SkinPreviewEditorModal";
-import { useLazerHudPreview } from "../lib/lazer-hud/use-lazer-hud-preview";
 import { SkinBasedOn } from "../components/skins/SkinBasedOn";
 import { SkinSettingsModal } from "../components/skins/SkinSettingsModal";
 import { SkinReportModal } from "../components/skins/SkinReportModal";
@@ -90,8 +89,6 @@ interface GalleryItem {
   // The keymode this render is of, when it is one: the similar-skins strip
   // fronts every card with the same keymode the viewer has open here.
   keys: number | null;
-  // The lazer HUD picture while it is still being drawn.
-  pending?: boolean;
 }
 
 function SkinDetailPage() {
@@ -223,10 +220,7 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
     }
   };
 
-  const lazerHud = useLazerHudPreview(skin);
-
-  // Gallery: one playfield preview per keymode, the skin's lazer HUD when it
-  // has one, then uploader screenshots.
+  // Gallery: one playfield preview per keymode, then uploader screenshots.
   // Older uploads only have the single cover preview.
   const gallery = useMemo<GalleryItem[]>(() => {
     if (!skin) return [];
@@ -242,11 +236,8 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
       label: skinScreenshotLabel(shot, index),
       keys: null,
     }));
-    const hud: GalleryItem[] = lazerHud.status === "none"
-      ? []
-      : [{ url: lazerHud.url ?? "lazer-hud", width: null, height: null, label: t`Lazer HUD`, keys: lazerHud.keys, pending: !lazerHud.url }];
-    return [...previews, ...hud, ...screenshots];
-  }, [skin, lazerHud, t]);
+    return [...previews, ...screenshots];
+  }, [skin, t]);
   const [heroIndex, setHeroIndex] = useState(() => {
     const coverIndex = skin?.previewUrl ? gallery.findIndex((item) => item.url === skin.previewUrl) : -1;
     return coverIndex >= 0 ? coverIndex : 0;
@@ -316,9 +307,7 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <div className="min-w-0">
                   <div className="overflow-hidden rounded-xl border border-osu-b3/20 bg-osu-b4">
-                    {hero?.pending ? (
-                      <div className="aspect-video w-full animate-pulse bg-osu-b3/30" role="status" aria-label={t`Drawing the HUD`} />
-                    ) : hero ? (
+                    {hero ? (
                       // Keyed on the url so a gallery click remounts it: the
                       // thumbnail strip has already decoded that image, so the
                       // fade only ever plays on the first load, and swapping
@@ -362,7 +351,7 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
                     >
                       {gallery.map((item, index) => (
                         <button
-                          key={item.pending ? "lazer-hud" : item.url}
+                          key={item.url}
                           type="button"
                           onClick={() => setHeroIndex(index)}
                           aria-pressed={index === heroIndex}
@@ -374,15 +363,11 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
                             index === heroIndex ? "border-osu-pink" : "border-osu-b3/40 hover:border-osu-f1/40"
                           }`}
                         >
-                          {item.pending ? (
-                            <div className="aspect-video w-full animate-pulse bg-osu-b3/30" />
-                          ) : (
-                            <SkinPreviewImage
-                              src={item.url}
-                              alt={item.label}
-                              className="aspect-video w-full object-cover"
-                            />
-                          )}
+                          <SkinPreviewImage
+                            src={item.url}
+                            alt={item.label}
+                            className="aspect-video w-full object-cover"
+                          />
                           <div className={`truncate px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums ${
                             index === heroIndex ? "bg-osu-pink text-white" : "bg-osu-b4 text-osu-l2"
                           }`}>

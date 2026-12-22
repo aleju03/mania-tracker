@@ -52,19 +52,17 @@ export interface HudSkin {
   own: (name: string) => Promise<HudTexture | null>;
   // The skin's own file, or the classic skin's.
   texture: (name: string) => Promise<HudTexture | null>;
-  dispose: () => void;
 }
 
 export function readHudSkin(archive: OskArchive, ini: string, keyCount: number): HudSkin {
   const root = skinRoot(archive);
   const cache = new Map<string, Promise<HudTexture | null>>();
-  const urls: string[] = [];
   const read = async (path: string, scale: number): Promise<HudTexture | null> => {
     const file = archive.lookup.get(root + path) ?? archive.lookup.get(path);
     if (!file) return null;
     const url = URL.createObjectURL(new Blob([await file.async("arraybuffer")]));
-    urls.push(url);
     const image = await decode(url);
+    URL.revokeObjectURL(url);
     return image && { image, w: image.naturalWidth / scale, h: image.naturalHeight / scale };
   };
   // The order lazer looks in: the name with any @2x taken off it, first as an
@@ -102,7 +100,6 @@ export function readHudSkin(archive: OskArchive, ini: string, keyCount: number):
       const image = await pending;
       return image && { image, w: image.naturalWidth / 2, h: image.naturalHeight / 2 };
     },
-    dispose: () => urls.forEach((url) => URL.revokeObjectURL(url)),
   };
 }
 

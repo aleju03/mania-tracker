@@ -278,14 +278,13 @@ export function clampField(field: SkinLayoutField, value: number): number {
 // for a day by browsers and the edge, keyed on the URL.
 const LAYOUT_KIT_VERSION = 2;
 
-// "hud" adds what the skin's lazer HUD draws.
-export function skinLayoutKitUrl(skin: Pick<SkinSummary, "id" | "oskUrl">, keys: number, kind: "layout" | "hud" = "layout"): string | null {
+export function skinLayoutKitUrl(skin: Pick<SkinSummary, "id" | "oskUrl">, keys: number): string | null {
   const base = getLiveBackendUrl();
   if (!base || !skin.oskUrl) return null;
   // The current .osk's file name versions the URL, so the edge's day-long
   // copy of a kit never outlives an update to the skin.
   const version = skin.oskUrl.split("?")[0].split("/").pop() ?? "";
-  return `${base}/api/skins/file/${encodeURIComponent(skin.id)}/${kind}-kit-${keys}k.zip?v=${encodeURIComponent(version)}&k=${LAYOUT_KIT_VERSION}`;
+  return `${base}/api/skins/file/${encodeURIComponent(skin.id)}/layout-kit-${keys}k.zip?v=${encodeURIComponent(version)}&k=${LAYOUT_KIT_VERSION}`;
 }
 
 export function skinLayoutDownloadUrl(id: string, overrides: Record<number, Record<string, unknown>>): string | null {

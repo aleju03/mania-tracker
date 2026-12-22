@@ -1,3 +1,4 @@
+import { hudRenderOptions, openSkinHud } from "./lazer-hud/render";
 import { importReplaySkinFromOsk } from "./replay-skin-import";
 import { BackdropDealer, drawSkinPreviewBackdrops, SKIN_BACKDROP_POOL_SIZE } from "./skin-preview-backdrops";
 import { PatternDealer } from "./skin-preview-patterns";
@@ -240,12 +241,17 @@ export async function publishBulkSkin(
       stopIfCancelled();
 
       onUpdate({ phase: "rendering", progress: 0 });
+      const hud = await openSkinHud(item.file).catch(() => null);
       renders = [];
       for (const keys of keymodes) {
         stopIfCancelled();
         const pattern = (await context.patterns?.next(keys)) ?? null;
         stopIfCancelled();
-        const render = await renderSkinPreview(imported.settings, keys, { background: background.image, pattern });
+        const render = await renderSkinPreview(imported.settings, keys, {
+          background: background.image,
+          pattern,
+          ...hudRenderOptions(hud, keys, name),
+        });
         renders.push({
           keys,
           blob: render.blob,

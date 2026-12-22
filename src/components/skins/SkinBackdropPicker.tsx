@@ -282,6 +282,8 @@ export function SkinBackdropRow({
   // The drawn pool says nothing, since a failed draw falls back to baked
   // covers instead of an empty row.
   emptyNotice,
+  // Tiles that fill the cells of a grid instead of small fixed thumbnails.
+  tiles = false,
   // What the row says while it is empty and still loading; the drawn pool's
   // wording by default.
   busyNotice,
@@ -291,9 +293,13 @@ export function SkinBackdropRow({
   onPick: (choice: PreviewBackdrop) => void;
   disabled: boolean;
   emptyNotice?: React.ReactNode;
+  tiles?: boolean;
   busyNotice?: React.ReactNode;
 }) {
   const { t } = useLingui();
+  const size = tiles ? "aspect-video w-full rounded-lg border-[3px] text-[12px]" : "h-8 w-[52px] shrink-0 rounded border text-[10px]";
+  const idle = tiles ? "border-transparent hover:border-osu-f1/40" : "border-osu-b3/40 hover:border-osu-f1/40";
+  const notice = tiles ? "col-span-full text-[13px] text-osu-f1" : "text-[10px] text-osu-f1/50";
   return (
     <>
       <button
@@ -302,8 +308,8 @@ export function SkinBackdropRow({
         onClick={() => onPick("flat")}
         aria-pressed={selected === "flat"}
         title={t`Flat backdrop tinted with the skin's accent`}
-        className={`grid h-8 w-[52px] shrink-0 place-items-center rounded border text-[10px] font-bold text-osu-l2 transition-colors cursor-pointer disabled:cursor-default ${
-          selected === "flat" ? "border-osu-pink bg-osu-b5" : "border-osu-b3/40 bg-osu-b5 hover:border-osu-f1/40"
+        className={`grid ${size} ${tiles ? "bg-osu-b3" : "bg-osu-b5"} place-items-center font-bold text-osu-l2 transition-colors cursor-pointer disabled:cursor-default ${
+          selected === "flat" ? "border-osu-pink" : idle
         }`}
       >
         <Trans>flat</Trans>
@@ -321,8 +327,8 @@ export function SkinBackdropRow({
             ? t`Use ${candidate.label} as the backdrop`
             : t`Use map cover ${candidate.setId} as the backdrop`}
           title={candidate.label || undefined}
-          className={`h-8 w-[52px] shrink-0 overflow-hidden rounded border transition-colors cursor-pointer disabled:cursor-default ${
-            selected === candidate.setId ? "border-osu-pink" : "border-osu-b3/40 hover:border-osu-f1/40"
+          className={`${size} overflow-hidden transition-colors cursor-pointer disabled:cursor-default ${
+            selected === candidate.setId ? "border-osu-pink" : idle
           }`}
         >
           <img
@@ -335,10 +341,10 @@ export function SkinBackdropRow({
         </button>
       ))}
       {pool.candidates.length === 0 && pool.drawing && (
-        <span className="text-[10px] text-osu-f1/50">{busyNotice ?? <Trans>drawing covers</Trans>}</span>
+        <span className={notice}>{busyNotice ?? <Trans>drawing covers</Trans>}</span>
       )}
       {pool.candidates.length === 0 && !pool.drawing && emptyNotice && (
-        <span className="text-[10px] text-osu-f1/50">{emptyNotice}</span>
+        <span className={notice}>{emptyNotice}</span>
       )}
     </>
   );
