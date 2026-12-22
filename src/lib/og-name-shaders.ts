@@ -17,7 +17,7 @@ import type { ShaderNameStyle } from "./supporter-name-styles";
    holds the two lists together). */
 export const OG_SHADER_NAME_STYLES: readonly ShaderNameStyle[] = [
   "chrome", "ethereal", "aurora", "glitch", "molten-gold", "pearl", "galaxy", "heatmap",
-  "note-rain", "plasma", "ink", "caustics", "lava", "dither", "mesh", "inferno", "hellfire", "rusty", "harlequin", "matsuri", "arcade",
+  "note-rain", "plasma", "ink", "caustics", "lava", "dither", "mesh", "inferno", "hellfire", "rusty", "harlequin", "matsuri", "arcade", "treasure",
 ];
 
 export function isOgShaderNameStyle(value: string | null): value is ShaderNameStyle {
@@ -368,6 +368,37 @@ const LETTER_SHADERS: Record<LetterStyle, (at: Inside) => Vec3> = {
     color = [color[0] + (1 - color[0] * 0.5) * lit * 0.62, color[1] + (0.84 - color[1] * 0.5) * lit * 0.62, color[2] + (0.62 - color[2] * 0.5) * lit * 0.62];
     const light = (0.9 + 0.16 * smoothstep(0.3, 0.9, depth)) * (0.94 + 0.08 * fbm(px * 4, py * 4));
     return mix3([color[0] * light, color[1] * light, color[2] * light], [1, 0.93, 0.78], rim * (0.5 + 0.3 * lit));
+  },
+  treasure: ({ px, py, t, aspect, rim, u, v, glyph }) => {
+    let gx = 0;
+    let gy = 0;
+    for (let index = 0; index < 12; index++) {
+      const angle = index * 0.523599;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const at = (reach: number) => glyph(u + (dx / aspect) * reach, v + dy * reach);
+      const cover = at(0.092) + at(0.072) + at(0.053) + 0.8 * at(0.034);
+      gx += dx * cover;
+      gy += dy * cover;
+    }
+    const steep = Math.hypot(gx, gy);
+    const facet = (gx * 0.5478 + gy * 0.8366) / (steep * 0.72 + 1.6);
+    const lit = smoothstep(-0.3, 0.3, facet);
+    const ridge = 1 - smoothstep(0, 3.2, steep);
+    const grain = noise(px * 2.6 + noise(px * 5, py * 5) * 0.4, py * 26);
+    const fine = noise(px * 21, py * 21);
+    const wear = fbm(px * 5.2 + 2, py * 5.2 + 2);
+    let color = mix3([0.56, 0.285, 0.08], [1, 0.8, 0.345], lit);
+    color = mix3(color, [1, 0.94, 0.7], smoothstep(0.15, 0.9, facet) * 0.5 + ridge * 0.22);
+    const shade = (0.92 + 0.13 * fine) * (1 - 0.17 * smoothstep(0.6, 0.74, grain) * (1 - 0.5 * lit));
+    color = [color[0] * shade, color[1] * shade, color[2] * shade];
+    const gone = wear * 0.62 + fine * 0.22 + rim * 0.22;
+    color = mix3(color, mix3([0.52, 0.13, 0.065], [0.8, 0.27, 0.13], lit), smoothstep(0.64, 0.672, gone) * 0.85);
+    const qx = px * 1.25 + 0.24 * Math.sin(py * 4 + t * 0.8);
+    const qy = py * 1.9 + 0.24 * Math.cos(px * 3.1 - t * 0.7);
+    const net = Math.exp(-Math.abs(noise(qx + t * 0.22, qy - t * 0.1) - noise(qx * 1.16 + 5.3 - t * 0.17, qy * 1.16 + 9.1 + t * 0.13)) * 13);
+    const glow = net * (0.1 + 0.34 * lit);
+    return [color[0] + 0.42 * glow, color[1] + 0.58 * glow, color[2] + 0.46 * glow];
   },
   harlequin: ({ px, py, t, rim, u, v, glyph }) => {
     const gx = (px + py) * 2.5;

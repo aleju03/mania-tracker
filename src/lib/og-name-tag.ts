@@ -267,6 +267,10 @@ const NAME_STYLES: Record<string, NameStyle> = {
     images: "linear-gradient(180deg, #c08cff calc(50% - 0.42em), #ff6ba8 50%, #ffa860 calc(50% + 0.42em))",
     filter: "drop-shadow(0 0 0.2em rgba(214, 84, 255, 0.4)) drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.6))",
   },
+  treasure: {
+    images: "linear-gradient(180deg, #fff0bd calc(50% - 0.40em), #ffd061 calc(50% - 0.06em), #c47c25 calc(50% + 0.08em), #a8621a calc(50% + 0.42em))",
+    filter: "drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.7))",
+  },
   harlequin: {
     images: "linear-gradient(180deg, #ffe2a0 calc(50% - 0.36em), #f3b556 calc(50% - 0.04em), #c9753f calc(50% + 0.42em))",
     filter: "drop-shadow(0 0.05em 0.06em rgba(0, 0, 0, 0.65))",

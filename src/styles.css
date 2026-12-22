@@ -1038,6 +1038,7 @@ html[data-custom-cursor="true"] * {
 .name-tag--harlequin,
 .name-tag--matsuri,
 .name-tag--arcade,
+.name-tag--treasure,
 .name-tag--aero {
   -webkit-background-clip: text;
   background-clip: text;
@@ -1571,6 +1572,16 @@ html[data-custom-cursor="true"] * {
     repeating-linear-gradient(104deg, rgba(255, 244, 232, 0.26) 0 0.26em, transparent 0.26em 0.56em),
     linear-gradient(180deg, #c08cff calc(50% - 0.42em), #ff6ba8 50%, #ffa860 calc(50% + 0.42em));
   filter: drop-shadow(0 0 0.2em rgba(214, 84, 255, 0.4)) drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.6));
+}
+.name-tag--treasure {
+  /* gilded letters off a ship's nameboard as the shader draws them: a lit
+     side and a shaded one meeting at a ridge, red clay at the worn edges */
+  background-image:
+    radial-gradient(ellipse 0.20em 0.10em at 30% 24%, rgba(170, 60, 30, 0.75) 0 40%, transparent 76%),
+    radial-gradient(ellipse 0.18em 0.10em at 72% 80%, rgba(140, 44, 22, 0.75) 0 40%, transparent 76%),
+    linear-gradient(180deg, #fff0bd calc(50% - 0.40em), #ffd061 calc(50% - 0.06em), #c47c25 calc(50% + 0.08em), #a8621a calc(50% + 0.42em));
+  background-size: 2.3em 1.2em, 3.1em 1.2em, 100% 100%;
+  filter: drop-shadow(0 0.05em 0.05em rgba(0, 0, 0, 0.7));
 }
 .name-tag--harlequin {
   /* the shader's flat gold and copper diamonds, under a bevel */
@@ -3026,7 +3037,7 @@ html[data-custom-cursor="true"] * {
   }
 }
 /* The flight case: not a book. An aluminium case lying open, seen from
-   above. Its hardware is Blender renders (3d-modelling/binder-case): the rim
+   above. Its hardware is Blender renders: the rim
    with its corner caps is one square picture nine-sliced round the box, the
    hinge is a tile, and the latches, their strike plates and the folded handle
    are placed on the rim. Inside, two trays of charcoal foam (a generated

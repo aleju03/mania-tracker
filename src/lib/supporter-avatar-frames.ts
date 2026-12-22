@@ -1,8 +1,7 @@
 /* Supporter avatar frames: art drawn around a supporter's avatar on their
    profile. Each frame is a looping transparent WebM plus a still PNG under
-   /images/supporter-frames/, made from the designs in
-   local-notes/supporter-decorations/ (export/export-frames.py writes both and
-   the geometry below). The parts that pass behind the avatar are already cut
+   /images/supporter-frames/, exported together with
+   the geometry below. The parts that pass behind the avatar are already cut
    out of the art, so the frame simply lies on top of it. The backend keeps the
    pick against the same ids (SUPPORTER_AVATAR_FRAMES in features/supporters.ts);
    how the picker groups them lives in SupporterFramePicker. */
@@ -20,7 +19,7 @@ export interface FrameGeometry {
   squareWindow?: true;
   /* Its art passes behind the avatar through a hole cut to the rounded
      square, so a round avatar would show the cut; lists use {id}-round.png,
-     the same still with a round hole (foundry/lib/still-round.mjs). Also
+     the same still with a round hole. Also
      for art that rests on the avatar's edge (the green hat), redrawn to sit
      on a circle. */
   roundStill?: true;
@@ -127,6 +126,15 @@ const FRAME_GEOMETRY = {
   "noodle-bowl": { roundStill: true, box: [-0.371, -0.371, 1.7419, 1.7419], overhang: [0.3004, 0.2984, 0.3185, 0.3347] },
   "retry-counter": { roundStill: true, box: [-0.371, -0.371, 1.7419, 1.7419], overhang: [0.2863, 0.2843, 0.2863, 0.3306] },
   cassette: { roundStill: true, box: [-0.371, -0.371, 1.7419, 1.7419], overhang: [0.2137, 0.1915, 0.2137, 0.3649] },
+  "treasure-chest": { roundStill: true, box: [-0.4677, -0.4677, 1.9355, 1.9355], overhang: [0.3105, 0.3871, 0.3105, 0.4395] },
+  "wanted-poster": { roundStill: true, box: [-0.5, -0.5, 2, 2], overhang: [0.2984, 0.3871, 0.3629, 0.375] },
+  "tavern-sign": { roundStill: true, box: [-0.5645, -0.5645, 2.129, 2.129], overhang: [0.371, 0.504, 0.3669, 0.4234] },
+  banknote: { roundStill: true, stillOnly: true, box: [-0.6613, -0.6613, 2.3226, 2.3226], overhang: [0.5927, 0.1855, 0.5927, 0.2581] },
+  "money-rain": { roundStill: true, box: [-0.5645, -0.5645, 2.129, 2.129], overhang: [0.4556, 0.5, 0.4435, 0.3831] },
+  "teto-hair": { roundStill: true, stillOnly: true, box: [-0.5645, -0.6452, 2.129, 2.129], overhang: [0.4718, 0.4395, 0.4718, 0] },
+  skull: { roundStill: true, stillOnly: true, box: [-0.3387, -0.3387, 1.9355, 1.9355], overhang: [0.2702, 0.25, 0.3226, 0.3145] },
+  "propeller-hat": { roundStill: true, box: [-0.5645, -0.6452, 2.129, 2.129], overhang: [0, 0.6048, 0, 0] },
+  "propeller-hat-candy": { roundStill: true, box: [-0.5645, -0.6452, 2.129, 2.129], overhang: [0.2137, 0.6048, 0, 0.3024] },
   "snow-globe": { roundStill: true, box: [-0.371, -0.371, 1.7419, 1.7419], overhang: [0.1996, 0.2319, 0.1995, 0.3528] },
   "train-window": { roundStill: true, box: [-0.371, -0.371, 1.7419, 1.7419], overhang: [0.2218, 0.1835, 0.2217, 0.1834] },
   "knit-hood": { roundStill: true, stillOnly: true, box: [-0.371, -0.371, 1.7419, 1.7419], overhang: [0.2218, 0.2198, 0.2257, 0.2257] },
@@ -360,7 +368,7 @@ export function supporterFrameGeometry(id: SupporterAvatarFrameId): FrameGeometr
 
 /* Bump after re-exporting any frame: /images/ is served cache-first by the
    service worker, so changed art needs a new URL. */
-const FRAME_ART_VERSION = 92;
+const FRAME_ART_VERSION = 97;
 
 /* A second file of a frame drawn from parts (the Trophy shelf's plaques). */
 export function supporterFramePartSrc(id: SupporterAvatarFrameId, part: string): string {

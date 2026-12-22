@@ -10821,6 +10821,10 @@ msgstr "Easy, No Fail, Random y cualquier cosa que haga el chart más lento anul
 msgid "Echo"
 msgstr "Eco"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Edge of the world"
+msgstr "El borde del mundo"
+
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
@@ -14190,6 +14194,10 @@ msgstr "HUD"
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Hue"
 msgstr "Tono"
+
+#: src/components/supporter/loadout.ts
+msgid "Hundred bill"
+msgstr "Billete de cien"
 
 #: src/components/communities/field-options.tsx
 msgid "Hungarian"
@@ -17618,6 +17626,10 @@ msgstr "Lun"
 #: src/components/me/MyDataPanel.tsx
 msgid "Mondays"
 msgstr "Lunes"
+
+#: src/components/supporter/loadout.ts
+msgid "Money rain"
+msgstr "Lluvia de billetes"
 
 #: src/lib/supporter-name-fonts.ts
 msgid "Mono caps"
@@ -21998,6 +22010,10 @@ msgid "Pipes"
 msgstr "Tuberías"
 
 #: src/components/supporter/loadout.ts
+msgid "Pirate"
+msgstr "Pirata"
+
+#: src/components/supporter/loadout.ts
 msgid "Pity counter"
 msgstr "Contador de pity"
 
@@ -23024,6 +23040,10 @@ msgstr "Progreso"
 #: src/components/player/maniacard3d/ManiacardHistory.tsx
 msgid "Promoted to {tierLabel}"
 msgstr "Ascenso a {tierLabel}"
+
+#: src/components/supporter/loadout.ts
+msgid "Propeller hat"
+msgstr "Gorra con hélice"
 
 #: src/components/player/SkillBreakdown.tsx
 msgid "provisional"
@@ -27154,6 +27174,10 @@ msgstr "Firmado: toca para anular"
 #~ msgid "Signing in does not start tracking. Turn it on to include new loved and graveyard plays in your skill rating."
 #~ msgstr ""
 
+#: src/components/supporter/loadout.ts
+msgid "Silly"
+msgstr "Graciosos"
+
 #: src/lib/pack-run.ts
 msgid "Silver pack"
 msgstr "Pack plateado"
@@ -27525,6 +27549,10 @@ msgstr "Saltar canciones todavía no está disponible."
 #: src/routes/maps.tsx
 msgid "Skips the last few players and maps you were shown."
 msgstr "Omite los últimos jugadores y mapas que ya se te mostraron."
+
+#: src/components/supporter/loadout.ts
+msgid "Skull"
+msgstr "Calavera"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 msgid "Slant X"
@@ -29196,6 +29224,10 @@ msgstr "Las metas se siguen solas con tus plays de mania: una cifra de pp, el va
 #~ msgid "Targets track themselves from your mania plays: a pp number, a play worth, a play count, an accuracy, a clear, or a grade."
 #~ msgstr "Las metas se siguen solas con tus plays de mania: una cifra de pp, el valor de un play, la cantidad de plays, la acc, pasar un mapa o un rank."
 
+#: src/components/supporter/loadout.ts
+msgid "Tavern sign"
+msgstr "Letrero de taberna"
+
 #: src/components/layout/ThemePicker.tsx
 msgid "teal"
 msgstr "verde azulado"
@@ -29314,6 +29346,10 @@ msgstr "Prueba enviada. Tu URL respondió {0}."
 #: src/lib/supporter-companions.ts
 msgid "Teto"
 msgstr "Teto"
+
+#: src/components/supporter/loadout.ts
+msgid "Teto hair"
+msgstr "Pelo de Teto"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
@@ -32468,6 +32504,18 @@ msgstr "Transformar"
 msgid "Transparent background"
 msgstr "Fondo transparente"
 
+#: src/lib/supporter-name-styles.ts
+msgid "Treasure"
+msgstr "Tesoro"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Treasure cave"
+msgstr "Cueva del tesoro"
+
+#: src/components/supporter/loadout.ts
+msgid "Treasure chest"
+msgstr "Cofre del tesoro"
+
 #: src/lib/signature-style.ts
 msgid "Triangles"
 msgstr "Triángulos"
@@ -33469,6 +33517,10 @@ msgstr "Clear verificado"
 msgid "Verify"
 msgstr "Verificar"
 
+#: src/components/supporter/loadout.ts
+msgid "Version"
+msgstr "Versión"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 #: src/lib/replay-overlays.ts
@@ -33876,6 +33928,10 @@ msgstr "Walls"
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Wander"
 msgstr "Deriva"
+
+#: src/components/supporter/loadout.ts
+msgid "Wanted poster"
+msgstr "Cartel de se busca"
 
 #: src/components/packs/ForgePanel.tsx
 #~ msgid "Warm copper foil and drifting sparks."
@@ -34515,6 +34571,10 @@ msgstr "Gané una partida de Overjoy y llegué a la ronda {round}, mejor fila {b
 #: src/routes/snipes.tsx
 msgid "Won on score, not pp"
 msgstr "Ganó por score, no por pp"
+
+#: src/components/supporter/loadout.ts
+#~ msgid "Wonky bones"
+#~ msgstr "Huesos chuecos"
 
 #: src/components/layout/ChangelogModal.tsx
 msgid "working on next"

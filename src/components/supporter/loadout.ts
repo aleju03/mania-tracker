@@ -393,6 +393,38 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
     entries: [{ id: "arcade", label: msg`Arcade` }],
   },
   {
+    key: "pirate",
+    entries: [
+      { id: "treasure-chest", label: msg`Treasure chest` },
+      { id: "wanted-poster", label: msg`Wanted poster` },
+      { id: "tavern-sign", label: msg`Tavern sign` },
+    ],
+  },
+  {
+    key: "money",
+    entries: [
+      { id: "banknote", label: msg`Hundred bill` },
+      { id: "money-rain", label: msg`Money rain` },
+    ],
+  },
+  {
+    key: "silly",
+    entries: [
+      {
+        set: "propeller-hat",
+        label: msg`Propeller hat`,
+        chips: msg`Version`,
+        variants: [
+          { id: "propeller-hat", label: "Hat" },
+          { id: "propeller-hat-candy", label: "Lollipop" },
+        ],
+        shown: 0,
+      },
+      { id: "teto-hair", label: msg`Teto hair` },
+      { id: "skull", label: msg`Skull` },
+    ],
+  },
+  {
     key: "gothic",
     entries: [
       { id: "thorns", label: msg`Thorns` },
@@ -439,6 +471,8 @@ export const FRAME_CATEGORIES: { key: string; title: MessageDescriptor; groups: 
   { key: "arcade", title: msg`Arcade and music`, groups: ["arcade", "game-center", "stage"] },
   { key: "games", title: msg`Games`, groups: ["shrine", "gacha", "soul"] },
   { key: "retro", title: msg`Retro`, groups: ["retro", "terminal"] },
+  { key: "pirate", title: msg`Pirate`, groups: ["pirate"] },
+  { key: "silly", title: msg`Silly`, groups: ["silly", "money"] },
   { key: "winter", title: msg`Winter`, groups: ["winter"] },
   { key: "nature", title: msg`Nature`, groups: ["nature", "fire"] },
   { key: "cats", title: msg`Cats`, groups: ["cats"] },
@@ -484,7 +518,7 @@ export const NAME_STYLE_GROUPS: { key: string; title: MessageDescriptor; styles:
   {
     key: "effects",
     title: msg`Effects`,
-    styles: ["chrome", "molten-gold", "harlequin", "rusty", "matsuri", "arcade", "ethereal", "pearl", "galaxy", "heatmap", "note-rain", "plasma", "ink", "caustics", "lava", "inferno", "hellfire", "dither", "mesh", "aurora", "glitch"],
+    styles: ["chrome", "molten-gold", "harlequin", "rusty", "matsuri", "arcade", "treasure", "ethereal", "pearl", "galaxy", "heatmap", "note-rain", "plasma", "ink", "caustics", "lava", "inferno", "hellfire", "dither", "mesh", "aurora", "glitch"],
   },
   { key: "gradients", title: msg`Gradients`, styles: ["holo", "gold", "rainbow", "sunset", "ember", "frost", "aero"] },
   { key: "glow", title: msg`Glow and retro`, styles: ["neon", "hit-light", "300g", "pixel", "terminal", "sticker", "karaoke", "wireframe"] },

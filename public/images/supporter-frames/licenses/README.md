@@ -61,3 +61,9 @@ external models, textures or photographs; its sign is lettered in Bungee (SIL OF
 The Rice bowl, Noodle bowl, Retry counter and Cassette frames (December 2026) are Blender models built
 and rendered for this site, with no external models, textures or photographs. The lettering on the
 Retry counter and Cassette is Permanent Marker (Apache 2.0).
+
+The Treasure chest, Wanted poster, Tavern sign, Hundred bill, Money rain, Propeller hat and Teto hair frames
+(December 2026) are Blender models built and rendered for this site, with no external models, textures or
+photographs. Lettering on the Wanted poster, Tavern sign and bills is Abril Fatface and Bebas Neue (SIL OFL 1.1);
+the bills copy no real currency. The Teto hair frame shows Kasane Teto's hairstyle; the
+character is her owners', not the site's. The Skull frame is drawn for this site.

@@ -3071,8 +3071,8 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   // Red tree: a tree of flat blocks on a mound in still dark water, a nod to
   // the blocky red trees of a certain dark world: a compact crimson and
   // magenta crown on a short dark trunk, mirrored below in broken rows, more
-  // of them small and dim far off. Drawn on a coarse pixel grid; laid out by
-  // foundry/designs/red-tree-slabs. No sprite.
+  // of them small and dim far off. Drawn on a coarse pixel grid.
+  // No sprite.
   redtree: shader(`
 /* Red tree: a tree of flat blocks standing on a mound in still dark water,
    a nod to the blocky red trees of a certain dark world. A compact crown of
@@ -3082,8 +3082,8 @@ vec3 theme(vec2 uv, vec2 p, float t) {
    a coarse pixel grid like a sprite: the blocks shift a cell or two as the
    wind passes through, further in a gust, and part round the pointer; leaves
    come down to lie on the mound or float off, and bits are carried away
-   across the dark. The blocks and the trunk's limbs are laid out by
-   foundry/designs/red-tree-slabs/slab_tree.py, one call each (no tables). */
+   across the dark. The blocks and the trunk's limbs are one
+   call each (no tables). */
 const vec3 RT_ROSE = vec3(1., .26, .36);
 const float RT_WL = -9.;   // the waterline, in a tree's own cells
 const float RT_HZ = 60.;   // the horizon, in the near tree's cells
@@ -4279,7 +4279,6 @@ vec3 theme(vec2 uv, vec2 p, float t) {
 //   bridges (1536 x 864) with the plate (512 x 288) at their lower right.
 // Wheels are walked front to back and a pixel stops at the first solid one:
 // a read or two for each wheel it lies under.
-// Built by foundry/designs/theme-clockwork (layout.py, bake.py, make.py, styles.py).
 uniform sampler2D u_sprite;
 const vec2 CK_SHEET = vec2(2048., 1888.);
 const float CK_CAM = 2.6000;
@@ -4762,6 +4761,353 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   col *= 1. - .60 * smoothstep(.10, -.20, p.x / aspect) * smoothstep(-.16, .06, p.y) * narrow;
   col *= 1. - (1. - narrow) * .70 * smoothstep(-.10, .12, p.y);
   return col * .95;
+}
+`),
+
+  // Edge of the world: the sea pours off its rim into the stars, and a galleon
+  // has seen it too late.
+  worldedge: shader(`
+// Edge of the world: the sea is a disc, and here it ends. The water slides
+// over the lip, falls past the roots of the world and comes apart into
+// stars; a galleon has seen it too late. A moon stands behind the rim.
+// Everything is drawn here but the ship (u_sprite).
+uniform sampler2D u_sprite;
+const vec2 WE_C = vec2(-210., 500.);        // the middle of the world, from under the eye
+const float WE_R = 400., WE_EYE = 34., WE_HALF = .60;
+const vec4 WE_SHIP = vec4(0.60990, 0.46019, 0.89323, 0.87407);                 // where the ship sits on the picture
+const vec2 WE_MOON = vec2(.300, .047);      // azimuth, elevation
+const float WE_MR = .104;
+
+float weS(float a, float b, float x) { return smoothstep(a, b, x); }
+float weH(vec2 c) { return ihash(ivec2(floor(c))); }
+float weN1(float x, int y) {                                       // inoise along a line: half the work
+  float i = floor(x), f = x - i; ivec2 c = ivec2(int(i), y);
+  return mix(ihash(c), ihash(c + ivec2(1, 0)), f * f * (3. - 2. * f));
+}
+vec3 weH3(vec2 c) {                                                // three numbers for a cell, from one hash
+  uvec2 q = uvec2(ivec2(floor(c)) + 0x40000000) * uvec2(1597334673u, 3812015801u); uint n = (q.x ^ q.y) * 1597334673u; n ^= n >> 15; n *= 2246822519u; n ^= n >> 13;
+  return vec3(uvec3(n, n >> 11, n >> 22) & uvec3(2047u, 2047u, 1023u)) / vec3(2047., 2047., 1023.);
+}
+float weN3(vec2 p) { return inoise(p) * .5 + inoise(p * 2.03 + 7.1) * .27 + inoise(p * 4.12 + 21.5) * .20; }
+
+float weStars(vec2 q, float n, float t) {      // mostly dust, a few that burn
+  float v = 0., dim = clamp(.0010 / PX, .25, 1.);          // on few pixels the dust would read as snow
+  for (int i = 0; i < 4; i++) {
+    vec2 g = q * n, c = floor(g); vec3 h = weH3(c); vec2 f = fract(g) - .5 - (h.xy - .5) * .55;
+    float px = n * PX, big = pow(h.x, 9.), d = length(f), r = px * (.55 + 1.5 * big + .5 * h.y);
+    float tw = .72 + .28 * sin(t * (.8 + 2. * h.x) + h.y * 40.), on = step(i == 0 ? .55 : .42, h.z);
+    v += on * tw * (smoothstep(r + px * .8, r - px * .4, d) * (.30 + .70 * h.y) * mix(dim, 1., big) + big * exp(-d * d / (px * px * 11.)) * .5 * weS(.24, .10, d));
+    n *= 1.75; q += 3.7;
+  }
+  return v;
+}
+
+// The night all round: painted once (sky.glsl), with the stars alive in it.
+vec3 weNight(vec2 f, vec2 q, float az, float el, float t) {
+  vec3 c = textureLod(u_sprite, vec2((f.x + .1) / 1.2, (1.1 - f.y) / 1.2 * 0.716864), 0.).rgb;
+  float g = length(vec2(az, el) - WE_MOON);
+  float s = weStars(q, 11., t) * (1. - .75 * exp(-g * 6.)) * step(WE_MR, g);
+  // behind the clouds that lie along the rim
+  s *= 1. - .6 * weS(.020, .06, el) * weS(.150, .085, el) * exp(-g * 2.);
+  return c + mix(vec3(.80, .88, 1.), vec3(1., .86, .74), weH(floor(q * 11.))) * s;
+}
+
+vec3 weSea(vec2 P, float D, float az, float t) {
+  vec2 k = P - WE_C; float r = length(k), th = atan(k.y, k.x), e = WE_R - r, s = th * WE_R;
+  float far = weS(140., 700., D);
+  // swells drawn out by the pull of the edge
+  float pull = exp(-e / 34.);
+  vec2 a = P * vec2(.034, .085) + vec2(t * .05, -t * .02), b = P * vec2(.10, .27) + vec2(-t * .09, t * .05), c = P * vec2(.28, .80) + vec2(t * .16, -t * .10);
+  float n = inoise(a) * .50 + inoise(b) * mix(.32, .20, far) + inoise(c) * mix(.20, .02, weS(120., 330., D));
+  n += .10 * far * (.5 - inoise(b * .4));
+  float run = inoise(vec2(s * .30, e * .050 + t * .55)) * .6 + inoise(vec2(s * .85, e * .11 + t * 1.1)) * .26 + inoise(vec2(s * 2.2, e * .20 + t * 1.7)) * .14;
+  n = mix(n, run, weS(.12, .75, pull));
+  vec3 deep = mix(vec3(.018, .090, .160), vec3(.050, .100, .215), far), mid = mix(vec3(.030, .205, .270), vec3(.105, .165, .310), far), lite = mix(vec3(.120, .430, .450), vec3(.290, .290, .440), far);
+  float side = weS(-.62, .36, az);
+  vec3 col = mix(deep, mid, weS(.46, .52, n) * (.35 + .65 * side));
+  col = mix(col, lite, weS(.605, .645, n) * (.20 + .80 * side));
+  // the moon's road, broken into strokes
+  float w = az - WE_MOON.x, road = exp(-w * w / (.0052 + .020 * weS(500., 130., D)));
+  float gl = weS(.60 - .22 * road, .66 - .22 * road, inoise(P * vec2(.055, .30) + vec2(t * .10, -t * .22)) * .62 + inoise(P * vec2(.17, .75) + vec2(-t * .2, t * .1)) * .38);
+  col = mix(col, vec3(1., .800, .600), gl * road * .92);
+  col += vec3(.36, .19, .20) * road * .30;
+  // white water at the lip
+  float foam = weS(.70 - .62 * pull, .78 - .55 * pull, run + .15 * pull);
+  col = mix(col, mix(vec3(.42, .68, .74), vec3(.97, .93, .85), side), foam * weS(.10, .55, pull) * (.35 + .65 * side));
+  return mix(col, vec3(.40, .245, .385), weS(320., 900., D) * .72);
+}
+
+// One curtain of falling water at arc s and depth d: colour and how much is left of it.
+vec4 weFall(float s, float d, float lit, float t, float seed, float px) {
+  float v = sqrt(d + 1.5);
+  float sw = s + .8 * inoise(vec2(s * .30, v * .6 - t * .3));
+  float big = inoise(vec2(s * .060 + seed, v * .20 - t * .16)), a = inoise(vec2(sw * .30 + seed, v * .40 - t * .55)), b = inoise(vec2(sw * .95, v * .72 - t * 1.1 + seed)), c = mix(inoise(vec2(sw * 2.4, v * 1.15 - t * 1.9)), .5, weS(.35, 1.1, px * 2.4)), e = clamp(px * .055, 0., .04);
+  b = mix(b, .5, weS(.45, 1.5, px * .95));      // nothing finer than a pixel, or it breaks into steps
+  float n = big * .26 + a * .30 + b * .27 + c * .17;
+  float body = weN1(s * .036 + seed * 3., 2) * .62 + weN1(s * .13 + seed, 5) * .38;       // where the sea pours hardest
+  float left = 1.10 + 1.15 * (body - .5) - d / 74. + 1.35 * (n - .5) * weS(0., 30., d);
+  float den = weS(.30, .46, left);
+  vec3 dark = mix(vec3(.020, .100, .190), vec3(.060, .200, .320), lit), mid = mix(vec3(.040, .220, .330), vec3(.180, .480, .560), lit), lite = mix(vec3(.140, .430, .520), vec3(.640, .850, .820), lit), foam = mix(vec3(.420, .660, .740), vec3(1., .930, .820), lit);
+  float k = n + .10 * exp(-d / 9.) + .10 * (body - .5);
+  vec3 col = mix(dark, mid, weS(.405 - e, .435 + e, k)); col = mix(col, lite, weS(.515 - e, .540 + e, k)); col = mix(col, foam, weS(.610 - e, .635 + e, k));
+  col = mix(col, foam, exp(-d / 2.2) * .75);
+  col = mix(col, lite * 1.05, weS(.62, .32, left) * .6);                 // it glows where it thins
+  return vec4(col, den);
+}
+
+float weHit(vec3 ro, vec3 rd, float R) {                               // nearest way into a drum of radius R
+  vec2 o = ro.xy - WE_C; float A = dot(rd.xy, rd.xy), B = dot(o, rd.xy), D = B * B - A * (dot(o, o) - R * R);
+  return D < 0. ? -1. : (-B - sqrt(D)) / A;
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, sc = min(u_scroll, 3.);
+  float ph = max(1., aspect / 1.7778), narrow = weS(.5, 1.3, aspect);
+  vec2 f = vec2(p.x / (1.7778 * ph), p.y / ph) / 1.04 + vec2(mix(.735, .5, narrow), .5 + .012);
+  vec2 ptr = pointerP();
+  f += ptr * vec2(.006, .004); f.y -= sc * .02;
+  vec2 q = (f - .5) * 2. * WE_HALF * vec2(1., .5625);
+  // a hand's wobble on every edge, so nothing is ruled
+  vec2 wob = (vec2(inoise(q * 95.), inoise(q * 95. + 31.)) - .5) * .0030;
+  wob.x *= .55;
+  vec2 qq = q + wob * weS(.04, -.10, q.y - .06);
+  const float cp = .98481, sp = .17365;
+  vec3 ro = vec3(0., 0., WE_EYE), rd = normalize(vec3(qq.x, cp + qq.y * sp, -sp + qq.y * cp));
+  float az = atan(rd.x, rd.y);
+  // front to back: whatever is covered is never drawn
+  vec3 col = vec3(0.), drops = vec3(0.);
+  float open = 1.;
+
+  float ts = rd.z < 0. ? -ro.z / rd.z : -1.;
+  vec2 P = ro.xy + rd.xy * ts;
+  float in_ = WE_R - length(P - WE_C), fw = fwidth(in_), cov = ts > 0. && in_ > -60. ? clamp(in_ / max(fw, 1e-4) + .5, 0., 1.) : 0.;      // the lip, soft over one pixel; past -60 is the horizon, where the slope means nothing
+  if (cov > 0.) { col = weSea(P, ts, az, t) * cov; open = 1. - cov; }
+  if (open > .004 && rd.z < 0.02) {
+    // two curtains, the near one first
+    for (int i = 1; i >= 0; i--) {
+      if (open < .02) break;
+      float g = i == 0 ? -3. : 0., R = WE_R + g; float hh = weHit(ro, rd, R), d = 0.;
+      for (int j = 0; j < 2; j++) { if (hh < 0.) break; d = max(0., WE_EYE + -rd.z * hh - 2. * WE_EYE); R = WE_R + g + 7. * (1. - exp(-d / 10.)); hh = weHit(ro, rd, R); }
+      if (hh < 0.) continue;
+      vec3 X = ro + rd * hh; vec2 k = X.xy - WE_C; float th = atan(k.y, k.x), s = th * WE_R; d = max(0., -X.z);
+      if (X.z > 1.) continue;
+      float lit = weS(-1.05, .22, dot(k / R, vec2(sin(WE_MOON.x), cos(WE_MOON.x))));
+      vec4 w = weFall(s, d, lit, t, float(1 - i) * 13.7, .65 * hh * PX / max(.12, -dot(k / R, rd.xy)));
+      if (i == 0) w.rgb = mix(w.rgb * .62, vec3(.07, .10, .24), .25);
+      // spray hanging off the face
+      if (d > 12.) {
+      float mist = weN3(vec2(s * .045 + t * .02, sqrt(d + 1.) * .5 - t * .10) + float(i) * 5.) * 1.03;
+      w.rgb = mix(w.rgb, mix(vec3(.12, .20, .36), vec3(.62, .58, .66), lit), weS(12., 70., d) * weS(.42, .62, mist) * .55); }
+      vec2 oc = ro.xy - WE_C; float side = abs(oc.x * rd.y - oc.y * rd.x) / length(rd.xy);
+      w.a *= (i == 0 ? .92 : 1.) * clamp((min(R, WE_R + g) - side) / (.65 * length(oc) * PX), 0., 1.);      // its far side, soft over one pixel
+      col += w.rgb * w.a * open; open *= 1. - w.a;
+      // and what is left of the water goes on as stars
+      vec2 c = vec2(s * .42, sqrt(d + 1.5) * 3.2 - t * .50), id = floor(c); vec3 hf = weH3(id); vec2 o = fract(c) - .5 - (hf.xy - .5) * .6;
+      float px = .42 * hh * PX * 1.2, st = smoothstep(.10 * hf.x + .03 + px, .03, length(o * vec2(1., .75))) * step(.58, hf.z);
+      if (d > 18.) drops += mix(vec3(.55, .85, 1.), vec3(1., .88, .72), lit * hf.y) * st * weS(18., 48., d) * weS(190., 80., d) * (.55 + .6 * lit);
+    }
+    // the roots of the world, behind the water
+    float h = open > .02 ? weHit(ro, rd, WE_R - 7.) : -1.;
+    if (h > 0.) {
+      vec3 X = ro + rd * h; vec2 k = X.xy - WE_C; float s = atan(k.y, k.x) * WE_R, d = -X.z;
+      float low = 30. + 46. * weN1(s * .030, 1) + 22. * abs(weN1(s * .11, 3) * 2. - 1.) + 7. * weN1(s * .5, 7);
+      float ro_ = inoise(vec2(s * .10 + d * .03, d * .16)) * .6 + inoise(vec2(s * .33, d * .40)) * .4, face = weS(-.3, .5, k.x / WE_R - .55);
+      vec3 rk = mix(vec3(.040, .040, .105), vec3(.100, .085, .180), weS(.42, .47, ro_)); rk = mix(rk, vec3(.235, .165, .255), weS(.60, .64, ro_) * (.3 + .7 * face));
+      rk = mix(rk, vec3(.09, .08, .20), weS(20., 80., d) * .6);
+      float ra = d > -.5 ? weS(low + .8, low - .8, d) : 0.;
+      col += rk * ra * open; open *= 1. - ra;
+    }
+  }
+  if (open > .004) { vec3 sd = normalize(vec3(q.x, cp + q.y * sp, -sp + q.y * cp)); col += weNight(f, q, atan(sd.x, sd.y), asin(sd.z), t) * open; }
+  col += drops;
+
+  // the ship, and the water breaking round her
+  vec2 roll = vec2(sin(t * .42), sin(t * .31 + 1.)) * vec2(.0008, .0016);
+  vec2 sf = (f - roll - WE_SHIP.xy) / (WE_SHIP.zw - WE_SHIP.xy);
+  vec2 hq = vec2(sf.x, sf.y * 0.8217);                          // her own ruler: one unit is her length
+  bool wet = hq.x > -.08 && hq.x < .75 && hq.y > -.12 && hq.y < .20; float over = 0.; vec4 sh = vec4(0.);
+  if (all(greaterThan(sf, vec2(0.))) && all(lessThan(sf, vec2(1.)))) sh = texture(u_sprite, vec2(sf.x * 0.265625, 0.721842 + (1. - sf.y) * 0.278158));
+  if (!wet) col = mix(col, sh.rgb, sh.a);
+  if (wet) {
+    float hp = PX / (1.04 * (WE_SHIP.w - WE_SHIP.y)) * 0.8217 * ph;      // a pixel, on that ruler
+    float wl = .1162 - .0802 * (hq.x - .057), kl = .0720 - .1405 * (hq.x - .248);      // where the sea cuts her, and her keel past the lip
+    float lip = .0880 + .2260 * (hq.x - .248), n1 = weN1(hq.x * 15. + t * .45, 1) * .62 + weN1(hq.x * 41. + t * .80, 4) * .38;
+    // her shade: on the sea along her side, on the falls under her keel
+    float us = weS(-.03, .08, hq.x) * weS(.37, .30, hq.x) * weS(-.052, -.006, hq.y - wl + .018 * (n1 - .5)) * step(hq.y, wl + .01);
+    float uk = weS(.25, .40, hq.x) * weS(.74, .60, hq.x) * weS(-.100, .0, hq.y - kl) * step(hq.y, kl + .02);
+    col = mix(col, col * vec3(.34, .50, .62), max(us * .62, uk * .66));
+    // the falls close over her keel where the sea gives out, along one leaning line
+    float dn = lip - hq.y, sx = hq.x - .62 * dn - .345 - .016 * (weN1(dn * 30. - t * .9, 6) - .5) * weS(.0, .02, dn);
+    over = weS(hp, -hp, sx) * weS(-hp, hp, dn); float curl = weS(.0105 + hp, .0105 - hp, abs(sx + .004) + .10 * max(0., dn - .015)) * weS(-.004, .004, dn);
+    col = mix(col, sh.rgb, sh.a * (1. - over));
+    col = mix(col, vec3(.985, .93, .85), curl * weS(-.004, .010, hq.y - kl + .006) * step(hq.x, .5));
+    // the water she pushes: one brushed line of white along her side, torn off where it lifts
+    if (hq.x < .40) {
+      float h = hq.y - wl + .55 * max(0., hq.x - .325), am = weS(-.07, .10, hq.x) * weS(.385, .345, hq.x);
+      float top = am * (.004 + .026 * weS(.25, .80, n1)), low = -am * (.005 + .010 * weN1(hq.x * 19. + t * .3, 9));
+      float in1 = weS(hp, -hp, h - top) * weS(-hp, hp, h - low), br = inoise(vec2(hq.x * 24. + t * .7, h * 95. - t * .25)) * .6 + inoise(vec2(hq.x * 60. + t * 1.1, h * 190.)) * .4;
+      vec3 fo = mix(vec3(.60, .75, .80), vec3(.985, .93, .85), weS(.36, .46, br + .30 * weS(.3, 1., h / max(top, .001))));
+      col = mix(col, fo, in1 * weS(.0, .12, am));
+    }
+  }
+  // her lamps
+  vec2 l1 = mix(WE_SHIP.xy, WE_SHIP.zw, vec2(.035, 0.4430)) + roll; float fl = .85 + .15 * weN1(t * 3.1, 2);
+  float e1 = length((f - l1) * vec2(1.7778, 1.));
+  col += vec3(1., .55, .20) * fl * (exp(-e1 * 46.) * .75 + 0.); col = mix(col, vec3(1., .93, .70), smoothstep(.0052, .0030, e1));
+  // light air: the moon's haze over everything near it, a darker near corner
+  float gm = length(vec2(az - WE_MOON.x, asin(rd.z) - WE_MOON.y));
+  col = mix(col, vec3(.98, .64, .52), .20 * exp(-gm * 5.));
+  col *= 1. - .30 * weS(.35, 1.05, length((f - vec2(.68, .55)) * vec2(1., .9)));
+  // shade behind the name and avatar; a phone has them across its top
+  col *= 1. - .50 * weS(.10, -.20, p.x / aspect) * weS(-.16, .06, p.y) * narrow;
+  col *= 1. - (1. - narrow) * .42 * weS(-.10, .14, p.y);
+  return col + (weH(floor(p / PX) + 3.) - .5) * .012;
+}
+`),
+
+  // Treasure cave: a wrecked galleon in a flooded cavern, a shaft of daylight
+  // on its spilled gold.
+  treasure: shader(`
+// Treasure cave: a wrecked galleon in a flooded cavern, a shaft of daylight
+// falling through the roof onto its spilled gold. The cave is a scene built
+// and rendered in Blender (u_sprite: the 2048 x 1152 picture on top; below it
+// at half size, how much of each spot's light is the sun's, the water's and
+// the lanterns' on the left, and distance, open water and gold on the right;
+// below that the flag on its own, and what stands in front of it).
+// Here the water ripples and throws its light up the walls, dust drifts in
+// the shaft, the lanterns burn unsteadily, the flag stirs and coins glint.
+uniform sampler2D u_sprite;
+const float TC_H = 2003.;
+const float TC_HZ = .690, TC_EYE = 3.05;   // the eye's horizon on the picture, and its height over the water
+
+// The net of light that water throws: bright where two slow noises agree.
+float tcNet(vec2 q, float t) {
+  q += .30 * vec2(sin(q.y * 1.7 + t * .62), cos(q.x * 1.5 - t * .54));
+  float d = inoise(q + vec2(t * .16, -t * .07)) - inoise(q * 1.13 + vec2(5.3 - t * .12, 9.1 + t * .10));
+  return exp(-abs(d) * 9.);
+}
+
+// The water's slope at P (metres across, metres away).
+vec2 tcSlope(vec2 P, float t) {
+  vec2 a = P * vec2(.85, 1.25) + vec2(t * .10, -t * .34), b = P * vec2(2.1, 2.7) + vec2(-t * .33, t * .21);
+  float n0 = inoise(a), n1 = inoise(b);
+  vec2 s = vec2(inoise(a + vec2(.35, 0.)) - n0, inoise(a + vec2(0., .35)) - n0) * 1.5;
+  return s + vec2(inoise(b + vec2(.4, 0.)) - n1, inoise(b + vec2(0., .4)) - n1) * .55;
+}
+
+vec4 tcMaps(vec2 f, float lod) {
+  return textureLod(u_sprite, vec2(.5 + clamp(f.x, .002, .998) * .5, (1152.5 + (1. - clamp(f.y, .002, .998)) * 575.) / TC_H), lod);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, sc = min(u_scroll, 3.);
+  // cover-fitted a touch larger than the screen; a phone looks at the gold
+  // under the shaft, with the opening over it
+  float ph = max(1., aspect / 1.7778);
+  float narrow = smoothstep(.5, 1.3, aspect);
+  vec2 f = vec2(p.x / (1.7778 * ph), p.y / ph) / 1.06 + vec2(mix(.600, .5, narrow), .512);
+  f.y += sc * .010;                                                   // scrolling moves the whole picture as one
+  vec2 ptr = pointerP();
+  vec2 lean = ptr * vec2(.012, .006) + vec2(sin(t * .07) * .0026, 0.);
+  float nr = tcMaps(f + lean * .5, 3.).r;
+  f = clamp(f + lean * (.45 + .55 * nr), .001, .999);                // near things move a little more
+
+  vec4 m = tcMaps(f, 0.);
+  float z = 5. * exp((1. - tcMaps(f, 1.).r) * 2.4849);
+  vec2 at = f, P = vec2(0.);
+  float ripple = 0.;
+  if (m.g > .02) {
+    // open water: what stands in it wavers
+    float D = TC_EYE / (.6975 * max(TC_HZ - f.y, .02));
+    P = vec2((f.x - .5) * 1.2414 * D, D);
+    vec2 s = tcSlope(P, t);
+    float calm = 1. / (1. + D * D * .0022);
+    vec2 off = vec2(s.x * .020, s.y * .060 * (.45 + .55 * calm)) * smoothstep(60., 14., D);
+    off *= tcMaps(f + off, 0.).g * m.g;                               // but never borrows from the shore
+    at = clamp(f + off, .001, .999);
+    ripple = s.y;
+  }
+  vec3 col = texture(u_sprite, vec2(at.x, (1. - at.y) * 1152. / TC_H)).rgb;
+  vec3 share = textureLod(u_sprite, vec2(clamp(at.x, .002, .998) * .5, (1152.5 + (1. - at.y) * 575.) / TC_H), 0.).rgb;
+
+  // the lights: a thin cloud now and then over the sun, the net off the
+  // water, and flames that never quite hold still
+  float sun = .84 + .30 * smoothstep(.22, .72, inoise(vec2(t * .10, 4.)));
+  vec3 X = vec3((f.x - .5) * 1.2414 * z, z, TC_EYE + (f.y - TC_HZ) * .6975 * z);
+  float net = m.g > .5 ? 1. : share.g < .03 ? .34 : tcNet(vec2(X.x * .50 + X.y * .22, X.z * .55 - X.y * .10), t);
+  float sea = m.g > .5 ? 1. : .58 + 1.15 * net;
+  float flame = 1. + .20 * (inoise(vec2(floor(f.x * 9.) * 3.7, t * 5.)) - .5) + .16 * (inoise(vec2(t * 1.7, floor(f.x * 9.))) - .5);
+  float light = max(1. - dot(share, vec3(1.)), 0.) + share.r * sun + share.g * sea + share.b * flame;
+  col *= pow(max(light, 0.), .74);
+  col += vec3(.006, .050, .048) * share.g * net * (1. - m.g);
+
+  // the flag, flying from its mast: a wave runs out along the cloth, wider
+  // toward its free end; the ropes and the rail in front of it hold still
+  const vec4 FB = vec4(0.82297, 0.79279, 0.90258, 0.95158);
+  if (f.x > FB.x && f.x < FB.z && f.y > FB.y && f.y < FB.w) {
+    vec2 b = (f - FB.xy) / (FB.zw - FB.xy);
+    float u = clamp((f.x - vec2(0.82961, 0.06634).x) / vec2(0.82961, 0.06634).y, 0., 1.15), hold = smoothstep(.0, .55, u) * (.35 + .65 * u);
+    float run = u * 6.4 - t * 2.5 + b.y * .7;
+    vec2 q = b - hold * vec2(.016 * sin(run + 1.2), .058 * sin(run) + .020 * sin(run * 1.9 + 1.));
+    vec4 c = textureLod(u_sprite, vec2(clamp(q.x, .004, .996) * vec2(244., 275.).x / 2048., (1728. + (1. - clamp(q.y, .004, .996)) * vec2(244., 275.).y) / TC_H), 0.);
+    float over = textureLod(u_sprite, vec2(.5 + b.x * vec2(244., 275.).x / 2048., (1728. + (1. - b.y) * vec2(244., 275.).y) / TC_H), 0.).r;
+    c *= (1. - over) * step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.);
+    col = col * (1. - c.a) + c.rgb * (1. + .30 * hold * cos(run)) * mix(1., flame, .3);
+  }
+
+  // the pool under the shaft: the same net, seen from above, and a sheen
+  // where a ripple tips toward the opening
+  if (m.g > .02) {
+    vec2 q = (P - vec2(1., 21.)) / vec2(9.5, 7.5);
+    float pool = exp(-dot(q, q) * 1.1);
+    if (pool > .02) col += vec3(.10, .52, .44) * tcNet(P * vec2(.95, .75), t * 1.15) * pool * .50 * sun * m.g;
+    col += vec3(.16, .34, .40) * smoothstep(.10, .34, ripple) * (.10 + .5 * pool) * m.g * smoothstep(34., 12., P.y);
+  }
+
+  // the shaft itself, from the opening down to the gold: streaks that slide
+  // across it as leaves move above, nothing in front of what stands nearer
+  vec2 A = vec2(0.4627, 0.9470), ax = (vec2(0.5336, 0.5798) - A) * vec2(1.7778, 1.);
+  float len = length(ax); ax /= len;
+  vec2 d = (f - A) * vec2(1.7778, 1.);
+  float s = dot(d, ax) / len, w = (d.x * ax.y - d.y * ax.x) / mix(.055, .175, clamp(s, -.2, 1.2));
+  float shaft = 0., front = smoothstep(-3.5, .5, z - mix(40., 24.5, clamp(s, 0., 1.)));
+  if (abs(w) < 2. && s > -.10 && s < 1.30) {
+  float streak = .50 + .85 * inoise(vec2(w * 2.6 + 3., t * .10)) * inoise(vec2(w * 6. - t * .05, t * .13 + 5.)) * 2.;
+  shaft = exp(-w * w * 1.5) * streak * smoothstep(-.10, .06, s) * smoothstep(1.30, .80, s) * mix(1., .62, clamp(s, 0., 1.));
+  shaft *= sun * front * (1. - m.g * step(f.y, .52));
+  }
+  vec3 day = vec3(1., .87, .62);
+  col += day * shaft * .50 * (1. - col * .75);
+  vec2 h = d / vec2(.21, .17);
+  col += vec3(.80, .90, .70) * exp(-dot(h, h) * 1.8) * .13 * sun;
+
+  // dust turning over in the light
+  for (int i = 0; i < 2; i++) {
+    float fi = float(i), k = 15. + 11. * fi;
+    vec2 c = (f * vec2(1.7778, 1.) + vec2(.012 * sin(t * .21 + f.y * 9. + fi), t * (.0065 - .0025 * fi)) + lean * (1. + fi)) * k + fi * 7.3;
+    ivec2 id = ivec2(floor(c));
+    float r0 = ihash(id + 19 * i);
+    if (r0 < .55) {
+      float r = max(.030 + .035 * ihash(id + 5), PX * k * .75), dd = length(fract(c) - .25 - .5 * vec2(ihash(id + 71), ihash(id + 113)));
+      col += day * smoothstep(r, 0., dd) * (.45 + .55 * sin(t * (.5 + r0 * 2.) + r0 * 60.)) * (shaft * 1.15 + .035 * front);
+    }
+  }
+
+  // coins catching the light, each for a moment; the pointer has no say in it, or a moving mouse sets off glitter
+  if (m.b > .25) {
+    float k = tcMaps(f, 3.).r > .52 ? 62. : 150.;
+    vec2 c = f * vec2(1.7778, 1.) * k;
+    ivec2 id = ivec2(floor(c));
+    float r0 = ihash(id + 401), ph_ = t * (.35 + .5 * r0) + r0 * 91.;
+    float on = pow(max(sin(ph_), 0.), 60.) * step(r0, .42) * (.25 + 1.1 * share.r * sun + .5 * share.b);
+    float dd = length(fract(c) - .3 - .4 * vec2(ihash(id + 77), ihash(id + 131))) / k / PX;    // in screen pixels
+    col += vec3(1., .90, .62) * on * (exp(-dd * dd * .35) + .30 * exp(-dd * dd * .035)) * smoothstep(.25, .7, m.b);
+  }
+
+  // shade behind the name and avatar; a phone has them across most of its top
+  col *= 1. - .52 * smoothstep(.10, -.20, p.x / aspect) * smoothstep(-.16, .06, p.y) * narrow;
+  col *= 1. - (1. - narrow) * .55 * smoothstep(-.02, .20, p.y);
+  return col * 1.02;
 }
 `),
 

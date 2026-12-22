@@ -122,12 +122,13 @@ export function LoadoutStage({ shown, ownThemeStill = null, notes, chart, cardLo
           </motion.div>
         </div>
         )}
-        <div className={`${focus !== "card" ? "max-lg:hidden" : ""} ${focus === "binder" ? "lg:hidden" : ""} border-white/[0.07] px-4 max-lg:border-t lg:w-[300px] lg:shrink-0 lg:border-l lg:px-3 ${tall ? "lg:flex lg:flex-col lg:justify-center" : ""} ${theme ? "bg-black/25" : ""}`}>
+        {/* No tint or rule over a theme: either would cut a line down its picture. */}
+        <div className={`${focus !== "card" ? "max-lg:hidden" : ""} ${focus === "binder" ? "lg:hidden" : ""} px-4 lg:w-[300px] lg:shrink-0 lg:px-3 ${tall ? "lg:flex lg:flex-col lg:justify-center" : ""} ${theme || ownThemeStill ? "" : "border-white/[0.07] max-lg:border-t lg:border-l"}`}>
           <div className="mx-auto w-full max-w-[270px]">
             {card ? (
               <ManiaCardPanel user={card.user} scores={card.scores} loading={card.loading} isOwnProfile supporterLookOverride={cardLook} showTierProgress={false} sleeve={shown.pack.sleeve} />
             ) : (
-              <p className="py-16 text-center text-[13px] text-osu-f1">{t`Your card is not ready yet.`}</p>
+              <p className={`py-16 text-center text-[13px] ${theme || ownThemeStill ? "font-semibold text-white [text-shadow:0_1px_4px_rgb(0_0_0/0.9)]" : "text-osu-f1"}`}>{t`Your card is not ready yet.`}</p>
             )}
           </div>
         </div>

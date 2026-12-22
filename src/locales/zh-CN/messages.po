@@ -10833,6 +10833,10 @@ msgstr "Easy、No Fail、Random 以及任何让谱面变慢的模组都会使这
 msgid "Echo"
 msgstr "回声"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Edge of the world"
+msgstr "世界尽头"
+
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
@@ -14202,6 +14206,10 @@ msgstr "HUD"
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Hue"
 msgstr "色相"
+
+#: src/components/supporter/loadout.ts
+msgid "Hundred bill"
+msgstr "百元钞票"
 
 #: src/components/communities/field-options.tsx
 msgid "Hungarian"
@@ -17630,6 +17638,10 @@ msgstr "一"
 #: src/components/me/MyDataPanel.tsx
 msgid "Mondays"
 msgstr "周一"
+
+#: src/components/supporter/loadout.ts
+msgid "Money rain"
+msgstr "钞票雨"
 
 #: src/lib/supporter-name-fonts.ts
 msgid "Mono caps"
@@ -22010,6 +22022,10 @@ msgid "Pipes"
 msgstr "管道"
 
 #: src/components/supporter/loadout.ts
+msgid "Pirate"
+msgstr "海盗"
+
+#: src/components/supporter/loadout.ts
 msgid "Pity counter"
 msgstr "保底计数"
 
@@ -23036,6 +23052,10 @@ msgstr "成长记录"
 #: src/components/player/maniacard3d/ManiacardHistory.tsx
 msgid "Promoted to {tierLabel}"
 msgstr "晋升至 {tierLabel}"
+
+#: src/components/supporter/loadout.ts
+msgid "Propeller hat"
+msgstr "螺旋桨帽"
 
 #: src/components/player/SkillBreakdown.tsx
 msgid "provisional"
@@ -27166,6 +27186,10 @@ msgstr "已签：点击取消"
 #~ msgid "Signing in does not start tracking. Turn it on to include new loved and graveyard plays in your skill rating."
 #~ msgstr ""
 
+#: src/components/supporter/loadout.ts
+msgid "Silly"
+msgstr "搞怪"
+
 #: src/lib/pack-run.ts
 msgid "Silver pack"
 msgstr "银色卡包"
@@ -27537,6 +27561,10 @@ msgstr "暂不支持跳过曲目。"
 #: src/routes/maps.tsx
 msgid "Skips the last few players and maps you were shown."
 msgstr "跳过最近展示过的玩家和谱面。"
+
+#: src/components/supporter/loadout.ts
+msgid "Skull"
+msgstr "骷髅"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 msgid "Slant X"
@@ -29208,6 +29236,10 @@ msgstr "目标会从你的 mania 成绩里自动追踪：总 pp、单个成绩�
 #~ msgid "Targets track themselves from your mania plays: a pp number, a play worth, a play count, an accuracy, a clear, or a grade."
 #~ msgstr "目标会从你的 mania 成绩里自动追踪：总 pp、单个成绩、成绩数量、准确率、通关或评级。"
 
+#: src/components/supporter/loadout.ts
+msgid "Tavern sign"
+msgstr "酒馆招牌"
+
 #: src/components/layout/ThemePicker.tsx
 msgid "teal"
 msgstr "蓝绿"
@@ -29326,6 +29358,10 @@ msgstr "测试已发送。你的 URL 返回了 {0}。"
 #: src/lib/supporter-companions.ts
 msgid "Teto"
 msgstr "重音 Teto"
+
+#: src/components/supporter/loadout.ts
+msgid "Teto hair"
+msgstr "Teto 发型"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
@@ -32480,6 +32516,18 @@ msgstr "变换"
 msgid "Transparent background"
 msgstr "透明背景"
 
+#: src/lib/supporter-name-styles.ts
+msgid "Treasure"
+msgstr "宝藏"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Treasure cave"
+msgstr "藏宝洞"
+
+#: src/components/supporter/loadout.ts
+msgid "Treasure chest"
+msgstr "宝箱"
+
 #: src/lib/signature-style.ts
 msgid "Triangles"
 msgstr "三角形"
@@ -33481,6 +33529,10 @@ msgstr "已认证通过"
 msgid "Verify"
 msgstr "验证"
 
+#: src/components/supporter/loadout.ts
+msgid "Version"
+msgstr "版本"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 #: src/lib/replay-overlays.ts
@@ -33888,6 +33940,10 @@ msgstr "墙"
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Wander"
 msgstr "漂移"
+
+#: src/components/supporter/loadout.ts
+msgid "Wanted poster"
+msgstr "通缉令"
 
 #: src/components/packs/ForgePanel.tsx
 #~ msgid "Warm copper foil and drifting sparks."
@@ -34527,6 +34583,10 @@ msgstr "赢下一局 Overjoy，打到第 {round} 轮，最佳一排 {best}。"
 #: src/routes/snipes.tsx
 msgid "Won on score, not pp"
 msgstr "以分数取胜，而非 pp"
+
+#: src/components/supporter/loadout.ts
+#~ msgid "Wonky bones"
+#~ msgstr "歪歪骨头"
 
 #: src/components/layout/ChangelogModal.tsx
 msgid "working on next"

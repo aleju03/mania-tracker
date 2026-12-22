@@ -197,6 +197,34 @@ const OWN_SHADERS: Record<Exclude<ShaderNameStyle, "chrome" | "molten-gold" | "g
   color *= .94 + .08 * fbm(p * 4.);
   color = mix(color, vec3(1., .93, .78), rim * (.50 + .30 * lit));`),
 
+  // Treasure: gilded letters off a ship's nameboard, water light over them.
+  treasure: letterShader(`
+  // letters cut from a ship's nameboard and gilded: a sharp ridge down the
+  // middle of every stroke with a lit side and a shaded one, the leaf rubbed
+  // through to red clay along the edges, and light off the water moving over
+  // it all
+  vec2 g = vec2(0.);
+  for (int i = 0; i < 12; i++) {
+    float a = float(i) * .523599;
+    vec2 d = vec2(cos(a), sin(a));
+    vec2 r = d / vec2(aspect, 1.);
+    g += d * (glyph(uv + r * .092) + glyph(uv + r * .072) + glyph(uv + r * .053) + .8 * glyph(uv + r * .034));
+  }
+  float facet = dot(g, normalize(vec2(.55, .84))) / (length(g) * .72 + 1.6);
+  float lit = smoothstep(-.30, .30, facet), ridge = 1. - smoothstep(.0, 3.2, length(g));
+  float grain = noise(vec2(p.x * 2.6 + noise(p * 5.) * .4, p.y * 26.)), fine = noise(p * 21.), wear = fbm(p * 5.2 + 2.);
+  color = mix(vec3(.56, .285, .080), vec3(1., .80, .345), lit);
+  color = mix(color, vec3(1., .94, .70), smoothstep(.15, .90, facet) * .50 + ridge * .22);
+  color *= .92 + .13 * fine;
+  color *= 1. - .17 * smoothstep(.60, .74, grain) * (1. - .5 * lit);
+  // rubbed through where hands and weather reach it
+  float gone = wear * .62 + fine * .22 + rim * .22;
+  color = mix(color, mix(vec3(.52, .13, .065), vec3(.80, .27, .13), lit), smoothstep(.640, .672, gone) * .85);
+  // the net of light thrown up by the water under the stern
+  vec2 q = p * vec2(1.25, 1.9) + .24 * vec2(sin(p.y * 4. + t * .8), cos(p.x * 3.1 - t * .7));
+  float net = exp(-abs(noise(q + vec2(t * .22, -t * .10)) - noise(q * 1.16 + vec2(5.3 - t * .17, 9.1 + t * .13))) * 13.);
+  color += vec3(.42, .58, .46) * net * (.10 + .34 * lit);`),
+
   // Harlequin: gold and copper diamonds that step to a new tilt once a second.
   harlequin: letterShader(`
   // gold and copper diamonds, each one flat and tipped its own way; once a
