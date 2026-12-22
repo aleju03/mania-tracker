@@ -14,6 +14,7 @@ import {
   normalizeSkinResolution,
   removeSkinScreenshot,
   setMySkinVisibility,
+  setSkinBasedOn,
   setSkinClient,
   setSkinHiddenKeymodes,
   setSkinSpecialKeymodes,
@@ -76,6 +77,7 @@ export function SkinSettingsModal({
   const [nameDraft, setNameDraft] = useState(skin.name);
   const [descriptionDraft, setDescriptionDraft] = useState(skin.description ?? "");
   const [resolutionDraft, setResolutionDraft] = useState(skin.resolution ?? "");
+  const [basedOnDraft, setBasedOnDraft] = useState("");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Which screenshot's remove button is waiting on its inline confirm, by
   // position. Removal deletes the stored image for good, so one click is not
@@ -89,6 +91,7 @@ export function SkinSettingsModal({
     setNameDraft(skin.name);
     setDescriptionDraft(skin.description ?? "");
     setResolutionDraft(skin.resolution ?? "");
+    setBasedOnDraft("");
     setError(null);
     setConfirmingDelete(false);
     setConfirmingShotRemove(null);
@@ -177,6 +180,17 @@ export function SkinSettingsModal({
       () => setSkinClient({ data: { id: skin.id, client: next } }),
       t`Changing the client failed. Try again.`,
     );
+  };
+
+  // Admin only. The answer carries just the line, so it is put on the skin as
+  // it stands. "" takes the line off.
+  const changeBasedOn = (basedOn: string) => {
+    void run(async () => {
+      const result = await setSkinBasedOn({ data: { id: skin.id, basedOn } });
+      if (!result.ok) return { ok: false };
+      setBasedOnDraft("");
+      return { ok: true, skin: { ...skin, basedOn: result.basedOn ?? null } };
+    }, t`Changing what this skin is based on failed. Check the link and try again.`);
   };
 
   const setVisibility = (visibility: SkinVisibility) => {
@@ -565,6 +579,18 @@ export function SkinSettingsModal({
                     </div>
                   </SettingsRow>
 
+                  {auth.isAdmin && (
+                    <SettingsRow label={t`Based on`}>
+                      <BasedOnControl
+                        skin={skin}
+                        busy={busy}
+                        draft={basedOnDraft}
+                        setDraft={setBasedOnDraft}
+                        onChange={changeBasedOn}
+                      />
+                    </SettingsRow>
+                  )}
+
                     </div>
                     <div className="border-b border-osu-b3/25 md:col-start-1 md:row-start-2">
                   <SettingsRow label={t`File and previews`}>
@@ -643,6 +669,60 @@ export function SkinSettingsModal({
       )}
     </AnimatePresence>,
     document.body,
+  );
+}
+
+// The admin's say on the "Based on" line: what the page shows now, and a field
+// for any other skin.
+function BasedOnControl({ skin, busy, draft, setDraft, onChange }: {
+  skin: SkinSummary;
+  busy: boolean;
+  draft: string;
+  setDraft: (value: string) => void;
+  onChange: (basedOn: string) => void;
+}) {
+  const { t } = useLingui();
+  const buttonClass = "rounded-full border border-osu-b3/50 px-3 py-1.5 text-[12px] font-semibold text-osu-l2 transition-colors cursor-pointer hover:border-osu-pink/45 hover:text-white disabled:opacity-50";
+  return (
+    <div className="flex flex-col gap-2">
+      {skin.basedOn && (
+        <>
+          <p className="text-[12.5px] text-osu-l2 [overflow-wrap:anywhere]">
+            <a
+              href={`/skins/${encodeURIComponent(skin.basedOn.slug ?? skin.basedOn.id)}`}
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-white underline decoration-osu-pink/50 underline-offset-2 hover:decoration-osu-pink"
+            >
+              {skin.basedOn.name}
+            </a>{" "}
+            <span className="text-osu-f1"><Trans>uploaded by {skin.basedOn.ownerUsername}</Trans></span>
+          </p>
+          <div>
+            <button type="button" disabled={busy} onClick={() => onChange("")} className={buttonClass}>
+              <Trans>Remove</Trans>
+            </button>
+          </div>
+        </>
+      )}
+      <form
+        className="flex items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (draft.trim()) onChange(draft);
+        }}
+      >
+        <input
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          disabled={busy}
+          placeholder={t`Skin link`}
+          aria-label={t`Skin link`}
+          className="min-w-0 flex-1 rounded-lg border border-osu-b3/40 bg-osu-b4 px-3 py-1.5 text-[12.5px] text-white outline-none placeholder:text-osu-f1/50 focus:border-osu-pink/55"
+        />
+        <button type="submit" disabled={busy || !draft.trim()} className={buttonClass}><Trans>Save</Trans></button>
+      </form>
+    </div>
   );
 }
 

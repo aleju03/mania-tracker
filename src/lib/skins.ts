@@ -78,6 +78,8 @@ export interface SkinSummary {
   // The client was picked by hand in the skin's settings (setSkinClient), so
   // renders follow lazer over what the .osk's own files say.
   lazerManual?: boolean;
+  // Ships a gameplay HUD made in lazer's skin editor, which its page draws.
+  lazerHud?: boolean;
   // The holds are Percy LNs: a tall body strip with its end drawn in.
   percy?: boolean | null;
   // Every distinct tap-note shape across the skin's keymodes, with the
@@ -101,6 +103,9 @@ export interface SkinSummary {
   // Whether the signed-in viewer liked it. Only a single-skin read made for a
   // signed-in viewer carries it; the grid reads the viewer's liked ids instead.
   liked?: boolean;
+  // The skin this one was made from, shown as "Based on". Like liked, only a
+  // single-skin read carries it; an edit's answer leaves it undefined.
+  basedOn?: SkinBasedOnRef | null;
   previewUrl: string | null;
   previewWidth: number | null;
   previewHeight: number | null;
@@ -128,6 +133,16 @@ export interface SkinSummary {
   // reads as today's. Optional: summaries cached before the field existed lack
   // it, and it is null on a skin that has never been public.
   listedAt?: string | null;
+}
+
+export interface SkinBasedOnRef {
+  id: string;
+  slug: string | null;
+  name: string;
+  ownerUserId: number;
+  ownerUsername: string;
+  // The card cover.
+  previewUrl: string | null;
 }
 
 export type SkinVisibility = "public" | "private";
@@ -924,6 +939,48 @@ export const setSkinClient = createServerFn({ method: "POST" })
       const body = (await response.json().catch(() => null)) as { ok?: boolean; skin?: SkinSummary } | null;
       if (!response.ok || !body?.ok || !body.skin) return { ok: false };
       return { ok: true, skin: body.skin };
+    } catch {
+      return { ok: false };
+    }
+  });
+
+// A pasted skin link, slug or id, down to the slug or id.
+export function parseSkinRef(value: string): string {
+  const ref = /\/skins\/([^/?#\s]+)/.exec(value)?.[1] ?? value.trim();
+  try {
+    return decodeURIComponent(ref);
+  } catch {
+    return ref;
+  }
+}
+
+// Sets or takes off a skin's "Based on" line. Admins only, and final: the
+// backend's own detection leaves the skin alone from then on.
+export const setSkinBasedOn = createServerFn({ method: "POST" })
+  .validator((data: { id?: unknown; basedOn?: unknown }) => {
+    const id = typeof data.id === "string" ? data.id.trim() : "";
+    const basedOn = typeof data.basedOn === "string" ? parseSkinRef(data.basedOn) : "";
+    if (!id || id.length > 64 || basedOn.length > 120) throw new Error("Invalid based-on request.");
+    return { id, basedOn: basedOn || null };
+  })
+  .handler(async ({ data }): Promise<{ ok: boolean; basedOn?: SkinBasedOnRef | null }> => {
+    const { requireTrueAdminAccess } = await import("./auth-server");
+    await requireTrueAdminAccess("Skin moderation");
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "private, no-store");
+    const cfg = await resolveSkinsBackend();
+    if (!cfg?.isAdmin) return { ok: false };
+    try {
+      const response = await fetch(`${cfg.base}/api/skins/based-on`, {
+        method: "POST",
+        headers: cfg.headers,
+        body: JSON.stringify({ userId: cfg.userId, id: data.id, basedOn: data.basedOn, asAdmin: true }),
+      });
+      const body = (await response.json().catch(() => null)) as
+        | { ok?: boolean; basedOn?: SkinBasedOnRef | null }
+        | null;
+      if (!response.ok || !body?.ok) return { ok: false };
+      return { ok: true, basedOn: body.basedOn ?? null };
     } catch {
       return { ok: false };
     }

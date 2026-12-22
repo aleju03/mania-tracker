@@ -17,6 +17,29 @@ Skins carry a `visibility` (`public`/`private`) beside `status`.
 - `file_fingerprint` is a bottom-256 MinHash of the `.osk`'s non-empty file contents, written at upload and replacement. Older rows get one lazily, read from R2 only when a note-art match needs it.
 - Both checks run on the file as uploaded. `osk_sha256` stays that file's hash; when the stored file was re-packed (below), its own hash is `osk_packed_sha256`, and the duplicate guard matches either.
 
+- The own-skin check also compares against the file as stored, so a copy downloaded from the site is recognised too.
+
+## Based on
+
+A skin page can show which skin it was made from, as a row under the preview (`src/components/skins/SkinBasedOn.tsx`). `backend/src/skins/based-on.ts` decides it when a `.osk` lands (upload or Update file) and explains how; the result is `based_on_skin_id` plus `based_on_source` on the row.
+
+- It shows only when the file itself settles it. Skins that merely look alike get no line, since many are edits of the same few base skins.
+- The uploader cannot remove it, and an update of the same skin keeps it. An admin sets or removes it in Moderate skin (`/api/skins/based-on`); detection leaves the skin alone afterwards.
+- Every read goes through `readSkinBasedOn`, which drops a credited skin that is no longer public.
+- The copy says "uploaded by", because the credited uploader is not always the original maker.
+- `based-on-sweep.ts` filled in the existing catalog once, from each stored file's list of contents.
+
+## Lazer HUD picture
+
+A skin that ships a gameplay HUD from lazer's skin editor (`MainHUDComponents.json` or `Playfield.json`) gets a "Lazer HUD" picture on its page, beside the keymode previews. The browse cards and stored previews are unchanged.
+
+- It is drawn in the browser when the page opens (`src/lib/lazer-hud/`), from `/api/skins/file/<id>/hud-kit-<keys>k.zip`: the layout kit plus the images the HUD places (`backend/src/skins/layout-kit.ts`). Nothing is uploaded or stored. Public skins only.
+- `skins.lazer_hud` says which skins have one. It is written with the based-on facts, and the same one-time sweep filled it in for the catalog.
+- `pieces.ts` holds every component type, with sizes, colours and spacing taken from lazer's source and checked against uploaders' own lazer screenshots. A type it does not know is skipped. It shows a replay being watched, so key counters and the progress handle are visible and the spectator list is not. All values come from `SAMPLE_PLAY`.
+- `text.ts` maps the site's Torus, Venera and Inter onto lazer's font sizes. `box.ts` is the small part of osu!framework's layout the pieces need.
+- A list missing from the file means lazer's classic layout (`layout-file.ts`).
+- Layouts are drawn at lazer's default UI scale unless the skin's name or description gives another one ("UI scale 0.95x").
+
 ## Stored .osk sounds
 
 Every upload and replacement is stored with its plain PCM `.wav` sounds re-encoded as Ogg Vorbis q6 (`backend/src/skins/wav-pack.ts`). Other entries keep their compressed bytes untouched. A `.wav` stays when it is under 1 KB (silencers), has a same-named `.ogg`/`.mp3` beside it (which copy osu! plays is unknown), is not PCM, or would not shrink by a fifth. The packed archive must read the same to the validator as the original, or the original is stored.

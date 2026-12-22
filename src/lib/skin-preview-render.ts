@@ -347,6 +347,11 @@ export interface SkinPreviewRenderOptions {
   keyShift?: number;
   // Height factor on the key images, for the same edit (see lib/skin-layout).
   keyScale?: number;
+  // Canvas pixels per preview pixel. Small HUD text needs more than one.
+  detail?: number;
+  // Draws a lazer HUD over the stage. The preview then leaves out its own combo
+  // and health bar, which the HUD brings, and centres the stage as lazer does.
+  hud?: (ctx: CanvasRenderingContext2D, stage: { x: number; width: number }) => Promise<void>;
 }
 
 // Real ranked mania sets whose covers back the preview like in-game map art.
@@ -389,14 +394,16 @@ export async function renderSkinPreview(
   options: SkinPreviewRenderOptions = {},
 ): Promise<SkinPreviewRenderResult> {
   const ownProfile = getReplaySkinProfile(settings, keyCount);
-  const profile = withGameDefaults(ownProfile, keyCount);
+  const profile = { ...withGameDefaults(ownProfile, keyCount), ...(options.hud ? { lazerBodies: true } : {}) };
   const layout = computeSkinPreviewLayout(profile, keyCount);
   const images = await decodeProfileImages(profile);
   const canvas = document.createElement("canvas");
-  canvas.width = SKIN_PREVIEW_WIDTH;
-  canvas.height = SKIN_PREVIEW_HEIGHT;
+  const detail = options.detail ?? 1;
+  canvas.width = Math.round(SKIN_PREVIEW_WIDTH * detail);
+  canvas.height = Math.round(SKIN_PREVIEW_HEIGHT * detail);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D is not available.");
+  ctx.scale(detail, detail);
 
   const upscroll = settings.upscroll;
   const mapY = (y: number) => (upscroll ? SKIN_PREVIEW_HEIGHT - y : y);
@@ -668,10 +675,11 @@ export async function renderSkinPreview(
   if (!profile.lazerBodies) drawJudgement(ctx, profile, images, layout, settings);
   // Stable tints the counter while a hold is held.
   const holding = pressedColumns.some((column) => pattern.longNotes.some((note) => note.column === column && (note.timeMs ?? 1) <= 0));
-  drawCombo(ctx, profile, images, layout, settings, holding && !profile.lazerBodies ? profile.comboHoldColor : "");
+  if (options.hud) await options.hud(ctx, { x: layout.stageX * detail, width: layout.stageWidth * detail });
+  else drawCombo(ctx, profile, images, layout, settings, holding && !profile.lazerBodies ? profile.comboHoldColor : "");
 
   const blob = await canvasToBlob(canvas);
-  return { blob, width: SKIN_PREVIEW_WIDTH, height: SKIN_PREVIEW_HEIGHT, mime: blob.type || "image/png", accent };
+  return { blob, width: canvas.width, height: canvas.height, mime: blob.type || "image/png", accent };
 }
 
 // skin.ini column lines: keys+1 boundaries, outer stage edges included. An

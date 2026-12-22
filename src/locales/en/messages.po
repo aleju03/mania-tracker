@@ -5927,6 +5927,11 @@ msgstr "Base tap color used for any column without a per-column override."
 msgid "Base x{0} while the row has no break before it, else x{1}."
 msgstr "Base x{0} while the row has no break before it, else x{1}."
 
+#: src/components/skins/SkinBasedOn.tsx
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Based on"
+msgstr "Based on"
+
 #. placeholder {0}: credit.author
 #: src/components/supporter/SupporterExtras.tsx
 #: src/components/supporter/SupportShowcase.tsx
@@ -7116,6 +7121,10 @@ msgstr "Changing the keymode label failed. Try again."
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Changing the shown keymodes failed. Try again."
 msgstr "Changing the shown keymodes failed. Try again."
+
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Changing what this skin is based on failed. Check the link and try again."
+msgstr "Changing what this skin is based on failed. Check the link and try again."
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Changing who can see this skin failed. Try again."
@@ -10666,6 +10675,10 @@ msgstr "drawing covers"
 #: src/components/packs/RevealStage.tsx
 msgid "Drawing player..."
 msgstr "Drawing player..."
+
+#: src/routes/skins_.$id.tsx
+msgid "Drawing the HUD"
+msgstr "Drawing the HUD"
 
 #: src/components/me/dynamic-renders/controls.tsx
 msgid "Drawing..."
@@ -15963,6 +15976,10 @@ msgstr "lazer and stable"
 #: src/routes/skins_.$id.tsx
 msgid "lazer edits"
 msgstr "lazer edits"
+
+#: src/routes/skins_.$id.tsx
+msgid "Lazer HUD"
+msgstr "Lazer HUD"
 
 #: src/components/prism/PrismUpdates.tsx
 #~ msgid "Lazer mods"
@@ -27926,6 +27943,10 @@ msgid "Skin hitsounds"
 msgstr "Skin hitsounds"
 
 #: src/components/skins/SkinSettingsModal.tsx
+msgid "Skin link"
+msgstr "Skin link"
+
+#: src/components/skins/SkinSettingsModal.tsx
 msgid "Skin name"
 msgstr "Skin name"
 
@@ -33815,9 +33836,15 @@ msgstr "Upload without them"
 msgid "Uploaded"
 msgstr "Uploaded"
 
+#: src/components/skins/SkinBasedOn.tsx
 #: src/routes/skins_.$id.tsx
 msgid "uploaded by"
 msgstr "uploaded by"
+
+#. placeholder {0}: skin.basedOn.ownerUsername
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "uploaded by {0}"
+msgstr "uploaded by {0}"
 
 #. placeholder {0}: shown(uploader.userId, uploader.username) || String(uploader.userId)
 #: src/components/replay/CommunityReplayCard.tsx

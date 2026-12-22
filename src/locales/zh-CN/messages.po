@@ -5912,6 +5912,11 @@ msgstr "没有单独设置的列所使用的单点基础颜色。"
 msgid "Base x{0} while the row has no break before it, else x{1}."
 msgstr "该排此前没有断连时基础分 x{0}，否则 x{1}。"
 
+#: src/components/skins/SkinBasedOn.tsx
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Based on"
+msgstr "基于"
+
 #. placeholder {0}: credit.author
 #: src/components/supporter/SupporterExtras.tsx
 #: src/components/supporter/SupportShowcase.tsx
@@ -7101,6 +7106,10 @@ msgstr "修改键数标签失败。请重试。"
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Changing the shown keymodes failed. Try again."
 msgstr "更改显示的键数失败，请重试。"
+
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Changing what this skin is based on failed. Check the link and try again."
+msgstr "更改所基于的皮肤失败。请检查链接后重试。"
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Changing who can see this skin failed. Try again."
@@ -10651,6 +10660,10 @@ msgstr "正在抽取封面"
 #: src/components/packs/RevealStage.tsx
 msgid "Drawing player..."
 msgstr "正在抽取玩家…"
+
+#: src/routes/skins_.$id.tsx
+msgid "Drawing the HUD"
+msgstr "正在绘制 HUD"
 
 #: src/components/me/dynamic-renders/controls.tsx
 msgid "Drawing..."
@@ -15925,6 +15938,10 @@ msgstr "lazer 和 stable"
 #: src/routes/skins_.$id.tsx
 msgid "lazer edits"
 msgstr "lazer 改动"
+
+#: src/routes/skins_.$id.tsx
+msgid "Lazer HUD"
+msgstr "Lazer HUD"
 
 #: src/components/prism/PrismUpdates.tsx
 #~ msgid "Lazer mods"
@@ -27880,6 +27897,10 @@ msgid "Skin hitsounds"
 msgstr "皮肤打击音"
 
 #: src/components/skins/SkinSettingsModal.tsx
+msgid "Skin link"
+msgstr "皮肤链接"
+
+#: src/components/skins/SkinSettingsModal.tsx
 msgid "Skin name"
 msgstr "皮肤名称"
 
@@ -33749,9 +33770,15 @@ msgstr "不含这些文件上传"
 msgid "Uploaded"
 msgstr "上传于"
 
+#: src/components/skins/SkinBasedOn.tsx
 #: src/routes/skins_.$id.tsx
 msgid "uploaded by"
 msgstr "上传者"
+
+#. placeholder {0}: skin.basedOn.ownerUsername
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "uploaded by {0}"
+msgstr "由 {0} 上传"
 
 #. placeholder {0}: shown(uploader.userId, uploader.username) || String(uploader.userId)
 #: src/components/replay/CommunityReplayCard.tsx
