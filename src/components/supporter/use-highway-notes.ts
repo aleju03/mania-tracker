@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { HIGHWAY_MAX_LANES, rgbToHueSat, type HighwayNotes } from "../../lib/supporter-profile-themes";
 
 /* A player's replay skin art for the profile themes that use it: the notes
-   the Note highway streams down and the judgements Judgement rain floats.
+   the Note highway streams down and the judgements that fall in Judgement rain.
    The notes: a player's replay skin (the
    one their replays play with, picked in the replay settings), so their
    profile's playfield wears the notes they play with. One keymode's lanes:

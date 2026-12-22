@@ -1285,47 +1285,82 @@ vec3 theme(vec2 uv, vec2 p, float t) {
 }
 `),
 
-  // Judgement rain: MAX, 300, 200 and the rest drifting up the page like
-  // embers in three layers, mostly the good ones, each glowing softly; the
-  // player's own judgement art when they have a replay skin.
+  // Judgement rain: every judgement drawing the site has, falling at random,
+  // mostly the good ones. A player with a replay skin has their own judgements
+  // in it too, two drops in five. u_seed is new on each visit.
   judgements: shader(`
+uniform sampler2D u_sprite;
 uniform sampler2D u_judgements;
+uniform float u_ownJudgements;
+uniform float u_seed;
 
-/* A judgement sprite: kind 0..5 (MAX, 300, 200, 100, 50, MISS), local 0..1 with y up. */
-vec4 sprite(vec2 local, float kind, float lod) {
-  if (local.x < 0. || local.y < 0. || local.x > 1. || local.y > 1.) return vec4(0.);
-  return textureLod(u_judgements, vec2((kind + local.x) / 6., 1. - local.y), lod);
+float jrRand(vec2 id, float salt) {
+  return ihash(ivec2(id) * ivec2(7, 13) + ivec2(int(salt) * 1013, int(salt) * 577 + int(u_seed * 65536.)));
+}
+
+/* Judgement k (0 MAX .. 5 MISS) in drawing n, local 0..1 with y up; n below 0 is the player's own. */
+vec4 jrArt(float k, float n, vec2 local, float lod) {
+  if (n < 0.) {
+    // their cells are a little narrower than the site's (256 against 288)
+    float x = (local.x - .5) * 1.125 + .5;
+    return x < 0. || x > 1. ? vec4(0.) : textureLod(u_judgements, vec2((k + x) / 6., 1. - local.y), lod);
+  }
+  vec2 cell = vec2(mod(n, 8.), k * 2. + floor(n / 8.));
+  return textureLod(u_sprite, (cell + vec2(local.x, 1. - local.y)) / vec2(8., 12.), lod);
 }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec3 col = mix(vec3(.02, .014, .02), vec3(.07, .045, .05), smoothstep(-.5, .6, p.y));
-  col += vec3(.14, .09, .04) * exp(-length(p - vec2(.35, .3)) * 2.2);
-  for (int l = 0; l < 3; l++) {
-    float fl = float(l);
-    float s = 6. - fl * 1.6;
-    vec2 q = p * s;
-    q.y -= t * (.3 + fl * .12) + u_scroll * s * (.15 + fl * .12);
-    q.x += sin(q.y * .5 + t * .4 + fl * 2.) * .3;
-    vec2 id = floor(q);
-    float h = hash(id + fl * 11.);
-    if (h < .76) continue;
-    float r = hash(id + 3.);
-    float kind = r < .42 ? 0. : r < .72 ? 1. : r < .85 ? 2. : r < .93 ? 3. : r < .97 ? 4. : 5.;
-    vec2 d = fract(q) - .5 - (vec2(hash(id + 1.), hash(id + 2.)) - .5) * .25;
-    d = rot(sin(t * .8 + h * 9.) * .12) * d;
-    // a pop as it appears low in the view, then a slow fade toward the top
-    float life = smoothstep(-.55, -.3, p.y) * smoothstep(.6, .15, p.y - u_scroll * .2);
-    vec2 box = vec2(.8, .8 * 112. / 256.) * (.85 + .3 * hash(id + 4.));
-    vec4 core = sprite(d / box + .5, kind, 0.);
-    // the glow: the sprite blurred, faded out well before its box's edge
-    vec2 gl = d / (box * 1.5) + .5;
-    vec4 glow = sprite(gl, kind, 3.5) * smoothstep(.5, .15, length((gl - .5) * vec2(1., 2.3)));
-    float bright = (.45 + fl * .22) * (.6 + .4 * life);
-    col += glow.rgb * .55 * bright;
-    col = col * (1. - core.a * bright) + core.rgb * bright;
+  vec2 s = vec2(p.x + p.y * .1, p.y);
+  float cloud = ifbm(vec2(p.x * 1.3 + t * .02, p.y * 2.4 + 5.));
+  vec3 col = mix(vec3(.026, .018, .042), vec3(.088, .058, .14), smoothstep(-.5, .55, p.y));
+  col += vec3(.13, .075, .19) * smoothstep(.35, .8, cloud) * smoothstep(-.2, .5, p.y);
+  float fit = mix(.62, 1., smoothstep(.45, 1.3, u_res.x / u_res.y));
+  // dimmer on the left of a wide screen, where the profile's name and numbers sit
+  float calm = mix(1., mix(.42, 1., smoothstep(.3, .52, uv.x)), smoothstep(1., 1.4, u_res.x / u_res.y));
+  for (int l = 0; l < 5; l++) {
+    float d = float(l) / 4., L = float(l) * 9.;
+    float size = mix(.115, .37, d * d * .45 + d * .55) * fit, tall = size * 112. / 288.;
+    float w = size * 1.16, h = tall * 3.4;
+    vec2 q = s;
+    q.x += (u_pointer.x - .5) * -.03 * d + float(l) * .37;
+    q.y -= u_scroll * mix(.08, .5, d);
+    float c = floor(q.x / w), r = jrRand(vec2(c, 0.), L + 2.);
+    q.y += t * mix(.075, .3, d) * (.8 + .45 * r) + r * 40.;
+    vec2 id = vec2(c, floor(q.y / h));
+    if (jrRand(id, L + 3.) > .54) continue;
+    vec2 off = vec2(jrRand(id, L + 4.), jrRand(id, L + 5.));
+    vec2 at = vec2((off.x - .5) * size * .1, tall * .72 + off.y * (h - tall * 2.1));
+    vec2 e = vec2((fract(q.x / w) - .5) * w, fract(q.y / h) * h) - at;
+    float g = jrRand(id, L + 6.);
+    float k = g < .34 ? 0. : g < .64 ? 1. : g < .8 ? 2. : g < .9 ? 3. : g < .95 ? 4. : 5.;
+    float many = k == 0. ? 13. : k == 1. ? 15. : k == 2. ? 13. : k == 3. ? 14. : k == 4. ? 12. : 12.;
+    float n = floor(jrRand(id, L + 8.) * many);
+    // a skin can leave a judgement blank (often MAX): the site's falls there instead
+    if (jrRand(id, L + 1.) < u_ownJudgements * .4 && textureLod(u_judgements, vec2((k + .5) / 6., .5), 5.).a > .03) n = -1.;
+    float light = mix(.3, mix(.36, 1., calm), d), lod = max(0., log2(288. * PX / size));
+    float a = (jrRand(id, L + 7.) - .5) * .2 + sin(t * (.7 + off.x * .6) + off.y * 6.28) * .045;
+    mat2 turn = rot(a);
+    vec2 box = vec2(size, tall);
+    // the nearest two depths smear a little as they fall
+    if (l > 2) {
+      vec4 blur = vec4(0.);
+      for (int j = 1; j < 9; j++) {
+        float up = float(j) * .1;
+        vec2 b = turn * (e - vec2(0., up * tall * 1.1)) / box + .5;
+        vec2 edge = smoothstep(vec2(0.), vec2(.08), b) * smoothstep(vec2(0.), vec2(.08), 1. - b);
+        blur += jrArt(k, n, clamp(b, 0., 1.), 4.3) * edge.x * edge.y * (1. - up / .9);
+      }
+      blur *= .125 * light;
+      col = col * (1. - blur.a * .4) + blur.rgb * .6;
+    }
+    vec2 b = turn * e / box + .5;
+    if (b.x < 0. || b.y < 0. || b.x > 1. || b.y > 1.) continue;
+    vec4 art = jrArt(k, n, b, lod);
+    col = col * (1. - art.a) + mix(vec3(.075, .05, .12) * art.a, art.rgb, light);
   }
   return col;
-}`),
+}
+`),
 
   // Koi pond, from straight above: light falls through leaves in pools and
   // the koi glow as they cross one; lily pads and lotus float on top, and a
@@ -5337,6 +5372,90 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   // the brightest parts ease off instead of burning out
   col += light * 1.2 / (1. + light * .4);
   col *= 1. - .3 * dot(p, p);
+  return col;
+}
+`),
+
+  // Dan dan dan: it rains dan logos. All 221 plain ones share one sheet, and
+  // every drop picks its logo at random as it comes in at the top; u_seed is
+  // new on each visit, so no two rains are the same.
+  dandan: shader(`
+uniform sampler2D u_sprite;
+uniform float u_seed;
+const float DD_COLS = 17., DD_ROWS = 13., DD_COUNT = 221.;
+
+float ddRand(vec2 id, float salt) {
+  return ihash(ivec2(id) * ivec2(7, 13) + ivec2(int(salt) * 1013, int(salt) * 577 + int(u_seed * 65536.)));
+}
+
+/* Logo n of the sheet, local 0..1 with y up. */
+vec4 ddLogo(float n, vec2 local, float lod) {
+  vec2 cell = vec2(mod(n, DD_COLS), floor(n / DD_COLS));
+  return textureLod(u_sprite, (cell + vec2(local.x, 1. - local.y)) / vec2(DD_COLS, DD_ROWS), lod);
+}
+
+/* Fine rain behind the logos: thin slanted strokes, each column at its own pace. */
+float ddRain(vec2 p, float t, float scale, float salt) {
+  float x = p.x * scale, col = floor(x);
+  float r = ddRand(vec2(col, 0.), salt);
+  float y = p.y * (1.1 + r * .5) + t * (1.5 + r * .9) + r * 17.;
+  float row = floor(y), f = fract(y);
+  float on = step(.62, ddRand(vec2(col, row), salt + 1.));
+  float w = max(PX * scale * .8, .05);
+  return on * smoothstep(w, 0., abs(fract(x) - .5)) * smoothstep(0., .02, f) * smoothstep(.22, .02, f);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  // everything falls along the same slant
+  vec2 s = vec2(p.x - p.y * .09, p.y);
+  float cloud = ifbm(vec2(p.x * 1.3 - t * .02, p.y * 2.6 + 3.));
+  vec3 col = mix(vec3(.022, .03, .06), vec3(.06, .088, .17), smoothstep(-.5, .55, p.y));
+  col += vec3(.09, .125, .21) * smoothstep(.35, .8, cloud) * smoothstep(-.15, .5, p.y);
+  col += vec3(.3, .4, .62) * (ddRain(s + vec2(0., -u_scroll * .1), t, 46., 71.) * .16 + ddRain(s + vec2(.3, -u_scroll * .2), t * 1.25, 27., 83.) * .26);
+
+  // a phone is narrow, so they come smaller there
+  float fit = mix(.68, 1., smoothstep(.45, 1.3, u_res.x / u_res.y));
+  // five depths of logos, far to near: bigger, brighter and faster
+  for (int l = 0; l < 5; l++) {
+    float k = float(l) / 4.;
+    float size = mix(.05, .165, k * k * .45 + k * .55) * fit;
+    float w = size * 1.5, h = size * 3.2;
+    vec2 q = s;
+    q.x += (u_pointer.x - .5) * -.03 * k + float(l) * .37;
+    q.y -= u_scroll * mix(.08, .5, k);
+    float c = floor(q.x / w);
+    float r = ddRand(vec2(c, 0.), float(l) * 9. + 2.);
+    q.y += t * mix(.075, .3, k) * (.8 + .45 * r) + r * 40.;
+    float row = floor(q.y / h);
+    vec2 id = vec2(c, row);
+    if (ddRand(id, float(l) * 9. + 3.) > .7) continue;
+    vec2 off = vec2(ddRand(id, float(l) * 9. + 4.), ddRand(id, float(l) * 9. + 5.));
+    vec2 at = vec2((off.x - .5) * (w - size * 1.12), size * .56 + off.y * (h - size * 1.95));
+    vec2 d = vec2((fract(q.x / w) - .5) * w, fract(q.y / h) * h) - at;
+    float n = floor(ddRand(id, float(l) * 9. + 6.) * DD_COUNT);
+    float light = mix(.34, 1., k);
+    float lod = max(0., log2(160. * PX / size));
+    // it swings a little on the way down
+    float a = (ddRand(id, float(l) * 9. + 7.) - .5) * .34 + sin(t * (.7 + off.x * .6) + off.y * 6.28) * .09;
+    vec2 local = rot(a) * d / size + .5;
+    // the nearest two depths fall fast enough to smear: a short soft blur of the logo itself, above it
+    if (l > 2 && d.y > -size * .5) {
+      vec4 blur = vec4(0.);
+      for (int j = 1; j < 9; j++) {
+        float up = float(j) * .1;
+        vec2 g = rot(a) * (d / size - vec2(0., up)) + .5;
+        vec2 edge = smoothstep(vec2(0.), vec2(.1), g) * smoothstep(vec2(0.), vec2(.1), 1. - g);
+        blur += ddLogo(n, clamp(g, 0., 1.), 3.4 + up * .8) * edge.x * edge.y * (1. - up / .9);
+      }
+      blur *= .125 * light;
+      col = col * (1. - blur.a * .6) + blur.rgb * .75;
+    }
+    if (local.x < 0. || local.y < 0. || local.x > 1. || local.y > 1.) continue;
+    vec4 logo = ddLogo(n, local, lod);
+    // the far ones sink into the night
+    vec3 ink = mix(vec3(.045, .062, .12) * logo.a, logo.rgb, light);
+    col = col * (1. - logo.a) + ink;
+  }
   return col;
 }
 `),

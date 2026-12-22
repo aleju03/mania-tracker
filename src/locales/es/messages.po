@@ -9539,6 +9539,10 @@ msgstr "Tipo de dan"
 msgid "Dan credit"
 msgstr "Crédito de dan"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Dan dan dan"
+msgstr "Dan dan dan"
+
 #: src/components/maps/MapDetailModal.tsx
 #: src/routes/recommendations/map/$beatmapId.tsx
 msgid "dan est."

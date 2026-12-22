@@ -17,6 +17,7 @@ export const SUPPORTER_PROFILE_THEMES = [
   "judgements", "koi", "hanabi", "vaporwave", "blackhole", "singularity",
   "knight", "knightfight", "sketch", "redtree",
   "fireflies", "crystal", "maple", "chrome", "aero", "tty", "galaxy", "aeroglass", "clockwork", "matsuri", "arcade", "treasure", "worldedge",
+  "dandan",
 ] as const;
 
 export type SupporterProfileThemeId = (typeof SUPPORTER_PROFILE_THEMES)[number];
@@ -49,7 +50,7 @@ export const PROFILE_THEME_LOOKS: Record<SupporterProfileThemeId, ProfileThemeLo
   highway: { hue: 222, sat: 0.75, base: "#03040b", swatch: "linear-gradient(180deg,#03040b 0%,#0d1440 70%,#2a3c9a 100%)", cover: 0.2 },
   storm: { hue: 214, sat: 0.32, base: "#05070a", swatch: "linear-gradient(180deg,#1a2028 0%,#0b0e13 60%,#05070a 100%)", cover: 0.3 },
   noir: { hue: 0, sat: 0, base: "#050505", swatch: "radial-gradient(circle at 30% 70%,#3a3a3a 0 3%,transparent 4%),radial-gradient(circle at 70% 60%,#2e2e2e 0 4%,transparent 5%),linear-gradient(0deg,#1c1c1c 0%,#0c0c0c 50%,#050505 100%)", cover: 0.35 },
-  judgements: { hue: 44, sat: 0.7, base: "#0a0806", swatch: "radial-gradient(90% 80% at 60% 40%,#3a2a10 0%,#140d06 55%,#0a0806 100%)", cover: 0.22 },
+  judgements: { hue: 268, sat: 0.32, base: "#08050d", swatch: "radial-gradient(90% 80% at 60% 25%,#3a2560 0%,#160e24 55%,#08050d 100%)", cover: 0.1 },
   koi: { hue: 178, sat: 0.55, base: "#021012", swatch: "radial-gradient(100% 90% at 40% 40%,#0d3b3a 0%,#06201f 55%,#021012 100%)", cover: 0.2 },
   hanabi: { hue: 255, sat: 0.55, base: "#03030c", swatch: "radial-gradient(70% 60% at 60% 35%,#5a2a5a 0%,#151230 45%,#03030c 100%)", cover: 0.2 },
   vaporwave: { hue: 300, sat: 0.6, base: "#160a1c", swatch: "linear-gradient(180deg,#3a1f5a 0%,#b0608a 45%,#f0a080 52%,#2a1838 56%,#160a1c 100%)", cover: 0.18 },
@@ -73,6 +74,7 @@ export const PROFILE_THEME_LOOKS: Record<SupporterProfileThemeId, ProfileThemeLo
   arcade: { hue: 262, sat: 0.6, base: "#07050f", swatch: "linear-gradient(100deg,#8a1c5a 0%,#1c1238 22%,transparent 34%),linear-gradient(260deg,#1a7a8a 0%,#141034 22%,transparent 34%),radial-gradient(30% 20% at 50% 14%,#b070d0 0%,transparent 100%),linear-gradient(180deg,#0c0820 0%,#07050f 100%)", cover: 0.12 },
   matsuri: { hue: 12, sat: 0.7, base: "#0d070b", swatch: "radial-gradient(7% 15% at 18% 20%,#e0442a 0%,#8a2014 80%,transparent 84%),radial-gradient(7% 15% at 46% 24%,#f0c070 0%,#9a6a30 80%,transparent 84%),radial-gradient(7% 15% at 76% 18%,#e0442a 0%,#8a2014 80%,transparent 84%),radial-gradient(40% 22% at 50% 60%,#a8401f 0%,transparent 100%),linear-gradient(180deg,#1c1020 0%,#2a1016 60%,#3a1a12 100%)", cover: 0.12 },
   galaxy: { hue: 222, sat: 0.6, base: "#03040a", swatch: "radial-gradient(38% 30% at 62% 42%,#e8c78a 0%,#5a6a9a 28%,transparent 75%),linear-gradient(180deg,#05060f 0%,#03040a 100%)", cover: 0.15 },
+  dandan: { hue: 226, sat: 0.42, base: "#05070e", swatch: "radial-gradient(34% 44% at 65% 35%,#3f5fae 0%,transparent 100%),linear-gradient(180deg,#141d38 0%,#0e1427 52%,#070a14 100%)", cover: 0.1 },
 };
 
 export const SUPPORTER_PROFILE_THEME_LABELS: Record<SupporterProfileThemeId, MessageDescriptor> = {
@@ -111,6 +113,7 @@ export const SUPPORTER_PROFILE_THEME_LABELS: Record<SupporterProfileThemeId, Mes
   arcade: msg`Arcade`,
   treasure: msg`Treasure cave`,
   worldedge: msg`Moonlit falls`,
+  dandan: msg`Dan dan dan`,
 };
 
 /* A theme's own switches, saved with the pick (the backend keeps the same

@@ -71,7 +71,9 @@ interface Compiled {
   hitAge: WebGLUniformLocation | null;
   hitUntil: WebGLUniformLocation | null;
   judgements: WebGLUniformLocation | null;
+  ownJudgements: WebGLUniformLocation | null;
   sprite: WebGLUniformLocation | null;
+  seed: WebGLUniformLocation | null;
   textures: (WebGLUniformLocation | null)[];
   textureSizes: (WebGLUniformLocation | null)[];
 }
@@ -80,6 +82,7 @@ interface Compiled {
    Several files are stacked top to bottom into one texture, all as wide as the
    first: Clockwork's wheels are data and stay lossless, its pictures are not. */
 const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly string[]>> = {
+  judgements: "/images/profile-themes/judgement-sets.webp",
   hanabi: "/images/profile-themes/lantern.png",
   vaporwave: "/images/profile-themes/palm.png",
   maple: "/images/profile-themes/maple-built-2.webp",
@@ -90,6 +93,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   arcade: ["/images/profile-themes/arcade-center.webp", "/images/profile-themes/arcade-lights.webp", "/images/profile-themes/arcade-screens.webp"],
   treasure: ["/images/profile-themes/treasure-cave-6.webp", "/images/profile-themes/treasure-lights-6.webp", "/images/profile-themes/treasure-flag.webp"],
   worldedge: ["/images/profile-themes/worldedge-sky.webp", "/images/profile-themes/worldedge-ship-4.webp"],
+  dandan: "/images/profile-themes/dandan-logos.webp",
 };
 
 /* Geometry a theme draws over its shader, in the same canvas. */
@@ -123,8 +127,6 @@ class ThemeContext {
   /* Each theme's sprite once it has loaded (unit 4), and a blank until then. */
   private sprites = new Map<SupporterProfileThemeId, WebGLTexture | null>();
   private blank: WebGLTexture | null = null;
-  /* The site's default judgements, built once the first time a shader asks. */
-  private defaultJudgements: HTMLCanvasElement | null | undefined;
   /* Custom themes' images by URL once loaded, with their size; null while loading or if it failed. */
   private images = new Map<string, { texture: WebGLTexture; width: number; height: number } | null>();
   /* Called once a custom theme's image has loaded, so a still drawn before it can be drawn again. */
@@ -251,16 +253,9 @@ class ThemeContext {
     gl.activeTexture(gl.TEXTURE0);
   }
 
-  /* Premultiplied and mipmapped, so a blurred lookup gives the sprite's glow. */
-  private uploadJudgements(own: HTMLCanvasElement | null) {
-    if (!own && this.defaultJudgements === undefined) {
-      this.defaultJudgements = null;
-      void import("./judgement-atlas").then(({ buildJudgementAtlas }) => buildJudgementAtlas()).then((atlas) => {
-        this.defaultJudgements = atlas;
-      }).catch(() => {});
-    }
-    const source = own ?? this.defaultJudgements ?? null;
-    if (source === this.judgementSource || !source) return;
+  /* The player's own judgements. Premultiplied and mipmapped, so a blurred lookup gives the smear. */
+  private uploadJudgements(source: HTMLCanvasElement) {
+    if (source === this.judgementSource) return;
     const { gl } = this;
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D, this.judgementTexture);
@@ -395,7 +390,9 @@ class ThemeContext {
         hitAge: gl.getUniformLocation(program, "u_hitAge"),
         hitUntil: gl.getUniformLocation(program, "u_hitUntil"),
         judgements: gl.getUniformLocation(program, "u_judgements"),
+        ownJudgements: gl.getUniformLocation(program, "u_ownJudgements"),
         sprite: gl.getUniformLocation(program, "u_sprite"),
+        seed: gl.getUniformLocation(program, "u_seed"),
         textures: Array.from({ length: CUSTOM_THEME_TEXTURES }, (_, index) => gl.getUniformLocation(program, `u_tex${index}`)),
         textureSizes: Array.from({ length: CUSTOM_THEME_TEXTURES }, (_, index) => gl.getUniformLocation(program, `u_texSize${index}`)),
       };
@@ -437,7 +434,7 @@ class ThemeContext {
     return this.overlays.get(theme) ?? null;
   }
 
-  draw(theme: BackdropTheme, width: number, height: number, time: number, pointer: [number, number], scroll: number, notes: HighwayNotes | null = null, chart: HighwayChart | null = null, play: HighwayPlay | null = null): boolean {
+  draw(theme: BackdropTheme, width: number, height: number, time: number, pointer: [number, number], scroll: number, notes: HighwayNotes | null = null, chart: HighwayChart | null = null, play: HighwayPlay | null = null, seed = 0): boolean {
     const compiled = this.compiled(theme);
     if (!compiled) return false;
     const { gl } = this;
@@ -495,13 +492,15 @@ class ThemeContext {
       const accent = notes?.accent ?? [0.3, 0.5, 1];
       gl.uniform3f(compiled.accent, accent[0], accent[1], accent[2]);
     }
+    if (compiled.seed) gl.uniform1f(compiled.seed, seed);
     if (compiled.sprite && typeof theme === "string") {
       this.bindSprite(theme);
       gl.uniform1i(compiled.sprite, 4);
     }
     if (typeof theme !== "string") this.bindImages(theme, compiled);
     if (compiled.judgements) {
-      this.uploadJudgements(notes?.judgements ?? null);
+      if (notes?.judgements) this.uploadJudgements(notes.judgements);
+      gl.uniform1f(compiled.ownJudgements, notes?.judgements ? 1 : 0);
       gl.uniform1i(compiled.judgements, 3);
     }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -692,12 +691,13 @@ function heavyTheme(theme: BackdropTheme): boolean {
 const PIXEL_BUDGET = 1_000_000;
 /* Themes with hard edges, where the upscaling shows: at PIXEL_BUDGET a
    2560x1440 backdrop is drawn at about half size and stretched, which blurs
-   the Universe Shifter's ink and orb. These themes get enough pixels to fill
+   the Universe Shifter's ink and orb and the art in Dan dan dan and
+   Judgement rain. These themes get enough pixels to fill
    2560x1440 unscaled. With that many pixels they count as heavy themes, so
    the probe starts a weak GPU where it can carry them, and the governor's
    floor stays the same count of pixels as every other theme's. */
 const SHARP_PIXEL_BUDGET = 3_700_000;
-const SHARP_THEMES: ReadonlySet<string> = new Set<SupporterProfileThemeId>(["singularity"]);
+const SHARP_THEMES: ReadonlySet<string> = new Set<SupporterProfileThemeId>(["singularity", "dandan", "judgements"]);
 
 function pixelBudget(theme: BackdropTheme): number {
   return typeof theme === "string" && SHARP_THEMES.has(theme) ? SHARP_PIXEL_BUDGET : PIXEL_BUDGET;
@@ -806,6 +806,8 @@ export function mountProfileBackdrop(
   if (typeof initial !== "string") backdrop.custom = true;
   const still = reducedMotion();
   const start = performance.now();
+  /* New on every mount, for a theme that is random each visit (Dan dan dan, Judgement rain); swatches keep 0. */
+  const seed = Math.random();
   let theme = initial;
   let notes: HighwayNotes | null = null;
   let chart: HighwayChart | null = null;
@@ -916,7 +918,7 @@ export function mountProfileBackdrop(
       giveUp(theme);
       return;
     }
-    const drew = context.draw(theme, canvas.width, canvas.height, time, pointer, scrolled, notes, chart, play);
+    const drew = context.draw(theme, canvas.width, canvas.height, time, pointer, scrolled, notes, chart, play, seed);
     mirror.copy();
     if (drew && !shown) {
       shown = true;

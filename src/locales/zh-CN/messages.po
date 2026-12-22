@@ -9551,6 +9551,10 @@ msgstr "段位类型"
 msgid "Dan credit"
 msgstr "段位贡献"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Dan dan dan"
+msgstr "段段段"
+
 #: src/components/maps/MapDetailModal.tsx
 #: src/routes/recommendations/map/$beatmapId.tsx
 msgid "dan est."
