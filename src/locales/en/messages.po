@@ -5373,6 +5373,10 @@ msgstr "approved"
 #~ msgid "Apps connected to your account."
 #~ msgstr "Apps connected to your account."
 
+#: src/components/supporter/loadout.ts
+msgid "Aqua window"
+msgstr "Aqua window"
+
 #: src/components/communities/field-options.tsx
 msgid "Arabic"
 msgstr "Arabic"
@@ -7334,6 +7338,10 @@ msgstr "Chordstream: scores with {0}'s base x{factor} instead of its own, becaus
 msgid "Chordstreams"
 msgstr "Chordstreams"
 
+#: src/components/supporter/loadout.ts
+msgid "Christmas hat"
+msgstr "Christmas hat"
+
 #: src/lib/supporter-companions.ts
 msgid "Christmas Miku"
 msgstr "Christmas Miku"
@@ -7916,6 +7924,7 @@ msgstr "Collectors"
 
 #: src/components/replay/ReplayControls.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/supporter/loadout.ts
 msgid "Color"
 msgstr "Color"
 
@@ -9773,6 +9782,10 @@ msgstr "Default country"
 #: src/components/settings/SettingsPanel.tsx
 msgid "Default volume"
 msgstr "Default volume"
+
+#: src/components/supporter/loadout.ts
+msgid "Defrag"
+msgstr "Defrag"
 
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/prism/PrismVisualizer.tsx
@@ -14249,6 +14262,7 @@ msgstr "Hungarian"
 msgid "hybrid"
 msgstr "hybrid"
 
+#: src/components/maps/ChartLabelReport.tsx
 #: src/components/player/ActivityPanel.tsx
 msgid "Hybrid"
 msgstr "Hybrid"
@@ -15406,6 +15420,10 @@ msgid "Kind"
 msgstr "Kind"
 
 #: src/components/supporter/loadout.ts
+msgid "Knight helmet"
+msgstr "Knight helmet"
+
+#: src/components/supporter/loadout.ts
 msgid "Knit hood"
 msgstr "Knit hood"
 
@@ -16242,6 +16260,10 @@ msgstr "LN Inverse"
 #: src/lib/pattern-labels.ts
 #~ msgid "LN Jacks"
 #~ msgstr "LN Jacks"
+
+#: src/components/maps/ChartLabelReport.tsx
+msgid "LN level"
+msgstr "LN level"
 
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "LN notes"
@@ -24984,6 +25006,10 @@ msgstr "Rice / LN"
 #: src/components/supporter/loadout.ts
 msgid "Rice bowl"
 msgstr "Rice bowl"
+
+#: src/components/maps/ChartLabelReport.tsx
+msgid "Rice level"
+msgstr "Rice level"
 
 #: src/components/packs/StreakGame.tsx
 msgid "right"
@@ -34641,6 +34667,10 @@ msgstr "within a minute"
 #: src/components/supporter/TestBinder.tsx
 msgid "Without a binder, your collection shows as the usual grid."
 msgstr "Without a binder, your collection shows as the usual grid."
+
+#: src/components/supporter/loadout.ts
+msgid "Wobbly window"
+msgstr "Wobbly window"
 
 #: src/components/packs/run/chain/ChainEnd.tsx
 msgid "Won an Overjoy run and reached round {round}, best row {best}."

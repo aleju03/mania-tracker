@@ -5346,6 +5346,10 @@ msgstr "aprobada"
 #~ msgid "Apps connected to your account."
 #~ msgstr "Apps conectadas a tu cuenta."
 
+#: src/components/supporter/loadout.ts
+msgid "Aqua window"
+msgstr "Ventana Aqua"
+
 #: src/components/communities/field-options.tsx
 msgid "Arabic"
 msgstr "Árabe"
@@ -7307,6 +7311,10 @@ msgstr "Chordstream: puntúa con la base de {0} x{factor} en vez de la suya, por
 msgid "Chordstreams"
 msgstr "Chordstreams"
 
+#: src/components/supporter/loadout.ts
+msgid "Christmas hat"
+msgstr "Gorro navideño"
+
 #: src/lib/supporter-companions.ts
 msgid "Christmas Miku"
 msgstr "Miku navideña"
@@ -7889,6 +7897,7 @@ msgstr "Coleccionistas"
 
 #: src/components/replay/ReplayControls.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/supporter/loadout.ts
 msgid "Color"
 msgstr "Color"
 
@@ -9746,6 +9755,10 @@ msgstr "País por defecto"
 #: src/components/settings/SettingsPanel.tsx
 msgid "Default volume"
 msgstr "Volumen predeterminado"
+
+#: src/components/supporter/loadout.ts
+msgid "Defrag"
+msgstr "Desfragmentador"
 
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/prism/PrismVisualizer.tsx
@@ -14207,6 +14220,7 @@ msgstr "Húngaro"
 msgid "hybrid"
 msgstr "híbrido"
 
+#: src/components/maps/ChartLabelReport.tsx
 #: src/components/player/ActivityPanel.tsx
 msgid "Hybrid"
 msgstr "Híbrido"
@@ -15356,6 +15370,10 @@ msgid "Kind"
 msgstr "Tipo"
 
 #: src/components/supporter/loadout.ts
+msgid "Knight helmet"
+msgstr "Casco de caballero"
+
+#: src/components/supporter/loadout.ts
 msgid "Knit hood"
 msgstr "Capucha tejida"
 
@@ -16192,6 +16210,10 @@ msgstr "LN Inverse"
 #: src/lib/pattern-labels.ts
 #~ msgid "LN Jacks"
 #~ msgstr "Jacks LN"
+
+#: src/components/maps/ChartLabelReport.tsx
+msgid "LN level"
+msgstr "Nivel de LN"
 
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "LN notes"
@@ -24934,6 +24956,10 @@ msgstr "Rice / LN"
 #: src/components/supporter/loadout.ts
 msgid "Rice bowl"
 msgstr "Bol de arroz"
+
+#: src/components/maps/ChartLabelReport.tsx
+msgid "Rice level"
+msgstr "Nivel de rice"
 
 #: src/components/packs/StreakGame.tsx
 msgid "right"
@@ -34563,6 +34589,10 @@ msgstr "en menos de un minuto"
 #: src/components/supporter/TestBinder.tsx
 msgid "Without a binder, your collection shows as the usual grid."
 msgstr "Sin carpeta, tu colección se ve en la cuadrícula de siempre."
+
+#: src/components/supporter/loadout.ts
+msgid "Wobbly window"
+msgstr "Ventana gelatina"
 
 #: src/components/packs/run/chain/ChainEnd.tsx
 msgid "Won an Overjoy run and reached round {round}, best row {best}."

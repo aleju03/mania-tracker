@@ -7,7 +7,8 @@ stardust, witch-broom, ice-fairy, scarlet-moon, rainbow-crystal-wings, time-stop
   "af magic circle" by Masahiro Kaneko, "3d rotating crystal" by Arslan Ali.
 
 Everything else is drawn for this site: the green hat (witch-hat), the yin-yang orbs, the shrine ribbon, the shrine gate and
-its blossoms, the broom and star bullets and the snowflakes. The
+its blossoms and the snowflakes. The witch's hat, broom and star bullets of witch-broom and stardust are Blender models
+built and painted for this site. The
 scarlet moon is a Blender model built and rendered for this site (its seas and craters come from
 noise, not from a photo), and its bats are drawn here. The knives, clock bezel and second hand of
 time-stop-knives are Blender models built and rendered for this site.
@@ -67,3 +68,9 @@ The Treasure chest, Wanted poster, Tavern sign, Hundred bill, Money rain, Propel
 photographs. Lettering on the Wanted poster, Tavern sign and bills is Abril Fatface and Bebas Neue (SIL OFL 1.1);
 the bills copy no real currency. The Teto hair frame shows Kasane Teto's hairstyle; the
 character is her owners', not the site's. The Skull frame is drawn for this site.
+
+The Defrag, Aqua window and Wobbly window frames (December 2026) are drawn for this site in code, with no
+operating system artwork, icons, logos or screenshots.
+
+The Knight helmet and Christmas hat frames (December 2026) are Blender models built and rendered for this site, with no
+external models, textures or photographs.

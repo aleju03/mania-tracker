@@ -242,12 +242,15 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
       { id: "xp-window", label: msg`XP window` },
       { id: "aero-window", label: msg`Aero window` },
       { id: "aero-bubble", label: msg`Aero bubble` },
+      { id: "aqua-window", label: msg`Aqua window` },
+      { id: "wobbly-window", label: msg`Wobbly window` },
       { id: "desktop-icon", label: msg`Desktop icon` },
       { id: "paint-canvas", label: msg`Paint canvas` },
       { id: "paperclip", label: msg`Paperclip` },
       { id: "error-cascade", label: msg`Error cascade` },
       { id: "blue-screen", label: msg`Blue screen` },
       { id: "loading-bar", label: msg`Loading bar` },
+      { id: "defrag", label: msg`Defrag` },
       { id: "crt-monitor", label: msg`CRT monitor` },
       {
         set: "disc-bounce",
@@ -282,6 +285,16 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
       { id: "train-window", label: msg`Train window` },
       { id: "winter-pine", label: msg`Winter pine` },
       { id: "fairy-lights", label: msg`Fairy lights` },
+      {
+        set: "christmas-hat",
+        label: msg`Christmas hat`,
+        chips: msg`Color`,
+        variants: [
+          { id: "christmas-hat", label: "Red" },
+          { id: "christmas-hat-green", label: "Green" },
+        ],
+        shown: 0,
+      },
     ],
   },
   {
@@ -429,6 +442,7 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
     entries: [
       { id: "thorns", label: msg`Thorns` },
       { id: "chains", label: msg`Chains` },
+      { id: "knight-helmet", label: msg`Knight helmet` },
     ],
   },
   {

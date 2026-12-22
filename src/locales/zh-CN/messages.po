@@ -5358,6 +5358,10 @@ msgstr "批准于"
 #~ msgid "Apps connected to your account."
 #~ msgstr "已连接到你账号的应用。"
 
+#: src/components/supporter/loadout.ts
+msgid "Aqua window"
+msgstr "Aqua 窗口"
+
 #: src/components/communities/field-options.tsx
 msgid "Arabic"
 msgstr "阿拉伯语"
@@ -7319,6 +7323,10 @@ msgstr "Chordstream：用 {0} 的基础分 x{factor} 代替自己的，因为更
 msgid "Chordstreams"
 msgstr "胶囊"
 
+#: src/components/supporter/loadout.ts
+msgid "Christmas hat"
+msgstr "圣诞帽"
+
 #: src/lib/supporter-companions.ts
 msgid "Christmas Miku"
 msgstr "圣诞初音"
@@ -7901,6 +7909,7 @@ msgstr "收藏者"
 
 #: src/components/replay/ReplayControls.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/supporter/loadout.ts
 msgid "Color"
 msgstr "颜色"
 
@@ -9758,6 +9767,10 @@ msgstr "默认国家/地区"
 #: src/components/settings/SettingsPanel.tsx
 msgid "Default volume"
 msgstr "默认音量"
+
+#: src/components/supporter/loadout.ts
+msgid "Defrag"
+msgstr "磁盘碎片整理"
 
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/prism/PrismVisualizer.tsx
@@ -14219,6 +14232,7 @@ msgstr "匈牙利语"
 msgid "hybrid"
 msgstr "混合"
 
+#: src/components/maps/ChartLabelReport.tsx
 #: src/components/player/ActivityPanel.tsx
 msgid "Hybrid"
 msgstr "混合"
@@ -15368,6 +15382,10 @@ msgid "Kind"
 msgstr "类型"
 
 #: src/components/supporter/loadout.ts
+msgid "Knight helmet"
+msgstr "骑士头盔"
+
+#: src/components/supporter/loadout.ts
 msgid "Knit hood"
 msgstr "针织兜帽"
 
@@ -16204,6 +16222,10 @@ msgstr "LN 反键"
 #: src/lib/pattern-labels.ts
 #~ msgid "LN Jacks"
 #~ msgstr "LN 纵连"
+
+#: src/components/maps/ChartLabelReport.tsx
+msgid "LN level"
+msgstr "LN 等级"
 
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "LN notes"
@@ -24946,6 +24968,10 @@ msgstr "Rice / LN"
 #: src/components/supporter/loadout.ts
 msgid "Rice bowl"
 msgstr "米饭碗"
+
+#: src/components/maps/ChartLabelReport.tsx
+msgid "Rice level"
+msgstr "单点等级"
 
 #: src/components/packs/StreakGame.tsx
 msgid "right"
@@ -34575,6 +34601,10 @@ msgstr "一分钟内"
 #: src/components/supporter/TestBinder.tsx
 msgid "Without a binder, your collection shows as the usual grid."
 msgstr "不用卡册时，你的收藏按平常的网格显示。"
+
+#: src/components/supporter/loadout.ts
+msgid "Wobbly window"
+msgstr "果冻窗口"
 
 #: src/components/packs/run/chain/ChainEnd.tsx
 msgid "Won an Overjoy run and reached round {round}, best row {best}."
