@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
 
-import { fetchMyImports, removeMyImports, removeMyTrackedScores, type MyImportedPlay, type MyImportsPage } from "../../lib/my-data";
+import { fetchMyImports, removeMyImports, removeMyTrackedScores, type MyDataPage, type MyImportedPlay, type MyImportName } from "../../lib/my-data";
 import { FeedSearch, Pagination } from "./feed-controls";
 import { MeScoreRow } from "./MeScoreRow";
 import { RemovalPill, RemovePlaysSheet } from "./RemovePlaysSheet";
@@ -24,7 +24,7 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
   onRemoved: () => void;
 }) {
   const { t } = useLingui();
-  const [page, setPage] = useState<MyImportsPage | null>(null);
+  const [page, setPage] = useState<(MyDataPage<MyImportedPlay> & { names: MyImportName[] }) | null>(null);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState<string | null>(null);
@@ -51,18 +51,25 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
     return () => window.clearTimeout(timeout);
   }, [query]);
 
-  const loadPage = useCallback(async (pageIndex: number) => {
+  /** `counts` are the names and the total, which turning a page leaves as they were. */
+  const loadPage = useCallback(async (pageIndex: number, counts = true) => {
     const request = ++requestRef.current;
     setLoading(true);
-    const next = await fetchMyImports({ data: { pageIndex, name: name ?? undefined, query: search || undefined } }).catch(() => null);
+    const next = await fetchMyImports({ data: { pageIndex, name: name ?? undefined, query: search || undefined, pageOnly: !counts } }).catch(() => null);
     if (requestRef.current !== request || !mountedRef.current) return;
     setLoading(false);
     setFailed(!next);
     if (!next) return;
+    const { names, total } = next;
+    if (names == null || total == null) {
+      // An empty page means plays went elsewhere meanwhile, so the counts are old.
+      if (next.items.length === 0) return void loadPage(pageIndex);
+      return setPage((current) => current && { ...current, items: next.items, limit: next.limit, offset: next.offset });
+    }
     // The name, or the last page, went with the plays just removed.
-    if (name != null && !next.names.some((entry) => entry.name === name)) return setName(null);
-    if (next.items.length === 0 && next.total > 0 && pageIndex > 0) return void loadPage(Math.ceil(next.total / next.limit) - 1);
-    setPage(next);
+    if (name != null && !names.some((entry) => entry.name === name)) return setName(null);
+    if (next.items.length === 0 && total > 0 && pageIndex > 0) return void loadPage(Math.ceil(total / next.limit) - 1);
+    setPage({ ...next, names, total });
   }, [name, search]);
 
   useEffect(() => {
@@ -196,7 +203,7 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
               {...mapProps(play)}
             />
           ))}
-          <Pagination pageIndex={pageIndex} total={page.total} limit={page.limit} loading={loading} onPageChange={loadPage} />
+          <Pagination pageIndex={pageIndex} total={page.total} limit={page.limit} loading={loading} onPageChange={(next) => loadPage(next, false)} />
         </div>
       )}
       {sheetOpen ? (

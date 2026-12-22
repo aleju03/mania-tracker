@@ -446,8 +446,10 @@ export interface MyImportedPlay extends MyDataTrackedPlay {
   held: boolean;
 }
 
-export interface MyImportsPage extends MyDataPage<MyImportedPlay> {
-  names: MyImportName[];
+export interface MyImportsPage extends Omit<MyDataPage<MyImportedPlay>, "total"> {
+  /** Null, like `total`, when only the page was asked for. */
+  names: MyImportName[] | null;
+  total: number | null;
 }
 
 /** The longest player name a replay is taken with is far under this. */
@@ -459,10 +461,11 @@ function readImportName(value: unknown): string | undefined {
 
 /** The viewer's imported plays by the name on the replay; null when they could not be read. */
 export const fetchMyImports = createServerFn({ method: "GET" })
-  .validator((data: { pageIndex?: number; name?: string; query?: string } | undefined) => ({
+  .validator((data: { pageIndex?: number; name?: string; query?: string; pageOnly?: boolean } | undefined) => ({
     pageIndex: readPageIndex(data?.pageIndex),
     name: readImportName(data?.name),
     query: readQuery(data?.query),
+    pageOnly: data?.pageOnly === true,
   }))
   .handler(async ({ data }): Promise<MyImportsPage | null> => {
     const { setResponseHeader } = await import("@tanstack/react-start/server");
@@ -473,6 +476,7 @@ export const fetchMyImports = createServerFn({ method: "GET" })
       const query = new URLSearchParams({ userId: String(cfg.userId), limit: String(MY_DATA_PAGE_SIZE), offset: String(data.pageIndex * MY_DATA_PAGE_SIZE) });
       if (data.name != null) query.set("name", data.name);
       if (data.query) query.set("q", data.query);
+      if (data.pageOnly) query.set("pageOnly", "1");
       const response = await fetch(`${cfg.base}/api/my-data/imports?${query.toString()}`, { headers: cfg.headers });
       return response.ok ? (await response.json()) as MyImportsPage : null;
     } catch {

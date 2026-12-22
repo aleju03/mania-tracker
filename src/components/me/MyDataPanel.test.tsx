@@ -440,7 +440,7 @@ it("removes one name's imported plays in slices until none are left", async () =
   render(panel());
   fireEvent.click(await screen.findByRole("button", { name: "Imported plays" }));
   fireEvent.click(await screen.findByRole("button", { name: /^player\s*2$/ }));
-  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: "player", query: undefined } }));
+  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: "player", query: undefined, pageOnly: false } }));
   fireEvent.click(screen.getByRole("button", { name: "Remove all" }));
   expect(screen.getByRole("dialog", { name: "2 imported plays" })).toBeTruthy();
   await hold("Hold to delete");
@@ -448,7 +448,7 @@ it("removes one name's imported plays in slices until none are left", async () =
   expect(mocks.removeImports).toHaveBeenLastCalledWith({ data: { name: "player" } });
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   // The name is gone, so the list goes back to every name.
-  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: undefined, query: undefined } }));
+  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: undefined, query: undefined, pageOnly: false } }));
   expect(mocks.remove).not.toHaveBeenCalled();
 });
 
@@ -505,4 +505,18 @@ it("keeps the whole tab row in place while the rating and the plays load", async
   fireEvent.click(screen.getByRole("button", { name: "Tracked" }));
   await screen.findByRole("button", { name: "select official:1" });
   expect(row()).toEqual(before);
+});
+
+it("asks for the page alone when turning imported plays' pages", async () => {
+  mocks.imports.mockResolvedValue({ ...imports, names: [{ name: "player", plays: 60, held: 0 }], total: 60 });
+  render(panel());
+  fireEvent.click(await screen.findByRole("button", { name: "Imported plays" }));
+  await screen.findByRole("button", { name: "select companella:a" });
+  mocks.imports.mockResolvedValue({ names: null, total: null, items: [imported("z", "player")], limit: 50, offset: 50 });
+  fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+  expect(await screen.findByRole("button", { name: "select companella:z" })).toBeTruthy();
+  expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 1, name: undefined, query: undefined, pageOnly: true } });
+  // The counts from the first load stay.
+  expect(screen.getByRole("button", { name: /^player\s*60$/ })).toBeTruthy();
+  expect(screen.getByText("51-60 of 60")).toBeTruthy();
 });
