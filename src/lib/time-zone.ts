@@ -8,10 +8,11 @@
 
 /** The zone the browser reports, or UTC if it will not say. resolvedOptions()
     is required to return an IANA name, but a locked-down runtime can hand back
-    an empty string, which Intl does not accept as a zone. */
+    an empty string, and Chrome on a host with no zone set reports "Etc/Unknown",
+    which its own Intl then refuses. */
 export function browserTimeZone(): string {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    return normalizeTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? "UTC";
   } catch {
     return "UTC";
   }

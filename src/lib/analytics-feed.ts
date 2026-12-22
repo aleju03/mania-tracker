@@ -782,8 +782,10 @@ function describeNamedAnalyticsEvent(
     case "replay_upload_local_beatmap":
       return { kind: "replay", verb: "uploaded", subject: "a replay of their own", detail: null };
     case "route_error":
-    case "react_recoverable_error":
       return { kind: "error", verb: "hit", subject: "a page error", detail: row.path || null };
+    // React redrew the page by itself; the visitor saw no error screen.
+    case "react_recoverable_error":
+      return { kind: "error", verb: "recovered from", subject: "a page error", detail: row.path || null };
     default:
       return null;
   }

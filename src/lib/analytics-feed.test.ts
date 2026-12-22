@@ -613,6 +613,13 @@ describe("describeAnalyticsEvent", () => {
     expect(describeAnalyticsEvent(row({ event: "replay_watch_crash" })).kind).toBe("error");
     expect(describeAnalyticsEvent(row({ event: "route_error", path: "/maps" }))).toMatchObject({
       kind: "error",
+      verb: "hit",
+      subject: "a page error",
+      detail: "/maps",
+    });
+    expect(describeAnalyticsEvent(row({ event: "react_recoverable_error", path: "/maps" }))).toMatchObject({
+      kind: "error",
+      verb: "recovered from",
       subject: "a page error",
       detail: "/maps",
     });
