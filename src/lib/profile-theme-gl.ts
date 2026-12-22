@@ -3,6 +3,7 @@ import { customThemeKey, reportCustomThemeCrash, type CustomTheme } from "./cust
 import { mirrorGlCanvas } from "./gl-mirror";
 import { createSakuraPetals, type ThemeOverlay } from "./profile-theme-petals";
 import { createMapleLeaves } from "./profile-theme-maple";
+import { createSingularityBall } from "./profile-theme-singularity";
 import { PROFILE_THEME_MAIN, PROFILE_THEME_PRELUDE, PROFILE_THEME_SHADERS, PROFILE_THEME_VERTEX } from "./profile-theme-shaders";
 import { HIGHWAY_MAX_LANES, type HighwayChart, type HighwayNotes, type HighwayPlay, type SupporterProfileThemeId } from "./supporter-profile-themes";
 import { takeGpuSlot } from "./gpu-queue";
@@ -93,6 +94,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   arcade: ["/images/profile-themes/arcade-center.webp", "/images/profile-themes/arcade-lights.webp", "/images/profile-themes/arcade-screens.webp"],
   treasure: ["/images/profile-themes/treasure-cave-6.webp", "/images/profile-themes/treasure-lights-6.webp", "/images/profile-themes/treasure-flag.webp"],
   worldedge: ["/images/profile-themes/worldedge-sky.webp", "/images/profile-themes/worldedge-ship-4.webp"],
+  singularity: ["/images/profile-themes/singularity-back.webp?v=74d3e0ee", "/images/profile-themes/singularity-flow.webp?v=dd0459ed"],
   dandan: "/images/profile-themes/dandan-logos.webp",
   ferris: ["/images/profile-themes/ferris-picture.webp?v=ed83cd16", "/images/profile-themes/ferris-lights.webp?v=1045f4ab", "/images/profile-themes/ferris-wheel.webp?v=8ffb7f3c"],
   whale: ["/images/profile-themes/whale-picture.webp?v=35d5e401", "/images/profile-themes/whale-lights.webp?v=94f772d4", "/images/profile-themes/whale-swim.webp?v=d2380225"],
@@ -142,6 +144,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
 const THEME_OVERLAYS: Partial<Record<SupporterProfileThemeId, (gl: WebGL2RenderingContext) => ThemeOverlay | null>> = {
   sakura: createSakuraPetals,
   maple: createMapleLeaves,
+  singularity: createSingularityBall,
 };
 
 const STILL_TIME = 6.5;
@@ -474,6 +477,7 @@ class ThemeContext {
   loading(theme: BackdropTheme): boolean {
     if (typeof theme !== "string") return false;
     if (THEME_SPRITES[theme] && !this.sprites.get(theme)) return true;
+    if (THEME_OVERLAYS[theme] && !this.overlays.has(theme)) return true;
     return this.overlays.get(theme)?.ready?.() === false;
   }
 
@@ -735,16 +739,13 @@ export class ResolutionGovernor {
   }
 }
 
-/* Built-in themes heavy enough to have their first frames timed too, so a
-   weak GPU starts at a pixel count it can carry instead of stuttering at full
-   size for the seconds the governor takes to come down (the Universe Shifter
-   ray marches its orb). Theirs are drawn at the governor's floor share of the
-   pixels: big enough that the timing is the shader's, not the draw call's, so
-   it scales to full size. */
-const HEAVY_THEMES: ReadonlySet<string> = new Set<SupporterProfileThemeId>(["singularity"]);
-
+/* A built-in theme drawn at SHARP_PIXEL_BUDGET has its first frames timed too,
+   so a weak GPU starts at a pixel count it can carry instead of stuttering at
+   full size for the seconds the governor takes to come down. They are drawn at
+   the governor's floor share of the pixels: big enough that the timing is the
+   shader's, not the draw call's, so it scales to full size. */
 function heavyTheme(theme: BackdropTheme): boolean {
-  return typeof theme === "string" && (HEAVY_THEMES.has(theme) || SHARP_THEMES.has(theme));
+  return typeof theme === "string" && SHARP_THEMES.has(theme);
 }
 
 /* A backdrop's pixel budget, unless its host sets one. */

@@ -2569,462 +2569,77 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   return 1. - exp(-col * 1.25);
 }`),
 
-  // Singularity: after the Parallel Universe Shifter jacket. A ray-marched
-  // ball of cobalt glass, lit from the glare off to its right, whose front
-  // falls in as a whirlpool: its skin is cut into three thick strips that
-  // spiral down a funnel to a molten core, with the dark hollow inside showing
-  // between them. The strips' cut edges are painted pink and blue, and the
-  // core's red light reaches only the walls near it. Black paint bursts off
-  // its dark side up and left; a drip hangs from its underside, swells and
-  // lets go, with red drops falling past. Behind it a tunnel of light rushes
-  // out, with arcs of light swirling in a pool below. It fades to deep blue
-  // toward the rest of the page and scrolls away with the hero.
+  // Universe Shifter: after the Parallel Universe Shifter jacket, painted stroke by stroke.
+  // A ball of black liquid winds into a white-hot core, its ink torn off to the left, light and paint rushing out behind it.
+  // The sheet: the backdrop, and which way each of its strokes runs, so the paint slides along them. The ball is geometry (profile-theme-singularity.ts).
   singularity: shader(`
-const float SG_PI = 3.14159265, SG_TAU = 6.2831853;
-const float SG_R = .22; // the orb's radius, canvas heights
-// The whirlpool's axis, tipped toward us and a little left; the core sits at
-// the bottom of the funnel, just short of the ball's centre.
-const vec3 SG_AX = vec3(-.46, .14, .877);
-const vec3 SG_CORE = SG_AX * .2;
-// the whirlpool's own frame round its axis, worked out once rather than per step
-const vec3 SG_B1 = normalize(cross(SG_AX, vec3(0., 1., 0.)));
-const vec3 SG_B2 = cross(SG_AX, SG_B1);
-// How far the whole ball is turned from facing us, radians.
-const float SG_YAW = .3;
-// The key light: the glare off to the right.
-const vec3 SG_KEY = vec3(.72, .3, .62);
-// The march's step budget.
-const int SG_STEPS = 80;
+uniform sampler2D u_sprite;
+const float SG_H = 1728.;
+const vec2 SG_O = vec2(1365., 356.); // the ball's middle on the 1920 x 1080 backdrop
+const vec2 SG_C = vec2(380., 455.);  // and in its own units
 
-// Light rushing out past the orb, in direction ca at log-distance lr.
-float sgStreaks(vec2 ca, float lr, float t) {
-  vec2 flow = vec2(lr * 1.6 - t * 1.1, 0.);
-  return pow(inoise(ca * 22. + flow), 3.) * .9 + pow(inoise(ca * 64. + flow * 1.4 + 3.), 6.) * 2.2 + pow(inoise(ca * 150. + flow * 1.8 + 7.), 9.) * 2.;
-}
-
-vec3 sgTunnel(vec2 d, float t) {
-  vec2 o = d - vec2(.05, .03);
-  float r = length(o);
-  vec2 ca = o / max(r, 1e-4);
-  vec3 col = mix(vec3(.006, .015, .1), vec3(.03, .2, .85), smoothstep(1.3, .15, r));
-  float near = smoothstep(.12, .45, r) * (.2 + .8 * exp(-r * 1.3));
-  col += vec3(.4, .75, 1.) * sgStreaks(ca, log(max(r, 1e-3)), t) * near;
-  float sect = smoothstep(.35, .9, dot(ca, vec2(.8, .6)));
-  col += vec3(1., .1, .3) * pow(inoise(ca * 30. + vec2(log(max(r, 1e-3)) * 1.9 - t * 1.3, 11.)), 4.) * 4. * sect * near;
-  col += vec3(.8, .93, 1.) * exp(-length((d - vec2(.7, -.08)) * vec2(.7, 1.5)) * 2.6);
-  // bright light right behind the ball, so it stands out dark against it
-  col += vec3(.45, .75, 1.) * exp(-max(length(d) - SG_R, 0.) * 5.) * .45;
-  return col;
-}
-
-// Arcs of light winding in a pool under the orb.
-vec3 sgPool(vec2 d, float t) {
-  vec2 f = d - vec2(-.02, -.5);
-  f.y /= .34;
-  float fr = length(f);
-  float fa = atan(f.y, f.x);
-  float u = fr * 3.2 + fa / SG_TAU * 3. + t * .12;
-  float arc = exp(-abs(fract(u) - .5) * 18.) * smoothstep(1.4, .3, fr) * smoothstep(.05, .25, fr);
-  // each arc brightens and fades along its length, never cut off, and fades
-  // before the tight turns at the pool's ends, which read as corners
-  arc *= smoothstep(.3, .8, inoise(vec2(cos(fa), sin(fa)) * 2. + vec2(fr * 1.5 - t * .3, 0.)));
-  arc *= smoothstep(.97, .55, abs(cos(fa)));
-  float pink = smoothstep(.55, .75, inoise(vec2(cos(fa), sin(fa)) * 1.5 + vec2(fr * 2. + 9., 0.)));
-  return mix(vec3(.6, .9, 1.), vec3(1., .3, .62), pink) * arc * smoothstep(-.1, -.35, d.y);
-}
-
-// Where a point sits in the whirlpool: x = along the spiral (its fraction is
-// across a strip), y = angle from the axis. Given the point's direction and
-// that angle.
-vec2 sgSwirlAt(vec3 pn, float th, float t) {
-  float ph = atan(dot(pn, SG_B2), dot(pn, SG_B1));
-  // (clamped short of the far pole, where tan blows up and the march would NaN)
-  return vec2(ph * 2. / SG_TAU + log(clamp(tan(min(th, 2.9) * .5), 1e-3, 1e3)) * .55 - t * .05, th);
-}
-
-// The same, from the point alone.
-vec2 sgSwirl(vec3 p, float t) {
-  vec3 pn = normalize(p);
-  return sgSwirlAt(pn, acos(clamp(dot(pn, SG_AX), -1., 1.)), t);
-}
-
-// The skin's radius at angle th from the axis: the ball's, falling in toward
-// the core near the front.
-float sgFunnel(float th) {
-  return mix(.28, 1., smoothstep(.05, 1.15, th));
-}
-
-float sgRoundCone(vec3 p, vec3 a, vec3 b, float r1, float r2) {
-  vec3 ba = b - a;
-  float h = clamp(dot(p - a, ba) / dot(ba, ba), 0., 1.);
-  return length(p - a - ba * h) - mix(r1, r2, h);
-}
-
-float sgSmin(float a, float b, float k) {
-  float h = clamp(.5 + .5 * (b - a) / k, 0., 1.);
-  return mix(b, a, h) - k * h * (1. - h);
-}
-
-// The angle round the ball, counted on past straight left: the ink spans it,
-// so a seam there would cut through it.
-float sgAngle(vec2 p) {
-  float a = atan(p.y, p.x);
-  return a < -1.5 ? a + SG_TAU : a;
-}
-
-// Value noise along the throw, x round the ball and y out from it, with each
-// column of the grid slid outward by its own fraction of a cell. Value noise
-// peaks on its grid, so unslid, the brightest stretch of every streak sits on
-// the same ring, and the rings sweep outward as y scrolls.
-float sgThrowColumn(int i, float y) {
-  y += ihash(ivec2(i, 17));
-  int j = int(floor(y));
-  float g = fract(y);
-  return mix(ihash(ivec2(i, j)), ihash(ivec2(i, j + 1)), g * g * (3. - 2. * g));
-}
-
-float sgThrowNoise(float x, float y) {
-  int i = int(floor(x));
-  float f = fract(x);
-  return mix(sgThrowColumn(i, y), sgThrowColumn(i + 1, y), f * f * (3. - 2. * f));
-}
-
-// The ink: the ball's own liquid pulled out of its silhouette, up and left,
-// and torn into chunks smeared outward along the throw, thick at the root and
-// breaking up further out. A slab of the same liquid facing us, tapering
-// toward its tips, unioned smoothly into the skin so the two are one surface
-// under the same light. Returns a distance estimate (the outline is a noise
-// field, bounded only loosely, so the march steps through it gently).
-// Its outline as a field over the sheet, at rxy from the ball's middle and
-// angle a round it: above zero inside the ink.
-float sgInkField(float rxy, float a, float t) {
-  float sect = smoothstep(1.75, 2.3, a) * smoothstep(3.75, 3.15, a);
-  float al = rxy - 1.;
-  float across = a * 1.3; // (by angle, so a chunk keeps its width as it flies)
-  // (no finer than this: cells a few pixels wide by the ball cut every edge
-  // there into a comb)
-  float field = inoise(vec2(across * 8., al * 1.2 - t * .06)) * .6 + inoise(vec2(across * 13., al * 2.6 - t * .1) + 7.) * .3 + .05;
-  return field - .34 - .4 * smoothstep(.04, 1.2, al) - .6 * (1. - sect) + .05 / rxy;
-}
-
-// Half the sheet's thickness at rxy.
-float sgInkThick(float rxy) {
-  return .03 + .22 * (1. - smoothstep(0., 1.1, rxy - 1.));
-}
-
-float sgInk(vec3 p, float t) {
-  float rxy = length(p.xy);
-  float a = sgAngle(p.xy);
-  float ad = max(1.6 - a, a - 3.9);
-  float bound = max(max(rxy - 2.6, .85 - rxy), max(ad > 0. ? rxy * sin(min(ad, 1.5)) : 0., abs(p.z + .05) - .3));
-  if (bound > .06) return bound;
-  return max(max(-sgInkField(rxy, a, t) * rxy / 16., abs(p.z + .05) - sgInkThick(rxy)), bound);
-}
-
-// The scene in ball radii: x = distance, y = what was hit (0 skin, 1 a
-// strip's cut edge, 2 the core, 3 the drip, 4 the ink).
-// The drip: a neck from the underside thinning to a strand, a drop swelling
-// at its end until it lets go and falls; then the strand springs back up and
-// a new drop beads, ending the cycle where it began. Its shape this frame,
-// worked out once a pixel (sgDripAt) rather than at every step of the march.
-const vec3 SG_DRIP_A = vec3(.06, -.93, .2);
-vec3 sgDripB;
-float sgDripBead, sgDropY;
-
-void sgDripAt(float t) {
-  float ph = fract(t / 6.);
-  float swell = smoothstep(0., .8, ph) * (1. - smoothstep(.85, 1., ph));
-  sgDripBead = ph < .85 ? .04 + .035 * smoothstep(0., .8, ph) : .04 * smoothstep(.85, 1., ph);
-  sgDripB = SG_DRIP_A + vec3(.02, -.26 - .22 * swell, 0.);
-  // the drop that let go, falling clear of the picture before the next
-  // (none while the drop still hangs)
-  float fall = max(ph - .85, 0.) / .15;
-  sgDropY = fall > 0. ? -1.44 - fall * fall * 3.2 : 1e3;
-}
-
-// How far the march may step from the last point sgMap looked at: its
-// distance, but measured truly over the ball's plain outside, where sgMap's
-// own (halved, for the funnel) would crawl. The shading keeps sgMap's.
-float sgStep;
-
-vec2 sgMap(vec3 p, float t) {
-  float r = length(p);
-  // the skin, a shell sinking into the funnel at the front
-  vec3 pn = p / r;
-  float th = acos(clamp(dot(pn, SG_AX), -1., 1.));
-  float shell = (abs(r - sgFunnel(th)) - .09) * .5;
-  // cut into three strips spiralling down the funnel; the gaps close up over
-  // the back so the hollow inside stays dark
-  // (the gaps taper out to a sliver: closing them short leaves a blunt end)
-  // (well clear of the skin the strips are never nearer than it, so the march
-  // steps by the skin alone there and skips the spiral's sums)
-  float strips = shell, cut = -1.;
-  // (outside the ball over its back and sides the skin is a plain sphere)
-  float outside = r > 1.09 && th > 1.25 ? 2. : 1.;
-  float stripsStep = shell * outside;
-  if (shell < .3) {
-    vec2 sw = sgSwirlAt(pn, th, t);
-    float w = mix(.6, 1.05, smoothstep(.75, 1.75, th));
-    float q = fract(sw.x);
-    float gd = q > w ? min(q - w, 1. - q) : -min(q, w - q);
-    cut = gd * r * max(sin(th), .05) / .64 * .6;
-    // the strips' edges rounded like liquid, not cut like blocks; open at the
-    // throat onto the core
-    strips = max(-sgSmin(-shell, -cut, .035), (.52 - th) * r);
-    stripsStep = max(-sgSmin(-stripsStep, -cut, .035), (.52 - th) * r);
-  }
-  float core = length(p - SG_CORE) - .23;
-  // (the drip from afar: past its reach, the distance to a ball round it)
-  float drip = length(p - vec3(.07, -1.2, .2)) - .5;
-  if (drip < .2) drip = sgSmin(sgRoundCone(p, SG_DRIP_A, sgDripB, .14, .03), length(p - sgDripB - vec3(0., -.03, 0.)) - sgDripBead, .05);
-  drip = min(drip, length(p - vec3(.08, sgDropY, .2)) - .075);
-  float ink = sgInk(p, t);
-  float body = sgSmin(sgSmin(strips, drip, .06), ink, .12);
-  sgStep = min(sgSmin(sgSmin(stripsStep, drip, .06), ink, .12), core);
-  float m = core < body ? 2. : ink < min(strips, drip) ? 4. : drip < strips ? 3. : cut > shell - .02 ? 1. : 0.;
-  return vec2(min(body, core), m);
-}
-
-/* The surface's normal at p, from the four corners of a tetrahedron round
-   it, and in ao how open the space is a little way out along it. One call
-   site for sgMap, in a loop the compiler can't unroll (its start isn't a
-   constant): written out, sgMap was copied five more times into the
-   program, which made it slow to compile. */
-vec3 sgNormal(vec3 p, float t, out float ao) {
-  vec3 n = vec3(0.);
-  ao = 0.;
-  for (int i = min(int(u_time), 0); i < 5; i++) {
-    vec3 e = 2. * vec3((((i + 3) >> 1) & 1), ((i >> 1) & 1), (i & 1)) - 1.;
-    vec3 q = i < 4 ? p + e * .003 : p + normalize(n) * .14;
-    float d = sgMap(q, t).x;
-    if (i < 4) n += e * d; else ao = clamp(.3 + 5.5 * d, 0., 1.);
-  }
-  return normalize(n);
-}
-
-// What the glass mirrors: near black below and left, deep cobalt toward the
-// glare on the right, the glare itself, a cold light above, magenta below.
-vec3 sgEnv(vec3 R, float t) {
-  vec3 env = mix(vec3(0., .002, .025), vec3(.015, .1, 1.5), smoothstep(.15, 1.2, R.x * .8 + R.y * .1 - R.z * .25));
-  // the tunnel's light smeared across the glass: soft patches, and long
-  // bright streaks lying across it like studio light strips
-  env += vec3(.3, .65, 1.) * pow(inoise(R.xy * 2.5 + vec2(R.z * 1.5 - t * .4, 0.)), 3.) * 1.2 * smoothstep(-.5, .5, R.x + R.y * .2);
-  env += vec3(.55, .82, 1.) * pow(inoise(vec2(R.x * 2. - t * .3, R.y * 11. + R.z * 3.)), 5.) * 5. * smoothstep(-.3, .6, R.x + R.y * .3);
-  float key = max(dot(R, SG_KEY), 0.);
-  env += vec3(.85, .95, 1.) * (pow(key, 7.) * 1.2 + pow(key, 90.) * 6.);
-  env += vec3(.55, .78, 1.) * pow(max(dot(R, normalize(vec3(-.15, .9, .4))), 0.), 30.) * 1.6;
-  env += vec3(1., .12, .5) * pow(max(dot(R, normalize(vec3(-.45, -.8, .4))), 0.), 8.) * 1.2;
-  return env;
-}
-
-// The torn ink's colour: near black navy, the glass's reflections dimmed,
-// gloss streaked along the throw.
-vec3 sgInkColor(vec3 p, vec3 n, vec3 env, float fres, float t) {
-  float ia = sgAngle(p.xy);
-  float il = length(p.xy);
-  vec3 col = vec3(.003, .008, .05) + env * fres * .85;
-  return col + vec3(.3, .58, 1.2) * pow(sgThrowNoise(ia * 30., il * 2. - t * .2), 6.) * 2.5 * fres * smoothstep(-.3, .6, dot(n, SG_KEY));
-}
-
-// The ball, ray marched: colour and coverage; past the edge, the glow a lens
-// would bloom round it.
-vec4 sgOrb(vec2 d, float t) {
-  vec2 s = d / SG_R;
-  float rs = length(s);
-  if (rs > 2.7 && (s.y > -1. || abs(s.x) > .6)) return vec4(0.);
-  // a ray that can reach nothing (clear of the ball, outside the ink's
-  // sector and away from the drip) skips the march: its halo comes straight
-  // from the ball's distance
-  // (the drip and its strand hang within .3 of the middle, down to 1.6 below
-  // it; past that only the falling drop, in its own band)
-  float sa = sgAngle(s);
-  sgDripAt(t);
-  bool dripRay = s.y < -.85 && abs(s.x) < .45 && (rs < 1.4 || abs(s.x - .01) < .3 && (s.y > -1.65 || abs(s.y - sgDropY) < .25));
-  if (rs > 1.2 && (sa < 1.5 || sa > 4. || rs > 2.7) && !dripRay) {
-    return vec4(vec3(.5, .75, 1.) * exp(-(rs - 1.09) * .5 * 6.) * .55 * smoothstep(1.4, 1., rs), 0.);
-  }
-  vec3 ro = vec3(s, 3.), rd = vec3(0., 0., -1.);
-  // the ball turned a little to its own right (our left), so it is seen
-  // slightly from the side rather than square on
-  mat2 yaw = rot(SG_YAW);
-  ro.xz = yaw * ro.xz;
-  rd.xz = yaw * rd.xz;
-  vec3 V = -rd;
-  // March only through the space the scene fills: the ball inside 1.2 of
-  // its middle, the ink in a sheet from .4 in front of the middle to .45
-  // behind it, the drip from .5 in front
-  float pz = ro.z / -rd.z;
-  float z = min(pz - (dripRay ? .5 : .4) / -rd.z, rs < 1.2 ? 3. - sqrt(1.44 - rs * rs) : 1e3);
-  float zEnd = pz + (rs < 1.2 ? 1.15 : .45) / -rd.z;
-  float near = 1e3, zNear = z, edge = PX * 1.5 / SG_R;
-  vec2 h = vec2(1e3, 0.), hNear = h;
-  for (int i = 0; i < SG_STEPS; i++) {
-    h = sgMap(ro + rd * z, t);
-    if (h.x < near) { near = h.x; zNear = z; hNear = h; }
-    if (h.x < .0008 || z > zEnd) break;
-    z += sgStep;
-  }
-  // a ray that only grazed an edge is shaded where it came closest, not
-  // where it gave up: that point lies on the surface's edge
-  z = zNear;
-  h = hNear;
-  // (only round the ball itself: the ink's loose bounds would spread it)
-  vec3 halo = vec3(.5, .75, 1.) * exp(-near * 6.) * .55 * smoothstep(1.4, 1., rs);
-  if (h.y > 3.5) {
-    // The ink's distance is a loose one, its outline's field scaled by a
-    // fixed slope. An edge taken from it comes out soft where the field is
-    // shallow and jagged where it is steep, so past the root, where the ink
-    // is its own outline, the edge is measured truly: the field over its
-    // slope here, taken across half a pixel.
-    vec3 pe = ro + rd * z;
-    float e = .5 * PX / SG_R;
-    float re = length(pe.xy);
-    float v0 = sgInkField(re, sgAngle(pe.xy), t);
-    vec2 ex = pe.xy + vec2(e, 0.), ey = pe.xy + vec2(0., e);
-    vec2 slope = vec2(sgInkField(length(ex), sgAngle(ex), t), sgInkField(length(ey), sgAngle(ey), t)) - v0;
-    float wall = -v0 * e / max(length(slope), 1e-6);
-    near = mix(near, max(wall, abs(pe.z + .05) - sgInkThick(re)), smoothstep(1.1, 1.25, re));
-  }
-  float cover = smoothstep(edge, 0., near);
-  if (cover <= 0.) return vec4(halo, 0.);
-  vec3 p = ro + rd * z;
-  float ao;
-  vec3 n = sgNormal(p, t, ao);
-  vec3 L = SG_CORE - p;
-  float ld = length(L);
-  L /= ld;
-  if (h.y > 1.5 && h.y < 2.5) {
-    // the core: a white-hot ball (its glow is added over everything later)
-    return vec4(vec3(6.), cover);
-  }
-  // how close the skin is to where the ink leaves it: there the strips take
-  // on the ink's colour, turn to face us as its sheet does (so the ball's
-  // edge catches no glancing light), and lose their rim light and the shadow
-  // of the crease, so the two meet with no line between them
-  // (on the ink itself, only its root right by the ball)
-  float join = h.y > 3.5 ? smoothstep(.25, 0., length(p.xy) - 1.) : h.y > 2.5 ? 0. : smoothstep(.22, 0., sgInk(p, t));
-  n = normalize(mix(n, V, join * .85));
-  // the liquid isn't perfectly smooth: slow ripples break up its reflections
-  n = normalize(n + .14 * (vec3(inoise(p.xy * 5. + t * .1), inoise(p.yz * 5. - t * .1), inoise(p.zx * 5.)) - .5));
-  vec3 R = reflect(rd, n);
-  // what the glass mirrors, worked out once: every surface below reuses it
-  vec3 env = sgEnv(R, t);
-  float fres = .4 + .6 * pow(1. - max(dot(n, V), 0.), 2.);
-  float key = max(dot(n, SG_KEY), 0.);
-  vec3 col;
-  if (h.y > .5 && h.y < 1.5) {
-    // a strip's cut edge, painted: pink where a strip begins, blue where it ends
-    vec2 sw = sgSwirl(p, t);
-    vec3 paint = fract(sw.x) < .3 ? vec3(1., .1, .7) : vec3(.12, .3, 1.);
-    col = paint * (.15 + .6 * key) + env * fres * .25;
-    col = mix(col, sgInkColor(p, n, env, fres, t), join);
-  } else {
-    vec2 sw = sgSwirl(p, t);
-    bool outside = length(p) > sgFunnel(sw.y) || h.y > 2.5;
-    // the outer skin is cobalt glass; the inside of the hollow is near black
-    col = outside ? vec3(.006, .02, .42) * (.03 + .97 * key * key) + env * fres : vec3(.002, .003, .012);
-    if (!outside) {
-      // inside the hollow: the core's red catches the strips' edges in thin lines
-      float q = fract(sw.x);
-      float w = mix(.6, 1.05, smoothstep(.75, 1.75, sw.y));
-      float rim = exp(-q * 60.) + exp(-abs(w - q) * 60.);
-      col += vec3(1., .1, .06) * rim * exp(-(ld - .23) * 2.5) * 1.4;
-    }
-    if (outside && h.y < 2.5) {
-      // wet gloss in strokes running along the strips, brightest where the
-      // glass faces the glare
-      // (in sw.x around a circle: sw.x jumps by 2 where the angle wraps, so
-      // anything not periodic in it would show a seam there)
-      vec2 around = vec2(cos(SG_PI * sw.x), sin(SG_PI * sw.x));
-      float stroke = pow(inoise(around * 8. + vec2(sw.y * 2.5 - t * .15, 0.)), 6.) * 4. + pow(inoise(around * 20. + vec2(0., sw.y * 6.) + 4.), 9.) * 5.;
-      col += vec3(.3, .58, 1.2) * stroke * fres * smoothstep(-.2, .7, dot(n, SG_KEY)) * smoothstep(1.7, 1.1, sw.y);
-      // broad bands of paint along each strip's edges: pink where it begins,
-      // blue where it ends, fading out over the back
-      float q = fract(sw.x);
-      float w = mix(.6, 1.05, smoothstep(.75, 1.75, sw.y));
-      float front = smoothstep(1.6, 1.1, sw.y);
-      float pink = smoothstep(.0, .01, q) * smoothstep(.065, .045, q) * front;
-      float blue = smoothstep(w, w - .015, q) * smoothstep(w - .11, w - .07, q) * front;
-      // neon: hot at its middle
-      float hot = exp(-abs(q - .028) * 90.);
-      col = mix(col, vec3(1., .1, .7) * (.9 + .9 * key) + vec3(.9, .45, 1.) * hot * 1.8 + env * fres * .3, pink);
-      col = mix(col, vec3(.06, .22, 1.) * (.3 + .8 * key) + env * fres * .3, blue);
-    }
-    if (h.y > 3.5) {
-      // the torn ink: the same liquid, darker where it thins out, with gloss
-      // streaked along the throw and embers of the core's red caught in it
-      float ia = sgAngle(p.xy);
-      float il = length(p.xy);
-      col = sgInkColor(p, n, env, fres, t);
-      col += vec3(1., .2, .05) * smoothstep(.74, .82, sgThrowNoise(ia * 40., il * 5. - t * .3)) * smoothstep(.3, -.4, p.y) * smoothstep(1.8, 1.05, il) * 1.4;
-    } else if (outside && h.y < 2.5) {
-      // where a strip runs into the ink it darkens into it, so the two read
-      // as one pour of liquid rather than glass meeting a separate sheet
-      col = mix(col, sgInkColor(p, n, env, fres, t), join);
-    }
-  }
-  col *= mix(ao, 1., join);
-  // the core's light: red, on the walls close to it only
-  col += vec3(1., .3, .08) * (.15 + .85 * max(dot(n, L), 0.)) * exp(-(ld - .23) * 22.) * .5;
-  // backlight: the tunnel behind wraps a thin rim of light round the edge
-  col += vec3(.4, .65, 1.) * pow(1. - abs(dot(n, V)), 6.) * 1.3 * (1. - join);
-  return vec4(col, cover);
-}
-
-// Drops of ink thrown past the sheets, streaked along the throw.
-float sgSpray(vec2 d, float t) {
-  vec2 s = d / SG_R;
-  float r = length(s);
-  if (r < 1.15 || r > 3.2 || s.x > .3 || s.y < -1.) return 0.;
-  float aa = PX * 2. / SG_R;
-  float a = sgAngle(s);
-  float sect = smoothstep(1.75, 2.3, a) * smoothstep(3.75, 3.15, a);
-  vec2 cell = vec2(a * 24., r * 6. - t * .3);
-  vec2 id = floor(cell);
-  vec2 g = fract(cell) - .5 - (vec2(hash(id + 1.), hash(id + 2.)) - .5) * .6;
-  float size = .06 + .16 * hash(id + 3.);
-  return step(hash(id), .2) * smoothstep(size, size - aa * 6., length(g * vec2(2.4, .6))) * smoothstep(3.2, 1.6, r) * sect;
-}
-
-// Red drops falling past the drip.
-vec3 sgDrops(vec2 d, float t) {
-  vec2 s = d / SG_R;
-  vec3 col = vec3(0.);
-  for (int i = 0; i < 4; i++) {
-    float fi = float(i);
-    float ph = fract(t * (.12 + .04 * fi) + hash(vec2(fi, 31.)));
-    vec2 c = vec2(-.35 + .3 * fi + .15 * hash(vec2(fi, 32.)), -1.05 - ph * 1.4);
-    float rad = .02 + .02 * hash(vec2(fi, 33.));
-    float dd = length((s - c) * vec2(1., .75));
-    col += vec3(1., .12, .3) * smoothstep(rad, rad * .6, dd) * smoothstep(0., .1, ph) * smoothstep(1., .8, ph) * 1.4;
-  }
-  return col;
-}
-
+vec3 sgBack(vec2 q, float lod) { q = clamp(q / vec2(1920., 1080.), .002, .998); return textureLod(u_sprite, vec2(q.x, q.y * 1152. / SG_H), lod).rgb; }
+vec2 sgBackFlow(vec2 q) { q = clamp(q / vec2(1920., 1080.), .003, .997); return textureLod(u_sprite, vec2(q.x * .5, (1152. + q.y * 576.) / SG_H), 0.).rg * 2.04 - 1.02; }
 vec3 theme(vec2 uv, vec2 p, float t) {
-  float aspect = u_res.x / u_res.y;
-  vec2 c = vec2(max(min(aspect * .2, aspect * .5 - .45), 0.), .13 + u_scroll) + pointerP() * .025;
-  vec2 d = p - c;
-  // (once: splitting it red out and blue in cost three tunnels a pixel)
-  vec3 col = sgTunnel(d, t);
-  col += sgPool(d, t);
-  vec4 orb = sgOrb(d, t);
-  col = orb.a > 0. ? mix(col, orb.rgb, orb.a) : col + orb.rgb;
-  // the spray: the ink's navy, with a glint of the glare
-  float spray = sgSpray(d, t);
-  col = mix(col, vec3(.01, .025, .11) + vec3(.3, .55, 1.) * .25, spray);
-  col += sgDrops(d, t);
-  // the core's glow, fitted to the jacket's (measured from its centre, in
-  // ball radii): white to .25, peach, orange, red by .31, gone by .41. Each
-  // channel falls off at its own rate, set through the tone curve below
-  vec2 k = d - SG_CORE.xy * SG_R;
-  float e = max(length(k) / SG_R, .2);
-  col += vec3(2.2 * exp(-(e - .285) / .032), 2.2 * exp(-(e - .215) / .03), .9 * exp(-(e - .235) / .017));
-  // fade to deep blue away from the orb, so the page below stays readable
-  col = mix(col, vec3(.01, .02, .07), smoothstep(.25, 1.2, length(d * vec2(.75, 1.))) * .85);
-  col = 1. - exp(-col * 1.1);
-  // the jacket's colours are saturated: give back what the tone curve took
-  return clamp(mix(vec3(dot(col, vec3(.299, .587, .114))), col, 1.3), 0., 1.);
+  float aspect = u_res.x / u_res.y, wide = max(1., aspect / 1.7778);
+  vec2 lean = pointerP();
+  // where this pixel looks on the backdrop, cover-fitted; a phone centres on the ball
+  float unit = 1080. / wide / 1.05, narrow = 1. - smoothstep(.6, 1.6, aspect);
+  vec2 q = vec2(960., 540.) + vec2(p.x, -p.y) * unit + vec2(mix(0., SG_O.x - 960., narrow), 0.);
+  float lod = max(0., log2(PX * unit * 2048. / 1920.));
+  vec2 qb = q + vec2(lean.x, -lean.y) * 14. + vec2(0., min(u_scroll, 3.) * 7.);
+
+  // the paint slides along its strokes: two copies half a turn apart, each fading out as it starts over
+  float far = length(qb - SG_O);
+  vec2 run = sgBackFlow(qb) * (26. + far * .075);
+  float turn = inoise(qb * .006) * .6, a = fract(t / 3.4 + turn), b = fract(a + .5);
+  vec3 col = mix(sgBack(qb - run * (a - .5), lod), sgBack(qb - run * (b - .5), lod), abs(a * 2. - 1.));
+
+  // splinters flying out of the light, each on its own ray
+  vec2 v = qb - SG_O;
+  float ang = atan(-v.y, v.x);
+  if (ang > -.5) {
+    float ray = floor(ang * 26.), h = ihash(ivec2(int(ray), 5)), s = fract(t * (.1 + .12 * h) + h * 9.), out_ = 260. + 1500. * s * s;
+    vec2 e = vec2(far - out_, (fract(ang * 26.) - .5 - (h - .5) * .5) / 26. * far), r = vec2(4. + 7. * s, 1.5 + 2.2 * s) * (.6 + h);
+    vec2 k = smoothstep(r + PX * unit, r - PX * unit, abs(e));
+    col = mix(col, vec3(.78, .92, 1.), k.x * k.y * .75 * smoothstep(0., .15, s) * step(.35, h));
+  }
+
+  // the ball
+  float size = .74 * mix(1., .92, narrow);
+  vec2 g = SG_C + (q + vec2(lean.x, -lean.y) * 34. + vec2(0., u_scroll * 330.) - SG_O) / size;
+
+  // where the drop off the ball's strand lands, it rings the pool
+  float d = fract(t / 5.2);
+  vec2 pool = vec2(337., 1062.);
+  float ring = (d - .72) / .28;
+  if (ring > 0.) {
+    vec2 w = (g - pool) * vec2(1., 3.6);
+    float rr = length(w), edge = 30. + 330. * (1. - (1. - ring) * (1. - ring));
+    // drawn like the pool's own strokes: thick and thin along the ring, broken here and there
+    vec2 dir = w / max(rr, 1.);
+    float brush = inoise(dir * 3. + 7. + floor(t / 5.2)), thick = 9. * smoothstep(.2, .9, brush) * (1. - ring * .5) * min(1., .3 + edge / 160.);
+    rr += (inoise(dir * 2.2 + 30.) - .5) * min(20., edge * .12);
+    float wave = clamp((thick - abs(rr - edge)) * .4, 0., 1.) + .8 * clamp((thick * .5 - abs(rr - edge * .6)) * .4, 0., 1.);
+    col = mix(col, mix(vec3(1., .25, .62), vec3(.93, .98, 1.), smoothstep(.45, .6, brush)), clamp(wave, 0., 1.) * smoothstep(1., .45, ring) * .9);
+  }
+
+  vec2 m = (g - SG_C) / vec2(313., 392.);
+  if (length(m) < 3.) {
+    // ink flung off the torn side, thinning as it flies
+    if (m.x < -.5) {
+      for (int i = 0; i < 9; i++) {
+        float fi = float(i), life = t * (.09 + .012 * fi) + fi * .37, n = floor(life), s = fract(life);
+        float th = 3.14159 + (ihash(ivec2(i, int(n))) - .5) * 1.5, rad = 1.2 + 1.5 * (1. - (1. - s) * (1. - s));
+        vec2 dir = vec2(cos(th), -sin(th)), e = m - dir * rad;
+        e = vec2(dot(e, dir), dot(e, vec2(-dir.y, dir.x)));
+        float z = (.008 + .022 * ihash(ivec2(i + 40, int(n)))) * (1. - s) * smoothstep(0., .1, s);
+        col = mix(col, vec3(.01, .015, .06), smoothstep(z + PX * 3., z, length(e * vec2(.55, 1.))));
+      }
+    }
+  }
+  // text sits right over it on a phone
+  return min(col, 1.) * (1. - .2 * narrow);
 }`),
   // Sketchbook: the Sketch crown's world, white dry brush on near-black paper.
   // Loose swooshes over the hero, a crown doodled inside a scribbled ring, a
