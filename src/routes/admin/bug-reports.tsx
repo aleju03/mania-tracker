@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Ban,
   Bell,
@@ -19,7 +19,6 @@ import {
   MessageSquare,
   Paperclip,
   Pencil,
-  RefreshCw,
   Search,
   Trash2,
   User,
@@ -28,6 +27,7 @@ import {
 } from "lucide-react";
 
 import { ChartLabelsBoard } from "../../components/admin/ChartLabelsBoard";
+import { CARD_CLASS, CardSkeletons, EmptyBoard, FilterToggle, ReportsPage, Sep, StatusTabs, UnreadBadge, type ReportView } from "../../components/admin/ReportsPage";
 import { Avatar } from "../../components/ui/Avatar";
 import { ConfirmModal } from "../../components/ui/ConfirmModal";
 import { BugReportAttachmentTiles, PendingFileTile } from "../../components/ui/BugReportAttachmentTiles";
@@ -122,12 +122,8 @@ const KIND_FILTERS: { value: BugReportKind; label: string }[] = [
 interface StatusMeta {
   label: string;
   Icon: typeof Inbox;
-  /** Text colour for the tile icon and the row pill. */
+  /** Icon colour on the status tab, and the text colour of the status on a row. */
   text: string;
-  /** Pill background and border. */
-  pill: string;
-  /** The card's left edge, which is how a status reads while scrolling. */
-  edge: string;
 }
 
 const STATUS_META: Record<BugReportStatus, StatusMeta> = {
@@ -135,57 +131,41 @@ const STATUS_META: Record<BugReportStatus, StatusMeta> = {
     label: "New",
     Icon: Inbox,
     text: "text-osu-pink-light",
-    pill: "border-osu-pink/40 bg-osu-pink/15 text-osu-pink-light",
-    edge: "border-l-osu-pink/70",
   },
   investigating: {
     label: "Investigating",
     Icon: Wrench,
     text: "text-osu-yellow",
-    pill: "border-osu-yellow/35 bg-osu-yellow/10 text-osu-yellow",
-    edge: "border-l-osu-yellow/60",
   },
   pending: {
     label: "Pending",
     Icon: Clock,
     text: "text-violet-300",
-    pill: "border-violet-400/30 bg-violet-400/10 text-violet-200",
-    edge: "border-l-violet-400/50",
   },
   fixed: {
     label: "Fixed",
     Icon: Check,
     text: "text-emerald-300",
-    pill: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
-    edge: "border-l-emerald-400/50",
   },
   wontfix: {
     label: "Won't fix",
     Icon: Ban,
     text: "text-osu-l2",
-    pill: "border-osu-b3/40 bg-osu-b4/60 text-osu-l2",
-    edge: "border-l-osu-b3/60",
   },
   ignored: {
     label: "Ignored",
     Icon: EyeOff,
     text: "text-osu-f1",
-    pill: "border-osu-b3/40 bg-osu-b4/60 text-osu-f1",
-    edge: "border-l-osu-b3/40",
   },
   duplicate: {
     label: "Duplicate",
     Icon: Copy,
     text: "text-osu-l2",
-    pill: "border-osu-b3/40 bg-osu-b4/60 text-osu-l2",
-    edge: "border-l-osu-b3/60",
   },
   notabug: {
     label: "Not a bug",
     Icon: Lightbulb,
     text: "text-sky-300",
-    pill: "border-sky-400/30 bg-sky-400/10 text-sky-200",
-    edge: "border-l-sky-400/50",
   },
 };
 
@@ -253,7 +233,7 @@ function closedCount(counts: BugReportCounts): number {
 }
 
 const ACTION_CLASS =
-  "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-osu-f1 transition-colors duration-[120ms] hover:bg-osu-b4/70 hover:text-white disabled:opacity-40 cursor-pointer";
+  "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11.5px] font-semibold text-osu-f1 transition-colors duration-[120ms] hover:bg-white/[0.06] hover:text-white disabled:opacity-40 cursor-pointer";
 
 const FIELD_CLASS =
   "w-full rounded-lg border border-osu-b3/30 bg-osu-b6/50 px-3 py-2 text-[12.5px] text-osu-l1 outline-none transition-colors placeholder:text-osu-f1/50 focus:border-osu-pink/45";
@@ -385,11 +365,8 @@ function ContextLine({ context }: { context: BugReport["context"] }) {
     typeof context.country === "string" ? context.country : null,
     typeof context.siteVersion === "string" ? `build ${context.siteVersion}` : null,
   ].filter((bit): bit is string => Boolean(bit));
-  if (!bits.length) return null;
   return (
-    <p className="mt-1.5 text-[11px] text-osu-f1" title={userAgent}>
-      {bits.join("  ·  ")}
-    </p>
+    <div title={userAgent}><DetailsLine details={bits} /></div>
   );
 }
 
@@ -413,13 +390,13 @@ function HashiReporterMark({ userId }: { userId: number | null }) {
   );
 }
 
-function HashiDetailsLine({ details }: { details: string[] }) {
+function DetailsLine({ details }: { details: string[] }) {
   if (!details.length) return null;
   return (
     <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-osu-f1">
       {details.map((detail, index) => (
         <span key={detail} className="inline-flex items-center gap-2">
-          {index > 0 ? <span aria-hidden className="h-2.5 w-px bg-white/15" /> : null}
+          {index > 0 ? <Sep /> : null}
           {detail}
         </span>
       ))}
@@ -458,12 +435,12 @@ function AdminThreadMessage({
         <Avatar userId={admin ? ADMIN_REPLY_USER_ID : report.userId} size={22} />
         <div className={`min-w-0 ${editing ? "flex-1" : ""} ${admin ? "items-end" : "items-start"} flex flex-col`}>
           <div className={`mb-1 flex flex-wrap items-center gap-x-1.5 px-1 ${admin ? "flex-row-reverse" : ""}`}>
-            <span className={`text-[10px] font-semibold ${admin ? "text-osu-pink-light" : "text-osu-l2"}`}>
+            <span className={`text-[11.5px] font-semibold ${admin ? "text-osu-pink-light" : "text-osu-l2"}`}>
               {admin ? "You" : report.username || "Reporter"}
             </span>
-            <span className="text-[9.5px] text-osu-f1">{formatWhen(message.createdAt)}</span>
+            <span className="text-[11px] text-osu-f1">{formatWhen(message.createdAt)}</span>
             {message.editedAt ? (
-              <span className="text-[9.5px] text-osu-f1" title={`Edited ${formatWhen(message.editedAt)}`}>edited</span>
+              <span className="text-[11px] text-osu-f1" title={`Edited ${formatWhen(message.editedAt)}`}>edited</span>
             ) : null}
             {message.notify ? (
               <Bell className="h-2.5 w-2.5 text-osu-f1" aria-label="Sent with a notification" />
@@ -497,8 +474,8 @@ function AdminThreadMessage({
               hasText ? "px-3 py-2" : "p-1.5"
             } ${
               admin
-                ? "rounded-br-md bg-osu-pink/[0.12] ring-1 ring-inset ring-osu-pink/20"
-                : "rounded-bl-md bg-osu-b4/60 ring-1 ring-inset ring-osu-b3/20"
+                ? "rounded-br-md bg-osu-pink/[0.14]"
+                : "rounded-bl-md bg-white/[0.06]"
             }`}>
               {hasText ? <MessageText text={message.body} embedClassName="mt-1.5" /> : null}
               <Screenshots
@@ -544,25 +521,17 @@ function AdminThread({
 
   if (!messages.length) return null;
   return (
-    <section className="mt-3 px-3.5 sm:pl-[54px]" aria-label="Bug report conversation">
-      <div className="overflow-hidden rounded-xl border border-osu-b3/20 bg-osu-b6/20">
-        <div className="flex items-center gap-2 border-b border-osu-b3/15 px-3 py-1.5">
-          <MessageSquare className="h-3 w-3 text-osu-f1" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-osu-f1">Conversation</span>
-          <span className="rounded-full bg-osu-b4/60 px-1.5 py-0.5 text-[9.5px] tabular-nums text-osu-l2">
-            {messages.length}
-          </span>
-          {hiddenCount > 0 || expanded ? (
-            <button
-              type="button"
-              onClick={() => setExpanded((value) => !value)}
-              className="ml-auto cursor-pointer text-[10.5px] text-osu-f1 transition-colors hover:text-white"
-            >
-              {expanded ? `Show newest ${ADMIN_THREAD_PREVIEW_COUNT}` : `Show ${hiddenCount} earlier`}
-            </button>
-          ) : null}
-        </div>
-        <div ref={viewportRef} className="max-h-[320px] space-y-3 overflow-y-auto px-3 py-3">
+    <section className="mt-3 bg-osu-b6/45" aria-label="Bug report conversation">
+        {hiddenCount > 0 || expanded ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            className="cursor-pointer px-3.5 pt-2.5 text-[11.5px] text-osu-f1 transition-colors duration-[120ms] hover:text-white"
+          >
+            {expanded ? `Show newest ${ADMIN_THREAD_PREVIEW_COUNT}` : `Show ${hiddenCount} earlier`}
+          </button>
+        ) : null}
+        <div ref={viewportRef} className="max-h-[320px] space-y-3 overflow-y-auto px-3.5 py-3">
           {visibleMessages.map((message) => (
             <AdminThreadMessage
               key={message.id}
@@ -573,7 +542,6 @@ function AdminThread({
             />
           ))}
         </div>
-      </div>
     </section>
   );
 }
@@ -728,6 +696,7 @@ function Editor({
 
 function ReportCard({
   report,
+  showStatus,
   unread,
   unreadFading,
   busy,
@@ -740,6 +709,8 @@ function ReportCard({
   onDelete,
 }: {
   report: BugReport;
+  // Under All; anywhere else the tab already says it.
+  showStatus: boolean;
   unread: boolean;
   unreadFading: boolean;
   busy: boolean;
@@ -759,12 +730,12 @@ function ReportCard({
   const meta = STATUS_META[report.status];
   const open = !CLOSED_STATUSES.includes(report.status);
   const hashi = describeHashiReport(report.pagePath, report.context);
+  // The thread's darker band runs straight into the actions when nothing sits between them.
+  const threadIsLast = bugReportThreadMessages(report).length > 0 && !report.adminNote && !editing;
 
   return (
     <article
-      className={`rounded-xl border border-osu-b3/25 border-l-2 ${hashi ? "bg-[#e8506a]/[0.06]" : "bg-osu-b5/40"} transition-opacity duration-[120ms] ${meta.edge} ${
-        open ? "" : "opacity-70 hover:opacity-100"
-      }`}
+      className={`${CARD_CLASS} transition-opacity duration-[120ms] ${open ? "" : "opacity-80 hover:opacity-100"}`}
     >
       <div className="flex gap-3 px-3.5 pt-3.5">
         {hashi ? (
@@ -785,7 +756,7 @@ function ReportCard({
                 params={{ username: report.username }}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-[13px] font-bold text-white transition-colors duration-[120ms] hover:text-osu-pink-light"
+                className="text-[14px] font-bold text-white transition-colors duration-[120ms] hover:text-osu-pink-light"
               >
                 {report.username}
               </Link>
@@ -794,7 +765,7 @@ function ReportCard({
                 href={`https://osu.ppy.sh/users/${report.userId}`}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="text-[13px] font-bold text-white transition-colors duration-[120ms] hover:text-osu-pink-light"
+                className="text-[14px] font-bold text-white transition-colors duration-[120ms] hover:text-osu-pink-light"
               >
                 {report.userId}
               </a>
@@ -816,26 +787,26 @@ function ReportCard({
                 href={report.pagePath}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded bg-osu-b4/60 px-1.5 py-0.5 text-[10.5px] text-osu-l2 transition-colors hover:text-white"
+                className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-osu-l2 transition-colors duration-[120ms] hover:text-white"
               >
                 {report.pagePath}
               </a>
             ) : null}
-            <span className={`rounded-md border px-1.5 py-0.5 text-[10.5px] ${meta.pill}`}>{meta.label}</span>
+            {showStatus ? (
+              <span className={`inline-flex items-center gap-1 text-[11px] font-semibold ${meta.text}`}>
+                <meta.Icon className="h-3 w-3" />
+                {meta.label}
+              </span>
+            ) : null}
             {isSkinReport(report) ? (
               <span className="inline-flex items-center gap-1 rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[11px] font-semibold text-amber-300">
                 <Flag className="h-3 w-3" />
                 Skin report
               </span>
-            ) : report.kind === "feedback" ? (
-              <span className="inline-flex items-center gap-1 text-[11px] text-sky-200">
-                <Lightbulb className="h-3 w-3" />
-                Feedback
-              </span>
             ) : null}
             {unread ? (
               <span
-                className={`rounded-full bg-osu-red px-1.5 py-[1.5px] text-[9.5px] font-bold uppercase tracking-wide leading-none text-white transition-opacity duration-500 ${
+                className={`rounded-full bg-osu-red px-1.5 py-[1.5px] text-[11px] font-bold leading-none text-white transition-opacity duration-500 ${
                   unreadFading ? "opacity-0" : "opacity-100"
                 }`}
               >
@@ -860,7 +831,7 @@ function ReportCard({
               <MessageText text={report.body} />
             )}
           </p>
-          {hashi ? <HashiDetailsLine details={hashi.details} /> : <ContextLine context={report.context} />}
+          {hashi ? <DetailsLine details={hashi.details} /> : <ContextLine context={report.context} />}
           <Screenshots reportId={report.id} count={report.screenshotKeys.length} />
         </div>
       </div>
@@ -897,12 +868,12 @@ function ReportCard({
         </div>
       ) : null}
 
-      <div className="mt-3 flex flex-wrap items-center gap-1 border-t border-osu-b3/20 px-2.5 py-1.5">
+      <div className={`flex flex-wrap items-center gap-1 border-t border-white/[0.05] px-2.5 py-1.5 ${threadIsLast ? "" : "mt-3"}`}>
         {STATUS_MOVES.filter((status) => status !== report.status).map((status) => {
           const move = STATUS_META[status];
           return (
             <button key={status} disabled={busy} onClick={() => onStatus(status)} className={ACTION_CLASS}>
-              <move.Icon className={`h-3.5 w-3.5 ${move.text}`} />
+              <move.Icon className="h-3.5 w-3.5" />
               {status === "new" ? "Reopen" : move.label}
             </button>
           );
@@ -917,7 +888,7 @@ function ReportCard({
           >
             {report.kind === "feedback"
               ? <Bug className="h-3.5 w-3.5" />
-              : <Lightbulb className="h-3.5 w-3.5 text-sky-300" />}
+              : <Lightbulb className="h-3.5 w-3.5" />}
             {report.kind === "feedback" ? "Bug" : "Feedback"}
           </button>
           {report.userId ? (
@@ -964,29 +935,11 @@ function ReportCard({
 function BugReportsAdminPage() {
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const view = tab === "labels" ? "labels" : "reports";
-  const viewSwitch = (
-    <div className="mt-2 flex w-fit rounded-md border border-osu-b3/50 bg-osu-b6/70 p-0.5">
-      {([["reports", "Reports"], ["labels", "Labels"]] as const).map(([id, label]) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => void navigate({ search: id === "labels" ? { tab: "labels" } : {}, replace: true })}
-          className={`h-[24px] cursor-pointer rounded px-2.5 text-[11px] font-semibold transition-colors duration-[120ms] ${
-            view === id ? "bg-osu-b4 text-white" : "text-osu-f1 hover:text-osu-l1"
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-  return view === "labels"
-    ? <ChartLabelsBoard onShowReports={() => void navigate({ search: {}, replace: true })} />
-    : <BugReportsBoard viewSwitch={viewSwitch} />;
+  const onView = (view: ReportView) => void navigate({ search: view === "labels" ? { tab: "labels" } : {}, replace: true });
+  return tab === "labels" ? <ChartLabelsBoard onView={onView} /> : <BugReportsBoard onView={onView} />;
 }
 
-function BugReportsBoard({ viewSwitch }: { viewSwitch: ReactNode }) {
+function BugReportsBoard({ onView }: { onView: (view: ReportView) => void }) {
   const [status, setStatus] = useState<StatusFilter>("new");
   const [kind, setKind] = useState<BugReportKind>("bug");
   const [searchInput, setSearchInput] = useState("");
@@ -1126,60 +1079,39 @@ function BugReportsBoard({ viewSwitch }: { viewSwitch: ReactNode }) {
   const loading = reports === null;
 
   return (
-    <div className="flex-1 bg-osu-b5 min-h-[calc(100vh-60px)]">
-      <div className="mx-auto max-w-[1000px] space-y-4 px-4 py-6 sm:px-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="h-4 w-1 rounded-full bg-osu-pink" />
-              <h1 className="text-sm font-bold uppercase tracking-[0.14em] text-osu-l1">
-                {kind === "feedback" ? "Feedback" : "Bug reports"}
-              </h1>
-            </div>
-            <p className="mt-1 text-[11px] text-osu-f1">
-              {counts.new} waiting{counts.total ? ` · ${counts.total} filed` : ""}
-              <span className="hidden sm:inline"> · what players send from /report</span>
-            </p>
-            {viewSwitch}
+    <>
+      <ReportsPage view="reports" onView={onView} loading={loading} onRefresh={() => void load()}>
+        <StatusTabs
+          value={status}
+          onChange={setStatus}
+          options={FILTERS.map((filter) => ({
+            value: filter,
+            label: filter === "all" ? "All" : STATUS_META[filter].label,
+            Icon: filter === "all" ? Layers : STATUS_META[filter].Icon,
+            tone: filter === "all" ? "text-osu-f1" : STATUS_META[filter].text,
+            count: countFor(counts, filter),
+            unread: unreadFor(unread, filter),
+          }))}
+        />
 
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex flex-shrink-0 rounded-md border border-osu-b3/50 bg-osu-b6/70 p-0.5">
-              {KIND_FILTERS.map((option) => {
-                const waiting = option.value === "feedback" ? alert?.feedback.count ?? 0 : alert?.count ?? 0;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setKind(option.value)}
-                    className={`inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded px-2 text-[11px] font-semibold transition-colors duration-[120ms] ${
-                      kind === option.value ? "bg-osu-b4 text-white" : "text-osu-f1 hover:text-osu-l1"
-                    }`}
-                  >
-                    {option.label}
-                    {waiting > 0 && kind !== option.value ? (
-                      <span
-                        title={`${waiting} unread`}
-                        className={`inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9.5px] font-bold tabular-nums leading-none text-white ${
-                          option.value === "feedback" ? "bg-osu-b3" : "bg-osu-red"
-                        }`}
-                      >
-                        {waiting}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="relative min-w-0 flex-1 sm:w-[260px] sm:flex-none">
+        <div className="mt-3.5 mb-4 flex flex-wrap items-center gap-1.5">
+            {KIND_FILTERS.map((option) => {
+              const waiting = option.value === "feedback" ? alert?.feedback.count ?? 0 : alert?.count ?? 0;
+              return (
+                <FilterToggle key={option.value} active={kind === option.value} onClick={() => setKind(option.value)}>
+                  {option.label}
+                  {waiting > 0 && kind !== option.value ? <UnreadBadge count={waiting} /> : null}
+                </FilterToggle>
+              );
+            })}
+            <div className="relative min-w-0 flex-1 sm:ml-auto sm:max-w-[280px]">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-osu-f1" />
               <input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
                 onKeyDown={(event) => { if (event.key === "Escape") setSearchInput(""); }}
                 placeholder="Search text, page, reporter"
-                className="w-full rounded-md border border-osu-b3/50 bg-osu-b6/70 py-1.5 pl-8 pr-8 text-xs text-osu-l1 outline-none transition-colors placeholder:text-osu-f1/60 focus:border-osu-pink/45"
+                className="h-8 w-full rounded-[7px] bg-white/[0.05] pl-8 pr-8 text-[12.5px] text-white outline-none transition-colors duration-[120ms] placeholder:text-osu-f1 focus:bg-white/[0.08]"
               />
               {searchInput ? (
                 <button
@@ -1192,75 +1124,21 @@ function BugReportsBoard({ viewSwitch }: { viewSwitch: ReactNode }) {
                 </button>
               ) : null}
             </div>
-            <button
-              type="button"
-              onClick={() => void load()}
-              aria-label="Refresh"
-              title="Refresh"
-              className="inline-flex h-[30px] w-[30px] flex-shrink-0 cursor-pointer items-center justify-center rounded-md border border-osu-b3/50 bg-osu-b4/60 text-osu-f1 transition-colors duration-[120ms] hover:text-white"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            </button>
-          </div>
         </div>
 
-        <div className="grid grid-cols-3 overflow-hidden rounded-xl border border-osu-b3/25 bg-osu-b5/40 lg:grid-cols-9">
-          {FILTERS.map((filter) => {
-            const active = status === filter;
-            const meta = filter === "all" ? null : STATUS_META[filter];
-            const FilterIcon = meta?.Icon ?? Layers;
-            return (
-              <button
-                key={filter}
-                onClick={() => setStatus(filter)}
-                className={`relative cursor-pointer border-b border-r border-osu-b3/20 px-3 py-2 text-left transition-colors duration-[120ms] last:border-r-0 lg:border-b-0 ${
-                  active ? "bg-osu-b4/45" : "hover:bg-osu-b4/25"
-                }`}
-              >
-                {active ? <span className="absolute inset-x-0 top-0 h-[2px] bg-osu-pink" /> : null}
-                <span className="flex items-center gap-1.5">
-                  <FilterIcon className={`h-3.5 w-3.5 flex-shrink-0 ${meta?.text ?? "text-osu-f1"}`} />
-                  <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-osu-f1">
-                    {meta?.label ?? "All"}
-                  </span>
-                  {unreadFor(unread, filter) > 0 ? (
-                    <span
-                      title={`${unreadFor(unread, filter)} unread`}
-                      className="ml-auto inline-flex h-[15px] min-w-[15px] flex-shrink-0 items-center justify-center rounded-full bg-osu-red px-1 text-[9.5px] font-bold tabular-nums leading-none text-white"
-                    >
-                      {unreadFor(unread, filter)}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="mt-0.5 block text-[17px] font-bold tabular-nums text-white">
-                  {countFor(counts, filter)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {error ? <p className="text-[12px] text-osu-red-light">{error}</p> : null}
+        {error ? <p className="mb-3 text-[12px] text-osu-red-light">{error}</p> : null}
 
         {loading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="space-y-2 rounded-xl border border-osu-b3/25 bg-osu-b5/40 p-3.5">
-                <Skeleton className="h-[15px] w-[240px] rounded" />
-                <Skeleton className="h-[13px] w-[420px] max-w-full rounded" />
-              </div>
-            ))}
-          </div>
+          <CardSkeletons />
         ) : reports.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-osu-b3/30 px-3 py-10 text-center text-[12px] text-osu-f1">
-            {search || status !== "new" ? "Nothing matches that." : "No open reports."}
-          </div>
+          <EmptyBoard>{search || status !== "new" ? "Nothing matches that." : "No open reports."}</EmptyBoard>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-4">
             {reports.map((report) => (
               <ReportCard
                 key={report.id}
                 report={report}
+                showStatus={status === "all"}
                 busy={busyId === report.id}
                 unread={unreadIds.has(report.id)}
                 unreadFading={chipsFading}
@@ -1278,7 +1156,7 @@ function BugReportsBoard({ viewSwitch }: { viewSwitch: ReactNode }) {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-osu-f1">
+        <div className="flex flex-wrap items-center gap-3 pt-4 text-[11.5px] text-osu-f1">
           {total > PAGE_SIZE ? (
             <>
               <span className="tabular-nums">{pages.from}-{pages.to} of {total}</span>
@@ -1309,7 +1187,7 @@ function BugReportsBoard({ viewSwitch }: { viewSwitch: ReactNode }) {
             Clear closed
           </button>
         </div>
-      </div>
+      </ReportsPage>
 
       {deleteAsk ? (
         <ConfirmModal
@@ -1332,6 +1210,6 @@ function BugReportsBoard({ viewSwitch }: { viewSwitch: ReactNode }) {
           onClose={() => setClearAsk(false)}
         />
       ) : null}
-    </div>
+    </>
   );
 }

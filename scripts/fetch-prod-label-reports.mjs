@@ -57,6 +57,7 @@ function fetchRemote(remote, remoteDir) {
 const CSV_COLUMNS = [
   "beatmapId", "keyCount", "rate", "status", "filedLabel", "filedFamily", "filedRawDan", "filedTiles", "filedVibro",
   "analysisVersion", "currentLabel", "currentTiles", "suggestedTile", "suggestedFamily", "suggestedLevel", "suggestedTier", "suggestedRawDan",
+  "suggestedHybrid", "suggestedLnTile", "suggestedLnLevel", "suggestedLnTier", "suggestedLnRawDan", "seenOtherLabel",
   "rateable", "rateableReasons", "username", "userId", "played", "reporterOverall", "note", "title", "version", "createdAt",
 ];
 
@@ -85,6 +86,12 @@ function toCsv(reports) {
     suggestedLevel: report.suggestedLevel,
     suggestedTier: report.suggestedTier,
     suggestedRawDan: report.suggestedRawDan,
+    suggestedHybrid: report.suggestedHybrid ? 1 : 0,
+    suggestedLnTile: report.suggestedLnTile,
+    suggestedLnLevel: report.suggestedLnLevel,
+    suggestedLnTier: report.suggestedLnTier,
+    suggestedLnRawDan: report.suggestedLnRawDan,
+    seenOtherLabel: report.seenOtherLabel,
     rateable: report.rateable,
     rateableReasons: report.rateableReasons?.join(" "),
     username: report.username,

@@ -16,7 +16,7 @@ import { DAN_SKILLSET_META } from "../../lib/skill-axes";
 
 /* The map card's "this chart is filed wrong" report. A flag at the corner of
    the verdict box turns the box into three taps: what the chart plays like,
-   where it sits on the keymode's own dan ladder, and whether plays on it
+   where it sits on the keymode's own dan ladder (a hybrid sits on both), and whether plays on it
    should count for ratings. One report per player per chart and rate; filing
    again edits it. Reports are a dataset for tuning the models (backend
    features/chart-label-reports.ts) and never change this chart's verdict. */
@@ -28,6 +28,8 @@ export interface ChartLabelContext {
   keyCount: number;
   /** The verdict on the card, or null where it shows none. */
   dan: { label: string; family: string; rawDan: number } | null;
+  /** The other half's verdict on a chart the card shows as a rice and LN hybrid. */
+  otherDan: { label: string; family: string; rawDan: number } | null;
   /** The tile the chart files under (its first dan tile or LN skillset). */
   filedTile: string | null;
   /** The card shows the chart as one whose plays count for nothing. */
@@ -45,6 +47,26 @@ const REASONS: Array<{ id: string; label: MessageDescriptor }> = [
 
 function isLnTile(tile: string | null): boolean {
   return tile != null && tile.startsWith("ln");
+}
+
+type Side = "rice" | "ln";
+interface SideAnswer { tile: string | null; level: number | null; tier: string }
+
+const NO_ANSWER: SideAnswer = { tile: null, level: null, tier: "" };
+const SIDE_FAMILY = { rice: "dan", ln: "ln" } as const;
+const OTHER_SIDE = { rice: "ln", ln: "rice" } as const;
+
+/** The side a saved one-sided report answered for, or null when it named neither. */
+function existingSide(report: ChartLabelReport | null): Side | null {
+  if (report?.suggestedTile) return isLnTile(report.suggestedTile) ? "ln" : "rice";
+  return report?.suggestedFamily ? (report.suggestedFamily === "ln" ? "ln" : "rice") : null;
+}
+
+function existingAnswers(report: ChartLabelReport | null, side: Side): Record<Side, SideAnswer> {
+  if (!report) return { rice: NO_ANSWER, ln: NO_ANSWER };
+  const main = { tile: report.suggestedTile, level: report.suggestedLevel, tier: report.suggestedTier ?? "" };
+  if (!report.suggestedHybrid) return { rice: NO_ANSWER, ln: NO_ANSWER, [side]: main };
+  return { rice: main, ln: { tile: report.suggestedLnTile, level: report.suggestedLnLevel, tier: report.suggestedLnTier ?? "" } };
 }
 
 /** The dan tiles a player can pick (the backend's danSkillsetBuckets), the chart's own side first. */
@@ -236,24 +258,46 @@ export function ChartLabelForm({ context, existing, onSaved, onWithdrawn, onCanc
   onCancel: () => void;
 }) {
   const { t, i18n } = useLingui();
-  const { keyCount, dan, filedTile, unrated, rate } = context;
+  const { keyCount, dan, otherDan, filedTile, unrated, rate } = context;
   const lnChart = dan?.family === "ln";
-  const [tile, setTile] = useState<string | null>(existing?.suggestedTile ?? null);
-  const [level, setLevel] = useState<number | null>(existing?.suggestedLevel ?? null);
-  const [tier, setTier] = useState<string>(existing?.suggestedTier ?? "");
+  const filedSide: Side = lnChart ? "ln" : "rice";
+  const [hybrid, setHybrid] = useState(existing?.suggestedHybrid ?? false);
+  // The one side answered for; a hybrid answers for both.
+  const [side, setSide] = useState<Side>(() => existingSide(existing) ?? filedSide);
+  const [answers, setAnswers] = useState<Record<Side, SideAnswer>>(() => existingAnswers(existing, existingSide(existing) ?? filedSide));
   const [rateable, setRateable] = useState<ChartLabelRateable | null>(existing?.rateable ?? null);
   const [reasons, setReasons] = useState<string[]>(() => (existing?.rateableReasons ?? []).filter((id) => REASONS.some((reason) => reason.id === id)));
   const [note, setNote] = useState(existing?.note ?? "");
   const [state, setState] = useState<"idle" | "sending" | "error" | "capped">("idle");
 
-  // The ladder follows the side the player says the chart is on.
-  const family: "dan" | "ln" = tile == null ? (lnChart ? "ln" : "dan") : tile === "ln" || isLnTile(tile) ? "ln" : "dan";
-  const filedLevel = dan && (dan.family === "ln") === (family === "ln") ? Math.round(dan.rawDan) : null;
-  const filedTier = dan ? danTierSuffix(dan.label) : "";
+  const filedOn = (which: Side) => [dan, otherDan].find((verdict) => verdict != null && (verdict.family === "ln") === (which === "ln")) ?? null;
+  const patch = (which: Side, next: Partial<SideAnswer>) => setAnswers((all) => ({ ...all, [which]: { ...all[which], ...next } }));
   // A newly picked level starts at mid, or at the filed tier on the filed level.
-  const pickLevel = (next: number | null) => {
-    setLevel(next);
-    setTier(next != null && next === filedLevel ? filedTier : "");
+  const pickLevel = (which: Side, level: number | null) => {
+    const filed = filedOn(which);
+    patch(which, { level, tier: level != null && filed && Math.round(filed.rawDan) === level ? danTierSuffix(filed.label) : "" });
+  };
+  /** Answers for one side only, taking the picked level along where that ladder has it. */
+  const answerOneSide = (next: Side, tile: string | null) => {
+    const from = answers[side];
+    const { min, max } = danLadderBounds(danScaleContextFor(keyCount, SIDE_FAMILY[next]));
+    const kept = from.level != null && from.level >= min && from.level <= max;
+    setSide(next);
+    setAnswers({ rice: NO_ANSWER, ln: NO_ANSWER, [next]: { tile, level: kept ? from.level : null, tier: kept ? from.tier : "" } });
+  };
+  const pickTile = (which: Side, id: string) => {
+    const tile = answers[which].tile === id ? null : id;
+    if (hybrid) patch(which, { tile });
+    // The ladder follows the side the player says the chart is on.
+    else answerOneSide(tile == null ? filedSide : which, tile);
+  };
+  const toggleHybrid = () => {
+    if (hybrid) {
+      const keep = answers[filedSide].tile == null && answers[filedSide].level == null ? OTHER_SIDE[filedSide] : filedSide;
+      setSide(keep);
+      setAnswers((all) => ({ ...all, [OTHER_SIDE[keep]]: NO_ANSWER }));
+    }
+    setHybrid(!hybrid);
   };
   // A ladder exists for every keymode with dan courses; the others only get one when the chart has a verdict.
   const ladder = keyCount === 4 || keyCount === 6 || keyCount === 7 || dan != null;
@@ -265,31 +309,49 @@ export function ChartLabelForm({ context, existing, onSaved, onWithdrawn, onCanc
     const meta = DAN_SKILLSET_META[id];
     return meta ? i18n._(meta.labelMsg) : id;
   };
-  const tileChip = (id: string) => (
-    <Chip
-      key={id}
-      on={tile === id}
-      dashed={id === filedTile}
-      struck={id === filedTile && tile != null && tile !== id}
-      onClick={() => setTile(tile === id ? null : id)}
-    >
-      {tileLabel(id)}
-    </Chip>
-  );
-  // The family change resets a level picked on the other ladder.
-  useEffect(() => {
-    if (level == null) return;
-    const { min, max } = danLadderBounds(danScaleContextFor(keyCount, family));
-    if (level < min || level > max) {
-      setLevel(null);
-      setTier("");
-    }
-  }, [family, keyCount, level]);
+  const anyTile = answers.rice.tile != null || answers.ln.tile != null;
+  const tileChip = (id: string) => {
+    const which: Side = isLnTile(id) ? "ln" : "rice";
+    const on = answers[which].tile === id;
+    return (
+      <Chip
+        key={id}
+        on={on}
+        dashed={id === filedTile}
+        struck={id === filedTile && !on && (hybrid ? answers[which].tile != null : anyTile)}
+        onClick={() => pickTile(which, id)}
+      >
+        {tileLabel(id)}
+      </Chip>
+    );
+  };
+  // Offered where the keymode has both a rice and an LN ladder.
+  const hybridChip = keyCount === 4 || keyCount === 6 || keyCount === 7 ? (
+    <Chip on={hybrid} dashed={otherDan != null} onClick={toggleHybrid}>{t`Hybrid`}</Chip>
+  ) : null;
+  const ladderFor = (which: Side) => {
+    const filed = filedOn(which);
+    return (
+      <DanLadder
+        keyCount={keyCount}
+        family={SIDE_FAMILY[which]}
+        filedLevel={filed ? Math.round(filed.rawDan) : null}
+        filedTier={filed ? danTierSuffix(filed.label) : ""}
+        value={answers[which].level}
+        tier={answers[which].tier}
+        onChange={(level) => pickLevel(which, level)}
+        onTier={(tier) => patch(which, { tier })}
+      />
+    );
+  };
 
-  const answered = tile != null || level != null || rateable != null || note.trim() !== "";
+  const answered = hybrid || anyTile || answers[side].level != null || rateable != null || note.trim() !== "";
   const send = async () => {
     if (!answered || state === "sending") return;
     setState("sending");
+    // A hybrid's rice half goes in the main answer and its LN half beside it.
+    const main = hybrid ? answers.rice : answers[side];
+    const ln = hybrid ? answers.ln : NO_ANSWER;
     try {
       const result = await submitChartLabelReport({
         data: {
@@ -298,11 +360,16 @@ export function ChartLabelForm({ context, existing, onSaved, onWithdrawn, onCanc
           seenLabel: dan?.label ?? null,
           seenFamily: dan?.family ?? null,
           seenTile: filedTile,
+          seenOtherLabel: otherDan?.label ?? null,
           seenUnrated: unrated,
-          suggestedTile: tile,
-          suggestedLevel: level,
-          suggestedTier: level == null ? null : tier,
-          suggestedFamily: level == null ? null : family,
+          suggestedTile: main.tile,
+          suggestedLevel: main.level,
+          suggestedTier: main.level == null ? null : main.tier,
+          suggestedFamily: main.level == null ? null : SIDE_FAMILY[hybrid ? "rice" : side],
+          suggestedHybrid: hybrid,
+          suggestedLnTile: ln.tile,
+          suggestedLnLevel: ln.level,
+          suggestedLnTier: ln.level == null ? null : ln.tier,
           rateable,
           rateableReasons: rateable == null ? [] : reasons,
           note: note.trim() || null,
@@ -335,26 +402,21 @@ export function ChartLabelForm({ context, existing, onSaved, onWithdrawn, onCanc
                 <div className="flex flex-wrap gap-1.5">{group.tiles.map(tileChip)}</div>
               </Fragment>
             ))}
+            {hybridChip ? <div className="col-start-2 flex">{hybridChip}</div> : null}
           </div>
         ) : (
-          <div className="flex flex-wrap gap-1.5">{groups.flatMap((group) => group.tiles).map(tileChip)}</div>
+          <div className="flex flex-wrap gap-1.5">{groups.flatMap((group) => group.tiles).map(tileChip)}{hybridChip}</div>
         )}
       </Question>
 
-      {ladder && (
-        <Question title={t`Level`}>
-          <DanLadder
-            keyCount={keyCount}
-            family={family}
-            filedLevel={filedLevel}
-            filedTier={filedTier}
-            value={level}
-            tier={tier}
-            onChange={pickLevel}
-            onTier={setTier}
-          />
-        </Question>
-      )}
+      {ladder && (hybrid ? (
+        <>
+          <Question title={t`Rice level`}>{ladderFor("rice")}</Question>
+          <Question title={t`LN level`}>{ladderFor("ln")}</Question>
+        </>
+      ) : (
+        <Question title={t`Level`}>{ladderFor(side)}</Question>
+      ))}
 
       <Question title={unrated ? t`Should it be rated?` : t`Should plays on it count for ratings?`}>
         <div className="grid grid-cols-2 gap-1 rounded-lg bg-black/25 p-1">

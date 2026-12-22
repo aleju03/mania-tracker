@@ -19,6 +19,11 @@ export interface ChartLabelReport {
   suggestedLevel: number | null;
   suggestedTier: string | null;
   suggestedFamily: "dan" | "ln" | null;
+  /** Rice and LN both: the main answer is then the rice half, these the LN half. */
+  suggestedHybrid: boolean;
+  suggestedLnTile: string | null;
+  suggestedLnLevel: number | null;
+  suggestedLnTier: string | null;
   rateable: ChartLabelRateable | null;
   rateableReasons: string[];
   note: string | null;
@@ -31,12 +36,19 @@ export interface ChartLabelReportDraft {
   seenLabel: string | null;
   seenFamily: string | null;
   seenTile: string | null;
+  /** The other half's label where the card showed a hybrid. */
+  seenOtherLabel: string | null;
   seenUnrated: boolean;
   suggestedTile: string | null;
   suggestedLevel: number | null;
   /** The tier within the level: "--", "-", "" (mid), "+", "++". */
   suggestedTier: string | null;
   suggestedFamily: "dan" | "ln" | null;
+  /** Rice and LN both: the main answer is then the rice half, these the LN half. */
+  suggestedHybrid: boolean;
+  suggestedLnTile: string | null;
+  suggestedLnLevel: number | null;
+  suggestedLnTier: string | null;
   rateable: ChartLabelRateable | null;
   rateableReasons: string[];
   note: string | null;
@@ -135,9 +147,13 @@ export interface ChartLabelGroupReport extends ChartLabelReport {
   reporterOverall: number | null;
   seenLabel: string | null;
   seenTile: string | null;
+  /** The other half's label where the card showed a hybrid. */
+  seenOtherLabel: string | null;
   seenUnrated: boolean;
   suggestedRawDan: number | null;
   createdAt: number;
+  /** What it disputes about how the chart is filed now; empty when it agrees. */
+  against: ChartLabelReportKind[];
 }
 
 export interface ChartLabelGroup {
@@ -156,6 +172,10 @@ export interface ChartLabelGroup {
   reasons: ChartLabelCount[];
   reporters: number;
   played: number;
+  /** How many reporters disagree, per question and on any. */
+  against: Record<ChartLabelReportKind | "any", number>;
+  /** The level the card showed at this rate; null at 1.0x. */
+  shown: { label: string; family: string | null } | null;
   status: ChartLabelStatus;
   closedBy: "auto" | "admin" | null;
   closedAt: number | null;
@@ -164,17 +184,18 @@ export interface ChartLabelGroup {
   reports: ChartLabelGroupReport[];
 }
 
-/** What a report asks to change. */
-export type ChartLabelKind = "skillset" | "level" | "rateable";
+/** What a report disputes. */
+export type ChartLabelReportKind = "skillset" | "level" | "rateable";
 
-export type ChartLabelFiled = "rice" | "ln" | "none";
+/** The list filter: one disputed question, or charts whose every answer matches how they are filed. */
+export type ChartLabelKind = ChartLabelReportKind | "agrees";
 
 export interface ChartLabelPage {
   groups: ChartLabelGroup[];
   total: number;
   counts: Record<ChartLabelStatus, number>;
   /** Charts per filter option, with the other filters on. */
-  facets: { keys: ChartLabelCount[]; kinds: ChartLabelCount[]; filed: ChartLabelCount[]; says: ChartLabelCount[]; withNote: number };
+  facets: { keys: ChartLabelCount[]; kinds: ChartLabelCount[]; filed: ChartLabelCount[]; filedTiles: ChartLabelCount[]; says: ChartLabelCount[]; withNote: number };
 }
 
 export interface ChartLabelListQuery {
@@ -183,12 +204,12 @@ export interface ChartLabelListQuery {
   offset?: number;
   keys?: number | null;
   kind?: ChartLabelKind | null;
-  /** How the chart is filed now. */
-  filed?: ChartLabelFiled | null;
+  /** How the chart is filed now: "rice", "ln", "none", or one skillset. */
+  filed?: string | null;
   /** A skillset some reporter asked for; "ln" matches any LN answer. */
   says?: string | null;
   withNote?: boolean;
-  /** Most reporters first by default; "newest" puts the latest report first. */
+  /** Most disagreeing reporters first by default; "newest" puts the latest report first. */
   sort?: ChartLabelSort;
 }
 

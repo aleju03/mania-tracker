@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, MessageSquare, RefreshCw, RotateCcw, X, type LucideIcon } from "lucide-react";
+import { Check, Inbox, MessageSquare, RotateCcw, X, type LucideIcon } from "lucide-react";
 
 import { Avatar } from "../ui/Avatar";
-import { Skeleton } from "../ui/LoadingSkeleton";
+import { ActionButton, CARD_CLASS, CardSkeletons, EmptyBoard, FilterMenu, FilterToggle, ReportsPage, Sep, StatusTabs, type ReportView } from "./ReportsPage";
 
 import { danScaleContextFor, danScaleLabel, getDanTierImageSrc } from "../../lib/dan-images";
 import { DAN_SKILLSET_META } from "../../lib/skill-axes";
@@ -12,31 +12,35 @@ import {
   listChartLabelGroups,
   setChartLabelGroupStatus,
   type ChartLabelCount,
-  type ChartLabelFiled,
   type ChartLabelGroup,
   type ChartLabelGroupReport,
   type ChartLabelKind,
   type ChartLabelPage,
+  type ChartLabelReportKind,
   type ChartLabelSort,
   type ChartLabelStatus,
 } from "../../lib/chart-label-reports";
 
 /* The Labels tab of /admin/bug-reports: what players say charts are filed
-   wrong as, one row per chart and rate, most reporters first. Filed-as is the
+   wrong as, one row per chart and rate, most disagreeing players first.
+   An answer that differs from how the chart is filed is purple; one that
+   matches it is grey. Filed-as is the
    verdict the reporters saw; when a later analysis moved it, the row says what
    it is now. A chart the models now file the way most reporters said leaves
    the open list on its own. Nothing here changes a verdict: the reports are a
    dataset (npm run label-reports:export), and acting on one means changing a
    model, never the chart. */
 
-const STATUSES: Array<{ value: ChartLabelStatus; label: string; hint: string }> = [
-  { value: "open", label: "Open", hint: "Charts the models still file differently from what players said" },
+const STATUSES: Array<{ value: ChartLabelStatus; label: string; Icon: LucideIcon; tone: string; hint: string }> = [
+  { value: "open", label: "Open", Icon: Inbox, tone: "text-osu-pink-light", hint: "Charts the models still file differently from what players said" },
   {
     value: "resolved",
     label: "Fixed",
+    Icon: Check,
+    tone: "text-emerald-300",
     hint: "Charts a later analysis now files the way most reporters said (these move here on their own), or that you marked fixed",
   },
-  { value: "dismissed", label: "Dismissed", hint: "Charts where you decided the reporters were wrong" },
+  { value: "dismissed", label: "Dismissed", Icon: X, tone: "text-osu-l2", hint: "Charts where you decided the reporters were wrong" },
 ];
 
 const REASON_LABELS: Record<string, string> = {
@@ -47,117 +51,24 @@ const REASON_LABELS: Record<string, string> = {
 };
 
 const KINDS: Array<{ value: ChartLabelKind; label: string }> = [
-  { value: "skillset", label: "Skillset" },
-  { value: "level", label: "Dan level" },
-  { value: "rateable", label: "Should count" },
+  { value: "skillset", label: "Wrong skillset" },
+  { value: "level", label: "Wrong dan level" },
+  { value: "rateable", label: "Wrong on counting" },
+  { value: "agrees", label: "Filed right" },
 ];
 
-const FILED: Array<{ value: ChartLabelFiled; label: string }> = [
-  { value: "rice", label: "Rice" },
-  { value: "ln", label: "LN" },
+const FILED = [
+  { value: "rice", label: "Any rice" },
+  { value: "ln", label: "Any LN" },
   { value: "none", label: "No verdict" },
 ];
 
 const PAGE_SIZE = 100;
 
-interface FilterOption {
-  value: string;
-  label: string;
-  count?: number;
-}
-
-function MenuOption({ label, count, active, onClick }: { label: string; count?: number; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      role="option"
-      aria-selected={active}
-      onClick={onClick}
-      className={`flex h-7 w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 text-[13px] font-semibold transition-colors duration-[120ms] ${
-        active ? "bg-white/[0.09] text-white" : "text-osu-l1 hover:bg-white/[0.05] hover:text-white"
-      }`}
-    >
-      <span className="truncate">{label}</span>
-      {count != null ? <span className="text-[12px] font-normal tabular-nums text-osu-f1">{count}</span> : null}
-    </button>
-  );
-}
-
-/** One dropdown of the filter bar. The first option clears it; more than one
-    group lays the groups out as columns (Players say: Rice beside LN). */
-function FilterMenu({ label, value, valueLabel, all, groups, onChange }: {
-  label: string;
-  value: string | null;
-  valueLabel: string;
-  all: string;
-  groups: Array<{ title?: string; options: FilterOption[] }>;
-  onChange: (value: string | null) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: MouseEvent) => {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-  const shown = groups.filter((group) => group.options.length > 0);
-  const columns = shown.length > 1;
-  const pick = (next: string | null) => {
-    onChange(next);
-    setOpen(false);
-  };
-  const active = value != null;
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((previous) => !previous)}
-        className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] pl-3 pr-2.5 text-[12.5px] font-semibold transition-colors duration-[120ms] ${
-          active ? "bg-osu-pink/15 text-osu-pink-light hover:bg-osu-pink/20" : "bg-white/[0.05] text-white hover:bg-white/[0.08]"
-        }`}
-      >
-        <span className={active ? "opacity-80" : "text-osu-f1"}>{label}</span>
-        <span>{valueLabel}</span>
-        <ChevronDown className={`h-3.5 w-3.5 opacity-60 transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <div
-          role="listbox"
-          aria-label={label}
-          className={`absolute left-0 top-full z-30 mt-1.5 max-w-[calc(100vw-2rem)] rounded-[10px] bg-osu-b5 p-2 shadow-[0_12px_32px_rgba(0,0,0,0.5)] ${columns ? "w-[380px]" : "w-[210px]"}`}
-        >
-          <MenuOption label={all} active={value == null} onClick={() => pick(null)} />
-          <div className={columns ? "grid grid-cols-2 gap-x-2" : ""}>
-            {shown.map((group) => (
-              <div key={group.title ?? "options"}>
-                {group.title ? <div className="px-2.5 pb-1 pt-2 text-[11px] text-osu-f1">{group.title}</div> : null}
-                {group.options.map((option) => (
-                  <MenuOption key={option.value} label={option.label} count={option.count} active={value === option.value} onClick={() => pick(option.value)} />
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 const isLnTile = (value: string) => value === "ln" || value.startsWith("ln");
 
 function tileName(tile: string): string {
+  if (tile === "hybrid") return "Hybrid";
   if (tile === "chordstream") return "Chordstream";
   const label = DAN_SKILLSET_META[tile]?.label ?? tile;
   return tile !== "ln" && tile.startsWith("ln") ? `LN ${label}` : label;
@@ -171,14 +82,15 @@ function levelName(value: string, keyCount: number | null): string {
   return `${match[1] === "ln" ? "LN" : "Dan"} ${name}${match[3]}`;
 }
 
-function verdictName(verdict: { label: string | null; family: string | null; tiles: string[] }): string {
-  if (!verdict.label) return "No verdict";
-  const tile = verdict.tiles[0];
-  return `${verdict.family === "ln" ? "LN " : ""}${verdict.label}${tile && tile !== "ln" ? ` ${tileName(tile)}` : ""}`;
+/** The tile a chart is headlined under; LN charts carry a bare "ln" beside their subtype. */
+function leadTile(tiles: string[]): string | undefined {
+  return tiles.find((tile) => tile !== "ln") ?? tiles[0];
 }
 
-function Sep() {
-  return <span aria-hidden className="h-3 w-px shrink-0 bg-white/15" />;
+function verdictName(verdict: { label: string | null; family: string | null; tiles: string[] }): string {
+  if (!verdict.label) return "No verdict";
+  const tile = leadTile(verdict.tiles);
+  return `${verdict.family === "ln" ? "LN " : ""}${verdict.label}${tile && tile !== "ln" ? ` ${tileName(tile).replace(/^LN /, "")}` : ""}`;
 }
 
 function Pill({ children, strong }: { children: ReactNode; strong?: boolean }) {
@@ -189,17 +101,56 @@ function Pill({ children, strong }: { children: ReactNode; strong?: boolean }) {
   );
 }
 
-function Pills({ counts, name, strong }: { counts: ChartLabelCount[]; name: (value: string) => string; strong?: (value: string) => boolean }) {
+const sideLevel = (family: string | null, label: string) => `${family === "ln" ? "LN" : "Dan"} ${label}`.toLowerCase();
+
+/** Whether one answer differs from the chart's filing. A hybrid answers several things at once, so its matching ones are left out. */
+function disputes(report: ChartLabelGroupReport, kind: ChartLabelReportKind, value: string, group: ChartLabelGroup): boolean {
+  if (!report.against?.includes(kind)) return false;
+  if (!report.suggestedHybrid || kind === "rateable") return true;
+  if (value === "hybrid") return report.seenOtherLabel == null;
+  const filed = { ...(group.current ?? group.seen), ...group.shown };
+  if (kind === "skillset") return value !== leadTile(filed.tiles);
+  const filedLevels = [
+    filed.label ? sideLevel(filed.family, filed.label) : null,
+    report.seenOtherLabel ? sideLevel(filed.family === "ln" ? "dan" : "ln", report.seenOtherLabel) : null,
+  ];
+  return !filedLevels.includes(levelName(value, group.keyCount).toLowerCase());
+}
+
+/** Under a Wrong ... filter only that question's disagreements stand out. */
+function highlights(picked: ChartLabelKind | null, kind: ChartLabelReportKind): boolean {
+  return picked == null || picked === "agrees" || picked === kind;
+}
+
+/** One question's answers; purple where some reporter disagrees with the chart's filing. */
+function Pills({ counts, name, kind, picked, answer, group }: {
+  counts: ChartLabelCount[];
+  name: (value: string) => string;
+  kind: ChartLabelReportKind;
+  picked: ChartLabelKind | null;
+  answer: (report: ChartLabelGroupReport) => string[];
+  group: ChartLabelGroup;
+}) {
+  const disputed = (value: string) => highlights(picked, kind) && group.reports.some((report) => answer(report).includes(value) && disputes(report, kind, value, group));
   return (
     <>
-      {counts.map((entry, index) => (
-        <Pill key={entry.value} strong={index === 0 || strong?.(entry.value)}>
+      {[...counts].sort((a, b) => Number(disputed(b.value)) - Number(disputed(a.value))).map((entry) => (
+        <Pill key={entry.value} strong={disputed(entry.value)}>
           {name(entry.value)} <span className="opacity-60">{entry.count}</span>
         </Pill>
       ))}
     </>
   );
 }
+
+// A hybrid answers twice, rice then LN.
+const tileAnswers = (report: ChartLabelGroupReport) =>
+  [report.suggestedHybrid ? "hybrid" : null, report.suggestedTile, report.suggestedLnTile].filter((tile): tile is string => !!tile);
+
+const levelAnswers = (report: ChartLabelGroupReport) => [
+  report.suggestedLevel == null ? null : `${report.suggestedFamily}:${report.suggestedLevel}${report.suggestedTier ?? ""}`,
+  report.suggestedLnLevel == null ? null : `ln:${report.suggestedLnLevel}${report.suggestedLnTier ?? ""}`,
+].filter((level): level is string => level != null);
 
 function rateName(rate: number): string {
   return rate === 1 ? "" : ` at ${rate}x`;
@@ -210,17 +161,28 @@ function rateableName(value: string, vibro: boolean): string {
   return vibro ? "Should be rated" : "Should count";
 }
 
+/** The Filed as options with charts behind them, plus the picked one. `only` fixes the set and order; null takes every tile. */
+function filedOptions(counts: ChartLabelCount[], only: string[] | null, picked: string | null) {
+  return (only ?? counts.map((entry) => entry.value))
+    .map((value) => ({
+      value,
+      label: FILED.find((option) => option.value === value)?.label ?? tileName(value).replace(/^LN /, ""),
+      count: counts.find((entry) => entry.value === value)?.count ?? 0,
+    }))
+    .filter((option) => option.count > 0 || option.value === picked);
+}
+
 function formatDay(ms: number): string {
   return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-function ReportLine({ report, group }: { report: ChartLabelGroupReport; group: ChartLabelGroup }) {
-  const says: string[] = [];
-  if (report.suggestedTile) says.push(tileName(report.suggestedTile));
-  if (report.suggestedLevel != null) says.push(levelName(`${report.suggestedFamily}:${report.suggestedLevel}${report.suggestedTier ?? ""}`, group.keyCount));
+function ReportLine({ report, group, picked }: { report: ChartLabelGroupReport; group: ChartLabelGroup; picked: ChartLabelKind | null }) {
+  const says: Array<{ text: string; value: string; kind: ChartLabelReportKind }> = [];
+  for (const tile of tileAnswers(report)) says.push({ text: tileName(tile), value: tile, kind: "skillset" });
+  for (const level of levelAnswers(report)) says.push({ text: levelName(level, group.keyCount), value: level, kind: "level" });
   if (report.rateable) {
     const reasons = report.rateableReasons.map((reason) => REASON_LABELS[reason] ?? reason).join(", ");
-    says.push(`${rateableName(report.rateable, group.seen.vibro)}${reasons ? ` (${reasons})` : ""}`);
+    says.push({ text: `${rateableName(report.rateable, group.seen.vibro)}${reasons ? ` (${reasons})` : ""}`, value: report.rateable, kind: "rateable" });
   }
   const nameClass = "text-[12.5px] font-semibold text-white transition-colors duration-[120ms] hover:text-osu-pink-light";
   return (
@@ -242,7 +204,7 @@ function ReportLine({ report, group }: { report: ChartLabelGroupReport; group: C
         {says.length > 0 && (
           <div className="flex flex-wrap items-center gap-1">
             <span className="mr-1 text-[11px] text-osu-f1">says</span>
-            {says.map((value) => <Pill key={value}>{value}</Pill>)}
+            {says.map((entry) => <Pill key={entry.text} strong={highlights(picked, entry.kind) && disputes(report, entry.kind, entry.value, group)}>{entry.text}</Pill>)}
           </div>
         )}
         {report.note && <p className="whitespace-pre-wrap break-words text-[13px] leading-snug text-osu-l1">{report.note}</p>}
@@ -251,39 +213,26 @@ function ReportLine({ report, group }: { report: ChartLabelGroupReport; group: C
   );
 }
 
-function ActionButton({ icon: Icon, label, hint, tone, disabled, onClick }: {
-  icon: LucideIcon;
-  label: string;
-  hint: string;
-  tone: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      title={hint}
-      className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md bg-white/[0.05] px-2.5 text-[11.5px] font-semibold text-osu-l1 transition-colors duration-[120ms] hover:bg-white/[0.09] disabled:cursor-default disabled:opacity-50 ${tone}`}
-    >
-      <Icon className="h-3.5 w-3.5" />
-      {label}
-    </button>
-  );
-}
-
-function GroupCard({ group, onStatus, busy }: { group: ChartLabelGroup; onStatus: (status: ChartLabelStatus) => void; busy: boolean }) {
-  const moved = group.current != null && (group.current.label !== group.seen.label || group.current.family !== group.seen.family || group.current.tiles[0] !== group.seen.tiles[0]);
-  const image = group.seen.label && group.keyCount
-    ? getDanTierImageSrc(group.seen.label, group.seen.family === "ln" ? "ln" : undefined, group.keyCount)
+function GroupCard({ group, kind, onStatus, busy }: { group: ChartLabelGroup; kind: ChartLabelKind | null; onStatus: (status: ChartLabelStatus) => void; busy: boolean }) {
+  const moved = group.current != null && ((!group.shown && (group.current.label !== group.seen.label || group.current.family !== group.seen.family)) || leadTile(group.current.tiles) !== leadTile(group.seen.tiles));
+  // At a rate the card showed that rate's level; the skillset is the chart's own.
+  const seen = group.shown ? { ...group.seen, ...group.shown } : group.seen;
+  const now = group.current && group.shown ? { ...group.current, ...group.shown } : group.current;
+  // The players disputing the picked question come first.
+  const leads = (report: ChartLabelGroupReport) =>
+    Number(kind == null || kind === "agrees" ? (report.against?.length ?? 0) > 0 : report.against?.includes(kind) ?? false);
+  const reports = [...group.reports].sort((a, b) => leads(b) - leads(a));
+  // Set where the card showed the latest reporter a hybrid.
+  const otherHalf = group.reports[0]?.seenOtherLabel ?? null;
+  const image = seen.label && group.keyCount
+    ? getDanTierImageSrc(seen.label, seen.family === "ln" ? "ln" : undefined, group.keyCount)
     : null;
   const closedText = group.status === "open" ? null
     : group.closedBy === "auto" ? `Moved here on its own${group.closedAt ? ` ${formatDay(group.closedAt)}` : ""}: a later analysis files it the way most reporters said`
     : group.closedBy == null ? null
     : `${group.status === "dismissed" ? "Dismissed" : "Marked fixed"} by you${group.closedAt ? ` ${formatDay(group.closedAt)}` : ""}`;
   return (
-    <article className={`overflow-hidden rounded-xl bg-osu-b4/60 ${group.status === "open" ? "" : "opacity-80 hover:opacity-100"}`}>
+    <article className={`${CARD_CLASS} ${group.status === "open" ? "" : "opacity-80 hover:opacity-100"}`}>
       <div className="flex flex-wrap items-start gap-3 px-3.5 py-3">
         <span className="flex h-10 w-14 shrink-0 items-center justify-center">
           {image ? <img src={image} alt="" className="h-9 w-auto max-w-full object-contain" /> : null}
@@ -300,22 +249,23 @@ function GroupCard({ group, onStatus, busy }: { group: ChartLabelGroup; onStatus
             <span>{group.keyCount ?? "?"}K{rateName(group.rate)}</span>
             <Sep />
             <span>
-              Filed as <span className={moved ? "text-osu-f1 line-through" : "font-semibold text-osu-l1"}>{verdictName(group.seen)}</span>
+              Filed as <span className={moved ? "text-osu-f1 line-through" : "font-semibold text-osu-l1"}>{verdictName(seen)}</span>
+              {otherHalf ? <span className="font-semibold text-osu-l1"> + {seen.family === "ln" ? "rice" : "LN"} {otherHalf}</span> : null}
               {group.seen.vibro ? <span className="ml-1 text-[#ffcf70]">vibro</span> : null}
             </span>
-            {moved && group.current ? (
+            {moved && now ? (
               <>
                 <Sep />
-                <span>now <span className="font-semibold text-osu-l1">{verdictName(group.current)}</span></span>
+                <span>now <span className="font-semibold text-osu-l1">{verdictName(now)}</span></span>
               </>
             ) : null}
           </div>
           {group.reporters > 1 && (
             <div className="flex flex-wrap items-center gap-1 pt-0.5">
               <span className="mr-1 text-[11px] text-osu-f1">{group.reporters} players say</span>
-              <Pills counts={group.tiles} name={tileName} />
-              <Pills counts={group.levels} name={(value) => levelName(value, group.keyCount)} />
-              <Pills counts={group.rateable} name={(value) => rateableName(value, group.seen.vibro)} strong={(value) => value === "no"} />
+              <Pills group={group} kind="skillset" picked={kind} counts={group.tiles} name={tileName} answer={tileAnswers} />
+              <Pills group={group} kind="level" picked={kind} counts={group.levels} name={(value) => levelName(value, group.keyCount)} answer={levelAnswers} />
+              <Pills group={group} kind="rateable" picked={kind} counts={group.rateable} name={(value) => rateableName(value, group.seen.vibro)} answer={(report) => report.rateable ? [report.rateable] : []} />
             </div>
           )}
           {closedText && <p className="text-[11.5px] text-osu-f1">{closedText}</p>}
@@ -346,13 +296,13 @@ function GroupCard({ group, onStatus, busy }: { group: ChartLabelGroup; onStatus
         </div>
       </div>
       <div className="divide-y divide-white/[0.05] bg-osu-b6/45">
-        {group.reports.map((report) => <ReportLine key={report.id} report={report} group={group} />)}
+        {reports.map((report) => <ReportLine key={report.id} report={report} group={group} picked={kind} />)}
       </div>
     </article>
   );
 }
 
-export function ChartLabelsBoard({ onShowReports }: { onShowReports: () => void }) {
+export function ChartLabelsBoard({ onView }: { onView: (view: ReportView) => void }) {
   const [status, setStatus] = useState<ChartLabelStatus>("open");
   const [groups, setGroups] = useState<ChartLabelGroup[] | null>(null);
   const [counts, setCounts] = useState<Record<ChartLabelStatus, number>>({ open: 0, resolved: 0, dismissed: 0 });
@@ -364,7 +314,7 @@ export function ChartLabelsBoard({ onShowReports }: { onShowReports: () => void 
   const [commentsOnly, setCommentsOnly] = useState(false);
   const [keys, setKeys] = useState<number | null>(null);
   const [kind, setKind] = useState<ChartLabelKind | null>(null);
-  const [filed, setFiled] = useState<ChartLabelFiled | null>(null);
+  const [filed, setFiled] = useState<string | null>(null);
   const [says, setSays] = useState<string | null>(null);
   const [sort, setSort] = useState<ChartLabelSort>("reporters");
 
@@ -437,172 +387,114 @@ export function ChartLabelsBoard({ onShowReports }: { onShowReports: () => void 
     value === "ln" ? "Any LN" : short ? tileName(value).replace(/^LN /, "") : tileName(value);
 
   return (
-    <div className="flex-1 bg-osu-b5 min-h-[calc(100vh-60px)]">
-      <div className="mx-auto max-w-[1000px] px-4 py-6 sm:px-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-baseline gap-[18px]">
-            <button
-              type="button"
-              onClick={onShowReports}
-              className="cursor-pointer text-[19px] font-extrabold tracking-[-0.01em] text-osu-f1 transition-colors duration-[120ms] hover:text-osu-l1"
-            >
-              Reports
-            </button>
-            <h1 className="text-[19px] font-extrabold tracking-[-0.01em] text-white">Labels</h1>
-          </div>
+    <ReportsPage view="labels" onView={onView} loading={groups === null} onRefresh={() => void load()}>
+      <StatusTabs value={status} onChange={setStatus} options={STATUSES.map((option) => ({ ...option, count: counts[option.value] }))} />
+
+      <div className="mt-3.5 mb-4 flex flex-wrap items-center gap-1.5">
+        <FilterMenu
+          label="Keys"
+          value={keys == null ? null : String(keys)}
+          valueLabel={keys == null ? "All" : `${keys}K`}
+          all="All keys"
+          groups={[{
+            options: (facets?.keys ?? []).filter((entry) => entry.value !== "unknown").map((entry) => ({ value: entry.value, label: `${entry.value}K`, count: entry.count })),
+          }]}
+          onChange={(value) => setKeys(value == null ? null : Number(value))}
+        />
+        <FilterMenu
+          label="Show"
+          value={kind}
+          valueLabel={KINDS.find((option) => option.value === kind)?.label ?? "Everything"}
+          all="Everything"
+          groups={[{
+            options: KINDS.map((option) => ({ ...option, count: facets?.kinds.find((entry) => entry.value === option.value)?.count })),
+          }]}
+          onChange={(value) => setKind(value as ChartLabelKind | null)}
+        />
+        <FilterMenu
+          label="Filed as"
+          value={filed}
+          valueLabel={filed == null ? "Any" : FILED.find((option) => option.value === filed)?.label ?? tileName(filed)}
+          all="Any"
+          groups={[
+            { title: "Rice", options: [...filedOptions(facets?.filed ?? [], ["rice"], filed), ...filedOptions(facets?.filedTiles ?? [], null, filed).filter((entry) => !isLnTile(entry.value))] },
+            { title: "LN", options: [...filedOptions(facets?.filed ?? [], ["ln"], filed), ...filedOptions(facets?.filedTiles ?? [], null, filed).filter((entry) => entry.value !== "ln" && isLnTile(entry.value))] },
+            { options: filedOptions(facets?.filed ?? [], ["none"], filed) },
+          ]}
+          onChange={setFiled}
+        />
+        <FilterMenu
+          label="Players say"
+          value={says}
+          valueLabel={says == null ? "Anything" : saysLabel(says, false)}
+          all="Anything"
+          groups={[
+            { title: "Rice", options: saysOptions.filter((entry) => !isLnTile(entry.value) && entry.value !== "hybrid").map((entry) => ({ value: entry.value, label: saysLabel(entry.value, true), count: entry.count })) },
+            { title: "LN", options: saysOptions.filter((entry) => isLnTile(entry.value)).map((entry) => ({ value: entry.value, label: saysLabel(entry.value, true), count: entry.count })) },
+            { options: saysOptions.filter((entry) => entry.value === "hybrid").map((entry) => ({ value: entry.value, label: "Hybrid", count: entry.count })) },
+          ]}
+          onChange={setSays}
+        />
+        <FilterToggle active={commentsOnly} onClick={() => setCommentsOnly((value) => !value)}>
+          <MessageSquare className="h-3.5 w-3.5" />
+          Comments
+          {facets ? <span className="tabular-nums opacity-60">{facets.withNote}</span> : null}
+        </FilterToggle>
+        {anyFilter ? (
           <button
             type="button"
-            onClick={() => void load()}
-            aria-label="Refresh"
-            title="Refresh"
-            className="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-md bg-white/[0.05] text-osu-f1 transition-colors duration-[120ms] hover:text-white"
+            onClick={clearFilters}
+            className="cursor-pointer px-1.5 text-[12px] text-osu-f1 transition-colors duration-[120ms] hover:text-osu-l1"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${groups === null ? "animate-spin" : ""}`} />
+            Clear
           </button>
+        ) : null}
+        <div className="ml-auto flex items-center gap-3">
+          <FilterMenu
+            label="Sort"
+            value={sort === "newest" ? "newest" : null}
+            valueLabel={sort === "newest" ? "Newest" : "Most players"}
+            all="Most players"
+            groups={[{ options: [{ value: "newest", label: "Newest" }] }]}
+            onChange={(value) => setSort(value === "newest" ? "newest" : "reporters")}
+          />
+          {groups !== null ? (
+            <span className="text-[12px] text-osu-f1">
+              <span className="text-[14px] font-bold tabular-nums text-white">{total}</span> {total === 1 ? "chart" : "charts"}
+            </span>
+          ) : null}
         </div>
+      </div>
 
-        <div className="mt-3.5 flex gap-[22px] border-b border-white/[0.07]">
-          {STATUSES.map((option) => {
-            const active = status === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                title={option.hint}
-                onClick={() => setStatus(option.value)}
-                className={`relative flex cursor-pointer items-baseline gap-[7px] pb-2.5 pt-2 text-[14px] font-semibold transition-colors duration-[120ms] ${
-                  active ? "text-white" : "text-osu-f1 hover:text-osu-l1"
-                }`}
-              >
-                {option.label}
-                <span className="text-[13px] tabular-nums opacity-75">{counts[option.value]}</span>
-                {active ? <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-osu-pink" /> : null}
-              </button>
-            );
-          })}
-        </div>
+      {error && <p className="mb-3 text-[12px] text-osu-red-light">{error}</p>}
 
-        <div className="mt-3.5 mb-4 flex flex-wrap items-center gap-1.5">
-          <FilterMenu
-            label="Keys"
-            value={keys == null ? null : String(keys)}
-            valueLabel={keys == null ? "All" : `${keys}K`}
-            all="All keys"
-            groups={[{
-              options: (facets?.keys ?? []).filter((entry) => entry.value !== "unknown").map((entry) => ({ value: entry.value, label: `${entry.value}K`, count: entry.count })),
-            }]}
-            onChange={(value) => setKeys(value == null ? null : Number(value))}
-          />
-          <FilterMenu
-            label="About"
-            value={kind}
-            valueLabel={KINDS.find((option) => option.value === kind)?.label ?? "Anything"}
-            all="Anything"
-            groups={[{
-              options: KINDS.map((option) => ({ ...option, count: facets?.kinds.find((entry) => entry.value === option.value)?.count })),
-            }]}
-            onChange={(value) => setKind(value as ChartLabelKind | null)}
-          />
-          <FilterMenu
-            label="Filed as"
-            value={filed}
-            valueLabel={FILED.find((option) => option.value === filed)?.label ?? "Any"}
-            all="Any"
-            groups={[{
-              options: FILED.flatMap((option) => {
-                const count = facets?.filed?.find((entry) => entry.value === option.value)?.count ?? 0;
-                return count === 0 && filed !== option.value ? [] : [{ ...option, count }];
-              }),
-            }]}
-            onChange={(value) => setFiled(value as ChartLabelFiled | null)}
-          />
-          <FilterMenu
-            label="Players say"
-            value={says}
-            valueLabel={says == null ? "Anything" : saysLabel(says, false)}
-            all="Anything"
-            groups={[
-              { title: "Rice", options: saysOptions.filter((entry) => !isLnTile(entry.value)).map((entry) => ({ value: entry.value, label: saysLabel(entry.value, true), count: entry.count })) },
-              { title: "LN", options: saysOptions.filter((entry) => isLnTile(entry.value)).map((entry) => ({ value: entry.value, label: saysLabel(entry.value, true), count: entry.count })) },
-            ]}
-            onChange={setSays}
-          />
-          <button
-            type="button"
-            onClick={() => setCommentsOnly((value) => !value)}
-            aria-pressed={commentsOnly}
-            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[12.5px] font-semibold transition-colors duration-[120ms] ${
-              commentsOnly ? "bg-osu-pink/15 text-osu-pink-light hover:bg-osu-pink/20" : "bg-white/[0.05] text-osu-f1 hover:bg-white/[0.08] hover:text-osu-l1"
-            }`}
-          >
-            <MessageSquare className="h-3.5 w-3.5" />
-            With a comment
-            {facets ? <span className="tabular-nums opacity-60">{facets.withNote}</span> : null}
-          </button>
-          {anyFilter ? (
+      {shown === null ? (
+        <CardSkeletons />
+      ) : shown.length === 0 ? (
+        <EmptyBoard>{anyFilter ? "Nothing matches these filters." : status === "open" ? "No open reports." : "Nothing here."}</EmptyBoard>
+      ) : (
+        <div className="space-y-4">
+          {shown.map((group) => (
+            <GroupCard
+              key={`${group.beatmapId}:${group.rate}`}
+              group={group}
+              kind={kind}
+              busy={busy === `${group.beatmapId}:${group.rate}`}
+              onStatus={(next) => void act(group, next)}
+            />
+          ))}
+          {shown.length < total ? (
             <button
               type="button"
-              onClick={clearFilters}
-              className="cursor-pointer px-1.5 text-[12px] text-osu-f1 transition-colors duration-[120ms] hover:text-osu-l1"
+              disabled={loadingMore}
+              onClick={() => void loadMore()}
+              className="w-full cursor-pointer rounded-xl bg-osu-b4/60 py-2.5 text-[12px] font-semibold text-osu-l1 transition-colors duration-[120ms] hover:bg-osu-b4 disabled:cursor-default disabled:opacity-60"
             >
-              Clear
+              {loadingMore ? "Loading..." : `Show more (${total - shown.length})`}
             </button>
           ) : null}
-          <div className="ml-auto flex items-center gap-3">
-            <FilterMenu
-              label="Sort"
-              value={sort === "newest" ? "newest" : null}
-              valueLabel={sort === "newest" ? "Newest" : "Most players"}
-              all="Most players"
-              groups={[{ options: [{ value: "newest", label: "Newest" }] }]}
-              onChange={(value) => setSort(value === "newest" ? "newest" : "reporters")}
-            />
-            {groups !== null ? (
-              <span className="text-[12px] text-osu-f1">
-                <span className="text-[14px] font-bold tabular-nums text-white">{total}</span> {total === 1 ? "chart" : "charts"}
-              </span>
-            ) : null}
-          </div>
         </div>
-
-        {error && <p className="mb-3 text-[12px] text-osu-red-light">{error}</p>}
-
-        {shown === null ? (
-          <div className="space-y-2">
-            {Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="space-y-2 rounded-xl border border-osu-b3/25 bg-osu-b5/40 p-3.5">
-                <Skeleton className="h-[15px] w-[240px] rounded" />
-                <Skeleton className="h-[13px] w-[420px] max-w-full rounded" />
-              </div>
-            ))}
-          </div>
-        ) : shown.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-osu-b3/30 px-3 py-10 text-center text-[12px] text-osu-f1">
-            {keys != null || kind != null || filed != null || says != null || commentsOnly ? "Nothing matches these filters." : status === "open" ? "No open reports." : "Nothing here."}
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {shown.map((group) => (
-              <GroupCard
-                key={`${group.beatmapId}:${group.rate}`}
-                group={group}
-                busy={busy === `${group.beatmapId}:${group.rate}`}
-                onStatus={(next) => void act(group, next)}
-              />
-            ))}
-            {shown.length < total ? (
-              <button
-                type="button"
-                disabled={loadingMore}
-                onClick={() => void loadMore()}
-                className="w-full cursor-pointer rounded-xl bg-osu-b4/60 py-2.5 text-[12px] font-semibold text-osu-l1 transition-colors duration-[120ms] hover:bg-osu-b4 disabled:cursor-default disabled:opacity-60"
-              >
-                {loadingMore ? "Loading..." : `Show more (${total - shown.length})`}
-              </button>
-            ) : null}
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </ReportsPage>
   );
 }

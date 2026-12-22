@@ -782,6 +782,7 @@ export function MsdBlock({
               rate: rateAdjusted ? rate : 1,
               keyCount: entry.keyCount,
               dan,
+              otherDan,
               filedTile: labelReport.filedTile,
               // Plays on it count for nothing at the rate shown: vibro or unrateable.
               unrated: vibroAnalysis ? vibroAnalysis.status === "excluded" : !!entry.vibro,
