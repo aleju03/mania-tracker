@@ -4,8 +4,8 @@ Configuration, rollout and the runbook for the Companella integration. The
 feature model is in `companella-integration.md`; the client contract is in
 `companella-client-guide.md` and `companella-api.openapi.yaml`.
 
-**Current state: off.** Nothing below has been enabled on production, and doing
-so is an owner decision.
+**Current state: on.** Production runs `COMPANELLA_MODE=enabled`. Turning it off
+or changing its limits there is an owner decision.
 
 ## Configuration
 
@@ -121,7 +121,7 @@ tooling, not production-grade storage.
 
 ## Rollout
 
-Preferred order, none of which has been done:
+Preferred order for switching it on in another deployment:
 
 1. Enable on a staging database and storage namespace, `allowlist` with the
    owner only, test client on.

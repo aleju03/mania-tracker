@@ -9,7 +9,7 @@ Countries are dynamic: `country_registry` holds each one's status (cold -> warm 
 
 ## Docs
 
-`docs/` is the reference; read only the file for your area: `backend.md` (modules, ingest, jobs, HTTP and rate buckets, replay video, retention, caching), `features/` (per-feature models, one file per area; index in its `README.md`), `packs.md` (pack economy, streak/blitz, GOAT poll), `discord.md` (maniabot, `/communities`), `admin.md` (admin surfaces, analytics, `bugs:pull` setup), `frontend.md` (routes, live data flow, client state, replay video export, OG images, BBCode editor), `companella-integration.md` (the off-by-default Companella import beta, with its `companella-*` spec, client guide and runbook).
+`docs/` is the reference; read only the file for your area: `backend.md` (modules, ingest, jobs, HTTP and rate buckets, replay video, retention, caching), `features/` (per-feature models, one file per area; index in its `README.md`), `packs.md` (index of `packs/`: pack economy, collections, pack games, GOAT poll), `discord.md` (maniabot, `/communities`), `admin.md` (admin surfaces, analytics, `bugs:pull` setup), `frontend.md` (routes, live data flow, client state, replay video export, OG images, BBCode editor), `companella-integration.md` (index of `companella/`: score imports from Companella and Hashi, with the `companella-*` spec, client guide and runbook beside it).
 
 One-off audits and investigation notes go in `local-notes/` (gitignored), never `docs/`, and are never committed.
 
@@ -62,7 +62,7 @@ The dan estimator (`backend/src/dan/`, including the chart classifier), the vend
 - Companella imports are never official data: they write only `companella_*` tables (plus merged-rating rows in `player_skill_history` and `unrated_plays`) and never feed the ingestor, `score_events`, `player_skill_ratings`, `users.pp`, rankings, goals, packs or snipes. Their replays stay out of the upload flow (public only for a listed import on an official file). The sanctioned exceptions are listed in `docs/companella-integration.md`; read it before touching any.
 - Admin reset-local-db and delete-country are destructive.
 - Several agent sessions share this working tree; uncommitted changes may be someone else's. Never `git stash`, `git restore`, `git clean` or `git checkout -- <path>` files you didn't author; use `git show HEAD:<path>` to compare.
-- Pushing `main` (including `git ship`) is a production release: only when explicitly asked, every time.
+- Pushing `main` (including `git ship`) is a production release: only when asked, every time. "Push it" covers both `develop` and `main` (plain `git ship`); a backend deploy (`git ship --vps`) needs its own go-ahead.
 - Prod DB over SSH: only `sqlite3 'file:<path>?immutable=1'` (`-readonly` blocks WAL checkpoints and once stalled the backend). Locally, use `pragma query_only=1` (`immutable=1` reads torn pages while processes write). The local DB is an old snapshot plus dev activity, not prod truth.
 - Secrets live in `.env` and `backend/.env`; never commit them.
 
