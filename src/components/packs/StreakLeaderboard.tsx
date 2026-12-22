@@ -9,6 +9,7 @@ import {
   type LiveStreakBoardEntry,
 } from "#/lib/live-backend";
 import type { StreakPool } from "#/lib/streak-game";
+import { Avatar } from "../ui/Avatar";
 import { CountryFlag } from "../ui/CountryFlag";
 import { UsernameText } from "../ui/UsernameText";
 
@@ -43,15 +44,7 @@ function Row({
         className="group flex min-w-0 flex-1 items-center gap-2"
       >
         <CountryFlag code={entry.countryCode} size="xs" decorative />
-        {/* The board rows carry a user id and nothing else, so the avatar comes
-            off the same proxy the game's own cards fall back to. */}
-        <img
-          src={`/api/avatar?u=${entry.userId}`}
-          alt=""
-          loading="lazy"
-          className="h-5 w-5 shrink-0 rounded-full object-cover"
-          draggable={false}
-        />
+        <Avatar userId={entry.userId} size={20} framed />
         <span
           className={`min-w-0 truncate text-[13px] group-hover:underline underline-offset-4 decoration-osu-f1/60 ${
             isViewer ? "font-bold text-osu-pink-light" : "font-semibold text-white"

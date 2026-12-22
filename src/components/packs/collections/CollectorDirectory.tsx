@@ -14,6 +14,7 @@ import {
   type LivePackCollectorSort,
 } from "#/lib/live-backend";
 import { getI18n } from "#/lib/i18n";
+import { Avatar } from "../../ui/Avatar";
 import { CountryFlag } from "../../ui/CountryFlag";
 import { HeadingCount, ListSurface, RowSkeleton, SectionHeading } from "./chrome";
 import { useDebounced } from "./useDebounced";
@@ -117,15 +118,7 @@ function DirectoryRow({ collector, sort }: { collector: LivePackCollector; sort:
       preload="intent"
       className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-osu-b3/40"
     >
-      <img
-        src={collector.avatarUrl}
-        alt=""
-        width={28}
-        height={28}
-        loading="lazy"
-        className="h-7 w-7 shrink-0 rounded-full object-cover"
-        draggable={false}
-      />
+      <Avatar url={collector.avatarUrl} userId={collector.userId} size={28} framed />
       {collector.countryCode ? (
         <CountryFlag code={collector.countryCode} size="xs" decorative className="shrink-0" />
       ) : null}

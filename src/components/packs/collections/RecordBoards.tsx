@@ -13,6 +13,7 @@ import {
   type LivePackCommunityCard,
   type LivePackCommunityStats,
 } from "#/lib/live-backend";
+import { Avatar } from "../../ui/Avatar";
 import { CountryFlag } from "../../ui/CountryFlag";
 import { BoardSkeleton, Section, SectionHeading } from "./chrome";
 import { UsernameText, useShownNames } from "../../ui/UsernameText";
@@ -69,15 +70,7 @@ function CollectorRow({
       <span translate="no" className={`min-w-4 shrink-0 text-right text-[11px] tabular-nums ${isViewer ? "text-white" : "text-osu-f1"}`}>
         {rank}
       </span>
-      <img
-        src={collector.avatarUrl}
-        alt=""
-        width={22}
-        height={22}
-        loading="lazy"
-        className="h-[22px] w-[22px] shrink-0 rounded-full object-cover"
-        draggable={false}
-      />
+      <Avatar url={collector.avatarUrl} userId={collector.userId} size={22} framed />
       {collector.countryCode ? (
         <CountryFlag code={collector.countryCode} size="xs" decorative className="shrink-0" />
       ) : null}
@@ -106,15 +99,7 @@ function CardRow({ card, index, value, note }: { card: LivePackCommunityCard; in
       <span translate="no" className="w-4 shrink-0 text-right text-[11px] text-osu-f1 tabular-nums">
         {index + 1}
       </span>
-      <img
-        src={honoraryAvatarUrl(card.userId) ?? card.avatarUrl}
-        alt=""
-        width={22}
-        height={22}
-        loading="lazy"
-        className="h-[22px] w-[22px] shrink-0 rounded-full object-cover"
-        draggable={false}
-      />
+      <Avatar url={honoraryAvatarUrl(card.userId) ?? card.avatarUrl} userId={card.userId} size={22} framed />
       {card.countryCode ? <CountryFlag code={card.countryCode} size="xs" decorative className="shrink-0" /> : null}
       <UsernameText username={card.username} userId={card.userId} className="min-w-0 flex-1 truncate text-[13px] font-medium text-osu-l2" />
       {note ? <span className="shrink-0 text-[11px] text-osu-f1">{note}</span> : null}
