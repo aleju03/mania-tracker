@@ -42,6 +42,8 @@ export function MeScoreRow({
   score,
   isNew,
   ppGain,
+  importedAs,
+  held,
   selected,
   onToggleSelected,
   onOpen,
@@ -50,6 +52,10 @@ export function MeScoreRow({
   score: MyDataScoreRow;
   isNew?: boolean;
   ppGain?: number;
+  /** The name on an imported play's replay, where a list holds several. */
+  importedAs?: string;
+  /** An imported play the checks hold: it counts nowhere. */
+  held?: boolean;
   /** Given when the viewer may remove this play; the trash button picks it. */
   selected?: boolean;
   onToggleSelected?: () => void;
@@ -59,7 +65,8 @@ export function MeScoreRow({
 }) {
   const locale = useLocale();
   const acc = getDisplayedAccuracy(score);
-  const beatmapUrl = score.beatmap?.url ?? (score.beatmap?.id ? `https://osu.ppy.sh/beatmaps/${score.beatmap.id}` : undefined);
+  // A chart osu! does not have carries an empty url and no id.
+  const beatmapUrl = score.beatmap?.url || (score.beatmap?.id > 0 ? `https://osu.ppy.sh/beatmaps/${score.beatmap.id}` : undefined);
   const keys = keymodeLabel(score);
   const mods = getModDisplayList(score.mods);
   const cover = coverThumb(score);
@@ -107,7 +114,7 @@ export function MeScoreRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          {onOpen ? (
+          {onOpen || !beatmapUrl ? (
             <span className="min-w-0 truncate text-xs font-semibold text-white sm:text-sm">
               {score.beatmapset?.title ?? t`Unknown map`}
             </span>
@@ -137,6 +144,8 @@ export function MeScoreRow({
           <span title={formatTimeAgoTooltip(getScoreTimestamp(score), locale)}>
             {formatTimeAgo(getScoreTimestamp(score), locale)}
           </span>
+          {importedAs ? <span className="max-w-44 truncate text-osu-l2">{importedAs}</span> : null}
+          {held ? <span className="text-osu-l2">{t`Not counted`}</span> : null}
         </div>
       </div>
       {showExactStats ? (

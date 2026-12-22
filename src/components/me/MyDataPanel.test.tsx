@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   top: vi.fn(),
   explorer: vi.fn(),
   remove: vi.fn(),
+  imports: vi.fn(),
+  removeImports: vi.fn(),
   stopTracking: vi.fn(),
   resetSkills: vi.fn(),
   requestDeletion: vi.fn(),
@@ -37,6 +39,8 @@ vi.mock("../../lib/my-data", () => ({
   fetchMyDataFeed: mocks.feed,
   fetchMyDataTopPlays: mocks.top,
   removeMyTrackedScores: mocks.remove,
+  fetchMyImports: mocks.imports,
+  removeMyImports: mocks.removeImports,
   resetMySkills: mocks.resetSkills,
   MY_DATA_PAGE_SIZE: 50,
 }));
@@ -100,6 +104,12 @@ const summary: MyDataSummary = {
 };
 const emptyPage = { items: [], total: 0, limit: 50, offset: 0 };
 const dashboard = { summary, skills: readySkills, trackedPage: emptyPage, topPlayPage: emptyPage };
+const noImports = { names: [], ...emptyPage };
+const imported = (id: string, importedAs: string) => ({ scoreIdentity: `companella:${id}`, importedAs, held: false, beatmap: { id: 0 } });
+const imports = {
+  names: [{ name: "player", plays: 2, held: 0 }, { name: "offline", plays: 1, held: 0 }],
+  items: [imported("a", "player"), imported("b", "player"), imported("c", "offline")], total: 3, limit: 50, offset: 0,
+};
 const panel = () => <I18nProvider i18n={getI18n("en")}><MyDataPanel /></I18nProvider>;
 /** One load's answers: the summary, then the first page of each feed and the skill rating. */
 const answer = (value: { summary: MyDataSummary; skills: MyDataSkillBreakdown | null; trackedPage: unknown; topPlayPage: unknown }) => {
@@ -115,6 +125,7 @@ beforeEach(() => {
   mocks.noDans = false;
   answer(dashboard);
   mocks.insights.mockResolvedValue(null);
+  mocks.imports.mockResolvedValue(noImports);
 });
 afterEach(cleanup);
 
@@ -408,4 +419,90 @@ it("offers tracking again to a player who stopped, beside removing what was reco
   expect(mocks.optIn).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button", { name: "Remove my 2 plays" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Delete my data" })).toBeTruthy();
+});
+
+it("has the imported plays tab for a player with none and nothing rated", async () => {
+  answer({ ...dashboard, skills: null });
+  render(panel());
+  const tab = await screen.findByRole("button", { name: "Imported plays" });
+  expect(mocks.imports).not.toHaveBeenCalled();
+  fireEvent.click(tab);
+  expect(await screen.findByText(/No imported plays yet/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Remove all" })).toBeNull();
+});
+
+it("removes one name's imported plays in slices until none are left", async () => {
+  mocks.imports.mockResolvedValue(imports);
+  mocks.removeImports.mockResolvedValueOnce({ ok: true, removed: 1, remaining: 1 }).mockImplementationOnce(async () => {
+    mocks.imports.mockResolvedValue({ ...imports, names: [imports.names[1]], items: [imports.items[2]], total: 1 });
+    return { ok: true, removed: 1, remaining: 0 };
+  });
+  render(panel());
+  fireEvent.click(await screen.findByRole("button", { name: "Imported plays" }));
+  fireEvent.click(await screen.findByRole("button", { name: /^player\s*2$/ }));
+  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: "player", query: undefined } }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove all" }));
+  expect(screen.getByRole("dialog", { name: "2 imported plays" })).toBeTruthy();
+  await hold("Hold to delete");
+  await waitFor(() => expect(mocks.removeImports).toHaveBeenCalledTimes(2));
+  expect(mocks.removeImports).toHaveBeenLastCalledWith({ data: { name: "player" } });
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  // The name is gone, so the list goes back to every name.
+  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: undefined, query: undefined } }));
+  expect(mocks.remove).not.toHaveBeenCalled();
+});
+
+it("stops and says so when a slice removes nothing", async () => {
+  mocks.imports.mockResolvedValue(imports);
+  mocks.removeImports.mockResolvedValue({ ok: true, removed: 0, remaining: 3 });
+  render(panel());
+  fireEvent.click(await screen.findByRole("button", { name: "Imported plays" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Remove all" }));
+  await hold("Hold to delete");
+  expect(await screen.findByText(/Couldn't remove those plays/)).toBeTruthy();
+  expect(mocks.removeImports).toHaveBeenCalledTimes(1);
+  expect(mocks.removeImports).toHaveBeenCalledWith({ data: { all: true } });
+});
+
+it("removes picked imported plays by their identities", async () => {
+  mocks.imports.mockResolvedValue(imports);
+  mocks.remove.mockResolvedValue({ ok: true, removed: 1 });
+  render(panel());
+  fireEvent.click(await screen.findByRole("button", { name: "Imported plays" }));
+  fireEvent.click(await screen.findByRole("button", { name: "select companella:c" }));
+  await hold("Hold to delete");
+  await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith({ data: { scoreIdentities: ["companella:c"] } }));
+});
+
+it("shows an untracked player their imports, and nothing when there are none", async () => {
+  answer({ ...dashboard, summary: { ...summary, tracked: false } });
+  const first = render(panel());
+  await waitFor(() => expect(mocks.imports).toHaveBeenCalled());
+  expect(screen.queryByText("Imported plays")).toBeNull();
+  first.unmount();
+  mocks.imports.mockResolvedValue(imports);
+  render(panel());
+  expect(await screen.findByRole("heading", { name: "Imported plays" })).toBeTruthy();
+});
+
+it("keeps the whole tab row in place while the rating and the plays load", async () => {
+  let landSkills: (value: MyDataSkillBreakdown) => void = () => undefined;
+  let landFeed: (value: unknown) => void = () => undefined;
+  answer({ ...dashboard, summary: { ...summary, totalScores: 2 } });
+  mocks.skills.mockReturnValue(new Promise((resolve) => { landSkills = resolve; }));
+  mocks.feed.mockReturnValue(new Promise((resolve) => { landFeed = resolve; }));
+  render(panel());
+  const rated = await screen.findByRole("button", { name: "Rated plays" });
+  const row = () => [...rated.parentElement!.children].map((tab) => tab.textContent);
+  const before = row();
+  expect(before).toEqual(["Tracked", "Top plays", "Rated plays", "Dan plays", "Unrated plays", "Imported plays", "Remove all"]);
+  // One picked early waits for the rating and then opens.
+  fireEvent.click(rated);
+  expect(screen.queryByTestId("skills-explorer")).toBeNull();
+  landSkills(readySkills);
+  expect((await screen.findByTestId("skills-explorer")).textContent).toBe("msd");
+  landFeed({ items: [trackedPlay("official:1")], total: 2, limit: 50, offset: 0 });
+  fireEvent.click(screen.getByRole("button", { name: "Tracked" }));
+  await screen.findByRole("button", { name: "select official:1" });
+  expect(row()).toEqual(before);
 });

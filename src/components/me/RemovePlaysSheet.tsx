@@ -10,7 +10,7 @@ import type { MyDataTrackedPlay } from "../../lib/my-data";
 
 const HOLD_MS = 1200;
 
-export type RemovePlaysSheetKind = "all" | "stop" | "skills";
+export type RemovePlaysSheetKind = "all" | "stop" | "skills" | "imports";
 
 type LeaveChoice = "stop" | "profile" | "account";
 
@@ -165,6 +165,7 @@ export function RemovePlaysSheet({
   kind,
   plays,
   count,
+  playerName,
   busy,
   error,
   onRemove,
@@ -180,11 +181,13 @@ export function RemovePlaysSheet({
   /** A few plays from the feed, for their covers. */
   plays: MyDataTrackedPlay[];
   count: number;
+  /** The name whose imports are leaving, when it is one name's. */
+  playerName?: string;
   busy: boolean;
   error: string | null;
   onRemove: () => void;
-  onStopTracking: (removePlays: boolean) => void;
-  onFreshStart: (choice: FreshStartChoice) => void;
+  onStopTracking?: (removePlays: boolean) => void;
+  onFreshStart?: (choice: FreshStartChoice) => void;
   /** False once tracking is already off: "stop" then only offers the deletes. */
   canStopTracking?: boolean;
   /** False once the profile is deleted: only "everything" is left to ask for. */
@@ -216,6 +219,7 @@ export function RemovePlaysSheet({
   const covers = plays.map(coverOf).filter((cover): cover is string => !!cover).slice(0, 3);
   const leaving = kind === "stop";
   const resetting = kind === "skills";
+  const importing = kind === "imports";
   const deletingScope = leaving && choice !== "stop" ? choice : null;
   const deleting = deletingScope != null;
   const stopping = leaving && !deleting;
@@ -227,6 +231,8 @@ export function RemovePlaysSheet({
     ? t`Stop tracking`
     : resetting
     ? t`Fresh start`
+    : importing
+    ? t`${plural(count, { one: "# imported play", other: "# imported plays" })}`
     : t`${plural(count, { one: "# tracked play", other: "# tracked plays" })}`;
 
   return (
@@ -256,7 +262,7 @@ export function RemovePlaysSheet({
         </button>
 
         <div translate="no" className="flex items-center gap-3.5 pr-8">
-          {covers.length > 0 && kind === "all" ? (
+          {covers.length > 0 && (kind === "all" || importing) ? (
             <div className="flex shrink-0">
               {covers.map((cover, index) => (
                 <img
@@ -271,6 +277,7 @@ export function RemovePlaysSheet({
           ) : null}
           <div className="min-w-0">
             <div className="text-[22px] font-bold leading-tight tabular-nums text-white">{heading}</div>
+            {playerName ? <div className="mt-0.5 truncate text-[13px] font-semibold text-osu-l2">{playerName}</div> : null}
           </div>
         </div>
 
@@ -315,6 +322,8 @@ export function RemovePlaysSheet({
               : freshStart === "everything"
               ? t`Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too.`
               : t`Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays.`
+            : importing
+            ? t`They're deleted for good from this site and stop counting toward your ratings and dans. They can't be imported again.`
             : t`They're deleted for good from your tracked plays, recent plays and activity on this site.`}
         </p>
         {deleting ? (
@@ -386,7 +395,7 @@ export function RemovePlaysSheet({
             label={deletingScope === "account" ? t`Hold to delete everything` : deleting ? t`Hold to delete my profile` : stopping ? t`Hold to stop tracking` : resetting ? t`Hold to start fresh` : t`Hold to delete`}
             busyLabel={stopping ? t`Stopping…` : resetting ? t`Resetting…` : t`Deleting…`}
             busy={busy}
-            onConfirm={() => (deletingScope ? onDelete?.(deletingScope) : stopping ? onStopTracking(removePlays) : resetting ? onFreshStart(freshStart) : onRemove())}
+            onConfirm={() => (deletingScope ? onDelete?.(deletingScope) : stopping ? onStopTracking?.(removePlays) : resetting ? onFreshStart?.(freshStart) : onRemove())}
           />
         </div>
         {error ? <div className="mt-2.5 text-center text-[12px] text-osu-red-light">{error}</div> : null}

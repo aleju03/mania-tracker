@@ -432,6 +432,82 @@ export const removeMyTrackedScores = createServerFn({ method: "POST" })
     }
   });
 
+export interface MyImportName {
+  /** As the replays spell it; empty when they carry none. */
+  name: string;
+  plays: number;
+  /** Of those, the ones the checks hold, which count nowhere. */
+  held: number;
+}
+
+export interface MyImportedPlay extends MyDataTrackedPlay {
+  scoreIdentity: string;
+  importedAs: string;
+  held: boolean;
+}
+
+export interface MyImportsPage extends MyDataPage<MyImportedPlay> {
+  names: MyImportName[];
+}
+
+/** The longest player name a replay is taken with is far under this. */
+const IMPORT_NAME_MAX = 200;
+
+function readImportName(value: unknown): string | undefined {
+  return typeof value === "string" && value.length <= IMPORT_NAME_MAX ? value : undefined;
+}
+
+/** The viewer's imported plays by the name on the replay; null when they could not be read. */
+export const fetchMyImports = createServerFn({ method: "GET" })
+  .validator((data: { pageIndex?: number; name?: string; query?: string } | undefined) => ({
+    pageIndex: readPageIndex(data?.pageIndex),
+    name: readImportName(data?.name),
+    query: readQuery(data?.query),
+  }))
+  .handler(async ({ data }): Promise<MyImportsPage | null> => {
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "private, no-store");
+    const cfg = await myDataBackend();
+    if (!cfg) return null;
+    try {
+      const query = new URLSearchParams({ userId: String(cfg.userId), limit: String(MY_DATA_PAGE_SIZE), offset: String(data.pageIndex * MY_DATA_PAGE_SIZE) });
+      if (data.name != null) query.set("name", data.name);
+      if (data.query) query.set("q", data.query);
+      const response = await fetch(`${cfg.base}/api/my-data/imports?${query.toString()}`, { headers: cfg.headers });
+      return response.ok ? (await response.json()) as MyImportsPage : null;
+    } catch {
+      return null;
+    }
+  });
+
+/** Removes a slice of the viewer's imports, one name's or all of them; call again while some remain. */
+export const removeMyImports = createServerFn({ method: "POST" })
+  .validator((data: { all: true } | { name: string }): { all: true } | { name: string } => {
+    if ("all" in data && data.all === true) return { all: true };
+    const name = readImportName((data as { name?: unknown }).name);
+    if (name == null) throw new Error("Invalid removal");
+    return { name };
+  })
+  .handler(async ({ data }): Promise<{ ok: boolean; removed: number; remaining: number }> => {
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "private, no-store");
+    const cfg = await myDataBackend();
+    const failed = { ok: false, removed: 0, remaining: 0 };
+    if (!cfg) return failed;
+    try {
+      const response = await fetch(`${cfg.base}/api/my-data/remove-imports`, {
+        method: "POST",
+        headers: cfg.headers,
+        body: JSON.stringify({ userId: cfg.userId, ...data }),
+      });
+      if (!response.ok) return failed;
+      const body = (await response.json()) as { ok?: unknown; removed?: unknown; remaining?: unknown };
+      return { ok: body.ok === true, removed: Number(body.removed) || 0, remaining: Number(body.remaining) || 0 };
+    } catch {
+      return failed;
+    }
+  });
+
 /** "dans" starts only the viewer's dans over; "all" their MSD ratings too. */
 export type SkillResetScope = "dans" | "all";
 

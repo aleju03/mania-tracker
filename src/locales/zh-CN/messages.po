@@ -1446,6 +1446,10 @@ msgid "{count, plural, one {# card} other {# cards}}"
 msgstr "{count, plural, other {# 张卡片}}"
 
 #: src/components/me/RemovePlaysSheet.tsx
+msgid "{count, plural, one {# imported play} other {# imported plays}}"
+msgstr "{count} 个导入的成绩"
+
+#: src/components/me/RemovePlaysSheet.tsx
 msgid "{count, plural, one {# play} other {# plays}}"
 msgstr "{count} 个成绩"
 
@@ -4842,6 +4846,10 @@ msgstr "全 MAX"
 msgid "All mods"
 msgstr "全部模组"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "All names"
+msgstr "所有名字"
+
 #: src/routes/discord.tsx
 msgid "All note shapes"
 msgstr "全部音符形状"
@@ -7541,7 +7549,7 @@ msgstr "清除玩家筛选"
 
 #: src/components/layout/ChangelogModal.tsx
 #: src/components/maps/MapSearchSection.tsx
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/components/settings/SettingsPanel.tsx
@@ -9019,6 +9027,10 @@ msgstr "暂时无法加载最佳成绩。"
 msgid "Couldn't load who has played this map."
 msgstr "无法加载谁玩过这张谱面。"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "Couldn't load your imported plays. Try again in a moment."
+msgstr "无法加载你导入的成绩，请稍后再试。"
+
 #: src/routes/developers.tsx
 msgid "Couldn't load your keys. Refresh to try again."
 msgstr "无法加载你的密钥。请刷新重试。"
@@ -9067,6 +9079,7 @@ msgstr "无法读取投票。"
 msgid "Couldn't remove that nominee."
 msgstr "无法移除该提名。"
 
+#: src/components/me/ImportedPlays.tsx
 #: src/components/me/MyDataPanel.tsx
 msgid "Couldn't remove those plays right now. Try again in a moment."
 msgstr "暂时无法移除这些成绩，请稍后再试。"
@@ -14661,6 +14674,8 @@ msgid "Imported note image height scaling."
 msgstr "导入的音符图片高度缩放。"
 
 #: src/components/companella/SubmissionList.tsx
+#: src/components/me/ImportedPlays.tsx
+#: src/components/me/MyDataPanel.tsx
 msgid "Imported plays"
 msgstr "导入的成绩"
 
@@ -18754,7 +18769,7 @@ msgstr "下一包"
 #~ msgid "Next pack: {chance}% chance one of these is in it"
 #~ msgstr "下一包：有 {chance}% 的几率开出其中一张"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/TestBinder.tsx
 #: src/components/ui/Pagination.tsx
@@ -19073,6 +19088,14 @@ msgstr "没有符合搜索的图片。"
 msgid "No images or sounds were found in the archive."
 msgstr "压缩包里没有找到图片或音效。"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "No imported plays match that search."
+msgstr "没有符合搜索条件的导入成绩。"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "No imported plays yet."
+msgstr "还没有导入的成绩。"
+
 #: src/components/companella/InstallationList.tsx
 #~ msgid "No installation has been approved yet."
 #~ msgstr ""
@@ -19211,6 +19234,10 @@ msgstr "最佳成绩里没有模组"
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "No MSD rating"
 #~ msgstr "无 MSD 评级"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "No name"
+msgstr "无名字"
 
 #. placeholder {0}: query.trim()
 #: src/components/supporter/LoadoutSlots.tsx
@@ -19881,6 +19908,7 @@ msgid "not counted"
 msgstr "不计入"
 
 #: src/components/companella/SecurityActivity.tsx
+#: src/components/me/MeScoreRow.tsx
 msgid "Not counted"
 msgstr "不计入"
 
@@ -22605,6 +22633,10 @@ msgstr "玩家详情"
 msgid "Player info"
 msgstr "玩家信息"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "Player name"
+msgstr "玩家名"
+
 #: src/routes/player/$username.tsx
 msgid "Player not found."
 msgstr "找不到该玩家。"
@@ -23204,7 +23236,7 @@ msgstr "上一页头像框"
 msgid "Previous pack"
 msgstr "上一包"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/TestBinder.tsx
 #: src/components/ui/Pagination.tsx
@@ -24631,6 +24663,7 @@ msgstr "移除一张卡片"
 msgid "Remove a card ({0} shards)"
 msgstr "移除一张卡（{0} 碎片）"
 
+#: src/components/me/ImportedPlays.tsx
 #: src/components/me/MyDataPanel.tsx
 msgid "Remove all"
 msgstr "全部移除"
@@ -26093,7 +26126,7 @@ msgid "Search languages"
 msgstr "搜索语言"
 
 #: src/components/maps/MapSearchSection.tsx
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "Search maps"
 msgstr "搜索谱面"
@@ -26106,7 +26139,7 @@ msgstr "搜索谱面作为背景"
 msgid "Search maps, players, uploaders or mods..."
 msgstr "搜索谱面、玩家、上传者或模组..."
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "search maps..."
 msgstr "搜索谱面…"
@@ -27037,6 +27070,10 @@ msgstr "显示 {selectedKeymode}K"
 #: src/components/maps/MapSearchSection.tsx
 msgid "Show {totalLabel} maps"
 msgstr "显示 {totalLabel} 个谱面"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Show all"
+msgstr "显示全部"
 
 #. placeholder {0}: formatNumber(board.entries.length)
 #: src/routes/snipes.tsx
@@ -31853,6 +31890,10 @@ msgstr "对方已经没有那张卡片可以送出了。"
 #: src/components/packs/GoatPoll.tsx
 msgid "They're already a GOAT."
 msgstr "他们已经是 GOAT 了。"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "They're deleted for good from this site and stop counting toward your ratings and dans. They can't be imported again."
+msgstr "它们会从本站永久删除，不再计入你的评分和段位，也无法再次导入。"
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "They're deleted for good from your tracked plays, recent plays and activity on this site."

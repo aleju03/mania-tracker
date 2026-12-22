@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShownNames } from "../ui/UsernameText";
 import { Link, useLocation } from "@tanstack/react-router";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Search, X } from "lucide-react";
+import { Check, ChevronDown, Loader2 } from "lucide-react";
 
 import { PageHeader } from "../layout/PageHeader";
 import { Avatar } from "../ui/Avatar";
@@ -47,6 +47,8 @@ import { SkillPlaysExplorer } from "../player/SkillPlaysExplorer";
 import { useNoDans } from "../../store";
 import { qualifyingSkillModes, skillRatingAccent } from "../../lib/skill-axes";
 import { getDisplayedAccuracy, getDisplayedRank, getManiaKeyModCount, getModDisplayList, getScoreTimestamp } from "../../lib/score";
+import { FeedSearch, Pagination } from "./feed-controls";
+import { ImportedPlays } from "./ImportedPlays";
 import { MeScoreRow, type MyDataScoreRow } from "./MeScoreRow";
 import {
   compact,
@@ -204,6 +206,7 @@ export function MyDataPanel() {
   const noDans = useNoDans();
   // Keep the feed tab and its pagination intact while exploring skill plays.
   const [skillPlaysView, setSkillPlaysView] = useState<"msd" | "dan" | "unrated" | null>(null);
+  const [importsOpen, setImportsOpen] = useState(false);
 
   /* The viewer's supporter frame, name style and name font, as their profile wears them. */
   const [look, setLook] = useState<{ frame: SupporterAvatarFrameId | null; nameStyle: SupporterNameStyleId | null; nameFont: SupporterNameFontId | null; profileTheme: SupporterProfileThemeId | null; customTheme: CustomTheme | null } | null>(null);
@@ -459,6 +462,22 @@ export function MyDataPanel() {
     setRemovalSheet(kind);
   }, []);
 
+  const openFeed = (tab: FeedTabId) => {
+    setImportsOpen(false);
+    setSkillPlaysView(null);
+    setFeedTab(tab);
+  };
+  const openSkillPlays = (view: "msd" | "dan" | "unrated") => {
+    setImportsOpen(false);
+    setSkillPlaysView(view);
+  };
+  const openImports = () => {
+    // The tab has a selection of its own, and two would share one pill.
+    setSelectedPlays(new Map());
+    setRemovalError(null);
+    setImportsOpen(true);
+  };
+
   const finishRemoval = useCallback(async () => {
     setSelectedPlays(new Map());
     setRemovalSheet(null);
@@ -596,9 +615,15 @@ export function MyDataPanel() {
 
   const skillModes = useMemo(() => qualifyingSkillModes(skills), [skills]);
   const canExploreSkills = skills?.status === "ready" && skillModes.length > 0;
-  const activeSkillPlaysView = canExploreSkills && !(noDans && skillPlaysView === "dan") ? skillPlaysView : null;
+  // A player with plays almost always has a rating, so its card, the one under it and the
+  // skill tabs hold their place while they load.
+  const ratedBefore = (summary?.totalScores ?? 0) > 0 || (summary?.topPlayCount ?? 0) > 0;
+  const showSkillTabs = canExploreSkills || (pending.skills && ratedBefore);
+  const activeSkillPlaysView = !importsOpen && showSkillTabs && !(noDans && skillPlaysView === "dan") ? skillPlaysView : null;
+  const feedOpen = !importsOpen && !activeSkillPlaysView;
   useEffect(() => {
     setSkillPlaysView(null);
+    setImportsOpen(false);
   }, [viewer?.id]);
   useEffect(() => {
     if (!canExploreSkills || noDans) {
@@ -732,8 +757,6 @@ export function MyDataPanel() {
   }
 
   const username = summary?.username ?? viewer.username;
-  // A player with plays almost always has a rating, so its card and the one under it hold their usual height while they load.
-  const ratedBefore = (summary?.totalScores ?? 0) > 0 || (summary?.topPlayCount ?? 0) > 0;
   const country = summary?.countryCode ?? viewer.countryCode ?? null;
   const tracked = summary?.tracked ?? false;
   const frame = look?.frame ?? null;
@@ -875,6 +898,8 @@ export function MyDataPanel() {
               ) : null}
             </>
           )}
+          {/* An app sends plays whether or not the player is tracked. */}
+          <ImportedPlays key={viewer.id} onlyWithPlays mapProps={(score) => mapOpenProps(score, "tracked")} onRemoved={() => void load({ quiet: true })} />
         </>
       ) : (
         <>
@@ -882,16 +907,17 @@ export function MyDataPanel() {
             <div className="lg:col-span-2">
               <div className="mb-2 space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <FeedTab active={!activeSkillPlaysView && feedTab === "tracked"} onClick={() => { setSkillPlaysView(null); setFeedTab("tracked"); }}>{t`Tracked`}</FeedTab>
-                  <FeedTab active={!activeSkillPlaysView && feedTab === "top"} onClick={() => { setSkillPlaysView(null); setFeedTab("top"); }}>{t`Top plays`}</FeedTab>
-                  {canExploreSkills ? (
+                  <FeedTab active={feedOpen && feedTab === "tracked"} onClick={() => openFeed("tracked")}>{t`Tracked`}</FeedTab>
+                  <FeedTab active={feedOpen && feedTab === "top"} onClick={() => openFeed("top")}>{t`Top plays`}</FeedTab>
+                  {showSkillTabs ? (
                     <>
-                      <FeedTab active={activeSkillPlaysView === "msd"} onClick={() => setSkillPlaysView("msd")}>{t`Rated plays`}</FeedTab>
-                      {!noDans ? <FeedTab active={activeSkillPlaysView === "dan"} onClick={() => setSkillPlaysView("dan")}>{t`Dan plays`}</FeedTab> : null}
-                      <FeedTab active={activeSkillPlaysView === "unrated"} onClick={() => setSkillPlaysView("unrated")}>{t`Unrated plays`}</FeedTab>
+                      <FeedTab active={activeSkillPlaysView === "msd"} onClick={() => openSkillPlays("msd")}>{t`Rated plays`}</FeedTab>
+                      {!noDans ? <FeedTab active={activeSkillPlaysView === "dan"} onClick={() => openSkillPlays("dan")}>{t`Dan plays`}</FeedTab> : null}
+                      <FeedTab active={activeSkillPlaysView === "unrated"} onClick={() => openSkillPlays("unrated")}>{t`Unrated plays`}</FeedTab>
                     </>
                   ) : null}
-                  {canRemovePlays && !activeSkillPlaysView && feedTab === "tracked" && trackedTotal > 0 ? (
+                  <FeedTab active={importsOpen} onClick={openImports}>{t`Imported plays`}</FeedTab>
+                  {canRemovePlays && feedOpen && feedTab === "tracked" && (trackedTotal > 0 || (pending.tracked && allTrackedCount > 0)) ? (
                     <button
                       type="button"
                       onClick={() => openRemovalSheet("all")}
@@ -901,7 +927,7 @@ export function MyDataPanel() {
                     </button>
                   ) : null}
                 </div>
-                {!activeSkillPlaysView ? (
+                {feedOpen ? (
                   <FeedControls
                     tab={feedTab}
                     query={feedQuery}
@@ -920,7 +946,11 @@ export function MyDataPanel() {
                   />
                 ) : null}
               </div>
-              {activeSkillPlaysView ? (
+              {importsOpen ? (
+                <ImportedPlays key={viewer.id} mapProps={(score) => mapOpenProps(score, "tracked")} onRemoved={() => void load({ quiet: true })} />
+              ) : activeSkillPlaysView && !canExploreSkills ? (
+                <FeedPlaceholder expected={0} />
+              ) : activeSkillPlaysView ? (
                 <SkillPlaysExplorer
                   key={viewer.id}
                   userId={viewer.id}
@@ -1136,26 +1166,8 @@ function FeedControls({
   const sortValue = tab === "tracked" ? trackedSort : topSort;
   return (
     <div className="grid grid-cols-2 gap-2 rounded-lg border border-osu-b3/20 bg-osu-b4 p-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="relative col-span-2 min-w-0 sm:col-span-1">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-osu-f1" />
-        <input
-          type="text"
-          value={query}
-          onChange={(event) => onQueryChange(event.currentTarget.value)}
-          placeholder={t`search maps...`}
-          aria-label={t`Search maps`}
-          className="h-8 w-full rounded-md border border-osu-b3/30 bg-osu-b5/70 pl-8 pr-8 text-[12px] text-white outline-none transition-colors placeholder:text-osu-f1/70 focus:border-osu-pink/40"
-        />
-        {query ? (
-          <button
-            type="button"
-            aria-label={t`Clear search`}
-            onClick={() => onQueryChange("")}
-            className="absolute right-1.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded text-osu-f1 transition-colors hover:bg-osu-b3/50 hover:text-white"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        ) : null}
+      <div className="col-span-2 min-w-0 sm:col-span-1">
+        <FeedSearch value={query} onChange={onQueryChange} />
       </div>
       <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-1.5 sm:col-span-1 sm:justify-end">
         <ControlDropdown ariaLabel={t`Keymode filter`} value={keyFilter} options={keyOptions} onChange={onKeyFilterChange} />
@@ -1265,93 +1277,6 @@ function ControlDropdown({
         </div>
       ) : null}
     </div>
-  );
-}
-
-function paginationPages(pageIndex: number, pageCount: number): Array<number | "gap"> {
-  if (pageCount <= 7) return Array.from({ length: pageCount }, (_, i) => i);
-  const pages = new Set([0, pageCount - 1, pageIndex - 1, pageIndex, pageIndex + 1]);
-  const sorted = [...pages]
-    .filter((page) => page >= 0 && page < pageCount)
-    .sort((a, b) => a - b);
-  const out: Array<number | "gap"> = [];
-  for (const page of sorted) {
-    const previous = out[out.length - 1];
-    if (typeof previous === "number" && page - previous > 1) out.push("gap");
-    out.push(page);
-  }
-  return out;
-}
-
-function Pagination({
-  pageIndex,
-  total,
-  limit,
-  loading,
-  onPageChange,
-}: {
-  pageIndex: number;
-  total: number;
-  limit: number;
-  loading: boolean;
-  onPageChange: (pageIndex: number) => void | Promise<void>;
-}) {
-  const { t } = useLingui();
-  const safeLimit = Math.max(1, limit);
-  const pageCount = Math.max(1, Math.ceil(total / safeLimit));
-  if (pageCount <= 1) return null;
-  const first = pageIndex * safeLimit + 1;
-  const last = Math.min(total, (pageIndex + 1) * safeLimit);
-  const go = (next: number) => {
-    if (next < 0 || next >= pageCount || next === pageIndex || loading) return;
-    void onPageChange(next);
-  };
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-      {/* translate="no": the total climbs live with every tracked play. */}
-      <div translate="no" className="text-[10px] font-semibold text-osu-f1 tabular-nums">
-        {first}-{last} of {total.toLocaleString("en-US")}
-      </div>
-      <div className="flex items-center gap-1">
-        <PaginationIconButton label={t`Previous page`} disabled={loading || pageIndex === 0} onClick={() => go(pageIndex - 1)}>
-          <ChevronLeft className="h-3.5 w-3.5" />
-        </PaginationIconButton>
-        {paginationPages(pageIndex, pageCount).map((page, i) => page === "gap" ? (
-          <span key={`gap-${i}`} className="px-1 text-[10px] font-semibold text-osu-f1">...</span>
-        ) : (
-          <button
-            key={page}
-            type="button"
-            disabled={loading || page === pageIndex}
-            onClick={() => go(page)}
-            className={`h-7 min-w-7 rounded-md px-2 text-[11px] font-semibold transition-colors ${
-              page === pageIndex
-                ? "bg-osu-pink/15 text-osu-pink-light"
-                : "bg-osu-b4 text-osu-l2 hover:bg-osu-pink/10 hover:text-osu-pink-light"
-            } disabled:cursor-default disabled:opacity-80`}
-          >
-            {page + 1}
-          </button>
-        ))}
-        <PaginationIconButton label={t`Next page`} disabled={loading || pageIndex >= pageCount - 1} onClick={() => go(pageIndex + 1)}>
-          <ChevronRight className="h-3.5 w-3.5" />
-        </PaginationIconButton>
-      </div>
-    </div>
-  );
-}
-
-function PaginationIconButton({ label, disabled, onClick, children }: { label: string; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-      <button
-        type="button"
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-        className="flex h-7 w-7 items-center justify-center rounded-md bg-osu-b4 text-osu-l2 transition-colors hover:bg-osu-pink/10 hover:text-osu-pink-light disabled:cursor-default disabled:opacity-40"
-      >
-        {children}
-      </button>
   );
 }
 

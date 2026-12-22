@@ -1457,6 +1457,10 @@ msgid "{count, plural, one {# card} other {# cards}}"
 msgstr "{count, plural, one {# card} other {# cards}}"
 
 #: src/components/me/RemovePlaysSheet.tsx
+msgid "{count, plural, one {# imported play} other {# imported plays}}"
+msgstr "{count, plural, one {# imported play} other {# imported plays}}"
+
+#: src/components/me/RemovePlaysSheet.tsx
 msgid "{count, plural, one {# play} other {# plays}}"
 msgstr "{count, plural, one {# play} other {# plays}}"
 
@@ -4857,6 +4861,10 @@ msgstr "All MAX"
 msgid "All mods"
 msgstr "All mods"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "All names"
+msgstr "All names"
+
 #: src/routes/discord.tsx
 msgid "All note shapes"
 msgstr "All note shapes"
@@ -7556,7 +7564,7 @@ msgstr "Clear player filter"
 
 #: src/components/layout/ChangelogModal.tsx
 #: src/components/maps/MapSearchSection.tsx
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/components/settings/SettingsPanel.tsx
@@ -9034,6 +9042,10 @@ msgstr "Couldn't load top plays right now."
 msgid "Couldn't load who has played this map."
 msgstr "Couldn't load who has played this map."
 
+#: src/components/me/ImportedPlays.tsx
+msgid "Couldn't load your imported plays. Try again in a moment."
+msgstr "Couldn't load your imported plays. Try again in a moment."
+
 #: src/routes/developers.tsx
 msgid "Couldn't load your keys. Refresh to try again."
 msgstr "Couldn't load your keys. Refresh to try again."
@@ -9082,6 +9094,7 @@ msgstr "Couldn't read the votes."
 msgid "Couldn't remove that nominee."
 msgstr "Couldn't remove that nominee."
 
+#: src/components/me/ImportedPlays.tsx
 #: src/components/me/MyDataPanel.tsx
 msgid "Couldn't remove those plays right now. Try again in a moment."
 msgstr "Couldn't remove those plays right now. Try again in a moment."
@@ -14699,6 +14712,8 @@ msgid "Imported note image height scaling."
 msgstr "Imported note image height scaling."
 
 #: src/components/companella/SubmissionList.tsx
+#: src/components/me/ImportedPlays.tsx
+#: src/components/me/MyDataPanel.tsx
 msgid "Imported plays"
 msgstr "Imported plays"
 
@@ -18792,7 +18807,7 @@ msgstr "Next pack"
 #~ msgid "Next pack: {chance}% chance one of these is in it"
 #~ msgstr "Next pack: {chance}% chance one of these is in it"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/TestBinder.tsx
 #: src/components/ui/Pagination.tsx
@@ -19111,6 +19126,14 @@ msgstr "No images match that search."
 msgid "No images or sounds were found in the archive."
 msgstr "No images or sounds were found in the archive."
 
+#: src/components/me/ImportedPlays.tsx
+msgid "No imported plays match that search."
+msgstr "No imported plays match that search."
+
+#: src/components/me/ImportedPlays.tsx
+msgid "No imported plays yet."
+msgstr "No imported plays yet."
+
 #: src/components/companella/InstallationList.tsx
 #~ msgid "No installation has been approved yet."
 #~ msgstr "No installation has been approved yet."
@@ -19249,6 +19272,10 @@ msgstr "No mods in top plays"
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "No MSD rating"
 #~ msgstr "No MSD rating"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "No name"
+msgstr "No name"
 
 #. placeholder {0}: query.trim()
 #: src/components/supporter/LoadoutSlots.tsx
@@ -19919,6 +19946,7 @@ msgid "not counted"
 msgstr "not counted"
 
 #: src/components/companella/SecurityActivity.tsx
+#: src/components/me/MeScoreRow.tsx
 msgid "Not counted"
 msgstr "Not counted"
 
@@ -22643,6 +22671,10 @@ msgstr "Player details"
 msgid "Player info"
 msgstr "Player info"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "Player name"
+msgstr "Player name"
+
 #: src/routes/player/$username.tsx
 msgid "Player not found."
 msgstr "Player not found."
@@ -23242,7 +23274,7 @@ msgstr "Previous frames"
 msgid "Previous pack"
 msgstr "Previous pack"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/TestBinder.tsx
 #: src/components/ui/Pagination.tsx
@@ -24669,6 +24701,7 @@ msgstr "Remove a card"
 msgid "Remove a card ({0} shards)"
 msgstr "Remove a card ({0} shards)"
 
+#: src/components/me/ImportedPlays.tsx
 #: src/components/me/MyDataPanel.tsx
 msgid "Remove all"
 msgstr "Remove all"
@@ -26131,7 +26164,7 @@ msgid "Search languages"
 msgstr "Search languages"
 
 #: src/components/maps/MapSearchSection.tsx
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "Search maps"
 msgstr "Search maps"
@@ -26144,7 +26177,7 @@ msgstr "Search maps for a backdrop"
 msgid "Search maps, players, uploaders or mods..."
 msgstr "Search maps, players, uploaders or mods..."
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "search maps..."
 msgstr "search maps..."
@@ -27075,6 +27108,10 @@ msgstr "Show {selectedKeymode}K"
 #: src/components/maps/MapSearchSection.tsx
 msgid "Show {totalLabel} maps"
 msgstr "Show {totalLabel} maps"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Show all"
+msgstr "Show all"
 
 #. placeholder {0}: formatNumber(board.entries.length)
 #: src/routes/snipes.tsx
@@ -31915,6 +31952,10 @@ msgstr "They no longer have that card to give."
 #: src/components/packs/GoatPoll.tsx
 msgid "They're already a GOAT."
 msgstr "They're already a GOAT."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "They're deleted for good from this site and stop counting toward your ratings and dans. They can't be imported again."
+msgstr "They're deleted for good from this site and stop counting toward your ratings and dans. They can't be imported again."
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "They're deleted for good from your tracked plays, recent plays and activity on this site."

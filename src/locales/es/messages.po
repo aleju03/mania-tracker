@@ -1434,6 +1434,10 @@ msgid "{count, plural, one {# card} other {# cards}}"
 msgstr "{count, plural, one {# carta} other {# cartas}}"
 
 #: src/components/me/RemovePlaysSheet.tsx
+msgid "{count, plural, one {# imported play} other {# imported plays}}"
+msgstr "{count, plural, one {# play importada} other {# plays importadas}}"
+
+#: src/components/me/RemovePlaysSheet.tsx
 msgid "{count, plural, one {# play} other {# plays}}"
 msgstr "{count, plural, one {# jugada} other {# jugadas}}"
 
@@ -4830,6 +4834,10 @@ msgstr "Todo MAX"
 msgid "All mods"
 msgstr "Todos los mods"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "All names"
+msgstr "Todos los nombres"
+
 #: src/routes/discord.tsx
 msgid "All note shapes"
 msgstr "Todas las formas de nota"
@@ -7529,7 +7537,7 @@ msgstr "Quitar filtro de jugador"
 
 #: src/components/layout/ChangelogModal.tsx
 #: src/components/maps/MapSearchSection.tsx
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/components/settings/SettingsPanel.tsx
@@ -7753,7 +7761,7 @@ msgstr "Recortar a la capa de abajo"
 #: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Clockwork"
-msgstr "Relojería"
+msgstr "Engranajes"
 
 #: src/components/communities/CommunityEditModal.tsx
 #: src/components/communities/CommunityReportModal.tsx
@@ -9007,6 +9015,10 @@ msgstr "No se pudieron cargar los top plays en este momento."
 msgid "Couldn't load who has played this map."
 msgstr "No se pudo cargar quién ha jugado este mapa."
 
+#: src/components/me/ImportedPlays.tsx
+msgid "Couldn't load your imported plays. Try again in a moment."
+msgstr "No se pudieron cargar tus plays importadas. Inténtalo de nuevo en un momento."
+
 #: src/routes/developers.tsx
 msgid "Couldn't load your keys. Refresh to try again."
 msgstr "No se pudieron cargar tus keys. Recarga para intentar de nuevo."
@@ -9055,6 +9067,7 @@ msgstr "No se pudieron leer los votos."
 msgid "Couldn't remove that nominee."
 msgstr "No se pudo eliminar ese nominado."
 
+#: src/components/me/ImportedPlays.tsx
 #: src/components/me/MyDataPanel.tsx
 msgid "Couldn't remove those plays right now. Try again in a moment."
 msgstr "No se pudieron eliminar esas jugadas en este momento. Inténtalo de nuevo en un momento."
@@ -12491,7 +12504,7 @@ msgstr "Invertir orden"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Flip dots"
-msgstr "Puntos giratorios"
+msgstr "Panel de puntos"
 
 #: src/components/player/bbcode/ImageEditorModal.tsx
 msgid "Flip horizontal"
@@ -14649,6 +14662,8 @@ msgid "Imported note image height scaling."
 msgstr "Se importó el escalado de altura de las imágenes de notas."
 
 #: src/components/companella/SubmissionList.tsx
+#: src/components/me/ImportedPlays.tsx
+#: src/components/me/MyDataPanel.tsx
 msgid "Imported plays"
 msgstr "Plays importadas"
 
@@ -18742,7 +18757,7 @@ msgstr "Siguiente pack"
 #~ msgid "Next pack: {chance}% chance one of these is in it"
 #~ msgstr "Próximo pack: {chance}% de probabilidad de que traiga una de estas"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/TestBinder.tsx
 #: src/components/ui/Pagination.tsx
@@ -19061,6 +19076,14 @@ msgstr "Ninguna imagen coincide con esa búsqueda."
 msgid "No images or sounds were found in the archive."
 msgstr "No se encontraron imágenes ni sonidos en el archivo."
 
+#: src/components/me/ImportedPlays.tsx
+msgid "No imported plays match that search."
+msgstr "Ninguna play importada coincide con esa búsqueda."
+
+#: src/components/me/ImportedPlays.tsx
+msgid "No imported plays yet."
+msgstr "Todavía no hay plays importadas."
+
 #: src/components/companella/InstallationList.tsx
 #~ msgid "No installation has been approved yet."
 #~ msgstr ""
@@ -19199,6 +19222,10 @@ msgstr "Sin mods en top plays"
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "No MSD rating"
 #~ msgstr "Sin valoración MSD"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "No name"
+msgstr "Sin nombre"
 
 #. placeholder {0}: query.trim()
 #: src/components/supporter/LoadoutSlots.tsx
@@ -19869,6 +19896,7 @@ msgid "not counted"
 msgstr "no cuenta"
 
 #: src/components/companella/SecurityActivity.tsx
+#: src/components/me/MeScoreRow.tsx
 msgid "Not counted"
 msgstr "No cuenta"
 
@@ -22593,6 +22621,10 @@ msgstr "Datos del jugador"
 msgid "Player info"
 msgstr "Info del jugador"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "Player name"
+msgstr "Nombre del jugador"
+
 #: src/routes/player/$username.tsx
 msgid "Player not found."
 msgstr "Jugador no encontrado."
@@ -23192,7 +23224,7 @@ msgstr "Marcos anteriores"
 msgid "Previous pack"
 msgstr "Pack anterior"
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/TestBinder.tsx
 #: src/components/ui/Pagination.tsx
@@ -24619,6 +24651,7 @@ msgstr "Quitar una carta"
 msgid "Remove a card ({0} shards)"
 msgstr "Quitar una carta ({0} fragmentos)"
 
+#: src/components/me/ImportedPlays.tsx
 #: src/components/me/MyDataPanel.tsx
 msgid "Remove all"
 msgstr "Eliminar todas"
@@ -26081,7 +26114,7 @@ msgid "Search languages"
 msgstr "Buscar idiomas"
 
 #: src/components/maps/MapSearchSection.tsx
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "Search maps"
 msgstr "Buscar mapas"
@@ -26094,7 +26127,7 @@ msgstr "Buscar mapas para usar de fondo"
 msgid "Search maps, players, uploaders or mods..."
 msgstr "Busca mapas, jugadores, usuarios o mods..."
 
-#: src/components/me/MyDataPanel.tsx
+#: src/components/me/feed-controls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "search maps..."
 msgstr "buscar mapas..."
@@ -27025,6 +27058,10 @@ msgstr "Mostrar {selectedKeymode}K"
 #: src/components/maps/MapSearchSection.tsx
 msgid "Show {totalLabel} maps"
 msgstr "Mostrar {totalLabel} mapas"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Show all"
+msgstr "Ver todos"
 
 #. placeholder {0}: formatNumber(board.entries.length)
 #: src/routes/snipes.tsx
@@ -27963,7 +28000,7 @@ msgstr "Islas del cielo"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Sky lanterns"
-msgstr "Linternas del cielo"
+msgstr "Faroles voladores"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Sky whale"
@@ -28133,7 +28170,7 @@ msgstr "Bola de nieve"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Soap film"
-msgstr "Película de jabón"
+msgstr "Burbuja de jabón"
 
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Soft"
@@ -29403,7 +29440,7 @@ msgstr "¿Seguro? También saca {selectedOffBoard, plural, one {# carta del tabl
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Sushi belt"
-msgstr "Barra de sushi"
+msgstr "Cinta de sushi"
 
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "Sustained vibro detected. Individual clears need 95%+ accuracy, at least 2:1 MAX:300 and OD9+ without widened hit windows to count."
@@ -31841,6 +31878,10 @@ msgstr "Esa persona ya no tiene esa carta para dar."
 #: src/components/packs/GoatPoll.tsx
 msgid "They're already a GOAT."
 msgstr "Ya es un GOAT."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "They're deleted for good from this site and stop counting toward your ratings and dans. They can't be imported again."
+msgstr "Se borran para siempre de este sitio y dejan de contar para tus ratings y dans. No se pueden volver a importar."
 
 #: src/components/me/RemovePlaysSheet.tsx
 msgid "They're deleted for good from your tracked plays, recent plays and activity on this site."
