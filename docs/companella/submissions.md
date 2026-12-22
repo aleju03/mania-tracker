@@ -381,7 +381,7 @@ Companella, the replay's measured timing stands in for the estimate; osu!
 still decides that the play exists and counts.
 
 - **What is stored.** After an import is accepted, `process.ts` writes a
-  `companella_official_timing` row when the chart is the exact file of an
+  `companella_official_timing` row (columns of the play's own row, see "How a play is stored") when the chart is the exact file of an
   official map (`resolveExactBeatmap`), the review state is clear, the mods are
   supported, completion is `consistent_with_completed_play`, the client is
   native and the replay is a stable one. It holds the header's six counts, mods, total, play time, online
@@ -410,8 +410,8 @@ still decides that the play exists and counts.
   arrive live carry it from the next load.
 - **What removes it.** An owner delete leaves the row, so deleting the imports
   that measured low changes nothing. A withdrawal (`discardLocalScore`) drops
-  it; a review hold (`setReviewState`, the restricted-pp removal) sets `held`
-  and the review route queues a recompute; the account wipe deletes it.
-  Timing writes read the import's current review state in the same SQL
-  statement, so excluding a play during processing also excludes its timing
-  when processing finishes. Restore can enable that stored timing later.
+  it; a review hold (`setReviewState`, the restricted-pp removal) sets it
+  aside and the review route queues a recompute; the account wipe deletes it.
+  `held` is the play's review state read at that moment, not a stored value, so
+  excluding a play during processing also excludes its timing, and a restore
+  brings it back.

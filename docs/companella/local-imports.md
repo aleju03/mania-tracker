@@ -20,8 +20,8 @@ it only when it is there. Etterna plays are not taken.
   taken. A receipt that ended without an answer about the play (`expired`,
   `processing_failed`, `installation_revoked`) opens again when reserved again;
   any other rejection and a deleted play stay closed. Deleting a play writes
-  the replay's hash back on a collapsed receipt, so the check still knows it
-  after the score row is gone.
+  its receipt back out with the replay's hash, so the check still knows it
+  after the play's row is gone.
 - **Chart.** Without the map's file the manifest may carry `chart: { md5 }`
   alone. The site fills in the rest from its own copy, or answers
   `422 chart_unavailable`. osu! is not asked.

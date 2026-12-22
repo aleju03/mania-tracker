@@ -26,7 +26,7 @@ Read only the file for your area:
 
 | File | Sections |
 | --- | --- |
-| [companella/architecture.md](companella/architecture.md) | What it is not, Shape, Modules, Connecting an installation, Retention and quotas, Testing |
+| [companella/architecture.md](companella/architecture.md) | What it is not, Shape, Modules, Connecting an installation, How a play is stored, Retention and quotas, Testing |
 | [companella/submissions.md](companella/submissions.md) | Submitting a play, Validation, Timing for official plays: processing retries, key presses, Etterna plays |
 | [companella/analysis.md](companella/analysis.md) | Chart identity and rates, Analysis and the experimental preview |
 | [companella/surfaces.md](companella/surfaces.md) | Privacy, Map Scores boards, Activity, Live presence, Bug reports from the app |

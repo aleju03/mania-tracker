@@ -150,6 +150,13 @@ assume it does.
 3. Accepted records are durable and are not dropped. No official migration needs
    reverting: every table this integration owns is additive and unrelated to the
    official projections.
+4. A backend from before `companella_plays` does not start once its tables
+   are views. For three days after the conversion the old rows are
+   still there as `*_old`, and no receipt has been folded: stop the backend, drop
+   the five views, rename the tables back and set `schema_objects_version` in
+   `live_meta` to 2. Plays that arrived since are only in `companella_plays`,
+   and a delete or a review made since is not in the old rows.
+   After those three days, fix forward.
 
 ## Operating notes
 

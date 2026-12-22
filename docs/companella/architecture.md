@@ -88,7 +88,10 @@ Backend, all under `backend/src/integrations/companella/`:
 | `account-blocks.ts` | The admin block: an account caught cheating stops connecting and sending plays, and its connections are revoked. |
 | `skill-overlay.ts` | Public skill ratings (MSD, patterns, Dan) for active osu! accounts: checked imports combined with retained official evidence at read time. |
 | `skill-merge-store.ts` | How the saved merge is stored: the imports' overlay over the official pool, rebuilt on read. |
-| `slim-storage.ts` | The maintenance pass's rewrites of older rows into their smaller form (merges, accepted submissions, analyses, previews). |
+| `play-tables.ts` | The one table imported plays are stored in, the views it is read through, and the conversion of the five tables before it (see "How a play is stored"). |
+| `plays.ts` | Every write to that table, and folding a settled play's receipt and replay row into it and back out. |
+| `rating-cell.ts` | The compact form of a play's MSD, SSR, LN skill and chart dan. |
+| `slim-storage.ts` | The maintenance pass's rewrites of older rows into their smaller form (settled plays, merges, accepted submissions, ratings, previews). |
 | `local-charts.ts`, `local-chart-id.ts` | Imports on charts osu! does not have: the eligibility rule, the 1.0x chart analysis job, per-player families, and the map card behind `GET /api/companella/local-charts/<id>`. |
 | `map-board.ts` | The imports on one map's own file for its Scores board, and the map a chart md5 is the current file of. |
 | `poll-hold.ts` | Holds a player's recent-score polls while Hashi's presence is live, and polls once when it ends. |
@@ -197,6 +200,50 @@ signed by the key the token is bound to, on the same nonce terms. A valid
 nonce replaces the `iat` window as the freshness bound, so used proof ids are
 kept for the longer of that window and the nonce lifetime.
 
+## How a play is stored
+
+A play is one row of `companella_plays` (`play-tables.ts`). A new osu! play takes
+about 600 bytes with its indexes once settled; the five tables before it, with
+the receipt and the replay's registry row, took about 4,080.
+
+- **Reading.** `companella_local_scores`, `companella_local_score_analysis`,
+  `companella_local_score_timing`, `companella_local_score_pp` and
+  `companella_official_timing` are views over it, with the columns the tables
+  of those names had. Use them for reads. A query that ranges or orders by date
+  over many players, or looks up a chart, an installation or a replay, names the
+  stored column instead (`received_ms`, `played_ms`, `chart`, `installation`,
+  `has_replay`), because the view's text form has no index.
+- **Writing.** Always `companella_plays`, through `plays.ts`. A view takes no
+  write.
+- **Nulls.** A null column holds the usual value (`PLAY_DEFAULTS`) or one the row
+  gives: accuracies from the counts, the rating OD, the cache key. The view
+  fills it in. A play entered without counts stores the accuracy it was given.
+- **Small forms.** Dates are milliseconds, and the dates of the analysis, timing,
+  price and match are offsets from the arrival. Hashes are bytes, with 8 of the
+  32 kept of the replay fingerprint. Charts and installations are their `seq`,
+  given by a trigger. Names, cache key forms and client versions are rows of
+  `companella_play_terms`. The replay's storage key is worked out from the owner
+  and the hash (`replayKeyOf`). The ratings are one cell (codec `0x23`), whose
+  lists of shapes and words only ever grow at the end.
+- **Settled plays.** An hour after it arrives, an accepted play takes in its
+  `companella_submissions` and `companella_artifacts` rows (`foldSettledPlays`),
+  and those are deleted. Receipts, the replay reads, the storage quota and the
+  check for local imports answer from the play. `folded` is 1 for these, 0 for a
+  play that keeps its rows (a manual entry, or one whose receipt disagrees with
+  it), null before it was looked at. Deleting, withdrawing or purging a play
+  writes both rows back first (`unfoldPlay`). A folded receipt no longer has its
+  request's idempotency key and hash; its last-updated date is that of the
+  analysis and its expiry date that of the arrival. Sending the same replay again still finds the play, by
+  the replay's hash.
+- **Play ids.** A play's id is its submission's id, or a random one where that is
+  taken.
+- **Conversion.** The first boot converts the old tables in one transaction,
+  renames them `*_old`, reads every value back through the views and records the
+  columns that differ in `live_meta` `companella_plays_conversion` (`different`,
+  empty when all match). It held the boot about 9 s for 147,000 plays. The
+  maintenance pass removes the `*_old` rows three days later, and never while
+  `different` lists anything. Settled plays are not folded before that. See `docs/companella-operations.md` for going back.
+
 ## Retention and quotas
 
 | Thing | Default |
@@ -204,9 +251,9 @@ kept for the longer of that window and the nonce lifetime.
 | Incomplete reservations | 72 hours |
 | Test-client scores | 7 days |
 | Accepted beta imports | kept until the owner deletes them |
-| Official-play timing rows | kept after the import is deleted; removed with a withdrawal or the account wipe |
-| Deleted score rows | hard-deleted 30 days after `deleted_at` |
-| Accepted submissions | collapsed after 3 days: replay and chart sha256 read from the score row, the manifest keeps only what no column holds |
+| Official-play timing | kept after the import is deleted, on the play's deleted row; removed with a withdrawal or the account wipe |
+| Deleted plays | hard-deleted 30 days after `deleted_at`, except one an osu! play is rated from |
+| Accepted submissions | folded into their play an hour after it arrived, with the replay's registry row; the ones that keep their row (manual entries) are collapsed after 3 days |
 | Unreferenced replays and charts | collected 24 hours after their last write or the end of their last reference, whichever is later |
 | Timing signatures | removed with their play |
 | Security events | 30 days |
