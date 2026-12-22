@@ -89,7 +89,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   matsuri: ["/images/profile-themes/matsuri-street.webp", "/images/profile-themes/matsuri-lights.webp"],
   arcade: ["/images/profile-themes/arcade-center.webp", "/images/profile-themes/arcade-lights.webp", "/images/profile-themes/arcade-screens.webp"],
   treasure: ["/images/profile-themes/treasure-cave-6.webp", "/images/profile-themes/treasure-lights-6.webp", "/images/profile-themes/treasure-flag.webp"],
-  worldedge: ["/images/profile-themes/worldedge-sky.webp", "/images/profile-themes/worldedge-ship-3.webp"],
+  worldedge: ["/images/profile-themes/worldedge-sky.webp", "/images/profile-themes/worldedge-ship-4.webp"],
 };
 
 /* Geometry a theme draws over its shader, in the same canvas. */

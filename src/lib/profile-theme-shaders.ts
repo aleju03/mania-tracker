@@ -4764,15 +4764,15 @@ vec3 theme(vec2 uv, vec2 p, float t) {
 }
 `),
 
-  // Edge of the world: the sea pours off its rim into the stars, and a galleon
-  // has seen it too late.
+  // Moonlit falls: the sea pours over a great waterfall into the stars, and a
+  // galleon has seen it too late.
   worldedge: shader(`
-// Edge of the world: the sea is a disc, and here it ends. The water slides
-// over the lip, falls past the roots of the world and comes apart into
-// stars; a galleon has seen it too late. A moon stands behind the rim.
+// Moonlit falls: the water slides over the lip, falls past the rocks and
+// comes apart into stars; a galleon has seen it too late. A moon stands
+// behind the falls.
 // Everything is drawn here but the ship (u_sprite).
 uniform sampler2D u_sprite;
-const vec2 WE_C = vec2(-210., 500.);        // the middle of the world, from under the eye
+const vec2 WE_C = vec2(-210., 500.);        // the middle of the curve the lip follows, from under the eye
 const float WE_R = 400., WE_EYE = 34., WE_HALF = .60;
 const vec4 WE_SHIP = vec4(0.60990, 0.46019, 0.89323, 0.87407);                 // where the ship sits on the picture
 const vec2 WE_MOON = vec2(.300, .047);      // azimuth, elevation
@@ -4906,7 +4906,7 @@ vec3 theme(vec2 uv, vec2 p, float t) {
       float px = .42 * hh * PX * 1.2, st = smoothstep(.10 * hf.x + .03 + px, .03, length(o * vec2(1., .75))) * step(.58, hf.z);
       if (d > 18.) drops += mix(vec3(.55, .85, 1.), vec3(1., .88, .72), lit * hf.y) * st * weS(18., 48., d) * weS(190., 80., d) * (.55 + .6 * lit);
     }
-    // the roots of the world, behind the water
+    // the rocks behind the water
     float h = open > .02 ? weHit(ro, rd, WE_R - 7.) : -1.;
     if (h > 0.) {
       vec3 X = ro + rd * h; vec2 k = X.xy - WE_C; float s = atan(k.y, k.x) * WE_R, d = -X.z;

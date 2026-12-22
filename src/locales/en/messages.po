@@ -10866,8 +10866,8 @@ msgid "Echo"
 msgstr "Echo"
 
 #: src/lib/supporter-profile-themes.ts
-msgid "Edge of the world"
-msgstr "Edge of the world"
+#~ msgid "Edge of the world"
+#~ msgstr "Edge of the world"
 
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
@@ -17731,6 +17731,10 @@ msgstr "Month {month}"
 #: src/components/supporter/SupportPlans.tsx
 msgid "Monthly"
 msgstr "Monthly"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Moonlit falls"
+msgstr "Moonlit falls"
 
 #: src/components/layout/Nav.tsx
 msgid "more"

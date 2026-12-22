@@ -10839,8 +10839,8 @@ msgid "Echo"
 msgstr "Eco"
 
 #: src/lib/supporter-profile-themes.ts
-msgid "Edge of the world"
-msgstr "El borde del mundo"
+#~ msgid "Edge of the world"
+#~ msgstr "El borde del mundo"
 
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
@@ -17681,6 +17681,10 @@ msgstr "Mes {month}"
 #: src/components/supporter/SupportPlans.tsx
 msgid "Monthly"
 msgstr "Mensual"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Moonlit falls"
+msgstr "Cascada a la luz de la luna"
 
 #: src/components/layout/Nav.tsx
 msgid "more"

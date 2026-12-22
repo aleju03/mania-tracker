@@ -10851,8 +10851,8 @@ msgid "Echo"
 msgstr "回声"
 
 #: src/lib/supporter-profile-themes.ts
-msgid "Edge of the world"
-msgstr "世界尽头"
+#~ msgid "Edge of the world"
+#~ msgstr "世界尽头"
 
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
@@ -17693,6 +17693,10 @@ msgstr "第 {month} 个月"
 #: src/components/supporter/SupportPlans.tsx
 msgid "Monthly"
 msgstr "按月"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Moonlit falls"
+msgstr "月下瀑布"
 
 #: src/components/layout/Nav.tsx
 msgid "more"

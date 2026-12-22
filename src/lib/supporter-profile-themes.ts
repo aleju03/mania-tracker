@@ -110,7 +110,7 @@ export const SUPPORTER_PROFILE_THEME_LABELS: Record<SupporterProfileThemeId, Mes
   matsuri: msg`Matsuri`,
   arcade: msg`Arcade`,
   treasure: msg`Treasure cave`,
-  worldedge: msg`Edge of the world`,
+  worldedge: msg`Moonlit falls`,
 };
 
 /* A theme's own switches, saved with the pick (the backend keeps the same
