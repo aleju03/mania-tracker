@@ -100,6 +100,12 @@ const FRAME_GEOMETRY = {
   "crown-sketch-gold": { box: [-0.2419, -0.6452, 1.5323, 1.129], overhang: [0.1411, 0.4315, 0, 0] },
   "christmas-hat": { roundStill: true, stillOnly: true, box: [-0.379, -0.4919, 1.129, 0.9194], overhang: [0.3468, 0.4556, 0, 0] },
   "christmas-hat-green": { roundStill: true, stillOnly: true, box: [-0.379, -0.4919, 1.129, 0.9194], overhang: [0.3468, 0.4556, 0, 0] },
+  "claw-machine": { roundStill: true, box: [-0.5, -0.4758, 2, 2], overhang: [0.1976, 0.3226, 0.1976, 0.3911] },
+  "imac-g3": { squareWindow: true, stillOnly: true, box: [-0.2177, -0.1935, 1.6935, 1.6774], overhang: [0.1895, 0.1613, 0.4435, 0.4395] },
+  "imac-g3-tangerine": { squareWindow: true, stillOnly: true, box: [-0.2177, -0.1935, 1.6935, 1.6774], overhang: [0.1895, 0.1613, 0.4435, 0.4395] },
+  "imac-g3-grape": { squareWindow: true, stillOnly: true, box: [-0.2177, -0.1935, 1.6935, 1.6774], overhang: [0.1895, 0.1613, 0.4435, 0.4395] },
+  minesweeper: { squareWindow: true, box: [-0.2742, -0.4516, 1.5484, 1.7419], overhang: [0.2419, 0.4073, 0.2379, 0.2661] },
+  "washing-machine": { box: [-0.5645, -0.6532, 2.129, 2.129], overhang: [0.2621, 0.4194, 0.2621, 0.25] },
   "crt-monitor": { squareWindow: true, box: [-0.2419, -0.2419, 1.4839, 1.7419], overhang: [0.1976, 0.1129, 0.1976, 0.4274] },
   "dan-license": { box: [-0.2419, -0.2419, 1.4839, 2.0887], overhang: [0, 0, 0, 0.6129], stillOnly: true, danWindow: [0.2636, 0.6931, 0.1793, 0.1274], swingPivot: [0.5, 0.5946], danText: [0.4755, 0.7359, 0.2649, 0.0938], sheenCard: [0.2337, 0.6274, 0.5299, 0.2413, 0.045] },
   "dan-skip-1-eta": { squareWindow: true, box: [-0.2419, -0.2419, 1.4839, 1.4839], overhang: [0.1048, 0.129, 0.1048, 0.1653] },
@@ -374,7 +380,7 @@ export function supporterFrameGeometry(id: SupporterAvatarFrameId): FrameGeometr
 
 /* Bump after re-exporting any frame: /images/ is served cache-first by the
    service worker, so changed art needs a new URL. */
-const FRAME_ART_VERSION = 101;
+const FRAME_ART_VERSION = 102;
 
 /* A second file of a frame drawn from parts (the Trophy shelf's plaques). */
 export function supporterFramePartSrc(id: SupporterAvatarFrameId, part: string): string {

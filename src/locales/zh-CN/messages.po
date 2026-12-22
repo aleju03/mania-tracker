@@ -7386,6 +7386,10 @@ msgstr "经典"
 msgid "Classic window"
 msgstr "经典窗口"
 
+#: src/components/supporter/loadout.ts
+msgid "Claw machine"
+msgstr "抓娃娃机"
+
 #: src/lib/chain-run.ts
 msgid "Clean"
 msgstr "干净"
@@ -14381,6 +14385,10 @@ msgstr "如果你的成绩显示你通过了某个段位，你在这一侧的段
 #~ msgid "If your recorded plays show that you passed a dan course, your estimate for that side <0>cannot read below that course</0>, whatever your skills average to. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta. The rest of this page works a number out from your plays. A course hands you one directly, so it wins."
 #~ msgstr "如果记录到的成绩表明你通过了某个段位课题，那么无论技能平均值是多少，这一侧的估算都<0>不会低于该课题</0>。通过 EXTRA-EPSILON 后，即使技能平均只有 delta，显示结果也至少是 epsilon。这一页其余部分都在根据你的成绩算出一个数值，而课题会直接给出一个，所以以课题为准。"
 
+#: src/components/supporter/loadout.ts
+msgid "iMac G3"
+msgstr "iMac G3"
+
 #: src/components/me/dynamic-renders/controls.tsx
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
@@ -17499,6 +17507,10 @@ msgstr "MinaCalc 是为 4K 做的。在 6K 到 8K 上，它用和 4K 一样的�
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Mine"
 msgstr "我的"
+
+#: src/components/supporter/loadout.ts
+msgid "Minesweeper"
+msgstr "扫雷"
 
 #: src/routes/maps.tsx
 msgid "Minimum PP"
@@ -33984,6 +33996,10 @@ msgstr "热身"
 #: src/components/packs/RevealStage.tsx
 msgid "Warming this player up... first draws can take a moment"
 msgstr "正在准备这名玩家…第一次抽卡可能要等一会儿"
+
+#: src/components/supporter/loadout.ts
+msgid "Washing machine"
+msgstr "洗衣机"
 
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/routes/snipes.tsx

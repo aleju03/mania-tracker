@@ -69,8 +69,8 @@ photographs. Lettering on the Wanted poster, Tavern sign and bills is Abril Fatf
 the bills copy no real currency. The Teto hair frame shows Kasane Teto's hairstyle; the
 character is her owners', not the site's. The Skull frame is drawn for this site.
 
-The Defrag, Aqua window and Wobbly window frames (December 2026) are drawn for this site in code, with no
+The Defrag, Aqua window, Wobbly window and Minesweeper frames (December 2026) are drawn for this site in code, with no
 operating system artwork, icons, logos or screenshots.
 
-The Knight helmet and Christmas hat frames (December 2026) are Blender models built and rendered for this site, with no
+The Knight helmet, Christmas hat, iMac G3, Washing machine and Claw machine frames (December 2026) are Blender models built and rendered for this site, with no
 external models, textures or photographs.

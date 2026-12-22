@@ -7401,6 +7401,10 @@ msgstr "Classic"
 msgid "Classic window"
 msgstr "Classic window"
 
+#: src/components/supporter/loadout.ts
+msgid "Claw machine"
+msgstr "Claw machine"
+
 #: src/lib/chain-run.ts
 msgid "Clean"
 msgstr "Clean"
@@ -14419,6 +14423,10 @@ msgstr "If your plays show a dan course pass, your dan for that side <0>cannot r
 #~ msgid "If your recorded plays show that you passed a dan course, your estimate for that side <0>cannot read below that course</0>, whatever your skills average to. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta. The rest of this page works a number out from your plays. A course hands you one directly, so it wins."
 #~ msgstr "If your recorded plays show that you passed a dan course, your estimate for that side <0>cannot read below that course</0>, whatever your skills average to. Clear EXTRA-EPSILON and you read as epsilon even if your skills average out to delta. The rest of this page works a number out from your plays. A course hands you one directly, so it wins."
 
+#: src/components/supporter/loadout.ts
+msgid "iMac G3"
+msgstr "iMac G3"
+
 #: src/components/me/dynamic-renders/controls.tsx
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
@@ -17537,6 +17545,10 @@ msgstr "MinaCalc was made for 4K. On 6K to 8K it rated charts with the same skil
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Mine"
 msgstr "Mine"
+
+#: src/components/supporter/loadout.ts
+msgid "Minesweeper"
+msgstr "Minesweeper"
 
 #: src/routes/maps.tsx
 msgid "Minimum PP"
@@ -34050,6 +34062,10 @@ msgstr "Warm-up"
 #: src/components/packs/RevealStage.tsx
 msgid "Warming this player up... first draws can take a moment"
 msgstr "Warming this player up... first draws can take a moment"
+
+#: src/components/supporter/loadout.ts
+msgid "Washing machine"
+msgstr "Washing machine"
 
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/routes/snipes.tsx
