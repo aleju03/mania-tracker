@@ -127,7 +127,7 @@ const FRAME_GEOMETRY = {
   "jewel-case": { squareWindow: true, stillOnly: true, box: [-0.1935, -0.0968, 1.6935, 1.1935], overhang: [0.1492, 0.0524, 0.4556, 0.0524] },
   "sheet-music": { box: [-0.4194, 0.0, 1.9032, 1.4839], overhang: [0.3508, 0, 0.4476, 0.3387] },
   "focus-lines": { roundStill: true, box: [-0.5645, -0.5645, 2.129, 2.129], overhang: [0.4718, 0.5323, 0.5161, 0.4435] },
-  "fish-tank": { squareWindow: true, box: [-0.0968, -0.0968, 1.1935, 1.1935], overhang: [0.0685, 0.0726, 0.0685, 0.0726] },
+  "fish-tank": { roundStill: true, box: [-0.2903, -0.2419, 1.5806, 1.5806], overhang: [0.254, 0.2218, 0.254, 0.2621] },
   "stage-curtains": { squareWindow: true, stillOnly: true, box: [-0.2903, -0.2258, 1.5806, 1.3548], overhang: [0.254, 0.1895, 0.254, 0.1089] },
   thorns: { roundStill: true, stillOnly: true, box: [-0.1774, -0.1774, 1.3548, 1.3548], overhang: [0.1331, 0.1492, 0.1452, 0.129] },
   chains: { roundStill: true, stillOnly: true, box: [-0.1774, -0.1774, 1.3548, 1.4839], overhang: [0.0968, 0.0968, 0.0968, 0.2702] },
@@ -380,7 +380,7 @@ export function supporterFrameGeometry(id: SupporterAvatarFrameId): FrameGeometr
 
 /* Bump after re-exporting any frame: /images/ is served cache-first by the
    service worker, so changed art needs a new URL. */
-const FRAME_ART_VERSION = 103;
+const FRAME_ART_VERSION = 104;
 
 /* A second file of a frame drawn from parts (the Trophy shelf's plaques). */
 export function supporterFramePartSrc(id: SupporterAvatarFrameId, part: string): string {
