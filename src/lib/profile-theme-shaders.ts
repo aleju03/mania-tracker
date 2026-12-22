@@ -140,6 +140,54 @@ void main() {
 const shader = (body: string) => `${PROFILE_THEME_PRELUDE}\n${body}\n${PROFILE_THEME_MAIN}`;
 
 // language=GLSL
+/* What the themes rendered in Blender share: where a pixel looks on the picture,
+   the moving lights, a drifting sky, cutting a sprite from the stack. */
+const BAKED_SCENE = `
+// A baked scene (u_sprite): the 2048 x 1152 picture on top; below it at half size each moving light's share of the light (left)
+// and nearness, flow and the open sky (right); then a theme's own sprites. BK_H is the whole stack's height.
+uniform sampler2D u_sprite;
+
+float bkS(float a, float b, float x) { return smoothstep(a, b, x); }
+
+// Where a pixel looks on the picture, 0..1 from the bottom left: cover-fitted a touch larger than the screen. A phone centres on focus.
+vec2 bkAt(vec2 p, float zoom, float focus, float lift) {
+  float aspect = u_res.x / u_res.y, wide = max(1., aspect / 1.7778);
+  vec2 f = vec2(p.x / (1.7778 * wide), p.y / wide) / zoom + .5;
+  f.x += (focus - .5) * (1. - bkS(.6, 1.6, aspect));
+  f.y += lift + min(u_scroll, 3.) * .010;
+  return f;
+}
+vec4 bkMap(vec2 f, float lod) { return textureLod(u_sprite, vec2(.5 + clamp(f.x, .002, .998) * .5, (1152.5 + (1. - clamp(f.y, .002, .998)) * 575.) / BK_H), lod); }
+vec3 bkShare(vec2 f) { return textureLod(u_sprite, vec2(clamp(f.x, .002, .998) * .5, (1152.5 + (1. - clamp(f.y, .002, .998)) * 575.) / BK_H), 0.).rgb; }
+vec3 bkPic(vec2 f) { return texture(u_sprite, vec2(clamp(f.x, .001, .999), (1. - clamp(f.y, .001, .999)) * 1151. / BK_H)).rgb; }
+// Near things slide further than far ones as the pointer moves.
+vec2 bkLean(vec2 f, vec2 k) { vec2 l = pointerP() * k; return clamp(f + l * (.35 + .65 * bkMap(f + l * .5, 3.).r), .001, .999); }
+// The picture drifting along vel (picture widths a second) without ever running out: two copies half a turn apart, each fading while it restarts.
+vec3 bkDrift(vec2 f, vec2 vel, float turn, float t) {
+  float a = fract(t / turn), b = fract(a + .5);
+  return mix(bkPic(f - vel * turn * (a - .5)), bkPic(f - vel * turn * (b - .5)), abs(a * 2. - 1.));
+}
+// The same drift over the sky's own plate (1024 x 576, from row top down), which has nothing standing in it.
+vec3 bkPlate(vec2 f, float top) { return textureLod(u_sprite, vec2(clamp(f.x, .002, .998) * .5, (top + .5 + (1. - clamp(f.y, .002, .998)) * 575.) / BK_H), 0.).rgb; }
+vec3 bkSky(vec2 f, vec2 vel, float turn, float t, float top) {
+  float a = fract(t / turn), b = fract(a + .5);
+  return mix(bkPlate(f - vel * turn * (a - .5), top), bkPlate(f - vel * turn * (b - .5), top), abs(a * 2. - 1.));
+}
+// The scene relit: on is each group's strength now, 1 as it was rendered.
+vec3 bkLight(vec3 col, vec2 f, vec3 on) { vec3 s = bkShare(f); return col * pow(max(max(1. - dot(s, vec3(1.)), 0.) + dot(s, on), 0.), .62); }
+// A sprite from the stack: q 0..1 across it (y up), r its left, top, width and height in pixels.
+vec4 bkCut(vec2 q, vec4 r, float lod) {
+  if (q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) return vec4(0.);
+  float in_ = lod > .01 ? exp2(ceil(lod)) : .5;                       // keep off the edge by what this size blurs together, or the sprite stored next to it shows as a thin line
+  return textureLod(u_sprite, (r.xy + clamp(.5 + vec2(q.x, 1. - q.y) * (r.zw - 1.), vec2(in_), r.zw - in_)) / vec2(2048., BK_H), lod);
+}
+// Shade behind the name and avatar; a phone has them across most of its top.
+vec3 bkShade(vec3 col, vec2 p, float k, float phone) {
+  float aspect = u_res.x / u_res.y, narrow = bkS(.5, 1.3, aspect);
+  col *= 1. - k * bkS(.12, -.22, p.x / aspect) * bkS(-.16, .12, p.y) * narrow;
+  return col * (1. - phone * bkS(-.10, .22, p.y) * (1. - narrow));
+}`;
+
 export const PROFILE_THEME_SHADERS: Record<SupporterProfileThemeId, string> = {
   // Aurora: curtains of light hung high over a still lake, seen from its
   // shore: ribbons crossing the sky, bright along the lower edge, fading up
@@ -5376,6 +5424,320 @@ vec3 theme(vec2 uv, vec2 p, float t) {
 }
 `),
 
+
+
+
+
+
+
+
+  // Lighthouse: a banded tower on a rock in heavy seas, its beam going round under the storm. Tower, rock and sea were modelled and
+  // rendered in Blender; the beam turns, the swell heaves, spray goes up and rain blows through here.
+
+
+
+
+
+
+
+
+
+
+  // Seaside town: houses stacked up a cliff over a small harbour at blue hour. Town, boats and water were modelled and rendered in
+  // Blender; the water moves, windows go on and off, lamps glow, boats ride the swell and gulls drift here.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // Eruption: an island volcano seen across the water at night. Island, ash and sea were modelled and rendered in Blender; the lava
+  // creeps, the column climbs and flickers, the vent throws sparks, boats rock and everything's reflection breaks up on the water here.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // Desert camp: striped tents in a hollow of the dunes as the last light goes. Dunes, tents and palms were modelled and rendered in
+  // Blender; the lamps and the fire burn, palms and cloth move, sand smokes off the crests and the stars come out here.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  // Jungle falls: a waterfall into a blue pool deep in the forest. Modelled and rendered in Blender; the water falls, spreads and glitters
+  // here, mist drifts off it through the sunbeams, leaves stir and blue butterflies cross.
+
+  // Live show: a full arena seen from the crowd. Hall, stage, truss and people were modelled and rendered in Blender; the screens,
+  // the moving lights and a sea of light sticks swinging in time are drawn here.
+
+
+
+  // Mountain pass: a road folded up a mountainside at dusk. Mountain, road and pines were modelled and rendered in Blender along with a map
+  // of the road; here the cars run on it, white coming down and red going up, clouds slide off the peaks and fog breathes in the trees.
+
+
+
+
+
+
+
+  // Greenhouse: iron and wet glass at night, benches of pots, ferns and a lemon tree under strung bulbs. Modelled and rendered in Blender;
+  // the rain, the drops running down the panes, the swaying leaves and the swinging bulbs' light are drawn here.
+
+  // Tape deck: a reel to reel machine in a wall of walnut, tapes and trailing plants. Modelled and rendered in Blender; the reels turning,
+  // the needles, the tubes and the speaker keeping time with the music are done here.
+
+
+
+  // Launch pad: a rocket's pad on a marshy coast at dusk. Coast, tower, rocket and billows of smoke were modelled and rendered in Blender;
+  // the flight is flown here: it lifts off through its own smoke, the smoke blows out to sea, and the rocket comes back and lands.
+
+  // Ice cave: under a glacier, blue ice with the day coming through it. Modelled and rendered in Blender; the light moving inside the ice, the
+  // stream's running, the drips and their rings, and the frost in the air are done here.
+
+
+
+  // Departures: a railway hall at dusk with a split-flap board. The hall was modelled and rendered in Blender; the board's letters flap
+  // over here whenever a train leaves and the list moves up. Its destinations are other themes.
+
+
+
+  // Blueprint: a steam locomotive on a draughtsman's sheet. The still lines were plotted once, each knowing when the pen reaches it; the
+  // pen goes round them here, the wheels and rods turn, and the smoke is drawn in contour lines.
+
+  // Space colony: the inside of a turning cylinder, valleys along its length and windows between them. The land was modelled and rendered
+  // in Blender; the stars and the planet rolling past the glass, the clouds round the axis, the shafts of sun and the trains are worked here.
+
+  // Lagoon: huts on a boardwalk inside the reef, an island behind. Modelled and rendered in Blender; the light net on the sea floor, the
+  // glints, the swell on the reef, cloud shadows and the outrigger that sails round behind the island are worked here.
+
+  // Woodblock rain: a river town in an evening shower, laid out like an old colour print. The scene was modelled in Blender, inked and
+  // printed by grade.py; the rain, the rings on the river, the people crossing and the boat are printed over it here, a few times a second.
+
+  // Roller coaster: two trains on a steel coaster in a green valley. The park was modelled and rendered in Blender, with a second picture
+  // that says how far along the ride every bit of the space over the track is; the trains are worked here from a timetable of real speeds.
+
+  // Savanna: a red sun going down behind flat-topped trees. Land, trees, water and the giraffe were modelled and rendered in Blender (the
+  // giraffe in 32 steps of its walk); the sun, its path on the water, the herd's crossing, the grass and the birds are worked here.
+
+  // Mars base: evening in a crater's shelter. Ground, domes, huts and lander were modelled and rendered in Blender; the small sun and the
+  // blue it makes in the dust, the stars, the rover on its rounds, dust devils and blown sand are worked here.
+
+  // Floating market: a canal from straight above. Landings, lilies and ten laden boats were modelled and rendered in Blender; the water,
+  // the wakes and the boats threading past each other in four lanes are worked here.
+
+  // Funicular: two cars on one cable up through an old town, changing places halfway. Town and car were modelled and rendered in Blender;
+  // the cars, the windows, the lamps and the light on the sea are worked here.
+
+
+  // Torchlight run: skiers coming down a moonlit mountain in one long line, a torch each. Mountain, pines and lodge were modelled and
+  // rendered in Blender; a third picture says how far down the line every patch of snow lies, and the torches and their light come from it.
+
+  // Harbor cranes: three cranes emptying a ship at sundown. Ship, quay, cranes, boxes and trucks were modelled and rendered in Blender
+  // without perspective, so everything that moves is placed here by its position in metres: trolleys, spreaders, boxes and trucks.
+
+
+
+  // Kite festival: kites over the dunes on a windy afternoon. Shore, clouds and kites were modelled and rendered in Blender; the kites
+  // ride the wind here, with their tails, their strings down to the pegs in the sand, and a row of flags along the beach.
+
+  // Donut factory: five belts of donuts going from oven to glaze to sprinkles. Floor, belts, machines and donuts were modelled and
+  // rendered in Blender without perspective, so each donut is set down here by its place on its belt.
+
+  // Paper layers: fourteen sheets of coloured card laid over each other, each with its own opening cut out of it, going down into a deep
+  // blue pool. The cuts creep, so the coast keeps changing; every sheet throws its shadow on the ones below.
+
+  // Hot spring: a pool of scalding water from the hillside, ringed by the colours of what lives in it. Pool, crust, boardwalk and pines
+  // were modelled and rendered in Blender; the steam coming off the water and the water itself move here.
+
+
+  // Harvest: three combines going up a wheat field one behind the other, a tractor keeping beside the first to take its grain. Machines,
+  // wheat and stubble were modelled and rendered in Blender without perspective; the field runs past underneath them here for good.
+
+  // Roadside diner: a steel dining car in the desert at dusk under a great lit sign. Diner, sign, cars and buttes were modelled and
+  // rendered in Blender; the sign spells itself out, its bulbs run down the arrow, clouds move and cars go by here.
+
+  // Listening array: radio dishes on a high plain under the Milky Way, all swinging over to a new part of the sky together, holding, and
+  // swinging back. Plain and dish were modelled and rendered in Blender, the dish at 32 headings; the sky is drawn here.
+
+  // Regatta: a fleet running before the wind across a bay. Headlands, town, clouds and boats were modelled and rendered in Blender; the
+  // water, the boats' riding on it, their wakes and reflections are worked out here.
+
+  // Print shop: a web of paper running through a four colour press. Press, rolls and drums were modelled and rendered in Blender with the
+  // paper and plate cylinders blank; the pictures are laid on them here, one ink more after every unit.
+
+  // Slot cars: a toy track on the living room floor. Track, books, rug and cars were modelled and rendered in Blender, the cars a frame at a
+  // time along their own lanes, through the loop and under the hump; here they are put back where each frame was taken.
+
+  // Crystal mine: a hill cut open, three levels of workings off one shaft. The hill, cart, cage and winding wheel were modelled and rendered
+  // in Blender; the haulage runs here: a full cart comes in, rides the cage up and away, and an empty one goes back down for more.
+
+  // Submarine: a research boat under way with its near side off, every room lit. Boat, screw, sea bed and fish were modelled and rendered in
+  // Blender; the water, its light, the bubbles and the two floodlights are drawn here.
+
+  // Basalt coast: steps of six sided stone going down into a cold sea, a cliff of it with a fall coming over. Stone, stacks and sky were
+  // modelled and rendered in Blender, every step carrying its own height; the swell, the surf running over the steps, the fall and the
+  // spray are worked out here.
+
+  // Drum machine: a step sequencer playing itself. The machine was modelled and rendered in Blender with every lamp out; the pads, the light
+  // they throw on the case, the rings round the knobs, the meters and the screen all follow one running pattern here.
+
+  // Icebound: a ship shut in by the pack in the polar night. Ship, ice and camp were modelled and rendered in Blender, with the light the sky
+  // throws on them kept apart; the aurora is worked out here as sheets standing over the plain, and the ice brightens and dims with it.
+
+  // Potter's wheel: clay being thrown, one form drawn up out of the last and never quite finished. The workshop was modelled and rendered in
+  // Blender; the clay is a turned solid worked out here, lit by the same low sun through the same window.
+
+  // Canal lock: narrowboats working up and down through it. Lock, cottage, country, gates and boats were modelled and rendered in Blender;
+  // the water in the chamber, the swing of the four gate leaves and the traffic are worked here, one boat up and one boat down each turn.
+
+  // Painted hills: badlands in bands of clay, cloud shadows sliding across them and a freight train doubling back along the one line through.
+  // Hills, sky and train were modelled and rendered in Blender, the train place by place along the track; here it runs.
+
+  // Orrery: a brass machine of the planets going round its lamp in a study at night. Room, table, books and the wheels were modelled and
+  // rendered in Blender; the seven worlds, their arms, the turning of it all and the shadows they send over the wall are worked out here.
+
+  // Swing ride: a chair swing at full tilt on a cliff-top fairground, the sea and its islands behind.
+  // Fairground, sky and ride were modelled and rendered in Blender, the ride step by step through the twelfth of a turn after which it looks the same again.
+
+  // Flamingos: a flooded salt flat at dusk with the whole sky lying in it, a flock wading and another passing over.
+  // Flat, birds and sky were modelled and rendered in Blender, the flying bird at sixteen steps of its beat; here the flock crosses and the water answers.
+
+  // Umbrellas: a street crossing in the rain from straight above. The crowd gathers, crosses both ways, and then it is the cars' turn.
+  // Street, trees, cars and umbrellas were modelled and rendered in Blender; who goes when, the rain and the wet are worked out here.
+
+
+  // Duck pond: clear water over stones from straight above, a duck leading her young round it and a few koi underneath.
+  // Pond, pads, birds and fish were modelled and rendered in Blender; the swimming, the wakes and the light in the water are worked out here.
+
+  // Eclipse: a telescope camp over a mountain valley. The moon crosses the sun, the day goes out for a while and comes back.
+  // Valley and camp were modelled and rendered in Blender by day, by dusk and by lamplight; the sky, the sun and the hours are worked out here.
+
+  // Watermill: a stone mill in blossom time, its wheel turned by the water off the flume.
+  // Mill, valley and wheel were modelled and rendered in Blender, the wheel at twelve steps of the twelfth of a turn after which it repeats; the turning and the water are worked out here.
+
+  // Hedge maze: a garden maze at dusk from high up, three people finding their way to the fountain by lantern light.
+  // Garden and walkers were modelled and rendered in Blender, the walkers step by step along their ways; here they walk, and carry their light with them.
+
+  // Metro: a tiled underground station seen from the side. A train slides in, opens its doors, waits and goes.
+  // Station and train were modelled and rendered in Blender; the timetable, the doors and the shine on the floor are worked out here.
+
+  // Bowling: a retro alley with painted boards over the pins. A ball rolls in and takes all ten, and the machine sets them again.
+  // Alley, ball and pins were modelled and rendered in Blender, the strike worked out with its physics and rendered moment by moment; here it plays, and the bulbs run.
+
+  // Bamboo fountain: a mossy garden by a bamboo grove. The pipe fills, tips, empties into the stone basin and knocks back.
+  // Garden and fountain were modelled and rendered in Blender, the pipe at 24 angles over its own part of the picture; its timing and the water are worked out here.
+
+  // Hot spring: a rainbow pool from the air, a boardwalk beside it and pines beyond.
+  // Pool, crust and forest were modelled and rendered in Blender; the steam, the shimmer and the runoff creeping outward are worked out here.
+
+  // Karst river: green towers of rock in the morning mist and a bamboo raft poling up the river between them.
+  // Land, sky and raft were modelled and rendered in Blender; the water, the mist and the raft's way are worked out here.
+
+  // Wind farm: rolling farmland in low sun, white turbines turning along the ridges.
+  // Land, sky, towers and rotor were modelled and rendered in Blender; the turning, the drifting sky and the cloud shadows are worked out here.
+
+  // Icebreaker: sea ice from straight above and a red ship breaking a channel through it. Once it has gone the ice closes again.
+  // Ice, whole and broken, and ship were modelled and rendered in Blender; the breaking, the jostling floes and the smoke are worked out here.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   // Dan dan dan: it rains dan logos. All 221 plain ones share one sheet, and
   // every drop picks its logo at random as it comes in at the top; u_seed is
   // new on each visit, so no two rains are the same.
@@ -5457,6 +5819,2178 @@ vec3 theme(vec2 uv, vec2 p, float t) {
     col = col * (1. - logo.a) + ink;
   }
   return col;
+}
+`),
+
+  // Seaside funfair: a big wheel turning over a pier at dusk, all of it again in the water. The pier, the wheel, its legs and one car
+  // were modelled and rendered in Blender; the wheel turns, its lamps change and the water moves here.
+  ferris: shader(`
+const float BK_H = 2688.;
+${BAKED_SCENE}
+const vec2 FW_C = vec2(0.70000, 0.80051);      // the wheel's middle on the picture
+const float FW_U = 58.;                        // one picture width in the scene's own units
+const float FW_R = 7.8, FW_SEA = 0.43575, FW_SHORE = 0.41;
+
+vec3 fwPal(float k) {
+  k = mod(k, 4.);
+  return k < .5 ? vec3(1., .22, .50) : k < 1.5 ? vec3(1., .66, .16) : k < 2.5 ? vec3(.18, .86, .92) : vec3(.62, .36, 1.);
+}
+// How the lamps are lit at r (0 the hub, 1 the rim) and a (turns): one colour runs over the last, outward, then round, then out again.
+vec3 fwLamps(float r, float a, float t) {
+  float T = t / 5.5, k = floor(T), g = fract(T); g = g * g * (3. - 2. * g) * 1.25;
+  float x = mod(k, 2.) < .5 ? r : fract(a + .25);
+  float on = bkS(.0, .05, g - x), edge = exp(-abs(g - x - .03) * 22.) * step(.001, g) * step(g, 1.2);
+  return mix(fwPal(k), fwPal(k + 1.), on) * (.80 + .20 * on) + vec3(1., .92, .85) * edge * .8;
+}
+// The wheel over whatever is behind it; q is in the scene's units from its middle.
+vec3 fwWheel(vec3 col, vec2 q, float t, float px, float far) {
+  float d = length(q); if (d > 13.) return col;
+  float turn = -t * .055, lod = clamp(log2(px * 960. / 16.8), 0., 5.);
+  vec2 w = rot(-turn) * q; float a = atan(w.y, w.x) / 6.2831853, r = d / FW_R;
+  vec3 lamp = fwLamps(clamp(r, 0., 1.), atan(q.y, q.x) / 6.2831853 + .5, t);
+  vec4 s = bkCut(w / 16.8 + .5, vec4(0., 1728., 960., 960.), lod);
+  col = col * (1. - s.a) + s.rgb * (vec3(.16, .13, .22) + lamp * .34) * step(d, 8.4);
+  // lamps along the spokes and round both rims
+  float sp = (fract(a * 16. + .5) - .5) / 16. * 6.2831853 * d, along = fract(d / .52) - .5, dotr = max(.085, px * 1.1);
+  float b = bkS(dotr + px, dotr - px * .5, length(vec2(sp, along * .52))) * step(1.2, d) * step(d, FW_R * .9);
+  float ring = min(abs(d - FW_R), abs(d - FW_R * .36)), n = d > 5. ? 96. : 40., ra = (fract(a * n) - .5) / n * 6.2831853 * d;
+  b = max(b, bkS(dotr + px, dotr - px * .5, length(vec2(ring, ra))));
+  float halo = exp(-abs(sp) * 5.) * bkS(8., 6., d) * bkS(.8, 2., d) + exp(-ring * 2.6) * .9;
+  col += lamp * (b * 1.15 + halo * .20) + vec3(1., .9, .8) * b * .35;
+  // the cars hang level from the rim
+  vec2 up = q + vec2(0., .78); float slot = floor((atan(up.y, up.x) - turn) / 6.2831853 * 16. + .5), ca = slot / 16. * 6.2831853 + turn;
+  vec2 h = q - FW_R * vec2(cos(ca), sin(ca)); h = rot(.05 * sin(t * .9 + slot * 1.7)) * h;
+  vec4 c = bkCut((h + vec2(1.1, 1.88)) / 2.2, vec4(1728., 1728., 256., 256.), clamp(log2(px * 256. / 2.2), 0., 5.));
+  float id = mod(slot + 16., 4.); vec3 paint = id < .5 ? vec3(.92, .16, .24) : id < 1.5 ? vec3(.98, .70, .18) : id < 2.5 ? vec3(.12, .62, .66) : vec3(.90, .84, .76);
+  float open = bkS(-.52, -.56, h.y) * bkS(-1.02, -.98, h.y);
+  c.rgb *= mix(paint * (vec3(.46, .36, .50) + lamp * .22), vec3(1., .86, .66), open);
+  col = col * (1. - c.a) + c.rgb + vec3(1., .55, .22) * exp(-dot(h + vec2(0., .8), h + vec2(0., .8)) * 1.1) * .14;
+  if (far > 0.) return col;
+  vec4 g = bkCut((q + vec2(6.7, 5.95 + 6.4)) / 13.4, vec4(964., 1728., 760., 760.), clamp(log2(px * 760. / 13.4), 0., 5.));
+  return col * (1. - g.a) + g.rgb * (vec3(.30, .22, .34) + lamp * .26 * exp(-d * .12));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.04, FW_C.x, 0.); f = bkLean(f, vec2(.008, .004));
+  float px = FW_U * PX / (1.7778 * max(1., u_res.x / u_res.y / 1.7778) * 1.04);
+  float sea = bkS(.30, .55, bkMap(f, 0.).g), mine = step(f.y, FW_SHORE);
+  vec2 at = f; float dep = clamp((FW_SHORE + .10 - f.y) / .45, 0., 1.);
+  if (sea > .01) {                                                 // the water wavers, wider the nearer it is
+    float k = mix(150., 34., dep);
+    float n = inoise(vec2(f.x * k * .45 + t * .25, f.y * k * 2.6 + t * .9)) + .5 * inoise(vec2(f.x * k - t * .4, f.y * k * 5. + t * 1.4)) - .75;
+    at += vec2(n * .010, n * .012) * sea * (.10 + .90 * dep);
+    at.y = mix(at.y, min(at.y, f.y + .02), 1.);
+  }
+  vec3 on = vec3(.92 + .10 * inoise(vec2(t * 1.3, floor(f.x * 11.) * 7.)), 1., .85 + .3 * inoise(vec2(floor(f.x * 260.), t * .9)));
+  vec3 lampnow = fwLamps(.8, .75, t);
+  vec3 share = bkShare(at), pic = bkPic(at);
+  vec3 col = pic * pow(max(max(1. - dot(share, vec3(1.)), 0.) + dot(share, on), 0.), .62);
+  col *= mix(vec3(1.), lampnow * 1.15 + .12, share.g * .75);
+  vec2 q = (f - FW_C) * vec2(FW_U, FW_U / 1.7778);
+  if (sea * mine < .5) col = fwWheel(col, q, t, px, 0.);
+  else {                                                           // and again, upside down, broken by the ripples
+    vec2 m = vec2(at.x, 2. * FW_SEA - at.y); vec2 mq = (m - FW_C) * vec2(FW_U, FW_U / 1.7778);
+    vec3 r = fwWheel(vec3(0.), mq, t, px * 2., 1.);
+    col += r * .62 * bkS(-FW_R - 1.6, -FW_R + 3., mq.y) * sea;
+  }
+  col += lampnow * exp(-dot(q, q) * .012) * .085;                  // the glow round it all
+  return bkShade(col, p, .50, .38) * .90;
+}
+`),
+
+  // Sky whale: a humpback swims over a sea of clouds at last light. Clouds and whale were modelled and rendered in Blender, the whale at 24 moments of one beat, body and flippers each apart, its tail at 72;
+  // the clouds drift here, and the moments are bent into each other, so the beat runs without a step.
+  whale: shader(`
+const float BK_H = 8000.;
+${BAKED_SCENE}
+const vec2 SW_O = vec2(0.51200, 0.50000), SW_X = vec2(0.03532, 0.00312), SW_Z = vec2(0.00454, 0.07594); const mat2 SW_M = mat2(28.46465, -1.16916, -1.70294, 13.23886); const float SW_K = .2617994;     // on the whale's own frame: the middle, a metre ahead, a metre up, and back again; a step of the beat
+
+// one layer at moment k: box is where it lies on the frame, row how many to a row and where the first one is
+vec4 swCell(vec2 q, float k, vec4 box, vec3 row, float lod) { k = mod(k, 24.); vec2 c = (vec2(q.x * 1024., (1. - q.y) * 512.) - box.xy) / box.zw; return bkCut(vec2(c.x, 1. - c.y), vec4(row.y + mod(k, row.x) * box.z, row.z + floor(k / row.x) * box.w, box.zw), lod); }
+// where a bit of skin is, m metres ahead along the spine and h above it, ph into the beat
+vec2 swSkin(float m, float h, float ph) {
+  float x = m * .1, s = sin(ph), c = cos(ph), z = -0.06116 + x * (0.38928 + x * (-0.52214 + x * (-0.40127 + x * (0.47123 + x * (0.16451 + x * (-0.23238)))))) + (0.09808 + x * (-0.01879 + x * (-0.52013 + x * (1.14830 + x * (-0.81050 + x * (-0.23952 + x * (0.26822))))))) * s + (-0.26466 + x * (0.69181 + x * (-1.07324 + x * (0.48705 + x * (0.52119 + x * (-0.46151 + x * (0.03025))))))) * c, d = 0.03893 + x * (-0.10443 + x * (-0.12038 + x * (0.18849 + x * (0.08225 + x * (-0.13943))))) + (-0.00188 + x * (-0.10403 + x * (0.34449 + x * (-0.32420 + x * (-0.11976 + x * (0.16093)))))) * s + (0.06918 + x * (-0.21465 + x * (0.14612 + x * (0.20848 + x * (-0.23076 + x * (0.01815)))))) * c, r = inversesqrt(1. + d * d);
+  return vec2(m + (0.00427 + x * (-0.00710 + x * (0.03182 + x * (-0.03157 + x * (0.00211))))) * s + (0.00266 + x * (-0.03659 + x * (0.05888 + x * (0.00730 + x * (-0.03384))))) * c + (-0.00231 + x * (-0.00680 + x * (0.04957 + x * (-0.06655 + x * (0.02547))))) * sin(2. * ph) + (0.00141 + x * (-0.03511 + x * (0.03813 + x * (0.07881 + x * (-0.08699))))) * cos(2. * ph) - h * d * r, z + h * r);
+}
+struct SwJoint { vec2 a, s, c, t, d; };
+vec2 swAt(SwJoint j, float ph) { return j.a + j.s * sin(ph) + j.c * cos(ph) + j.t * sin(2. * ph) + j.d * cos(2. * ph); }
+// a fin's middle line runs through three joints: how far a place beside it has moved from moment k to ph, and (z) how near the line it is
+vec3 swFin(vec2 q, float ph, float k, vec2 a, vec2 as, vec2 ac, vec2 at, vec2 ad, vec2 b, vec2 bs, vec2 bc, vec2 bt, vec2 bd, vec2 c, vec2 cs, vec2 cc, vec2 ct, vec2 cd) {
+  SwJoint J0 = SwJoint(a, as, ac, at, ad), J1 = SwJoint(b, bs, bc, bt, bd), J2 = SwJoint(c, cs, cc, ct, cd); vec2 A = swAt(J0, ph), B = swAt(J1, ph), C = swAt(J2, ph), l = (C - A) * vec2(2., 1.);
+  float u = clamp(dot((q - A) * vec2(2., 1.), l) / max(dot(l, l), 1e-4), 0., 1.05), w0 = (1. - u) * (1. - 2. * u), w1 = 4. * u * (1. - u), w2 = u * (2. * u - 1.); vec2 on = A * w0 + B * w1 + C * w2, r = (q - on) * vec2(2., 1.);
+  return vec3(on - (swAt(J0, k) * w0 + swAt(J1, k) * w1 + swAt(J2, k) * w2), 1. / (dot(r, r) + 1e-4));
+}
+// the tail at moment k of 72, in a box that goes with it
+vec4 swTail(vec2 q, float k, float lod) { k = mod(k, 72.); vec2 c = (vec2(q.x * 1024., (1. - q.y) * 512.) - swAt(SwJoint(vec2(139.05903, 288.27431), vec2(-3.25108, 76.21570), vec2(-0.31049, 14.92914), vec2(-1.37158, 1.21469), vec2(2.62388, 0.19183)), k * SW_K / 3.)) * 1.41996 / vec2(292., 224.) + .5; return bkCut(vec2(c.x, 1. - c.y), vec4(mod(k, 7.) * 292., 5536. + floor(k / 7.) * 224., 292., 224.), lod); }
+vec4 swOver(vec4 under, vec4 v) { return under * (1. - v.a) + v; }
+vec4 swWhale(vec2 q, float ph, float lod) {
+  if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) return vec4(0.);
+  vec2 w = SW_M * (q - SW_O); float m = clamp(w.x, -11., 10.); vec2 n = swSkin(m, 0., ph); float h = w.y - n.y; n = swSkin(m, h, ph); m = clamp(m - (n.x - w.x), -11., 10.); h += w.y - n.y; n = swSkin(m, h, ph);
+  float i = ph / SW_K, a = floor(i), t = bkS(.0, 1., i - a); vec4 body = vec4(0.), near = body, far = body, tail = body;
+  for (int j = 0; j < 2; j++) {
+    float k = a + float(j), p = k * SW_K, g = j == 0 ? 1. - t : t; vec2 d = n - swSkin(m, h, p); body += g * swCell(q - SW_X * d.x - SW_Z * d.y, k, vec4(140., 144., 768., 256.), vec3(2., 0., 1728.), max(lod, 0.));
+    vec3 f = swFin(q, ph, p, vec2(0.61858, 0.47008), vec2(-0.00004, 0.00320), vec2(-0.00010, -0.01137), vec2(-0.00010, 0.00006), vec2(-0.00002, -0.00004), vec2(0.51369, 0.44009), vec2(-0.00449, 0.07894), vec2(0.00108, -0.00855), vec2(-0.00011, 0.00051), vec2(-0.00164, -0.00052), vec2(0.40491, 0.40648), vec2(-0.00738, 0.12322), vec2(0.00639, -0.05741), vec2(-0.00163, 0.00064), vec2(-0.00133, -0.00194)); near += g * swCell(q - f.xy, k, vec4(386., 208., 272., 184.), vec3(7., 0., 4800.), max(lod, 0.));
+    f = swFin(q, ph, p, vec2(0.65632, 0.41835), vec2(0.00007, 0.00306), vec2(-0.00021, -0.01122), vec2(0.00005, -0.00015), vec2(-0.00001, -0.00005), vec2(0.63171, 0.27831), vec2(0.00930, 0.06004), vec2(0.00257, -0.01059), vec2(-0.00025, 0.00071), vec2(0.00100, -0.00414), vec2(0.58838, 0.15496), vec2(0.01534, 0.09207), vec2(0.00249, -0.05207), vec2(0.00055, -0.00235), vec2(0.00080, -0.00485)); far += g * swCell(q - f.xy, k, vec4(562., 272., 152., 232.), vec3(3., 1536., 1728.), max(lod, 0.));
+  }
+  i = ph / SW_K * 3.; a = floor(i); t = bkS(.2, .8, i - a); float fine = clamp(lod + log2(1.41996), 0., 4.);
+  for (int j = 0; j < 2; j++) {
+    float k = a + float(j), p = k * SW_K / 3.; vec3 f = swFin(q, ph, p, vec2(0.18478, 0.43657), vec2(-0.00455, -0.11197), vec2(-0.00493, -0.11506), vec2(0.00397, 0.00066), vec2(-0.00235, -0.00033), vec2(0.12315, 0.47958), vec2(-0.00661, -0.13751), vec2(-0.00237, -0.07315), vec2(-0.00031, 0.00028), vec2(-0.00119, -0.00009), vec2(0.05729, 0.51774), vec2(-0.00853, -0.16328), vec2(0.00187, -0.00284), vec2(-0.00689, -0.00117), vec2(0.00284, -0.00051)), f2 = swFin(q, ph, p, vec2(0.18478, 0.43657), vec2(-0.00455, -0.11197), vec2(-0.00493, -0.11506), vec2(0.00397, 0.00066), vec2(-0.00235, -0.00033), vec2(0.18682, 0.39230), vec2(-0.00663, -0.13749), vec2(-0.00243, -0.07307), vec2(-0.00037, 0.00036), vec2(-0.00128, 0.00002), vec2(0.17927, 0.35052), vec2(-0.00875, -0.16298), vec2(0.00119, -0.00190), vec2(-0.00799, 0.00033), vec2(0.00130, 0.00161)); float w1 = f.z * f.z, w2 = f2.z * f2.z; tail += (j == 0 ? 1. - t : t) * swTail(q - (f.xy * w1 + f2.xy * w2) / (w1 + w2), k, fine);
+  }
+  return swOver(swOver(swOver(far, body), tail), near);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.05, .66, .0); f = bkLean(f, vec2(.012, .006));
+  float near = bkMap(f, 0.).r;
+  // far clouds hardly move, near ones slide past under it
+  float sky = bkS(.60, .72, f.y);
+  float sp = mix(.0058, .0018, bkS(.40, .75, f.y));
+  vec3 col = bkDrift(f, vec2(-sp, sp * .06), 20., t);
+  vec3 on = vec3(.94 + .10 * sin(t * .13), 1., 1.);
+  col = bkLight(col, f, on);
+
+  // the whale, right of the middle, rising a little and settling
+  float aspect = u_res.x / u_res.y, wide_ = max(1., aspect / 1.7778), narrow = bkS(.6, 1.6, aspect);
+  vec2 c = vec2(.655 + .022 * sin(t * .11), .5 + .235 / wide_ + .016 * sin(t * .17)) + pointerP() * vec2(-.006, -.004);
+  float len = mix(.29, .60, narrow) / pow(wide_, .75), ph = t * 1.02 + .30 * sin(t * 1.02) + 3.4;                    // a beat every six seconds, quicker going down than coming up
+  c += vec2(.012 * sin(ph - 2.2), .004 * sin(ph - 1.)) * len;                                       // each stroke pushes it on a little
+  vec2 q = (f - c) * vec2(1., .5625); q = rot(.15 + .035 * sin(t * .19 + .9)) * q / len; q = vec2(q.x, q.y * 2.) + .5;
+  vec4 w = swWhale(q, mod(ph, 6.2831853), log2(PX / (1.05 * 1.7778 * len * wide_) * 1024.));
+  // it lies in the evening air: a little haze from behind, warmer toward the sun
+  vec3 air = mix(vec3(.12, .20, .34), vec3(.82, .60, .40), bkS(.3, 1.1, f.x));
+  col = col * (1. - w.a) + mix(w.rgb * 1.10, air * w.a, .09);
+
+  // wisps passing in front, between it and us
+  vec2 g = vec2(f.x * 3.2 + t * .035, f.y * 9.);
+  float wisp = bkS(.52, .86, ifbm(g + vec2(0., inoise(g * .5) * 1.5))) * bkS(.38, .52, f.y) * bkS(.74, .56, f.y);
+  col = mix(col, mix(vec3(.34, .42, .52), vec3(.96, .78, .54), bkS(.2, 1., f.x)), wisp * .34);
+  // motes of late light
+  for (int i = 0; i < 2; i++) {
+    float k = 9. + 8. * float(i); vec2 d = (f * vec2(1.7778, 1.) + vec2(t * .010, -t * .004) * (1. + float(i))) * k; ivec2 id = ivec2(floor(d));
+    float h = ihash(id + 31 * i); if (h > .30) continue;
+    float r = max(.02, PX * k * .8), e = length(fract(d) - .25 - .5 * vec2(ihash(id + 7), ihash(id + 13)));
+    col += vec3(1., .72, .46) * bkS(r, 0., e) * (.35 + .35 * sin(t * (.5 + h * 3.) + h * 70.)) * bkS(.35, .6, f.y);
+  }
+  return bkShade(col, p, .42, .38) * .95;
+}
+`),
+
+  // Rice terraces: flooded paddies stepping down a valley at sunrise. The valley was modelled and rendered in Blender; the water
+  // ripples and catches the sun, mist slides through the valley and the huts' lamps flicker here.
+  terraces: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.05, .66, .012); f = bkLean(f, vec2(.012, .006));
+  vec4 m = bkMap(f, 0.); float wet = m.g, near = m.r;
+  // still water, touched by a breath of wind that crosses the valley
+  float gust = bkS(.42, .72, inoise(vec2(f.x * 3.2 - t * .09, f.y * 4. + t * .03)));
+  float k = mix(230., 60., near); vec2 r = vec2(inoise(vec2(f.x * k * .6 + t * .5, f.y * k * 2.2 - t * .8)), inoise(vec2(f.x * k * 1.1 - t * .6, f.y * k * 3.1 + t * .5))) - .5;
+  vec2 at = f + r * vec2(.0030, .0052) * wet * (.25 + .9 * gust) * (.4 + near);
+  at = mix(f, at, step(.4, bkMap(at, 0.).g));                       // never borrows from a bank
+  vec3 on = vec3(.92 + .14 * inoise(vec2(t * .10, 3.)), .86 + .24 * inoise(vec2(floor(f.x * 14.) * 5., t * 2.2)), 1.);
+  vec3 col = bkPic(at); col = bkLight(col, at, on);
+  // the sky moving over the water: long soft clouds, seen only in the paddies
+  vec2 s = vec2(f.x * 1.7778, f.y) / mix(.35, 1.25, near);
+  float sky = ifbm(vec2(s.x * 1.5 + t * .018, s.y * 4.2 - t * .006));
+  col = mix(col, vec3(1., .66, .42) * (.52 + .5 * f.y), wet * bkS(.40, .70, sky) * .55);
+  col += vec3(.05, .07, .16) * wet * bkS(.50, .28, sky) * .5;
+  // sparks where a ripple tips toward the sun
+  vec2 g = f * vec2(1.7778, 1.) * mix(260., 120., near); ivec2 id = ivec2(floor(g)); float h = ihash(id);
+  float on2 = pow(max(sin(t * (.8 + 1.6 * h) + h * 80.), 0.), 18.) * step(h, .30 + .25 * gust) * bkS(.25, 1., f.x) * wet;
+  float dd = length(fract(g) - .3 - .4 * vec2(ihash(id + 7), ihash(id + 19))) / mix(260., 120., near) / PX;
+  col += vec3(1., .82, .58) * on2 * exp(-dd * dd * .45) * .8;
+  // mist: sheets sliding across, thick far away and down in the folds, lit from the sun's side
+  float d = 1. - near;
+  float a = ifbm(vec2(f.x * 2.6 + t * .022, f.y * 7. - t * .004)), b = ifbm(vec2(f.x * 4.2 - t * .015 + 9., f.y * 11. + t * .006));
+  float mist = bkS(.42, .78, a * .6 + b * .5) * bkS(.18, .75, d) * bkS(.30, .62, f.y) * bkS(1.02, .80, f.y);
+  col = mix(col, mix(vec3(.62, .60, .62), vec3(1., .84, .62), bkS(.2, .95, f.x)), mist * .52);
+  // the sun, just out of the picture up on the right
+  vec2 q = (f - vec2(.90, 1.04)) * vec2(1.7778, 1.); float e = length(q), an = atan(q.y, q.x);
+  col += vec3(1., .62, .32) * exp(-e * 2.3) * .30 + vec3(1., .66, .36) * exp(-e * 1.5) * bkS(.45, .85, inoise(vec2(an * 9., t * .06)) * .6 + inoise(vec2(an * 23., t * .09)) * .4) * .16;
+  return bkShade(col, p, .36, .40) * 1.05;
+}
+`),
+
+  // Balloon valley: hot air balloons over a desert of stone chimneys as the sun comes up. Valley and balloons were modelled and
+  // rendered in Blender; the balloons float, their burners flare and the dust in the valley moves here.
+  balloons: shader(`
+const float BK_H = 3030.;
+${BAKED_SCENE}
+
+// Each balloon: where it hangs (picture widths, y up), how tall it is, how far (1 near, 0 far). Farthest first.
+vec4 bvAt(int i) {
+  return i == 0 ? vec4(.485, .640, .034, .0) : i == 1 ? vec4(.905, .655, .040, .05) : i == 2 ? vec4(.548, .765, .052, .15) : i == 3 ? vec4(.300, .690, .046, .1)
+    : i == 4 ? vec4(.960, .800, .085, .35) : i == 5 ? vec4(.592, .655, .080, .3) : i == 6 ? vec4(.450, .860, .100, .45) : i == 7 ? vec4(.075, .740, .120, .5)
+    : i == 8 ? vec4(.835, .690, .150, .7) : vec4(.690, .840, .250, 1.);
+}
+vec3 bvBalloons(vec3 col, vec2 f, float t, float px) {
+  for (int i = 0; i < 10; i++) {
+    vec4 b = bvAt(i); float n = float(i), h1 = ihash(ivec2(i, 5)), h2 = ihash(ivec2(i, 9));
+    // rising while its burner is lit, sinking a little after, and drifting with the air at its height
+    float T = t * (.045 + .02 * h1) + h2 * 7., k = fract(T), lit = bkS(.0, .03, k) * bkS(.30, .20, k);
+    float rise = bkS(.02, .42, k) * bkS(1., .46, k);
+    vec2 c = b.xy + vec2(sin(t * .021 * (1. + h1) + n * 2.) * .016, rise * .016 - .008) + pointerP() * vec2(-.014, -.006) * b.w;
+    vec2 q = (f - c) * vec2(1.7778, 1.) / (b.z * 1.7778);
+    if (abs(q.x) > .40 || abs(q.y) > .54) continue;
+    q = rot(.030 * sin(t * .23 + n * 3.)) * q;
+    float cell = mod(n * 3. + 7., 8.), lod = clamp(log2(362. * px / (b.z * 1.7778)), 0., 5.);
+    vec2 o = vec2(mod(cell, 4.) * 256., 1728. + floor(cell / 4.) * 362.5), s = q / vec2(.7064, 1.) + .5;
+    if (s.x < .01 || s.x > .99 || s.y < .005 || s.y > .995) continue;
+    vec4 day = bkCut(s, vec4(o, 256., 362.), lod), fire = bkCut(s, vec4(o + vec2(1024., 0.), 256., 362.), lod);
+    float fl = lit * (.80 + .35 * inoise(vec2(t * 9., n * 7.)));
+    vec3 c3 = day.rgb * .92 + fire.rgb * fl * .75;
+    c3 = mix(c3, vec3(.80, .46, .38) * day.a, .50 * (1. - b.w) * (1. - b.w));   // the farther, the more morning air in front of it
+    col = col * (1. - day.a) + c3;
+    vec2 w = q - vec2(0., -.335); col += vec3(1., .72, .34) * fl * (exp(-dot(w, w) * 900.) * 1.1 + exp(-dot(w, w) * 60.) * .16);
+  }
+  return col;
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float wide = max(1., u_res.x / u_res.y / 1.7778);
+  vec2 f = bkAt(p, 1.05, .69, .0); f = bkLean(f, vec2(.012, .005));
+  vec4 m = bkMap(f, 0.); float near = m.r, sky = bkS(.4, .95, m.b);
+  vec3 col = mix(bkPic(f), bkSky(f, vec2(.0016, 0.), 40., t, 2454.), sky);
+  vec3 on = vec3(.95 + .08 * sin(t * .17), .88 + .22 * inoise(vec2(floor(f.x * 30.) * 3., t * 2.4)), 1.);
+  col = bkLight(col, f, on);
+  // dust and morning mist lying in the valley, moving down it
+  float a = ifbm(vec2(f.x * 3.2 - t * .020, f.y * 9. + t * .004)), b = ifbm(vec2(f.x * 6. - t * .034 + 4., f.y * 15.));
+  float mist = bkS(.44, .80, a * .62 + b * .46) * bkS(.92, .45, near) * bkS(.58, .46, f.y) * bkS(.10, .34, f.y);
+  col = mix(col, mix(vec3(.62, .32, .30), vec3(1., .62, .38), bkS(.15, .95, f.x)), mist * .46);
+  vec2 q = (f - vec2(.88, .57)) * vec2(1.7778, 1.); col += vec3(1., .52, .24) * exp(-length(q) * 3.2) * .30;
+  col = bvBalloons(col, f, t, PX / (1.05 * wide));
+  return bkShade(col, p, .42, .38) * .86;
+}
+`),
+
+  // Night train: a stone viaduct across a snowed-in valley, a lit train crossing it. Valley and train were modelled and rendered in
+  // Blender; the train runs, its windows light the snow as it passes, its smoke trails and the snow falls here.
+  viaduct: shader(`
+const float BK_H = 2660.;
+${BAKED_SCENE}
+const float VT_W = 103.5;                      // one picture width in the scene's own units, on the rails
+const vec2 VT_RAIL = vec2(.5, .5585);            // the middle of the rails
+const float VT_LEN = 62.55, VT_TURN = 38.;     // the train's length, and the seconds from one crossing to the next
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float wide = max(1., u_res.x / u_res.y / 1.7778);
+  vec2 f = bkAt(p, 1.09, .60, -.035); vec2 g0 = f; f = bkLean(f, vec2(.010, .005));
+  vec4 m = bkMap(f, 0.); float near = m.r, sky = bkS(.4, .95, m.b);
+  // the river under the ice: the reflections stir
+  vec2 at = f + vec2(inoise(vec2(f.x * 60., f.y * 160. - t * .9)) - .5, inoise(vec2(f.x * 40. + 5., f.y * 130. + t * .7)) - .5) * vec2(.004, .006) * m.g;
+  vec3 pic = mix(bkPic(at), bkSky(f, vec2(.0014, 0.), 44., t, 2084.), sky);
+
+  // where the engine's nose is now: in from the right, away to the left; it starts so the still shows it mid-bridge
+  float run = fract((t + 3.6) / VT_TURN), head = 58. - run * 178.;
+  vec2 q = vec2((f.x - VT_RAIL.x) * VT_W - head, (f.y - VT_RAIL.y) * VT_W / 1.7778);
+  float along = bkS(6., 16., q.x) * bkS(VT_LEN + 3., VT_LEN - 8., q.x);
+  vec3 on = vec3(1., along * (.82 + .36 * bkS(.35, .6, inoise(vec2(q.x * .42, 1.)))), .88 + .22 * inoise(vec2(floor(f.x * 60.) * 3., t * 1.7)));
+  vec3 col = bkLight(pic, at, on);
+
+  // moon and stars, behind the clouds
+  float lum = dot(pic, vec3(.3, .5, .2)), clear = sky * bkS(.46, .26, lum);
+  vec2 mq = (f - vec2(.60, .835)) * vec2(1.7778, 1.); float md = length(mq), aa = PX * 1.2;
+  float disc = bkS(.046 + aa, .046 - aa, md), sea = ifbm(mq * 22. + 3.);
+  float haze = bkS(.30, .62, lum) * sky;
+  vec3 moon = mix(vec3(.98, .97, .92), vec3(.70, .75, .86), bkS(.46, .62, sea)) * (1. - .25 * bkS(.02, .046, md));
+  col = mix(col, moon, disc * sky * (1. - .72 * haze));
+  col += vec3(.42, .56, .95) * (exp(-md * 9.) * .42 + exp(-md * 2.6) * .16) * (.35 + .65 * sky);
+  col += vec3(.80, .88, 1.) * stars(f * vec2(1.7778, 1.), 26., .30, t) * clear * bkS(.05, .16, md);
+
+  // the train
+  float px = VT_W * PX / (1.7778 * wide * 1.09), lod = clamp(log2(px * 2048. / VT_LEN), 0., 4.);
+  float bob = .02 * sin(t * 7. + q.x * .3);
+  vec2 s = vec2((q.x + 1.) / VT_LEN, (q.y + bob + .7) / 5.375);
+  if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < .938) {             // stops short of the strip's empty top rows: what's stored next to them would show as a thin line
+    vec4 c = bkCut(s, vec4(0., 1728., 2048., 176.), lod), l = bkCut(s, vec4(0., 1908., 2048., 176.), lod);
+    l *= bkS(.06, .12, s.y); float someone = .75 + .25 * step(.35, ihash(ivec2(int(floor(q.x * .64)), 3)));
+    col = col * (1. - c.a) + c.rgb * vec3(.80, .86, 1.) * .85 + l.rgb * someone * (.95 + .05 * sin(t * 13. + floor(q.x / 9.8)));
+  }
+  // its lamp down the line, and the windows' glow in the cold air
+  vec2 hl = q - vec2(.2, 2.55); float cone = bkS(0., -1., hl.x) * exp(hl.x * .085) * exp(-pow(hl.y + hl.x * .012, 2.) / (.10 + hl.x * hl.x * .010));
+  col += vec3(1., .80, .52) * (cone * .50 + exp(-dot(hl, hl) * 1.6) * .8);
+  col += vec3(1., .56, .24) * along * exp(-pow(q.y - 2., 2.) * .10) * .13;
+  // smoke, blown back over the coaches and thinning out
+  float u = q.x - .9;
+  if (u > 0. && u < 62. && q.y > 3. && q.y < 22.) {
+    float rise = 4.6 + 5.6 * (1. - exp(-u * .10)) + u * .035, w = .45 + 3.2 * (1. - exp(-u * .08)) + u * .030;
+    vec2 sq = vec2(u * .22 + t * 1.05, q.y * .30); float n = ifbm(sq + vec2(0., inoise(sq * .6 + t * .1)));
+    float v = (q.y - rise) / w + (n - .5) * 1.5, body = exp(-v * v * .9) * bkS(.10, .52, n + .30 * exp(-u * .06)) * bkS(62., 14., u) * bkS(0., .5, u);
+    vec3 lit = mix(vec3(.30, .37, .58), vec3(.66, .74, .94), bkS(-.5, 1., v)); lit = mix(lit, vec3(1., .56, .26), .55 * exp(-u * .28) + .18 * bkS(.2, -1., v) * along);
+    col = mix(col, lit, min(body * 1.1, .86));
+  }
+  // snow, three depths of it
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i), k = 34. - 11. * fi; vec2 d = f * vec2(1.7778, 1.) + pointerP() * .010 * fi;
+    d.x += t * (.010 + .007 * fi) + .012 * sin(t * .5 + d.y * 5. + fi * 2.); d.y += t * (.030 + .020 * fi); d *= k;
+    ivec2 id = ivec2(floor(d)); float h = ihash(id + 57 * i); if (h > .46) continue;
+    float r = max(.035 + .05 * h, PX * k * .8), e = length(fract(d) - .2 - .6 * vec2(ihash(id + 11), ihash(id + 23)));
+    col += vec3(.72, .82, 1.) * bkS(r, r * .2, e) * (.26 + .12 * fi);
+  }
+  return bkShade(col, p, .46, .36) * .92;
+}
+`),
+
+  // Castle in the clouds: a walled castle on a crag above a sea of morning mist. Castle, crag and clouds were modelled and rendered in
+  // Blender; the mist rolls, the flags fly, birds circle the towers and the lamps burn here.
+  castle: shader(`
+const float BK_H = 2304.;
+${BAKED_SCENE}
+
+vec3 caFlag(vec3 col, vec2 f, vec2 at, float size, vec3 paint, float t, float seed) {
+  vec2 q = (f - at) * vec2(1.7778, 1.) / size; if (q.x < -.05 || q.x > 1.1 || abs(q.y) > .7) return col;
+  float hold = bkS(0., .5, q.x), run = q.x * 6.5 - t * 4.2 + seed; q.y += hold * (.10 * sin(run) + .04 * sin(run * 1.7)) + q.x * .10;
+  float w = .30 * (1. - q.x * .55), px = PX / size;
+  float a = bkS(w + px, w - px, abs(q.y)) * step(0., q.x) * bkS(1. + px, 1. - px, q.x + abs(q.y) * -.35 + .10);
+  return mix(col, paint * (.78 + .30 * cos(run) * hold), a);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.05, .645, .0); f = bkLean(f, vec2(.012, .006));
+  vec4 m = bkMap(f, 0.);
+  // open sky and mist move, stone does not
+  float low = bkS(.36, .22, f.y), sky = bkS(.4, .95, m.b);
+  vec3 still = bkPic(f), col = still;
+  if (sky > .01) col = mix(still, bkSky(f, vec2(mix(.0020, .0042, low), 0.), 30., t, 1728.), sky);
+  vec3 on = vec3(.94 + .10 * bkS(.3, .7, inoise(vec2(t * .08, 2.))), .84 + .26 * inoise(vec2(floor(f.x * 90.) + floor(f.y * 60.) * 7., t * 2.1)), 1.);
+  col = bkLight(col, f, on);
+  // flags on the high towers
+  col = caFlag(col, f, vec2(0.63056, 0.52457), 0.03, vec3(.72, .10, .12), t, 0.0);
+  col = caFlag(col, f, vec2(0.54289, 0.61031), 0.028, vec3(.86, .60, .16), t, 2.1);
+  col = caFlag(col, f, vec2(0.58256, 0.90105), 0.028, vec3(.72, .10, .12), t, 4.2);
+  col = caFlag(col, f, vec2(0.61020, 0.98202), 0.034, vec3(.72, .10, .12), t, 6.3);
+  col = caFlag(col, f, vec2(0.22878, 0.59225), 0.03, vec3(.86, .60, .16), t, 8.4);
+  // mist climbing the crag and sliding past the bridge
+  float a = ifbm(vec2(f.x * 3. - t * .028, f.y * 6. + t * .012)), b = ifbm(vec2(f.x * 5.5 - t * .045 + 7., f.y * 10. - t * .008));
+  float mist = bkS(.36, .78, a * .6 + b * .5 + (.30 - f.y) * .9) * bkS(.50, .16, f.y);
+  col = mix(col, mix(vec3(.62, .60, .62), vec3(.98, .84, .68), bkS(.9, .1, f.x) * .8 + .2), mist * .62);
+  float veil = bkS(.50, .85, ifbm(vec2(f.x * 2.2 - t * .016 + 20., f.y * 5.))) * bkS(.30, .48, f.y) * bkS(.80, .52, f.y) * sky;
+  col = mix(col, vec3(.94, .80, .66), veil * .12);
+  // birds, turning round the keep
+  for (int i = 0; i < 7; i++) {
+    float n = float(i), w = t * (.16 + .02 * n) + n * 1.9; vec2 c = vec2(.625, .80) + vec2(cos(w) * (.075 + .012 * n), sin(w) * .030 + .010 * n - .03);
+    float s = .0062 * (1. + .35 * sin(w)), beat = sin(t * (6. + n * .4) + n * 2.) * bkS(-.3, .5, sin(t * .5 + n * 2.3)); vec2 q = (f - c) * vec2(1.7778, 1.) / s;
+    if (abs(q.x) > 1.3 || abs(q.y) > 1.3 || (sin(w) > .0 && m.b < .5)) continue;
+    float y = abs(q.x) * (.35 + .45 * beat) - q.x * q.x * .35, th = .16 * (1. - abs(q.x)) + .02, e = PX / s;
+    col = mix(col, vec3(.10, .11, .15), bkS(th + e, th - e * .4, abs(q.y - y)) * step(abs(q.x), 1.) * .85);
+  }
+  // the sun, low on the left behind it all
+  col += vec3(1., .70, .40) * exp(-length((f - vec2(.10, .52)) * vec2(1.7778, 1.)) * 2.2) * .16;
+  return bkShade(col, p, .34, .36) * .86;
+}
+`),
+
+  // Star trails: an observatory on a bare ridge, the whole sky turning over it the way a long exposure shows it. The ridge was modelled
+  // and rendered in Blender; the stars are drawn here.
+  startrails: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+const vec2 ST_POLE = vec2(1.232, .845);        // the still point of the sky, in picture heights
+
+// One shell of rings: how bright the trails are at radius r and angle a (turns). Each ring holds a few stars, each dragging its arc.
+vec3 stShell(float r, float a, float n, float t, float expo, float seed) {
+  float k = r * n, id = floor(k), y = fract(k) - .5; vec3 c = vec3(0.);
+  float px = PX * n, slots = 2. + floor(min(id, 60.) * .16);
+  vec3 h = vec3(ihash(ivec2(int(id), int(seed))), ihash(ivec2(int(id), int(seed) + 7)), ihash(ivec2(int(id), int(seed) + 13)));
+  if (h.x > .86) return c;
+  float s = a * slots + h.y * 17. - t * .0021 * slots, slot = floor(s), u = fract(s);   // u runs back from the star's head along its trail
+  float g = ihash(ivec2(int(id) * 31 + int(mod(slot, slots)), int(seed) + 3)), len = expo * (.45 + .55 * g) * slots * .30;
+  float along = 1. - u; float on = bkS(len, len * .25, along) * bkS(0., .004 * slots / max(r, .05), along);
+  float w = max(.035 + .15 * g * g * g, px * .62); float line = bkS(w + px * .8, max(w - px * .8, 0.), abs(y - (h.z - .5) * .5));
+  float head = exp(-along * 6.2831853 * r / slots * 260.) * .9;
+  vec3 tint = h.z < .24 ? vec3(1., .66, .38) : h.z < .62 ? vec3(.62, .78, 1.) : h.z < .74 ? vec3(1., .86, .56) : vec3(.95, .95, .97);
+  return tint * line * on * (.10 + .85 * g * g * g + head * (.3 + .7 * g)) * min(1., .16 / max(px, .01));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.22, .66, -.088); vec2 far = f; f = bkLean(f, vec2(.012, .006));
+  vec4 m = bkMap(f, 0.); float sky = bkS(.35, .85, m.b);
+  vec3 on = vec3(.86 + .16 * inoise(vec2(t * .7, 1.)), 1., .80 + .4 * inoise(vec2(floor(f.x * 300.), t * 1.1)));
+  vec3 col = bkLight(bkPic(f), f, on);
+  if (sky > .01) {
+    vec2 q = far * vec2(1.7778, 1.) - ST_POLE; float r = length(q), a = atan(q.y, q.x) / 6.2831853 + .5;
+    // the shutter stays open a minute and a half, closes, and opens again
+    float T = t / 48. + .62, g = fract(T), expo = mix(.05, 1., 1. - pow(1. - g, 2.)) * bkS(1., .955, g) + .05 * bkS(.955, 1., g);
+    vec3 s = stShell(r, a, 58., t, expo, 11.) + stShell(r + .003, a + .37, 101., t, expo, 47.) * .75 + stShell(r + .001, a + .71, 163., t, expo, 83.) * .45;
+    float up = bkS(.30, .52, f.y);
+    // the milky way, smeared round with it
+    float band = ifbm(vec2(r * 7. + 3., 2. + 1.6 * sin((a - t * .0021) * 6.2831853) + r * 2.)); col += vec3(.10, .12, .26) * bkS(.42, .80, band) * up * sky * .55;
+    col += s * sky * (.25 + .75 * up) * .72;
+    float pd = length(q); col += vec3(1., .96, .88) * (bkS(.0030 + PX, .0022, pd) + exp(-pd * pd * 9000.) * .35) * sky;
+  }
+  // the dome's red light breathing on the air above its shutter
+  vec2 d = (f - vec2(0.693, 0.600)) * vec2(1.7778, 1.); d = rot(-.42) * d; float beam = bkS(0., .02, d.y) * exp(-d.y * 4.2) * exp(-d.x * d.x / (.0009 + d.y * d.y * .035));
+  col += vec3(1., .24, .10) * beam * .13 * on.x;
+  // ground mist in the valley
+  float mist = bkS(.45, .8, ifbm(vec2(f.x * 3.4 - t * .012, f.y * 14.))) * bkS(.50, .28, m.r) * bkS(.05, .12, m.r) * bkS(.58, .40, f.y) * (1. - sky);
+  col = mix(col, vec3(.16, .17, .28), mist * .5);
+  return bkShade(col, p, .42, .34) * .95;
+}
+`),
+
+  // Tulip fields: bands of tulips under a spring sky, windmills turning along a canal. Fields, mills and clouds were modelled and
+  // rendered in Blender; the sails turn, the wind runs over the flowers, cloud shadows pass and petals blow by here.
+  tulips: shader(`
+const float BK_H = 3072.;
+${BAKED_SCENE}
+
+vec3 tuSails(vec3 col, vec2 f, vec2 at, float half_, float turn, float dim, float px) {
+  vec2 q = (f - at) * vec2(1.7778, 1.) / (half_ * 1.7778); if (dot(q, q) > 1.02) return col;
+  vec4 s = bkCut(rot(turn) * q * .5 + .5, vec4(4., 1732., 760., 760.), clamp(log2(px * 760. / (2. * half_ * 1.7778)), 0., 5.));
+  return col * (1. - s.a) + mix(s.rgb, vec3(.52, .58, .60) * s.a, dim);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float wide = max(1., u_res.x / u_res.y / 1.7778), px = PX / (1.05 * wide);
+  vec2 f = bkAt(p, 1.05, .665, .0); f = bkLean(f, vec2(.010, .004));
+  vec4 m = bkMap(f, 0.); float near = m.r, sky = bkS(.4, .95, m.b);
+  float field = bkS(.375, .350, f.y) * (1. - sky);
+  // gusts cross the field: the heads lean together, and show their light side
+  float z = 1. / max(.392 - f.y, .02), gust = inoise(vec2((f.x - .5) * z * .55 - t * .42, z * .50 + t * .05)) * .65 + inoise(vec2((f.x - .5) * z * 1.6 - t * .85, z * 1.3)) * .35;
+  vec2 at = f + field * vec2((gust - .5) * .0050 + .0011 * sin(t * 2.3 + f.x * 260. + f.y * 400.), (gust - .5) * -.0012) * (.30 + near);
+  vec3 col = bkPic(at);
+  if (sky > .01) col = mix(col, bkSky(f, vec2(.0024, 0.), 26., t, 2496.), sky);
+  col *= 1. + field * (gust - .48) * .42;
+  // the shadows of the clouds
+  float sh = bkS(.44, .64, ifbm(vec2((f.x - .5) * z * .10 - t * .020, z * .16 + 3.)));
+  col *= 1. - (1. - sky) * sh * .34 * bkS(.42, .30, f.y);
+  // the canal
+  col += vec3(.10, .13, .14) * m.g * inoise(vec2(f.x * 90. + t * .6, f.y * 420. - t));
+  float T = t * .34;
+  col = tuSails(col, f, vec2(.51007, .56046), .0494, T * .9 + 1.1, .42, px);
+  col = tuSails(col, f, vec2(.86709, .59297), .0741, T * 1.1 + .3, .24, px);
+  col = tuSails(col, f, vec2(.37515, .58464), .0761, T * .95 + .7, .18, px);
+  col = tuSails(col, f, vec2(.66446, .62641), .1077, T + .2, .04, px);
+  // petals on the wind
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i), k = 7. - 1.7 * fi; vec2 d = f * vec2(1.7778, 1.) + pointerP() * .012 * fi;
+    d.x -= t * (.050 + .022 * fi); d.y += t * .008 + .020 * sin(t * .7 + d.x * 5. + fi * 2.); d *= k;
+    ivec2 id = ivec2(floor(d)); float h = ihash(id + 57 * i); if (h > .30) continue;
+    vec2 q = fract(d) - .25 - .5 * vec2(ihash(id + 11), ihash(id + 23)); q = rot(t * (1. + 2. * h) + h * 40.) * q; float r = .026 + .07 * h;
+    float a = bkS(r + PX * k, r - PX * k, length(vec2(q.x + q.y * q.y * 9. * (h * 6. - 1.), q.y * (1.7 + .9 * sin(t * 2.1 + h * 50.)) * (1. + q.x * 9.)))) * bkS(.10, .30, f.y);
+    vec3 c = h < .10 ? vec3(.88, .20, .30) : h < .20 ? vec3(.96, .56, .14) : vec3(.92, .52, .64); col = mix(col, c * (.75 + .25 * sin(t * 2.1 + h * 50.)), a * .88);
+  }
+  return bkShade(col, p, .34, .36) * .90;
+}
+`),
+
+  // Sky islands: slabs of meadow and rock hanging in an evening sky, water pouring off their edges into the clouds. All of it was
+  // modelled and rendered in Blender; the water falls, the clouds roll and birds pass here.
+  islands: shader(`
+const float BK_H = 3328.;
+${BAKED_SCENE}
+
+// exactly how near the scene is here
+float skNear(vec2 f) { return textureLod(u_sprite, vec2(clamp(f.x, .001, .999), (2304.5 + (1. - clamp(f.y, .112, .999)) * 1152.) / BK_H), 0.).r; }
+// a fall from lip to foot, w half its width at the lip, near how close it hangs: threads that part as they speed up, then spray, then a drift of mist
+vec3 skFall(vec3 col, vec2 f, vec2 lip, vec2 foot, float w, float near, float t, float seed) {
+  float v = (lip.y - f.y) / (lip.y - foot.y); if (v < -.02 || v > 1.25) return col; float s = sqrt(max(v, 0.)), mid = lip.x + (foot.x - lip.x) * s + .5 * w * sin(v * 5. - t * .5 + seed) * v, open = 1. + 1.1 * v + 2.6 * v * v, x = (f.x - mid) / (w * open); if (abs(x) > 3.) return col;
+  float seen = bkS(.012, .004, skNear(f) - near), fine = clamp(w * 2.0 / (PX * 5.), .25, 1.), fell = s * 7. - t * 1.15;                      // seen: nothing nearer in the way
+  float a = inoise(vec2(x * 3.2 + seed, fell * 1.1)), b = inoise(vec2(x * 8.5 + seed * 3., fell * 2.1 + 4.)), c = inoise(vec2(x * 19. + seed * 7., fell * 3.6)); float th = mix(.62, a * .42 + b * .36 + c * .22, fine);
+  float ragged = abs(x) + (b - .5) * (.18 + .5 * v), body = bkS(1.02, .80 - .25 * v, ragged) * bkS(-.012, .012, v), gap = bkS(.05 + .62 * bkS(.10, .85, v), .30 + .62 * bkS(.10, .85, v), th + .16), water = body * mix(1., gap, bkS(.04, .30, v)) * bkS(.92, .42, v);
+  vec3 lit = mix(vec3(.50, .60, .74), vec3(1., .965, .93), bkS(.28, .74, th + .20 * (x * -.6 + .2))); lit *= .84 + .16 * bkS(.9, -.6, x); lit = mix(lit, vec3(.96, .80, .78), bkS(.25, .95, v) * .55); lit = mix(lit, col, (1. - near) * .30);
+  col = mix(col, lit, water * .95 * seen);
+  float mv = ifbm(vec2(x * .9 + seed, v * 5. - t * .22)), mist = exp(-x * x * .55) * bkS(.22, .66, v) * bkS(1.22, .74, v) * bkS(.24, .72, mv + .12); return mix(col, vec3(.97, .83, .82), mist * .62 * seen * mix(.7, 1., near));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float wide = max(1., u_res.x / u_res.y / 1.7778);
+  vec2 f = bkAt(p, 1.06, .62, .0); f = bkLean(f, vec2(.016, .008));
+  // everything floats: near islands bob a little, each part of the sky in its own time
+  float near0 = bkMap(f, 3.).r; f.y += sin(t * .27 + floor(near0 * 6.) * 2.1) * .0016 * near0;
+  vec4 m = bkMap(f, 0.); float sky = bkS(.4, .95, m.b), fall = m.g * (1. - bkS(.4, .95, m.b));
+  vec3 col = bkPic(f);
+  if (sky > .01) col = mix(col, bkSky(f, vec2(mix(.0020, .0036, bkS(.35, .15, f.y)), 0.), 28., t, 1728.), sky);
+  // the streams running to the lips
+  if (fall > .2) { float a = inoise(vec2(f.x * 420., f.y * 300. + t * 2.)); col += vec3(.16, .20, .20) * bkS(.55, .85, a) * bkS(.2, .5, fall); }
+  col = bkLight(col, f, vec3(.93 + .10 * inoise(vec2(t * .09, 2.)), 1., 1.));
+  col = skFall(col, f, vec2(0.44400, 0.62021), vec2(0.44446, 0.37096), 0.00332, 0.5147, t, 0.0);
+  col = skFall(col, f, vec2(0.84189, 0.60398), vec2(0.84573, 0.29971), 0.00484, 0.5446, t, 3.7);
+  col = skFall(col, f, vec2(0.13094, 0.63696), vec2(0.12605, 0.31627), 0.00502, 0.6171, t, 7.4);
+  col = skFall(col, f, vec2(0.52116, 0.85982), vec2(0.52301, 0.53466), 0.00336, 0.6259, t, 11.1);
+  col = skFall(col, f, vec2(0.79126, 0.82520), vec2(0.78957, 0.52084), 0.00403, 0.7258, t, 14.8);
+  col = skFall(col, f, vec2(0.31538, 0.69783), vec2(0.31505, 0.29013), 0.00553, 0.7767, t, 18.5);
+  col = skFall(col, f, vec2(0.48272, 0.64356), vec2(0.46324, 0.29412), 0.00220, 0.9042, t, 22.2);
+  col = skFall(col, f, vec2(0.79386, 0.64551), vec2(0.81296, 0.17658), 0.00247, 0.9512, t, 25.9);
+  col = skFall(col, f, vec2(0.58994, 0.66535), vec2(0.58106, -0.10840), 0.01365, 0.9752, t, 29.6);
+  // mist rising off the clouds and round the lower rocks
+  float a = ifbm(vec2(f.x * 3. - t * .024, f.y * 7. + t * .008)), b = ifbm(vec2(f.x * 6. - t * .04 + 4., f.y * 12.));
+  float mist = bkS(.42, .80, a * .6 + b * .5 + (.26 - f.y) * .7) * bkS(.46, .12, f.y);
+  col = mix(col, vec3(.93, .66, .60), mist * .50);
+  // birds in a loose line
+  for (int i = 0; i < 6; i++) {
+    float n = float(i), T = t * .013 + .52 - n * .011 + .003 * sin(n * 5.); vec2 c = vec2(fract(T) * 1.3 - .15, .80 + .05 * sin(T * 9.) - abs(n - 2.) * .008);
+    float s = .0075, beat = sin(t * 5.2 + n * 1.7); vec2 q = (f - c) * vec2(1.7778, 1.) / s; if (abs(q.x) > 1.3 || abs(q.y) > 1.3) continue;
+    float y = abs(q.x) * (.32 + .42 * beat) - q.x * q.x * .30, th = .15 * (1. - abs(q.x)) + .02, e = PX / s; col = mix(col, vec3(.93, .95, .94), bkS(th + e, th - e * .4, abs(q.y - y)) * step(abs(q.x), 1.) * .9);
+  }
+  col += vec3(1., .72, .42) * exp(-length((f - vec2(.06, 1.05)) * vec2(1.7778, 1.)) * 1.9) * .16;
+  return bkShade(col, p, .44, .40) * .92;
+}
+`),
+
+  // Ringed planet: a banded giant and its rings standing over the shore of a frozen moon. The moon's rocks, ice, lake and crystals were
+  // modelled and rendered in Blender; the planet, its rings, their reflection in the lake and the stars are drawn here.
+  ringed: shader(`
+const float BK_H = 2304.;
+${BAKED_SCENE}
+// where the lake is, to the pixel
+float rpLake(vec2 f) { return f.y > .495 ? 0. : bkS(.35, .75, textureLod(u_sprite, vec2(clamp(f.x, .001, .999), (1728. + clamp(1152. * (1. - f.y) - 576., .6, 575.4)) / BK_H), 0.).r); }
+const vec2 RP_C = vec2(1.130, .735);           // the planet's middle on the picture, in picture heights
+const float RP_R = .235, RP_IN = 1.32, RP_OUT = 2.35, RP_SQ = .235;
+
+float rpRing(float r) {                                             // how thick the rings are at r planet radii
+  if (r < RP_IN || r > RP_OUT) return 0.;
+  float x = (r - RP_IN) / (RP_OUT - RP_IN), a = inoise(vec2(x * 26., 2.)) * .55 + inoise(vec2(x * 90., 5.)) * .30 + inoise(vec2(x * 260., 9.)) * .15;
+  float d = bkS(.0, .10, x) * bkS(1., .97, x) * (.35 + .85 * a) * mix(.55, 1., bkS(.12, .30, x));
+  return d * (1. - .92 * bkS(.018, .008, abs(x - .63))) * (1. - .7 * bkS(.007, .002, abs(x - .86)));
+}
+// The sky at q (picture heights): stars, planet, rings. aa is a pixel.
+vec3 rpSky(vec2 q, float t, float aa, float st) {
+  vec3 L = normalize(vec3(-.80, .30, .42)); vec2 d = rot(.36) * (q - RP_C) / RP_R; float r2 = dot(d, d), px = aa / RP_R;
+  vec3 col = vec3(0.); float hit = bkS(1. + px, 1. - px, sqrt(r2));
+  // the ring plane, tipped toward us: near half in front of the planet, far half behind
+  vec2 e = vec2(d.x, d.y / RP_SQ); float rr = length(e), ring = rpRing(rr); bool front = d.y < 0.;
+  if (hit < 1. && st > 0.) { col += (vec3(.80, .90, 1.) * stars(q, 24., .30, t) + vec3(1., .86, .70) * stars(q + 5., 11., .20, t)) * st * (1. - ring * .85); }
+  // rings: lit on their sunny side, dark where the planet's shadow falls across them
+  vec3 rp = vec3(e.x, -e.y * sqrt(1. - RP_SQ * RP_SQ), e.y * RP_SQ); rp = vec3(d.x, d.y, -e.y * sqrt(1. - RP_SQ * RP_SQ)); float along = dot(rp, L), off = length(rp - L * along);
+  float shade = along < 0. ? bkS(.94, 1.05, off) : 1.; float x = clamp((rr - RP_IN) / (RP_OUT - RP_IN), 0., 1.);
+  vec3 rc = mix(vec3(.52, .43, .34), vec3(.96, .86, .70), inoise(vec2(x * 34., 13.))); rc = mix(rc, vec3(.62, .74, .72), bkS(.55, 1., x) * .5) * (.10 + .90 * shade) * .86;
+  float glit = .9 + .2 * inoise(vec2(atan(e.y, e.x) * 60. + t * .25, x * 40.)); rc *= glit;
+  if (!front) col = mix(col, rc, ring * (1. - hit));
+  if (hit > 0.) {
+    vec3 n = vec3(d, sqrt(max(1. - r2, 0.))); float c = cos(1.33), s = sin(1.33); float lat = n.y * s + n.z * -c * .0 + n.z * .235, lon = atan(n.x, n.z) + t * .010;
+    // cloud bands, their edges curling into each other
+    float w = (ifbm(vec2(lon * 3.2 + 40., lat * 9.)) - .5) * .13 + (inoise(vec2(lon * 11. + 90., lat * 26.)) - .5) * .035, b = lat + w * (1. - .5 * abs(lat));
+    float n1 = inoise(vec2(b * 9., 3.)), n2 = inoise(vec2(b * 24., 7.)), n3 = inoise(vec2(b * 60., 1.));
+    vec3 pc = mix(vec3(.10, .27, .28), vec3(.86, .80, .64), bkS(.30, .72, n1 * .6 + n2 * .4)); pc = mix(pc, vec3(.70, .37, .20), bkS(.60, .84, n2 * .6 + n3 * .4) * .75); pc = mix(pc, vec3(.05, .20, .23), bkS(.42, .95, abs(lat)));
+    vec2 so = vec2(mod(lon - 40. + 3.14159, 6.28318) - 3.14159 + .35, (lat + .30) * 2.2); float spot = length(so); pc = mix(pc, mix(vec3(.88, .56, .34), vec3(.52, .20, .12), bkS(.10, .20, abs(spot - .17))), bkS(.30, .24, spot) * .85);
+    float nl = dot(n, L), day = bkS(-.10, .75, nl), limb = pow(1. - n.z, 3.);
+    vec3 pl = pc * (.012 + 1.10 * day) + vec3(.30, .62, .62) * limb * (.10 + .75 * bkS(-.2, .6, nl));
+    // the rings' shadow, a dark band bent over the clouds
+    vec3 N = vec3(0., sqrt(1. - RP_SQ * RP_SQ), RP_SQ); float dn = dot(L, N), h = -dot(n, N) / dn; if (h > 0.) pl *= 1. - .72 * rpRing(length(n + L * h));
+    pl += vec3(.02, .035, .04) * (1. - day);                        // moonlight off the rings on the night side
+    col = mix(col, pl, hit);
+  }
+  col += vec3(.24, .52, .52) * exp(-max(sqrt(r2) - 1., 0.) * 7.) * (1. - hit) * bkS(-1.1, .9, dot(normalize(d + 1e-4), normalize(L.xy))) * .34;
+  if (front) col = mix(col, rc, ring);
+  // two small moons
+  vec2 a1 = q - RP_C - vec2(-.640, .115) - vec2(sin(t * .012), 0.) * .02; float ra = .0145; if (dot(a1, a1) < ra * ra * 1.4) { vec3 n = vec3(a1 / ra, sqrt(max(1. - dot(a1, a1) / ra / ra, 0.))); col = mix(col, vec3(.72, .70, .64) * (.04 + bkS(-.05, .8, dot(n, L))) * (.8 + .3 * inoise(n.xy * 5.)), bkS(ra + aa, ra - aa, length(a1))); }
+  vec2 a2 = q - RP_C - vec2(.335, -.030); float rb = .0072; col = mix(col, vec3(.80, .62, .46) * (.1 + bkS(rb, -rb, a2.x * .8 - a2.y * .3)), bkS(rb + aa, rb - aa, length(a2)));
+  return col;
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float wide = max(1., u_res.x / u_res.y / 1.7778), aa = PX / (1.05 * wide);
+  vec2 f = bkAt(p, 1.05, .64, .0); vec2 far = f + pointerP() * .003; f = bkLean(f, vec2(.012, .006));
+  vec4 m = bkMap(f, 0.); float sky = bkS(.35, .85, m.b), lake = rpLake(f);
+  vec2 at = f, r = vec2(0.);
+  if (lake > .01) { float k = mix(300., 70., m.r); r = vec2(inoise(vec2(f.x * k * .4 + t * .12, f.y * k * 2.4 - t * .30)), inoise(vec2(f.x * k * .7 - t * .16, f.y * k * 3.4 + t * .24))) - .5; at = f + r * vec2(.0022, .0036) * lake; at = mix(f, at, rpLake(at)); }
+  vec3 on = vec3(1., .72 + .34 * sin(t * .8 + f.x * 11.), 1.);             // the crystals' own light, coming and going
+  vec3 pic = bkPic(at), col = bkLight(pic, at, on) * .92;
+  if (sky > .01) { float low = bkS(.52, .72, f.y); col = mix(col, col * .62 + rpSky(far * vec2(1.7778, 1.), t, aa, low) * mix(.70, 1., low), sky); }
+  // the lake holds it all upside down, where nothing on the far shore stands in the way
+  if (lake > .01) {
+    vec2 u = vec2(at.x, 2. * 0.3470 - at.y) + r * vec2(.010, .030); float open = bkMap(u, 1.).b, seen = bkS(.5, .95, open) * bkS(1.02, .96, u.y);
+    if (seen > .01) col += rpSky(u * vec2(1.7778, 1.), t, aa * 2.5, 0.) * lake * seen * .50;
+  }
+  // haze on the ice, drifting
+  float mist = bkS(.44, .80, ifbm(vec2(f.x * 3. - t * .010, f.y * 13.))) * bkS(.40, .16, m.r) * bkS(.02, .06, m.r) * (1. - sky); col = mix(col, vec3(.26, .36, .35), mist * .40);
+  return bkShade(col, p, .40, .36) * .95;
+}
+`),
+
+  // Jellyfish: a bloom of them rising through dark water. The three kinds were modelled and rendered in Blender; they pulse, trail and
+  // drift here, and the water, its light and its motes are drawn here.
+  jelly: shader(`
+uniform sampler2D u_sprite;
+float jS(float a, float b, float x) { return smoothstep(a, b, x); }
+
+// One jelly: q from the top of its bell, in its own heights, x to the right and y down. ph is its beat (0..1), quick in and slow out.
+vec4 jJelly(vec2 q, float kind, float t, float ph, float seed, float lod) {
+  float squeeze = ph < .32 ? jS(0., .32, ph) : 1. - jS(.32, 1., ph);
+  float bell = kind > 1.5 ? .19 : .215, y = q.y;
+  // the bell narrows and lengthens as it closes; what hangs below follows late and is flung a little
+  float below = max(y - bell * .8, 0.);
+  float late = fract(ph - min(below * .55, .8)), pull = late < .32 ? jS(0., .32, late) : 1. - jS(.32, 1., late);
+  float wide = mix(1. + .14 * (1. - squeeze) - .20 * squeeze * jS(.0, bell, y), 1. + .20 * (1. - pull) - .16 * pull, jS(bell * .7, bell * 1.3, y));
+  float sway = below * below * .34 * sin(t * .42 + seed - y * 3.) + below * .055 * sin(t * .95 + seed * 2. - y * 9.) + .010 * below * sin(t * 1.7 + seed - y * 24.);
+  vec2 s = vec2((q.x - sway) / wide, y * (1. - .10 * squeeze * jS(0., bell, y)) - .012 * squeeze + .018 * pull * jS(.2, .5, y));
+  vec2 c = vec2(s.x * 2. + .5, s.y + .045); if (c.x < .01 || c.x > .99 || c.y < .003 || c.y > .996) return vec4(0.);
+  vec4 k = textureLod(u_sprite, vec2((2. + 680. * (kind + c.x)) / 2048., c.y), lod);
+  // the crown is wet glass: a soft window of light high on one side, a thin one along the other
+  vec2 b = vec2(s.x / .140, (s.y + .012 - bell * .50) / (bell * .56)); float in_ = jS(1.02, .86, length(b * vec2(1., b.y < 0. ? 1. : .8))) * jS(bell * 1.02, bell * .80, s.y); vec2 h = rot(.55) * (b - vec2(-.40, -.36)); float gl = jS(1., .0, length(h * vec2(1.7, 4.2))) * .55 + jS(.10, .0, abs(length(b - vec2(-.06, .02)) - .86)) * jS(.15, .8, dot(normalize(b + 1e-4), vec2(.72, -.55))) * .30;
+  k.rgb += vec3(.80, .90, 1.) * gl * in_ * jS(.04, .30, k.a) * (.55 + .45 * squeeze) * .55; return k;
+}
+// Where each one hangs, how tall it is and how near; farthest first.
+vec4 jAt(int i) {
+  return i == 0 ? vec4(0.300, 0.900, 0.09, 0.00)
+    : i == 1 ? vec4(0.440, 0.740, 0.10, 0.00)
+    : i == 2 ? vec4(0.620, 0.860, 0.10, 0.00)
+    : i == 3 ? vec4(0.700, 0.620, 0.11, 0.00)
+    : i == 4 ? vec4(0.900, 0.930, 0.14, 0.04)
+    : i == 5 ? vec4(0.220, 0.560, 0.13, 0.05)
+    : i == 6 ? vec4(0.520, 0.620, 0.15, 0.08)
+    : i == 7 ? vec4(0.100, 0.360, 0.15, 0.08)
+    : i == 8 ? vec4(0.360, 0.400, 0.16, 0.10)
+    : i == 9 ? vec4(0.170, 0.950, 0.18, 0.15)
+    : i == 10 ? vec4(0.670, 0.990, 0.20, 0.20)
+    : i == 11 ? vec4(0.050, 0.700, 0.26, 0.35)
+    : i == 12 ? vec4(0.470, 0.985, 0.25, 0.30)
+    : i == 13 ? vec4(0.460, 0.300, 0.30, 0.40)
+    : i == 14 ? vec4(0.975, 0.820, 0.42, 0.55)
+    : i == 15 ? vec4(0.255, 0.400, 0.52, 0.65)
+    : i == 16 ? vec4(0.600, 0.900, 0.50, 0.75)
+    : vec4(0.795, 0.955, 0.86, 1.00);
+}
+float jKind(int i) { return i == 1 || i == 4 || i == 7 || i == 11 || i == 17 ? 0. : i == 0 || i == 2 || i == 6 || i == 9 || i == 10 || i == 13 || i == 14 ? 1. : 2.; }
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, narrow = jS(.6, 1.5, aspect), sc = min(u_scroll, 3.); vec2 ptr = pointerP();
+  // dark water, a cold light coming down from the right
+  vec2 q = p + vec2(0., sc * .02); vec2 L = vec2(.42 * min(aspect, 1.8), .74); float up = jS(-.6, .7, p.y);
+  vec3 col = mix(vec3(.014, .012, .062), vec3(.046, .062, .235), up); vec2 d = q - L; float dl = length(d);
+  col += vec3(.10, .24, .58) * exp(-dl * 1.35) + vec3(.26, .10, .40) * exp(-length(p - vec2(.25 * aspect, .12)) * 2.2) * .42;
+  float an = atan(d.x, -d.y), ray = inoise(vec2(an * 7. + t * .030, 1.)) * .6 + inoise(vec2(an * 17. - t * .045, 6.)) * .4; col += vec3(.16, .24, .60) * jS(.46, .86, ray) * exp(-dl * 1.05) * .62;
+  float murk = ifbm(p * 1.6 + vec2(t * .010, -t * .016)); col *= .72 + .56 * murk;
+  // motes, falling slowly
+  for (int i = 0; i < 3; i++) {
+    float n = float(i), k = 9. + 7. * n; vec2 g = (p + ptr * .012 * (3. - n) + vec2(.02 * sin(t * .2 + n), t * (.010 - .002 * n))) * k + n * 7.3; ivec2 id = ivec2(floor(g)); float h = ihash(id + 31 * i); if (h > .5) continue;
+    float r = max(.018 + .03 * h, PX * k * .8), e = length(fract(g) - .2 - .6 * vec2(ihash(id + 5), ihash(id + 9))); col += vec3(.52, .62, 1.) * jS(r, r * .2, e) * (.10 + .20 * h) * (1. + .6 * sin(t * .8 + h * 60.));
+  }
+  for (int i = 0; i < 18; i++) {
+    vec4 b = jAt(i); float n = float(i), h = ihash(ivec2(i, 3)), kind = jKind(i);
+    // each beat carries it up a little; it sinks back in between, and over minutes it wanders
+    float rate = .20 + .07 * h - .05 * b.w, beat = t * rate + h * 5., ph = fract(beat), lift = (ph < .32 ? jS(0., .40, ph) : 1. - jS(.32, 1., ph)) * .035 * b.z;
+    float across = mix(.5 + (b.x - .80) * 1.4, b.x, narrow); vec2 c = vec2((across - .5) * max(aspect, .9) + .020 * sin(t * .061 + n * 2.1), b.y - .5 + lift + .020 * sin(t * .083 + n) + sc * (.02 + .05 * b.w)) + ptr * -.030 * b.w;
+    vec2 w = p - c; if (abs(w.x) > b.z * .46 || w.y > b.z * .34 || w.y < -b.z * 1.12) continue;
+    w = rot(.10 * sin(t * .13 + n * 1.7) + (h - .5) * .20) * w; float lod = clamp(log2(1360. * PX / b.z), 0., 5.) + (1. - b.w) * .5;
+    vec4 j = jJelly(vec2(w.x, -w.y) / b.z, kind, t, ph, n * 1.9, lod);
+    // light runs through it on the beat
+    float glow = .74 + .50 * (ph < .32 ? jS(0., .32, ph) : 1. - jS(.32, .9, ph)) * exp(w.y / b.z * 3.);
+    vec3 far = vec3(.050, .055, .20); vec3 cj = mix(j.rgb * glow * 1.15, far * j.a, .50 * (1. - b.w) * (1. - b.w));
+    col = col * (1. - j.a * .72) + cj;
+    vec3 tint = kind < .5 ? vec3(.80, .22, .60) : kind < 1.5 ? vec3(.95, .38, .16) : vec3(.20, .42, .95); vec2 o = vec2(w.x, w.y + b.z * .11) / b.z; col += tint * exp(-dot(o, o) * 26.) * .13 * glow * (.3 + .7 * b.w);
+  }
+  float shade = jS(.12, -.22, p.x / aspect) * jS(-.16, .12, p.y) * jS(.5, 1.3, aspect);
+  col *= 1. - .34 * shade; col *= 1. - .34 * jS(-.10, .22, p.y) * (1. - jS(.5, 1.3, aspect));
+  return col;
+}
+`),
+
+  // Coral reef: a slope of coral in clear shallow water, fish going about their day. Reef and fish were modelled and rendered in
+  // Blender; the fish swim, the sun's net plays over the coral, soft things sway and the light comes down through the water here.
+  reef: shader(`
+const float BK_H = 2248.;
+${BAKED_SCENE}
+
+// A fish: q in its own lengths, facing +x. It bends from the shoulders back.
+vec4 rfFish(vec2 q, float kind, float t, float lod) {
+  float back = max(.22 - q.x, 0.); q.y += back * back * .30 * sin(t - back * 5.); q.x /= 1. - .05 * abs(sin(t)) * step(q.x, .1);
+  vec2 c = q * vec2(.62, 1.02) + .5; if (c.x < .01 || c.x > .99 || c.y < .02 || c.y > .98) return vec4(0.);
+  return bkCut(c, vec4(mod(kind, 3.) * 400., 1728. + floor(kind / 3.) * 260., 400., 260.), lod);
+}
+float rfNet(vec2 q, float t) {                                      // the net of light sun and surface throw on everything below
+  q += .32 * vec2(sin(q.y * 1.7 + t * .8), cos(q.x * 1.5 - t * .7)); float d = inoise(q + vec2(t * .20, -t * .10)) - inoise(q * 1.13 + vec2(5.3 - t * .16, 9.1 + t * .13)); return exp(-abs(d) * 7.5);
+}
+// Where the i-th roaming fish is: x and y on the picture, length, heading.
+vec4 rfAt(float n, float t) {
+  float h = ihash(ivec2(int(n), 5)), g = ihash(ivec2(int(n), 9)), dir = h < .5 ? 1. : -1., len = .034 + .030 * g, T = t * (.0085 + .006 * h) / (len * 18.) + g * 7.;
+  float x = fract(T) * 1.3 - .15; if (dir < 0.) x = 1. - x; float y = .36 + .56 * fract(h * 7.3 + floor(T) * .37) + .020 * sin(T * 40. + h * 9.) ; return vec4(x, y, len, dir);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float wide = max(1., u_res.x / u_res.y / 1.7778), px = PX / (1.06 * wide);
+  vec2 f = bkAt(p, 1.06, .72, .0); f = bkLean(f, vec2(.016, .008));
+  vec4 m = bkMap(f, 0.); float near = m.r, sky = bkS(.35, .9, m.b), soft_ = m.g;
+  vec2 at = f + soft_ * vec2(sin(t * .8 + f.x * 26. + f.y * 9.) + .5 * sin(t * 1.5 + f.x * 60.), .3 * sin(t * .9 + f.x * 40.)) * .0026 * (.4 + near);
+  at += vec2(sin(f.y * 34. + t * .7), cos(f.x * 30. - t * .6)) * .00035;
+  vec3 col = bkPic(at);
+  // the net, laid over whatever faces up, finer with distance
+  float d = mix(8., 26., bkS(.02, .62, f.y)); vec2 nq = vec2((f.x - .45) * d * 1.7, log(1. + f.y * 5.) * 15.); float net = .7 * rfNet(nq, t) + .4 * rfNet(nq * .53 + 7., t * .8);
+  col *= 1. + (1. - sky) * (net * .95 - .24) * (.35 + .65 * bkS(.15, .5, near)) * bkS(.05, .45, dot(col, vec3(.33)));
+  // open water: brighter toward the sun, shafts coming down through it
+  vec2 s = (f - vec2(.60, 1.10)) * vec2(1.7778, 1.); float ds = length(s), an = atan(s.x, -s.y);
+  float ray = inoise(vec2(an * 11. + t * .07, 2.)) * .55 + inoise(vec2(an * 27. - t * .10, 7.)) * .45, depth = 1. - near;
+  col += vec3(.42, .92, .80) * (exp(-ds * 3.4) * .34 + bkS(.48, .86, ray) * exp(-ds * 1.7) * .34 * (.35 + .65 * depth));
+  // a school of small silver fish, turning together
+  for (int i = 0; i < 2; i++) {
+    float n = float(i), T = t * (.030 - .008 * n) + n * 2.6; vec2 c = vec2(.44 + .34 * n + sin(T) * .20, .70 - .10 * n + .07 * sin(T * 1.9)), v = vec2(cos(T) * .20 * .030, cos(T * 1.9) * .07 * .057 * .5625); float dir = v.x > 0. ? 1. : -1., turn = bkS(.0, .0022, abs(v.x));
+    vec2 q = (f - c) * vec2(1.7778, 1.); if (abs(q.x) > .30 || abs(q.y) > .16) continue;
+    float cell = .036 - .008 * n; vec2 g = q / vec2(cell, cell * .46); g.x += .5 * mod(floor(g.y), 2.) + sin(floor(g.y) * 2.3) * .4; ivec2 id = ivec2(floor(g)); vec2 h = vec2(ihash(id + 5), ihash(id + 77 + i)); vec2 o = (floor(g) + .5 - vec2(.5 * mod(floor(g.y), 2.) + sin(floor(g.y) * 2.3) * .4, 0.)) * vec2(cell, cell * .46);
+    float in_ = bkS(1., .72, length(o / vec2(.25, .115)) + .30 * (h.x - .5)); if (in_ < .02) continue;
+    vec2 w = (fract(g) - .5 - (h - .5) * vec2(.62, .56)) * vec2(cell, cell * .46); w = rot(-atan(v.y, abs(v.x)) * dir * .8) * w; w.x *= dir / mix(.35, 1., turn);
+    vec4 k = rfFish(w / (cell * .56 * (.75 + .5 * h.y)), 4., t * 9. + h.x * 40., clamp(log2(px * 400. * .62 / (cell * .56 * (.75 + .5 * h.y))), 0., 5.)); float flash = .72 + .7 * pow(.5 + .5 * sin(t * .9 + o.x * 22. + n), 6.);
+    col = mix(col, k.rgb / max(k.a, .01) * flash * vec3(.75, .95, 1.), k.a * in_ * (.86 - .2 * n) * (1. - .9 * bkS(.55, .75, near)));
+  }
+  // and the rest, each on its own errand
+  for (int i = 0; i < 9; i++) {
+    float n = float(i); vec4 a = rfAt(n, t); vec2 w = (f - a.xy) * vec2(1.7778, 1.) / (a.z * 1.7778); if (abs(w.x) > .85 || abs(w.y) > .5) continue; w.x *= a.w; w = rot(.10 * sin(t * .5 + n)) * w;
+    float kind = mod(n * 2. + 1., 6.); kind = kind == 4. ? 0. : kind == 1. && n > 5. ? 5. : kind; if (mod(n, 4.) == 2.) kind = 2.; if (n == 8.) kind = 0.;
+    vec4 k = rfFish(w, kind, t * (5. + 2. * ihash(ivec2(i, 2))) + n, clamp(log2(px * 400. * .62 / (a.z * 1.7778)), 0., 5.)); float far = bkS(.064, .034, a.z);
+    col = mix(col, mix(k.rgb / max(k.a, .01) * (.78 + .30 * net), vec3(.03, .30, .38), .40 * far), k.a);
+  }
+  // motes
+  vec2 g = (f * vec2(1.7778, 1.) + vec2(t * .006, t * .004)) * 26.; ivec2 id = ivec2(floor(g)); float h = ihash(id); if (h < .3) { float r = max(.03, PX * 26. * .8); col += vec3(.6, .9, .9) * bkS(r, 0., length(fract(g) - .2 - .6 * vec2(ihash(id + 3), ihash(id + 8)))) * .22; }
+  return bkShade(col, p, .42, .36) * .84;
+}
+`),
+
+  // Glowing mushrooms: the forest floor at night from an ant's height, caps the size of houses. Mushrooms and forest were modelled and
+  // rendered in Blender; each colour's glow swells and sinks on its own, spores leave the gills and mist crosses the floor here.
+  mushrooms: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.16, .67, -.062); f = bkLean(f, vec2(.020, .010));
+  vec4 m = bkMap(f, 0.); float near = m.r;
+  f.x += m.g * .0014 * sin(t * .9 + f.x * 30. + f.y * 12.);
+  vec3 col = bkPic(f);
+  // a slow pulse runs across the wood from one mushroom to the next
+  float wave = f.x * 5. + f.y * 1.6, br = .5 + .5 * sin(t * .75 - wave), br2 = .5 + .5 * sin(t * .75 - wave - 2.1), br3 = .5 + .5 * sin(t * .75 - wave - 4.2);
+  col = bkLight(col, f, vec3(.45 + 1.10 * br * br * (3. - 2. * br), .45 + 1.10 * br2 * br2 * (3. - 2. * br2), .50 + 1.0 * br3 * br3 * (3. - 2. * br3)));
+  // mist between the trunks and along the floor
+  float a = ifbm(vec2(f.x * 3.2 - t * .030, f.y * 7. + t * .012)), b = ifbm(vec2(f.x * 6. + t * .022 + 9., f.y * 12.));
+  float mist = bkS(.38, .85, a * .65 + b * .45) * bkS(.62, .26, abs(f.y - .20) * 1.6) * (1. - .75 * near); vec3 glow = textureLod(u_sprite, vec2(clamp(f.x, .02, .98), (1. - clamp(f.y + .10, .02, .98)) * 1151. / BK_H), 6.).rgb;
+  col += (glow * .9 + vec3(.02, .05, .07)) * mist * .55;
+  // spores: three depths of them, drifting up and round; the near ones are out of focus
+  for (int i = 0; i < 3; i++) {
+    float n = float(i), s = n == 0. ? 34. : n == 1. ? 19. : 7.; vec2 g = f * vec2(1.7778, 1.) + pointerP() * (.004 + .012 * n); g += vec2(.012 * sin(t * .4 + f.y * 9. + n * 2.), -t * (.010 + .006 * n)); g *= s; ivec2 id = ivec2(floor(g)) + 60 * i; float h = ihash(id); if (h > (n == 2. ? .16 : .42)) continue;
+    vec2 o = .25 + .5 * vec2(ihash(id + 5), ihash(id + 11)) + .16 * vec2(sin(t * .6 + h * 90.), cos(t * .5 + h * 50.)); float d = length(fract(g) - o), r = n == 0. ? .055 : n == 1. ? .060 : .13, tw = .55 + .45 * sin(t * (1.1 + h * 2.) + h * 70.);
+    vec3 c = fract(h * 37.) < .5 ? vec3(.35, 1., .86) : fract(h * 37.) < .8 ? vec3(.74, .50, 1.) : vec3(1., .66, .30); float k = n == 2. ? bkS(r, r * .55, d) * .10 : bkS(max(r, PX * s), 0., d) * .95 + exp(-d * d * 60.) * .16; col += c * k * tw * bkS(.05, .25, f.y) * (n == 2. ? 1. : bkS(.98, .55, f.y));
+  }
+  return bkShade(col, p, .34, .40) * 1.04;
+}
+`),
+
+  // Supercell: one rotating storm the size of a county over wheat at the end of the day. Storm, farm and fields were modelled and
+  // rendered in Blender; here the storm turns, lightning goes off inside it and now and then reaches the ground, and wind crosses the crop.
+  supercell: shader(`
+const float BK_H = 2304.;
+${BAKED_SCENE}
+const float SC_BASE = .47;                    // where the storm's foot sits on the picture
+
+// One discharge every "every" seconds or so: a hard flicker, then an afterglow. Returns how lit it is.
+float scFlash(float t, float every, float seed) {
+  float n = floor(t / every + seed), h = ihash(ivec2(int(n), 31 + int(seed * 100.))), x = (fract(t / every + seed) - h * .55) * every; if (x < 0.) return 0.;
+  float beat = .55 + .45 * step(.5, ihash(ivec2(int(x * 22.), int(n)))); return exp(-x * 3.2) * mix(1., beat, bkS(.5, .0, x));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.05, .64, .0); f = bkLean(f, vec2(.012, .006));
+  vec4 m = bkMap(f, 0.);
+  // the storm turns: its near face goes by left to right, quickest in the middle and still at the edge, so the outline holds
+  float y = f.y - SC_BASE, half_ = mix(.12, .27, bkS(.0, .16, y)) - .03 * bkS(.18, .32, y) * bkS(.52, .34, y) + .17 * bkS(.34, .66, y), x = (f.x - .572) / half_, face = pow(max(1. - x * x, 0.), .8);
+  float sky = m.b * (1. - bkS(.02, .10, bkShare(f).g));
+  // wind in the wheat: long waves running away over the field
+  vec2 w = f; float crop = m.g * bkS(.50, .30, f.y), gust = ifbm(vec2(f.x * 5. / max(.53 - f.y, .08) * .22 - t * .32, log(max(.53 - f.y, .012)) * 2.2 + t * .10));
+  w.x += crop * (.0022 * sin(t * 1.9 + f.x * 60. + f.y * 90.) + .0065 * (gust - .45)) * (1.2 - 1.8 * f.y); w.y -= crop * .0035 * (gust - .45);
+  vec3 col = sky > .01 ? mix(bkPic(w), bkSky(f, vec2(.0058 * face * mix(1., .55, bkS(.3, .6, y)), .0004 * face), 11., t, 1728.), sky) : bkPic(w);
+  col *= 1. + crop * (gust - .48) * 1.1;
+  // lightning. The still (reduced motion) has the bolt half way down its fade
+  float a = scFlash(t, 5.3, .13), b = scFlash(t, 8.6, .285), still = exp(-abs(t - 6.5) * 3.) * .55; b = max(b, still); a = max(a, .5 * still);
+  col = bkLight(col, f, vec3(.10 + 2.6 * a + 1.1 * b, .02 + 2.9 * b, 1.));
+  col += vec3(.45, .58, .80) * (a * .10 + b * .14) * sky;
+  // dust off the road and chaff on the wind
+  for (int i = 0; i < 2; i++) { float s = 15. + 13. * float(i); vec2 g = (f * vec2(1.7778, 1.) - vec2(t * (.10 - .03 * float(i)), .012 * sin(t * .7))) * s; ivec2 id = ivec2(floor(g)) + 40 * i; float h = ihash(id); if (h < .22) col += vec3(1., .74, .40) * bkS(max(.05, PX * s), 0., length((fract(g) - .2 - .6 * vec2(ihash(id + 3), ihash(id + 9))) * vec2(.45, 1.))) * .34 * bkS(.74, .42, f.y); }
+  return bkShade(col, p, .40, .40) * .95;
+}
+`),
+
+  // Dandelions: a meadow from the height of the grass as the sun goes. Every seed head was modelled and rendered in Blender; here the
+  // wind crosses the grass, takes seeds off the biggest head and carries them away, and the last light burns through the trees.
+  dandelions: shader(`
+const float BK_H = 2128.;
+${BAKED_SCENE}
+
+vec4 ddSeed(vec2 q, float kind, float lod) { return bkCut(q * vec2(1., 1.) + .5, vec4(kind * 400., 1728., 400., 400.), lod); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.06, .68, .0); f = bkLean(f, vec2(.022, .010)); float px = PX / 1.06;
+  vec4 m = bkMap(f, 0.);
+  // gusts: a front crosses the meadow, everything bows a little and comes back
+  float gust = .5 + .5 * sin(t * .55 - f.x * 2.2) , puff = bkS(.35, 1., gust), bend = m.g * bkS(-.05, .75, f.y + .25);
+  vec2 w = f; w.x -= bend * (.0050 * puff + .0016 * sin(t * 2.1 + f.x * 34.) + .0009 * sin(t * 3.7 + f.x * 80. + f.y * 40.)); w.y -= bend * .0010 * sin(t * 1.7 + f.x * 26.);
+  vec3 col = bkPic(w);
+  // the sun behind the trees: its glow breathes a little as leaves move across it
+  vec2 s = (f - vec2(.555, .285)) * vec2(1.7778, 1.); float ds = length(s), an = atan(s.y, s.x), ray = .5 + .5 * sin(an * 9. + t * .13 + 2. * sin(an * 4. - t * .09));
+  col += vec3(1., .56, .20) * (exp(-ds * 7.) * .62 + exp(-ds * 2.2) * .20 * (.75 + .5 * ray)) * (.92 + .08 * sin(t * .9));
+  // seeds on the wind: near ones large and soft, far ones small; they leave the great head and cross to the right and up
+  for (int i = 0; i < 13; i++) {
+    float n = float(i), h = ihash(ivec2(i, 3)), g = ihash(ivec2(i, 7)), k = ihash(ivec2(i, 13)), life = 15. + 9. * h, T = t / life + g, c = floor(T), a = fract(T); float r = ihash(ivec2(i, int(c) + 20));
+    float near = i < 3 ? 1. : 0., size = near > 0. ? .20 + .08 * h : .050 + .055 * k * k; vec2 from = i < 7 ? vec2(.72, .72) + .07 * vec2(cos(r * 6.3), sin(r * 6.3)) : vec2(-.10, .20 + .55 * r);
+    vec2 at = from + vec2(a * (.42 + .3 * h) * (i < 7 ? 1. : 2.4), .16 * a * (r - .15) + .045 * sin(a * 9. + h * 9.) * a * (1. - .3 * h)); float turn = .45 * sin(t * (.5 + .4 * k) + h * 20.) - .35 - .25 * puff;
+    vec2 q = rot(turn) * ((f - at) * vec2(1.7778, 1.)) / size; if (abs(q.x) > .47 || abs(q.y) > .46) continue;
+    float lod = max(near > 0. ? 4.2 : 0., log2(px * 400. / size)); vec4 e = ddSeed(q, mod(n, 3.), lod); float in_ = bkS(0., .07, a) * bkS(1., .90, a);
+    col = mix(col, e.rgb / max(e.a, .02) * vec3(1., .90, .72) * (.92 + .5 * exp(-ds * 3.)), min(e.a, 1.) * in_ * (near > 0. ? .42 : .95));
+  }
+  // midges and dust in the light
+  for (int i = 0; i < 2; i++) { float s2 = 18. + 14. * float(i); vec2 g = (f * vec2(1.7778, 1.) + vec2(-t * .012, .010 * sin(t * .5 + float(i)))) * s2; ivec2 id = ivec2(floor(g)) + 30 * i; float h = ihash(id); if (h < .3) { vec2 o = .3 + .4 * vec2(ihash(id + 4), ihash(id + 9)) + .22 * vec2(sin(t * (.6 + h) + h * 60.), cos(t * (.5 + h) + h * 90.)); col += vec3(1., .72, .36) * bkS(max(.05, PX * s2), 0., length(fract(g) - o)) * .50 * bkS(.62, .2, f.y) * (.5 + .5 * sin(t * 1.3 + h * 80.)); } }
+  return bkShade(col, p, .24, .36) * .86;
+}
+`),
+
+  // Wisteria pond: an old wisteria trained out over still water on a clear morning. Tree, bridge and pond were modelled and rendered
+  // in Blender; the curtains of flowers stir, petals come loose and drift down, and the water wrinkles here.
+  wisteria: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.06, .60, .0); f = bkLean(f, vec2(.018, .008));
+  vec4 m = bkMap(f, 0.); float move = m.g, water_ = move * bkS(.33, .27, f.y);
+  float flower = move * bkS(.27, .36, f.y), hang = bkS(.98, .45, f.y);
+  // a slow breath of wind goes along the arbour, longer curtains swing further at the tip
+  float wind = .6 + .4 * sin(t * .37 - f.x * 3.); vec2 w = f;
+  w.x += flower * hang * wind * (.0030 * sin(t * 1.05 - f.x * 7. + f.y * 2.) + .0012 * sin(t * 2.3 + f.x * 40.)); w.y += flower * .0006 * sin(t * 2.1 + f.x * 60.);
+  // the pond: small wrinkles, and rings where something touched it
+  float dep = max(.335 - f.y, .01); vec2 wq = vec2(f.x * 3. / (dep + .10), log(dep + .02) * 9.);
+  w += water_ * vec2(inoise(wq * 2.2 + vec2(t * .25, t * .5)) - .5, inoise(wq * 2.7 + vec2(7. - t * .2, t * .6)) - .5) * vec2(.006, .010) * (.25 + 2.2 * dep);
+  float ring = 0.;
+  for (int i = 0; i < 4; i++) { float n = float(i), T = t / 6.5 + n * .27, c = floor(T), a = fract(T); vec2 o = vec2(.12 + .74 * ihash(ivec2(i, int(c))), .05 + .20 * ihash(ivec2(i + 9, int(c)))); vec2 q = (f - o) * vec2(1.7778, 1. / (.22 + o.y * -.2)); float r = length(q), k = a * .26; ring += sin((r - k) * 190.) * exp(-pow((r - k) * 34., 2.)) * (1. - a) * (1. - a); }
+  w.y += ring * .0035 * water_;
+  vec3 col = bkPic(w); float sk = bkS(.5, 1., m.b); col = mix(col, col * vec3(1.16, .98, .92) + vec3(.05, .015, .0), sk); col += ring * water_ * vec3(.10, .11, .13);
+  // light coming through from the left
+  vec2 s = (f - vec2(-.05, 1.08)) * vec2(1.7778, 1.); float an = atan(s.y, s.x), ray = inoise(vec2(an * 13. + t * .04, 3.)) * .6 + inoise(vec2(an * 31. - t * .06, 8.)) * .4;
+  col += vec3(1., .80, .56) * bkS(.42, .85, ray) * exp(-length(s) * 1.15) * .34 * (1. - .6 * m.r);
+  // petals: they fall in slow zigzags, tumbling
+  for (int i = 0; i < 3; i++) {
+    float n = float(i), k = 17. - 5. * n; vec2 g = f * vec2(1.7778, 1.) + pointerP() * .010 * n; g.y += t * (.022 + .010 * n); g.x += .020 * sin(t * .55 + g.y * 9. + n * 2.) - t * .006; g *= k; ivec2 id = ivec2(floor(g)) + 70 * i; float h = ihash(id); if (h > .20) continue;
+    vec2 q = fract(g) - .3 - .4 * vec2(ihash(id + 3), ihash(id + 8)); q = rot(t * (.5 + h * 3.) + h * 60.) * q; float tw = cos(t * (1.1 + h * 5.) + h * 90.); q.y /= .35 + .65 * abs(tw); float r = .074 + .026 * ihash(id + 5), e = PX * k * 1.2;
+    float d = length(q * vec2(1., 1.35) + vec2(0., .25 * q.x * q.x / r)) - r; col = mix(col, mix(vec3(.62, .44, .92), vec3(.95, .84, 1.), .5 + .5 * tw) * .92, bkS(e, -e, d) * bkS(.16, .34, f.y) * bkS(1.02, .80, f.y) * .92);
+  }
+  return bkShade(col, p, .26, .36) * .94;
+}
+`),
+
+  // Winter village: chalets on a snowy hillside at blue hour with the last sun on the peaks. Village, mountains and the cable car were
+  // modelled and rendered in Blender; the car goes up and another comes down, chimneys smoke, windows go on and off and it snows here.
+  village: shader(`
+const float BK_H = 2880.;
+${BAKED_SCENE}
+
+// The cable: four masts as x, y on the picture and distance, sagging between them. Returns x, y, distance.
+vec3 vgLine(float s) {
+  s *= 3.; vec3 a = s < 1. ? vec3(.13169, .40964, 73.6) : s < 2. ? vec3(.35624, .56245, 131.4) : vec3(.44775, .75127, 194.2), b = s < 1. ? vec3(.35624, .56245, 131.4) : s < 2. ? vec3(.44775, .75127, 194.2) : vec3(.50091, .81241, 268.2);
+  float k = min(s - floor(min(s, 2.)), 1.), z = mix(a.z, b.z, k); return vec3((mix(a.xy * a.z, b.xy * b.z, k) - vec2(0., 3.556 * sin(3.1416 * k))) / z, z);
+}
+// how near the scene is just here, sharp to the pixel, over the part of the picture the cable crosses
+float vgNear(vec2 f) { vec2 q = vec2(f.x * 2048. - 205., (1. - f.y) * 1152. - 161.); if (q.x < 1. || q.y < 1. || q.x > 959. || q.y > 575.) return 0.; return textureLod(u_sprite, vec2((448. + q.x) / 2048., (2304. + q.y) / BK_H), 0.).r; }
+vec3 vgCar(vec3 col, vec2 f, float s, float side) {
+  vec3 c = vgLine(s); c.x -= side * 3.167 / c.z; float w = 8.4 / c.z; vec2 q = (f - c.xy) * vec2(1., .5625) / w; q = rot(.05 * sin(s * 90.)) * q;
+  if (abs(q.x) > .5 || q.y > .22 || q.y < -.76) return col;
+  float mine = 1. - log(c.z / 28.810) / log(500. / 28.810), show = bkS(.006, .001, vgNear(f) - mine - .010);   // only what really stands before the car hides it
+  vec4 k = bkCut(q + vec2(.5, .773), vec4(0., 2304., 440., 440.), max(0., log2(PX * 440. / (w * 1.7778)))); return mix(col, k.rgb / max(k.a, .01) * .92, k.a * show);
+}
+float vgSmoke(vec2 f, vec2 at, float size, float t, float seed) {
+  vec2 q = (f - at) * vec2(1.7778, 1.) / size; if (q.y < 0. || q.y > 3.6 || abs(q.x - .4 * q.y) > 1.6) return 0.;
+  float w = .10 + .22 * q.y, x = (q.x - .10 * q.y * q.y - .10 * sin(q.y * 2.6 - t * .8 + seed) * q.y) / w, n = ifbm(vec2(q.x * 2.2 + seed, q.y * 1.5 - t * .55)); return exp(-x * x * 1.4) * bkS(.22, .70, n + .28 - .05 * q.y) * bkS(3.6, .8, q.y) * bkS(0., .12, q.y);
+}
+
+// one window: c its middle, h half its size; k when it goes dark
+float vgPane(vec2 f, vec2 c, vec2 h, float t, float k) { vec2 d = abs(f - c) - h; return bkS(.0006, -.0004, max(d.x, d.y * .5625)) * bkS(.15, .35, sin(t * (.07 + .05 * fract(k * 1.7)) + k * 9.)); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.10, .62, .02); f = bkLean(f, vec2(.014, .007));
+  vec4 m = bkMap(f, 0.); float sky = bkS(.4, .95, m.b);
+  vec3 col = mix(bkPic(f), bkSky(f, vec2(.0016, 0.), 40., t, 1728.), sky);
+  // people coming and going: a few windows change, lamps flicker a little; the peaks lose and find the sun as clouds pass
+  float lum = dot(col, vec3(.4, .4, .2)), pane = bkS(.62, .86, lum) * (1. - sky) * bkS(.25, .6, bkShare(f).g), off = 0.;
+  off = max(off, vgPane(f, vec2(0.52840, 0.17394), vec2(0.00624, 0.01484), t, 0.40));
+  off = max(off, vgPane(f, vec2(0.61812, 0.17562), vec2(0.00612, 0.01476), t, 1.77));
+  off = max(off, vgPane(f, vec2(0.73327, 0.29084), vec2(0.00473, 0.01390), t, 3.14));
+  off = max(off, vgPane(f, vec2(0.75734, 0.29313), vec2(0.00460, 0.01373), t, 4.51));
+  off = max(off, vgPane(f, vec2(0.80382, 0.29755), vec2(0.00436, 0.01341), t, 5.88));
+  off = max(off, vgPane(f, vec2(0.92981, 0.24091), vec2(0.00536, 0.01410), t, 7.25));
+  off = max(off, vgPane(f, vec2(0.95559, 0.24171), vec2(0.00531, 0.01406), t, 8.62));
+  off = max(off, vgPane(f, vec2(0.98120, 0.24251), vec2(0.00526, 0.01401), t, 9.99));
+  off = max(off, vgPane(f, vec2(0.48380, 0.24891), vec2(0.00469, 0.01091), t, 14.10));
+  off = max(off, vgPane(f, vec2(0.73044, 0.51308), vec2(0.00310, 0.00823), t, 33.28));
+  off = max(off, vgPane(f, vec2(0.83310, 0.52430), vec2(0.00349, 0.00819), t, 34.65));
+  off = max(off, vgPane(f, vec2(0.85206, 0.52434), vec2(0.00349, 0.00820), t, 36.02));
+  off = max(off, vgPane(f, vec2(0.78433, 0.58376), vec2(0.00260, 0.00672), t, 45.61));
+  off = max(off, vgPane(f, vec2(0.58054, 0.51906), vec2(0.00250, 0.00605), t, 46.98));
+  off = max(off, vgPane(f, vec2(0.80016, 0.62420), vec2(0.00245, 0.00590), t, 49.72));
+  col = bkLight(col, f, vec3(.86 + .34 * bkS(.32, .68, inoise(vec2(f.x * 1.6 - t * .035, 4.))), .97 + .04 * sin(t * 2.3), .96 + .07 * inoise(vec2(t * 1.7 + f.x * 60., 1.))));
+  col = mix(col, col * vec3(1.10, .80, .50) + vec3(.06, .01, 0.), pane); col = mix(col, col * col * (3. - 2. * col), .45); col = mix(col, vec3(.055, .060, .095) + col * .10, off);
+  // first stars
+  float dark = sky * bkS(.42, .20, dot(col, vec3(.33))); col += stars(f * vec2(1.7778, 1.), 22., .22, t) * dark * vec3(.8, .86, 1.) * bkS(.6, .9, f.y);
+  // the cable car: one up, one down, slowing into each end
+  float run = t / 46., s = .5 - .5 * cos(3.1416 * (run + .30)); col = vgCar(col, f, clamp(s, .02, .985), 0.); col = vgCar(col, f, clamp(1. - s, .02, .985), 1.);
+  // chimney smoke
+  float puff = 0.; puff = max(puff, vgSmoke(f, vec2(.6058, .4164), .062, t, 1.)); puff = max(puff, vgSmoke(f, vec2(.9406, .4678), .060, t, 4.)); puff = max(puff, vgSmoke(f, vec2(.7466, .5063), .046, t, 7.)); puff = max(puff, vgSmoke(f, vec2(.6279, .5118), .038, t, 11.)); puff = max(puff, vgSmoke(f, vec2(.8613, .6023), .036, t, 15.)); puff = max(puff, vgSmoke(f, vec2(.7570, .6524), .032, t, 19.)); puff = max(puff, vgSmoke(f, vec2(.1310, .3744), .036, t, 23.));
+  col = mix(col, vec3(.62, .60, .78), puff * .72);
+  // snow
+  for (int i = 0; i < 3; i++) {
+    float n = float(i), k = 36. - 12. * n; vec2 d = f * vec2(1.7778, 1.) + pointerP() * .010 * n; d.x += t * (.006 + .005 * n) + .012 * sin(t * .5 + d.y * 5. + n * 2.); d.y += t * (.026 + .017 * n); d *= k; ivec2 id = ivec2(floor(d)); float h = ihash(id + 57 * i); if (h > .42) continue;
+    float r = max(.035 + .05 * h, PX * k * .8), e = length(fract(d) - .2 - .6 * vec2(ihash(id + 11), ihash(id + 23))); col += vec3(.80, .84, 1.) * bkS(r, r * .2, e) * (.26 + .12 * n);
+  }
+  return bkShade(col, p, .34, .36) * .92;
+}
+`),
+
+  // Low orbit: a station going round an invented planet on its night side, just before sunrise. The station was modelled and rendered in
+  // Blender; the planet is a map of its land, cities and weather wrapped round a sphere here, with the thin air lit along its edge.
+  orbit: shader(`
+uniform sampler2D u_sprite;                   // 2048 x 2236: land by moonlight, then city light, cloud and land, then the station
+const float OR_H = 2236., OR_UP = .105;       // how high it flies, in planet radii
+
+float orS(float a, float b, float x) { return smoothstep(a, b, x); }
+vec2 orUV(vec2 q) { q *= vec2(1300., 1300.); return vec2(fract(q.x / 2048.) * 2048., 8. + abs(fract(q.y / 1504.) * 2. - 1.) * 750.); }
+vec4 orAt(vec2 q, float row, vec2 gx, vec2 gy) { vec2 k = orUV(q); return textureGrad(u_sprite, vec2(k.x / 2048., (row + 1. + k.y) / OR_H), gx, gy); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, narrow = orS(.5, 1.4, aspect); vec2 lean = pointerP() * .012;
+  p.y -= min(u_scroll, 3.) * .010; vec2 s = rot(-.13) * (p + lean);
+  // looking along the way it goes, down to where the planet falls away
+  vec3 ro = vec3(0., 0., 1. + OR_UP); float dip = acos(1. / ro.z), a0 = -dip - .10; float fov = .86;
+  vec3 d = normalize(vec3(s.x * fov, 1., s.y * fov)); d.yz = mat2(cos(a0), sin(a0), -sin(a0), cos(a0)) * d.yz;
+  float b = dot(ro, d), disc = b * b - (ro.z * ro.z - 1.); vec3 near_ = ro + d * max(-b, 0.); float alt = length(near_) - 1.;
+  vec3 col = vec3(.004, .006, .014); float sunX = .62 * narrow + .16, sd = s.x - sunX, dawn = exp(-sd * sd * 1.5);
+  // the planet
+  if (disc > 0.) {
+    float r = -b - sqrt(disc); vec3 n = ro + d * r; vec2 q = vec2(atan(n.x, n.z), asin(clamp(n.y, -1., 1.))); q = rot(.5) * q + vec2(t * .0042, 0.) + vec2(.90, .20);
+    vec2 gx = dFdx(q) * vec2(1300. / 2048., 1300. / OR_H), gy = dFdy(q) * vec2(1300. / 2048., 1300. / OR_H); float ext = max(length(gx), length(gy)); if (ext > .02) { gx = vec2(.01, 0.); gy = vec2(0., .01); }
+    float edge = -dot(n, d), far = 1. - edge; vec3 land = orAt(q, 0., gx, gy).rgb; land *= land; vec4 k = orAt(q, 768., gx, gy); vec4 kb = orAt(q, 768., gx * 6. + vec2(.0022, 0.), gy * 6. + vec2(0., .0022));
+    float grain = inoise(q * 5200.) * .5 + inoise(q * 9100. + 7.) * .5, city = k.r * k.r * (.45 + 1.5 * orS(.38, .72, grain)) * 6.; city *= .85 + .15 * sin(t * 2. + grain * 40.);
+    float cloud = k.g; vec3 lamp = mix(vec3(1., .50, .16), vec3(1., .82, .54), orS(.5, 1.2, city));
+    col = land * vec3(.42, .62, .95) * 1.0; col += lamp * city * (1. - .93 * orS(.1, .7, cloud)); col += vec3(1., .55, .22) * kb.r * kb.r * 1.5;
+    float shade = .5 + .5 * orS(-.25, .35, k.g - orAt(q + vec2(.006, .003), 768., gx, gy).g + .05); col = mix(col, vec3(.085, .125, .21) * (.45 + .9 * shade) + vec3(1., .55, .22) * kb.r * .22, orS(.04, .85, cloud) * .92);
+    // lightning in the storms
+    vec2 g = floor(q * 26.); float hh = hash(g), T = t * .55 + hh * 9., x = fract(T); float hit = step(hash(g + floor(T)), .16) * exp(-x * 9.) * (.5 + .5 * step(.5, hash(vec2(floor(x * 30.), hh)))); vec2 o = (fract(q * 26.) - .5); col += vec3(.60, .72, 1.) * hit * exp(-dot(o, o) * 16.) * orS(.25, .8, cloud) * 1.3;
+    // sunrise reaches the cloud tops first; the air thickens toward the edge
+    col += vec3(1., .46, .20) * dawn * orS(.72, .99, far) * (.20 + .8 * cloud) * .34;
+    float air = pow(far, 5.); col = mix(col, vec3(.050, .15, .34) + vec3(.75, .36, .16) * dawn * .8, air * .78);
+  } else {
+    vec2 q = s * 1.; vec3 st = stars(q + vec2(t * .0009, -t * .0006), 24., .26, t) * vec3(.9, .95, 1.) + stars(q + vec2(t * .0009, -t * .0006) + 5., 52., .30, t) * .45 * vec3(.8, .88, 1.); float milk = fbm(rot(.7) * s * vec2(1.2, 4.) + 3.); st += vec3(.055, .065, .11) * orS(.35, .85, milk) * orS(.75, .0, abs((rot(.7) * s).y - .05));
+    col += st * orS(.004, .05, alt);
+  }
+  // the air edge on: blue close in, a green thread of airglow above it, gold and white where the sun is coming
+  float h = disc > 0. ? 0. : alt; vec3 rim = vec3(.10, .36, 1.) * exp(-h / .0055) * .85 + vec3(.05, .16, .42) * exp(-h / .018) * .55 + vec3(.16, .62, .28) * exp(-pow((h - .021) / .0032, 2.)) * .20 + vec3(.50, .12, .10) * exp(-pow((h - .034) / .010, 2.)) * .07;
+  rim += dawn * (vec3(1., .80, .52) * exp(-h / .0028) * 1.1 + vec3(1., .42, .14) * exp(-h / .009) * .75 + vec3(.45, .22, .40) * exp(-h / .026) * .28); col += rim * (disc > 0. ? orS(.115, .0, sqrt(disc)) : 1.);
+  vec2 sq = vec2(sd, (disc > 0. ? -sqrt(disc) : alt * 2.)); col += vec3(1., .74, .46) * exp(-length(sq * vec2(1., 3.2)) * 7.) * (.55 + .05 * sin(t * .7));
+  // the station, holding still while the world goes by
+  vec2 c = mix(vec2(.02, .20), vec2(.44, .232), narrow) + vec2(.004 * sin(t * .21), .003 * sin(t * .27)) - lean * 1.6; float size = mix(.62, .84, narrow) * 1.108; vec2 w = rot(-.03 + .006 * sin(t * .16)) * (p - c) / size;
+  if (abs(w.x) < .497 && abs(w.y) < .247) {
+    vec4 k = textureLod(u_sprite, vec2((w.x + .5) * 1400. / 2048., (1536.5 + (.5 - w.y * 2.) * 699.) / OR_H), max(0., log2(PX * 1400. / size))); float beat = exp(-fract(t * .62) * 9.);
+    col = mix(col, k.rgb / max(k.a, .003), k.a); vec2 e1 = (w - vec2(.0, -.20)) * size, e2 = (w - vec2(-.47, .035)) * size; col += vec3(1., .16, .10) * beat * (exp(-dot(e1, e1) * 26000.) + exp(-dot(e1, e1) * 1500.) * .28); beat = exp(-fract(t * .62 + .5) * 9.); col += vec3(.3, 1., .5) * beat * (exp(-dot(e2, e2) * 26000.) + exp(-dot(e2, e2) * 1500.) * .22);
+  }
+  col *= 1. - .26 * orS(.12, -.22, p.x / aspect) * orS(-.16, .12, p.y) * narrow;
+  return col * (1. - .22 * orS(-.10, .22, p.y) * (1. - narrow));
+}
+`),
+
+  // Paper sea: a toy theatre cut from card. Sky, sun, ship, clouds and every row of waves is a sheet modelled and rendered on its own in
+  // Blender; here somebody turns the handle: the rows slide against each other, the ship rides them, the sun goes round on its pin.
+  papersea: shader(`
+uniform sampler2D u_sprite;                   // 2048 x 3212: the sky, then hills, three rows of waves, then ship, sun, clouds and gull
+const float PS_H = 3212.;
+
+float psS(float a, float b, float x) { return smoothstep(a, b, x); }
+vec4 psGet(vec2 q, vec4 r, float lod) {       // q in pixels from the piece's middle, y up; r: its left, top, width, height
+  vec2 c = vec2(q.x, -q.y) + r.zw * .5; if (c.x < 1.5 || c.y < 1.5 || c.x > r.z - 1.5 || c.y > r.w - 1.5) return vec4(0.); vec2 e = min(c, r.zw - c); float m = exp2(lod); return textureLod(u_sprite, (r.xy + c) / vec2(2048., PS_H), lod) * (lod > 2.5 ? psS(m * .5, m * 1.6, min(e.x, e.y)) : 1.);
+}
+// Lays a piece on the scene with the shadow it throws on what is behind it; deep: how far in front it stands.
+vec3 psLay(vec3 col, vec2 q, vec4 r, float lod, float deep, float tone) {
+  vec2 o = vec2(-7., 8.) * deep; float s = psGet(q + o, r, 3.2).a * .55 + psGet(q + o * 1.7, r, 4.6).a * .45; col *= 1. - .52 * s; vec4 k = psGet(q, r, lod); return mix(col, k.rgb * tone, k.a);
+}
+vec3 psWave(vec3 col, vec2 f, float row, float top, float slide, float scale, float tone, float lod) {
+  vec2 q = (f - vec2(1024. + slide, top)) / scale; float y0 = 1582. + 270. * row; if (q.y > 40.) return col;
+  if (q.y < -215.) { vec3 k = textureLod(u_sprite, vec2(.5 + q.x / 2600., y0 + 235. + 12. * sin(q.y * .013)) / vec2(1., PS_H), lod).rgb; return k * tone; }
+  return psLay(col, vec2(q.x, q.y + 108.), vec4(0., y0, 2048., 270.), lod, 1.5, tone);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, wide = max(1., aspect / 1.7778), narrow = psS(.6, 1.6, aspect); vec2 lean = pointerP();
+  // f: pixels of the sky picture, from its bottom left, a touch larger than the screen
+  vec2 f = (vec2(p.x / (1.7778 * wide), p.y / wide) / 1.09 + .5) * vec2(2048., 1152.); f.x += (.675 - .5) * 2048. * (1. - narrow); f.y += min(u_scroll, 3.) * 11. - 88.; float lod = max(0., log2(PX * 1152. / (1.09 * wide)));
+  vec2 g = f + lean * 5.; vec3 col = textureLod(u_sprite, vec2(clamp(g.x, 2., 2046.) / 2048., clamp(1152. - g.y - 88., 2., 1150.) / PS_H), lod).rgb;
+  // the sun on its pin, turned in small steps by a ratchet
+  float n = floor(t / 1.6), a = fract(t / 1.6), turn = (n + psS(0., .28, a) + .10 * sin(psS(.28, .62, a) * 9.42) * (1. - psS(.28, .62, a))) * .1745; col = psLay(col, rot(turn) * (f + lean * 8. - vec2(1430., 772. + 6. * sin(t * .5))) / .84, vec4(820., 2392., 640., 640.), lod + .4, 1.2, 1.);
+  // clouds on strings
+  for (int i = 0; i < 4; i++) {
+    float k = float(i), s = i == 0 ? .86 : i == 1 ? .62 : i == 2 ? .72 : .50; vec2 c = i == 0 ? vec2(1790., 905.) : i == 1 ? vec2(1030., 1010.) : i == 2 ? vec2(330., 860.) : vec2(700., 640.); c += vec2(46. * sin(t * (.16 + .03 * k) + k * 2.), 5. * sin(t * .7 + k * 3.));
+    vec2 q = f + lean * (9. + 3. * k) - c; col = mix(col, vec3(.93, .88, .82) * .55, psS(1.6 + PX * 900., .6, abs(q.x - 6.)) * step(20. * s, q.y) * .8); q = rot(.03 * sin(t * .6 + k)) * q; col = psLay(col, q / s, mod(k, 2.) < .5 ? vec4(1460., 2392., 588., 270.) : vec4(1460., 2662., 588., 230.), lod + .5, 1.4, .97);
+  }
+  col = psLay(col, f + lean * 9. - vec2(1024., 520.), vec4(0., 1152., 2048., 430.), lod, 1.2, 1.);
+  // gulls on wires
+  for (int i = 0; i < 3; i++) { float k = float(i); vec2 c = vec2(900. + 330. * k, 800. + 90. * sin(k * 2.2)) + vec2(70. * sin(t * .23 + k * 2.1), 14. * sin(t * .9 + k * 1.7)); vec2 q = (f + lean * 14. - c) / (.16 + .05 * k); q.y -= abs(q.x) * .34 * sin(t * 2.6 + k * 2.) - 12.; q = rot(.10 * sin(t * .4 + k)) * q; col = psLay(col, q, vec4(1460., 2892., 588., 200.), 2., 1.6, 1.); }
+  // rows of waves worked by cranks: neighbours go opposite ways. The ship sits between the second and the third
+  float w = t * .85; f += lean * 12.;
+  col = psWave(col, f, 0., 566. + 6. * cos(w), 34. * sin(w), 1.03, 1., lod);
+  col = psWave(col, f, 0., 512. + 8. * cos(w + 2.6), 40. * sin(w + 2.6), 1.07, .86, lod);
+  vec2 sq = f + lean * 4. - vec2(1330. + 14. * sin(w * .5), 664. + 13. * cos(w + 1.2)); sq = rot(.050 * sin(w + 2.4)) * (sq + vec2(0., 150.)) - vec2(0., 150.); col = psLay(col, sq / .74, vec4(0., 2392., 820., 820.), lod + .3, 1.5, 1.);
+  col = psWave(col, f, 1., 452. + 10. * cos(w + .9), 46. * sin(w + .9), 1.05, 1., lod); f += lean * 8.;
+  col = psWave(col, f, 1., 366. + 11. * cos(w + 3.6), 50. * sin(w + 3.6), 1.14, .82, lod);
+  col = psWave(col, f, 2., 270. + 12. * cos(w + 1.9), 56. * sin(w + 1.9), 1.08, .95, lod); f += lean * 8.;
+  col = psWave(col, f, 2., 140. + 13. * cos(w + 4.7), 60. * sin(w + 4.7), 1.3, .74, lod);
+  col *= 1. - .26 * psS(.12, -.22, p.x / aspect) * psS(-.16, .12, p.y) * narrow;
+  return col * (1. - .34 * psS(-.10, .22, p.y) * (1. - narrow)) * 1.06;
+}
+`),
+
+  // Little city: a toy-sized city from high up as the lights come on, sharp in the middle and soft at the edges. City and river were
+  // modelled and rendered in Blender; the traffic, which stops and goes with the lights, the boats and the windows are worked here.
+  minicity: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+const float LC_U = 15.;                        // from one street to the next
+const float LC_BEAT = 5.2;                     // seconds for the lights to go round
+
+// One lane: a runs along it, across is off its middle. Cars wait between crossings and all move on a block when their light is green.
+vec4 lcLane(float a, float across, float lane, float phase, float dir, float t, float soft_) {
+  if (abs(across) > 2.) return vec4(0.); a *= dir; float slot = LC_U * .5;
+  float T = t / LC_BEAT + phase, g = fract(T), go = floor(T) + bkS(.02, .42, g), x = a - go * LC_U; float n = floor(x / slot), h = ihash(ivec2(int(n), int(lane) + 200)); if (h > .60) return vec4(0.);
+  vec2 q = vec2(x - (n + .5) * slot - (fract(h * 53.) - .5) * 1.4, across); float bus = step(h, .06), L = mix(.92, 1.75, bus), W = mix(.40, .50, bus), e = .05 + soft_;
+  float body = bkS(L + e, L - e, abs(q.x)) * bkS(W + e, W - e, abs(q.y)), top = bkS(L * .55 + e, L * .55 - e, abs(q.x + L * .10)) * bkS(W * .78 + e, W * .78 - e, abs(q.y)); float k = fract(h * 91.);
+  vec3 paint = bus > .5 ? vec3(.70, .30, .08) : k < .25 ? vec3(.62, .62, .64) : k < .45 ? vec3(.46, .06, .05) : k < .6 ? vec3(.06, .16, .34) : k < .75 ? vec3(.62, .46, .10) : k < .9 ? vec3(.09, .10, .12) : vec3(.10, .28, .22);
+  vec3 c = mix(paint * .62, vec3(.035, .045, .065), top * .75) * body; float run = bkS(.0, .12, g) * bkS(.45, .3, g), stop_ = 1. - bkS(-.02, .06, g) * bkS(.40, .30, g);
+  vec2 l = vec2(q.x - L, abs(q.y) - W * .62); c += vec3(1., .86, .62) * exp(-dot(l, l) / (.012 + soft_ * soft_)) * 1.1 * 1.5 / (1. + 30. * soft_ * soft_); l.x = q.x + L; c += vec3(1., .07, .03) * exp(-dot(l, l) / (.012 + soft_ * soft_)) * (.55 + .75 * stop_) / (1. + 30. * soft_ * soft_);
+  float ahead = q.x - L; c += (1. - body) * vec3(1., .74, .42) * bkS(0., .3, ahead) * exp(-max(ahead, 0.) * .75) * exp(-q.y * q.y / (.10 + max(ahead, 0.) * .22)) * .50; c += (1. - body) * vec3(1., .10, .04) * exp(-dot(l, l) * 1.6) * .16 * (.4 + stop_);
+  float shade = bkS(L + .45, L - .1, abs(q.x)) * bkS(W + .40, W - .05, abs(q.y)); return vec4(c, max(body, shade * .5));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.30, .64, -.105); f = bkLean(f, vec2(.007, .004)); vec4 m = bkMap(f, 0.); float street = bkS(.62, .92, m.b);
+  vec2 at = f + m.g * (1. - street) * vec2(sin(t * 1.1 + f.x * 90.), cos(t * .9 + f.y * 70.)) * .0005;
+  vec3 col = bkPic(at);
+  float lum = dot(col, vec3(.4, .4, .2)), pane = bkS(.50, .78, lum) * bkS(.2, .5, bkShare(f).g);
+  col = mix(col, col * vec3(1.10, .86, .58) + vec3(.05, .01, 0.), pane * .8);
+  if (street > .01) {
+    // where this pixel meets the ground
+    vec2 s = (f - .5) * vec2(.81818, .46023); vec3 d = vec3(.911108, .239919, -.335143) * vec3(1.); vec3 rx = vec3(.911108, .239919, -.335143), ry = vec3(-.412168, .530348, -.740843), rz = vec3(0., .813124, .582091), v = vec3(s, -1.); d = vec3(dot(rx, v), dot(ry, v), dot(rz, v));
+    float k = -66. / d.z; vec2 g = vec2(-34., -78.) + d.xy * k; float soft_ = .10 + min(abs(k * length(d) - 112.) * .0065, .5);
+    vec2 cell = floor(g / LC_U), o = g - (cell + .5) * LC_U; float river = bkS(5.4, 5.0, abs(g.y - 30.));
+    // the lamps' light lying on the road
+    vec2 z = abs(o); col += street * (1. - river) * vec3(1., .50, .18) * (.030 + .075 * exp(-dot(z - 2.4, z - 2.4) * .10) + .03 * inoise(g * .3));
+    vec4 a = lcLane(g.x, o.y + 1.05, cell.y * 2. + 40., 0., 1., t, soft_), b = lcLane(g.x, o.y - 1.05, cell.y * 2. + 41., 0., -1., t, soft_), c = lcLane(g.y, o.x - 1.05, cell.x * 2. + 140., .5, 1., t, soft_), e = lcLane(g.y, o.x + 1.05, cell.x * 2. + 141., .5, -1., t, soft_);
+    float dry = street * (1. - bkS(5.6, 6.2, 11.8 - abs(g.y - 30.))) ; dry = street * bkS(6.0, 6.5, abs(g.y - 30.)); col = col * (1. - dry * max(max(a.a, b.a), max(c.a, e.a)) * .85) + dry * (a.rgb + b.rgb + c.rgb + e.rgb);
+    // the river: lights stretched out on it, and boats that keep to the right
+    vec2 w = vec2(g.x * .5, g.y * 1.5); col += river * street * vec3(1., .62, .30) * pow(inoise(vec2(g.x * 1.1, g.y * .35 + t * .25)) * inoise(w * 2.4 + vec2(t * .5, -t * .3)), 2.) * .55;
+    for (int i = 0; i < 2; i++) { float dr = i == 0 ? 1. : -1., x = g.x * dr - t * 1.35 + 30. * float(i), n = floor(x / 46.); vec2 q = vec2(x - (n + .5) * 46., (g.y - 30.) * dr + 2.2); float L = 3.6, wd = .95 * (1. - .75 * bkS(1.4, 3.6, q.x)), bd = bkS(L + soft_, L - soft_, abs(q.x)) * bkS(wd + soft_, wd - soft_, abs(q.y)), cab = bkS(1.7 + soft_, 1.7 - soft_, abs(q.x + .7)) * bkS(.62 + soft_, .62 - soft_, abs(q.y)); vec3 h = mix(vec3(.34, .34, .36), vec3(1., .70, .36) * (.55 + .45 * step(.35, fract(q.x * 1.6))), cab); col = mix(col, h * .9, bd * river * street); float wake = exp(q.x * .16) * step(q.x, -3.) * bkS(.32, .0, abs(abs(q.y) - .5 + q.x * .16)); col += wake * river * street * vec3(.20, .24, .32); }
+  }
+  // red lamps on the tall ones
+  float beat = pow(.5 + .5 * sin(t * 2.4), 6.); vec2 q0 = (f - vec2(.2555, .8068)) * vec2(1.7778, 1.); col += vec3(1., .10, .06) * beat * (exp(-dot(q0, q0) * 60000.) + .30 * exp(-dot(q0, q0) * 5000.));
+  return bkShade(col, p, .50, .46) * .98;
+}
+`),
+
+  // Soap film: a film of soapy water stretched in front of the dark, its thickness worked out as it drains and swirls, and coloured by
+  // how light bounced off its two faces adds up. All of it is drawn here.
+  soap: shader(`
+float sfS(float a, float b, float x) { return smoothstep(a, b, x); }
+// What light comes back from a film this many nanometres thick, for red, green and blue, each averaged over the band the eye takes in.
+vec3 sfFilm(float nm) {
+  vec3 l = vec3(612., 546., 455.), ph = 4. * 3.14159 * 1.33 * nm / l, wide = exp(-pow(nm * vec3(.00068, .00064, .00072), vec3(2.)) * 1.1); vec3 c = .5 - .5 * cos(ph) * wide; return vec3(dot(c, vec3(.80, .16, .10)), dot(c, vec3(.26, .56, .16)), dot(c, vec3(.16, .14, .80)));
+}
+vec2 sfCurl(vec2 q, float t) { float e = .02; float a = inoise(q + vec2(0., e) + t), b = inoise(q - vec2(0., e) + t), c = inoise(q + vec2(e, 0.) + t), d = inoise(q - vec2(e, 0.) + t); return vec2(a - b, d - c) / (2. * e); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, narrow = sfS(.5, 1.3, aspect); vec2 q = p + pointerP() * .03; q.y -= min(u_scroll, 3.) * .012;
+  // stirred: big slow eddies carry smaller ones, and a pair of whirls sits right of the middle
+  vec2 w = q * 1.15; w += .30 * sfCurl(w * .9 + 3., t * .035) * .5; w += .17 * sfCurl(w * 2.0 + 11., t * .05) * .5;
+  vec2 c = vec2(.42 * narrow, .16) + .03 * vec2(sin(t * .13), cos(t * .17)), d = w - c; float r = length(d); d = rot(3.4 * exp(-r * r * 7.) + .10 * sin(t * .12)) * d; w = c + d;
+  c = vec2(.02 - .30 * (1. - narrow), -.22) + .04 * vec2(cos(t * .11), sin(t * .15)); d = w - c; r = length(d); d = rot(-2.1 * exp(-r * r * 13.)) * d; w = c + d;
+  w += .055 * sfCurl(w * 5. + 7., t * .08) * .5;
+  // thickness: it drains, so it's thin at the top and thick at the foot; plumes of thin film rise through it
+  float sheet = ifbm(vec2(w.x * 2.1 + 4., w.y * 1.3 - t * .022)), fine = ifbm(vec2(w.x * 6.5, w.y * 3.2 - t * .05) + 9.), nm = 390. - w.y * 330. + (sheet - .5) * 560. + (fine - .5) * 120.;
+  float plume = sfS(.52, .80, ifbm(vec2(w.x * 3.1 - 6., w.y * 1.1 - t * .045))); nm = max(mix(nm, nm * .36, plume), 6.);
+  vec3 col = sfFilm(nm); col = max(mix(vec3(dot(col, vec3(.33))), col, 1.25), 0.); col = pow(col, vec3(1.75)) * vec3(1.05, .86, 1.06);
+  // the light it's catching: a soft window, brightest right of the middle, and a sheen where the film leans to it
+  float lean = inoise(w * 3. + 2.) - inoise(w * 3. + 2.05), soft = .10 + .95 * exp(-dot((q - vec2(.40 * narrow, .15)) * vec2(.85, 1.25), (q - vec2(.40 * narrow, .15)) * vec2(.85, 1.25)) * 1.7); col *= soft * (.72 + 5. * lean + .30 * sheet);
+  // the very thin film goes black, with bright islands floating in it
+  col *= sfS(18., 95., nm); vec2 g = w * 26. + vec2(0., -t * .10); ivec2 id = ivec2(floor(g)); float h = ihash(id), e = length(fract(g) - .5 - .28 * (vec2(ihash(id + 3), ihash(id + 8)) - .5)), size = .07 + .16 * ihash(id + 5);
+  col += sfFilm(210. + 160. * h) * sfFilm(210. + 160. * h) * step(h, .30) * sfS(size, size * .7, e) * sfS(150., 40., nm) * soft * .55;
+  col += vec3(.012, .010, .020); col *= 1. - .34 * sfS(.12, -.22, p.x / aspect) * sfS(-.16, .12, p.y) * narrow; col *= 1. - .30 * sfS(-.10, .22, p.y) * (1. - narrow);
+  return 1. - exp(-col * 1.45);
+}
+`),
+
+  // Glowing tide: a bay where the sea lights up blue wherever it's stirred. Bay, rocks and hut were modelled and rendered in Blender;
+  // here the swell comes in, breaks and glows, runs up the sand and fades, and the galaxy stands over it.
+  tide: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+
+float tdShore(float y) { return -7. + 9. * sin((y + 46.) / 62.) - 26. * pow(clamp((y + 10.) / 210., 0., 2.), 1.4); }
+
+// Foam: a web of threads round dark cells, stretched along the crest and torn finer with detail.
+float tdLace(vec2 q, float t) {
+  q += .55 * vec2(inoise(q * .7 + t * .12) - .5, inoise(q * .7 + vec2(7., -t * .10)) - .5) * 2.; float a = 1. - abs(inoise(q) * 2. - 1.), b = 1. - abs(inoise(q * 2.3 + 5.) * 2. - 1.), c = 1. - abs(inoise(q * 4.9 + vec2(t * .2, 11.)) * 2. - 1.); return pow(a, 3.) * .50 + pow(b, 3.) * .38 + pow(c, 2.) * .26;
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.06, .62, .0); f = bkLean(f, vec2(.010, .005)); vec4 m = bkMap(f, 0.); float sky = bkS(.4, .95, m.b), wet = m.g;
+  // where this pixel meets the water, in the bay's own metres
+  vec3 v = vec3((f - .5) * vec2(1.33333, .75), -1.), d = vec3(dot(vec3(0.988619, 0.038156, -0.145523), v), dot(vec3(-0.150442, 0.250739, -0.956293), v), dot(vec3(-0.000000, 0.967302, 0.253626), v));
+  float k = d.z < -.002 ? -19. / d.z : 5000.; vec2 g = vec2(0., -46.) + d.xy * k; float away = min(k, 900.), out_ = g.x - tdShore(g.y);
+  vec2 at = f; float fine = 1. / (1. + away * .02); at += wet * vec2(inoise(g * vec2(.5, .22) + t * .5) - .5, inoise(g * vec2(.42, .2) + vec2(4., t * .6)) - .5) * vec2(.008, .012) * fine;
+  vec3 col = bkPic(at); float surge = 0., glow = 0., core = 0., sheet = 0.;
+  if (d.z < -.002 && sky < .5) {
+    // the swell: crests march in, bend with the bay, stand up as it shoals and break
+    float along = g.y * .055, wob = (inoise(vec2(g.y * .07, t * .05)) - .5) * 5. + (inoise(vec2(g.y * .22, t * .09 + 5.)) - .5) * 1.6, s = out_ + wob, period = 6.4, span = 8.5;
+    for (int i = 0; i < 5; i++) {
+      float n = float(i), T = t / period + n / 5. * 0. + along * .35, c = floor(T), a = fract(T), u = n + 1. - a, pos = u * span * (.90 + .10 * u) - 1.5, x = s - pos, id = n + c;   // this crest's distance out; it comes in as a grows
+      float h = ihash(ivec2(int(id), 7)), near_ = bkS(30., 6., pos), patch_ = bkS(.22, .62, inoise(vec2(g.y * .09 + h * 40., id * 3.))), broke = near_ * mix(patch_, 1., bkS(12., 3., pos)) * bkS(-1.4, 2.4, pos); if (pos < -1.4) continue;
+      float lace = tdLace(g * vec2(.75, .42) + vec2(id * 5. + x * .1, 0.), t), torn = (inoise(vec2(g.y * .9, id * 7. + t * .4)) - .5) * 1.3, y = x + torn, thick = .55 + .9 * bkS(9., 2., pos), front = bkS(-.35, .15, y) * exp(-max(y, 0.) / thick), trail = bkS(-.2, .5, y) * exp(-max(y, 0.) * (.20 + .22 * bkS(4., 16., pos)));
+      core += broke * front * bkS(.10, .75, lace + .34 * exp(-abs(y) * 1.8)) * 1.05; glow += broke * trail * (.16 + 1.25 * bkS(.18, .85, lace)); surge += broke * exp(-abs(x + .6) * .6) * .8;
+    }
+    // the run up the sand: a thin sheet slides up and back, a torn bright edge on it, and leaves sparks where it was
+    float phase = t / period + along * .35, reach = -1.4 - 3.0 * pow(.5 + .5 * sin(6.2832 * (phase - .10)), 1.4) + .75 * wob * .6 + .5 * (inoise(vec2(g.y * .8, 3.)) - .5), x = out_ - reach; float lace = tdLace(g * vec2(1.1, .7) + 20., t); sheet = bkS(-.05, .35, x) * bkS(4.6, 2.2, out_);
+    core += bkS(-.10, .10, x) * exp(-max(x, 0.) * 2.6) * bkS(.16, .7, lace + .15) * .95; glow += sheet * (.10 + .75 * bkS(.22, .85, lace)) * exp(-max(x, 0.) * .22);
+    vec2 z = g * 2.3; ivec2 id = ivec2(floor(z)); float h = ihash(id), tw = pow(.5 + .5 * sin(t * (.9 + h * 1.6) + h * 80.), 5.); core += step(h, .16) * tw * bkS(.26, .05, length(fract(z) - .5 - .3 * (vec2(ihash(id + 3), ihash(id + 8)) - .5))) * bkS(-8., -3.5, out_) * bkS(0., -2.5, out_) * .7 * bkS(110., 30., away);
+    // farther out: slow streaks where currents rub, and rings of light round the rocks
+    float deep = bkS(10., 26., out_), streak = bkS(.60, .86, ifbm(g * vec2(.045, .10) + vec2(t * .015, 0.)) + .10 * inoise(g * .6 + t * .2)); glow += deep * streak * .26 * bkS(420., 120., away); core += deep * bkS(.80, .97, inoise(g * vec2(1.1, .6) + t * .3)) * streak * .35 * bkS(160., 50., away);
+    float ring = 9.; ring = min(ring, abs(length((g - vec2(17.5, 8.)) * vec2(.83, 1.)) - 5.6)); ring = min(ring, abs(length((g - vec2(24.5, 14.)) * vec2(.83, 1.)) - 3.6)); ring = min(ring, abs(length((g - vec2(30., 2.)) * vec2(.83, 1.)) - 2.2)); ring = min(ring, abs(length((g - vec2(21., -8.)) * vec2(.83, 1.)) - 1.9)); ring = min(ring, abs(length((g - vec2(11.5, 17.)) * vec2(.83, 1.)) - 2.5)); ring = min(ring, abs(length((g - vec2(33., 34.)) * vec2(.83, 1.)) - 6.2));
+    float lap = ring + (inoise(g * .8 + t * .35) - .5) * 1.6 - .5 * sin(t * .9 + g.x * .3), web = tdLace(g * 1.3 + 40., t); glow += exp(-max(lap, 0.) * 1.0) * bkS(.15, .8, web) * .95 * step(8., out_ + 2.); core += exp(-abs(lap) * 2.6) * bkS(.25, .8, web + .1) * .75;
+  }
+  // the beach ends where the hills come down to the sea: no surf runs up them
+  float beach = bkS(98., 74., g.y); sheet *= beach; float water_ = max(wet, bkS(1.5, -.5, out_) * bkS(-9., -4., out_) * beach) * (1. - sky);
+  col = bkLight(col, f, vec3(.55 + .95 * bkS(.2, .8, .5 + .5 * sin(6.2832 * (t / 6.4 + .15))) , .95 + .05 * sin(t * 1.7), 1.));
+  col = mix(col, vec3(.010, .030, .070) + .35 * bkPic(vec2(at.x, .66)) * .30, sheet * .72 * (1. - sky));
+  col += water_ * (vec3(.015, .30, .85) * min(glow, 1.4) * .62 + vec3(.28, .82, 1.) * min(core, 1.5) * .80 + vec3(.0, .05, .16) * surge);
+  // the fire on the sand: a flicker on its glow, sparks going up
+  vec2 fr = (f - vec2(0.29518, 0.36743)) * vec2(1.7778, 1.); col += vec3(1., .42, .12) * exp(-length(fr) * 26.) * (.16 + .10 * inoise(vec2(t * 7., 3.)) + .08 * sin(t * 11.) * inoise(vec2(t * 3., 9.)));
+  for (int i = 0; i < 9; i++) { float h = ihash(ivec2(i, 77)), v = fract(t * (.22 + .16 * h) + h * 7.); vec2 o = vec2((h - .5) * .030 * v + .006 * sin(v * 9. + h * 40.), .010 + .085 * v); col += vec3(1., .55, .18) * bkS(.0020, .0006, length(fr - o)) * (1. - v) * .9; }
+  // the galaxy over the sea, and stars everywhere
+  vec2 q = (f - vec2(.70, .66)) * vec2(1.7778, 1.); q = rot(-1.02) * q; float band = exp(-q.y * q.y * 40.), dust = ifbm(q * vec2(2.4, 6.) + 3.), rift = bkS(.40, .66, ifbm(q * vec2(3.2, 11.) + 11.)) * exp(-pow(q.y * 7.5 + .15, 2.)); float air = bkS(.60, .86, f.y);
+  col += sky * air * band * (vec3(.22, .26, .44) * (.35 + .9 * dust) + vec3(.34, .22, .20) * exp(-q.x * q.x * 5.) * .5) * (1. - .85 * rift) * .34;
+  vec2 st = f * vec2(1.7778, 1.); col += sky * bkS(.58, .72, f.y) * vec3(.88, .93, 1.) * (stars(st, 20., .34, t) + .7 * stars(st + 4., 44., .30 + .30 * band, t) + band * .5 * stars(st + 9., 90., .5, t));
+  return bkShade(col, p, .30, .36) * 1.02;
+}
+`),
+
+  // Great library: a round reading room seven storeys high with evening in its window. The room was modelled and rendered in Blender;
+  // the lamps breathe, clouds cross the glass, dust hangs in the light and now and then a loose page comes down here.
+  library: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.07, .56, .015); f = bkLean(f, vec2(.022, .012)); vec4 m = bkMap(f, 0.); float sky = bkS(.4, .95, m.b);
+  vec3 col = bkPic(f);
+  // clouds going by outside, and their shadow coming and going on everything the window lights
+  float cl = ifbm(vec2(f.x * 5. - t * .030, f.y * 9. + 3.)); col *= 1. + sky * (cl - .5) * 1.1; float day = .80 + .42 * bkS(.30, .70, inoise(vec2(t * .07, 4.)));
+  vec2 cell = floor(f * vec2(11., 7.)); float lamp = .95 + .07 * sin(t * (.7 + ihash(ivec2(cell)) * .6) + ihash(ivec2(cell) + 9) * 40.) + .05 * inoise(vec2(cell.x * 5. + cell.y * 13., t * 2.4)), ring = .96 + .06 * inoise(vec2(t * 1.5, 1.)) + .03 * sin(t * .9);
+  col = bkLight(col, f, vec3(day, lamp, ring));
+  // the shaft from the window: falls forward to the right, dust turning in it
+  vec2 q = (f - vec2(.485, .55)) * vec2(1.7778, 1.); float run = q.x * .55 - q.y, side = q.x + q.y * .62, shaft = bkS(-.10, .25, run) * bkS(1.1, .35, run) * bkS(.24, .06, abs(side - .10)), bars = .72 + .28 * bkS(.25, .75, inoise(vec2(side * 21. + 3., t * .05)));
+  col += vec3(1., .66, .42) * shaft * bars * .085 * day * (1. - sky);
+  for (int i = 0; i < 3; i++) {
+    float n = float(i), s = 30. - 9. * n; vec2 w = f * vec2(1.7778, 1.) + pointerP() * .012 * n; w += vec2(.014 * sin(t * .23 + w.y * 7. + n), .010 * sin(t * .19 + w.x * 6.) - t * -.0022 * (1. + n)); w *= s; ivec2 id = ivec2(floor(w)) + 50 * i; float h = ihash(id); if (h > .40) continue;
+    vec2 o = .3 + .4 * vec2(ihash(id + 3), ihash(id + 8)) + .15 * vec2(sin(t * .5 + h * 60.), cos(t * .4 + h * 90.)); float r = .045 + .03 * n, d = length(fract(w) - o); col += vec3(1., .80, .52) * bkS(max(r, PX * s), 0., d) * (.16 + .55 * shaft + .22 * exp(-dot(f - vec2(.56, .78), f - vec2(.56, .78)) * 20.)) * (.55 + .45 * sin(t * (.8 + h) + h * 90.)) * (n == 2. ? .5 : 1.);
+  }
+  // a page or two on its way down, swinging side to side
+  for (int i = 0; i < 3; i++) {
+    float n = float(i), T = t / 17. + n * .37 + .10, c = floor(T), a = fract(T), h = hash(vec2(c, n + 2.)); vec2 at = vec2(.40 + .48 * h + .055 * sin(a * 21. + h * 9.) + .05 * a, 1.08 - a * 1.25); vec2 w = (f - at) * vec2(1.7778, 1.); if (abs(w.x) + abs(w.y) > .05) continue;
+    float swing = cos(a * 21. + h * 9.), sz = .017 + .006 * h; w = rot(.55 * swing + .3 * sin(a * 9.)) * w / sz; w.y /= .30 + .45 * abs(swing); w.y += .16 * w.x * w.x - .06; float e = PX / sz, page = bkS(.72 + e, .72 - e, abs(w.x)) * bkS(1. + e, 1. - e, abs(w.y)), lines = step(.45, fract(w.y * 5.)) * step(abs(w.x), .56) * step(abs(w.y), .82) * .16; col = mix(col, vec3(.86, .77, .60) * (.62 + .30 * swing * sign(w.x + .01) * .4 + .10) * (1. - lines), page);
+  }
+  return bkShade(col, p, .34, .40) * .92;
+}
+`),
+
+  // Marble run: maple tracks on a green pegboard. Board, tracks, chimes and lamps were modelled and rendered in Blender; the marbles
+  // roll, turn and drop here, each chime lights as one runs over it and a lift carries them back to the top.
+  marbles: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+const float MR_T = 24.5590, MR_N = 11., MR_R = .200;   // seconds once round, marbles on the track, a marble's radius (a hundred pixels to the unit)
+
+// One piece of track: a ramp, a half turn down round a hub, a level push or the lift. Returns where the marble's middle is.
+vec2 mrSeg(float kind, vec4 e, float a, float v0, float side) {
+  if (kind < .5) { float s = v0 * a + (1. - v0) * a * a; return mix(e.xy, e.zw, s); }
+  if (kind < 1.5) { float r = (e.y - e.w) * .5, q = a * 3.14159; return vec2(e.x + side * r * sin(q), (e.y + e.w) * .5 + r * cos(q)); }
+  if (kind < 2.5) return mix(e.xy, e.zw, a * a * (3. - 2. * a)); return mix(e.xy, e.zw, a);
+}
+vec2 mrAt(float u) {
+  if (u < 2.4105) return mrSeg(0., vec4(18.550, 10.420, 9.750, 9.860), (u - 0.0000) / 2.4105, 0.7107, -1.0);
+  if (u < 2.9341) return mrSeg(1., vec4(9.750, 9.860, 9.749, 8.660), (u - 2.4105) / 0.5236, 1.0000, -1.0);
+  if (u < 5.1024) return mrSeg(0., vec4(9.750, 8.660, 17.350, 8.100), (u - 2.9341) / 2.1683, 0.7398, 1.0);
+  if (u < 5.6260) return mrSeg(1., vec4(17.350, 8.100, 17.351, 6.900), (u - 5.1024) / 0.5236, 1.0000, 1.0);
+  if (u < 8.2625) return mrSeg(0., vec4(17.350, 6.900, 7.350, 6.160), (u - 5.6260) / 2.6365, 0.6836, -1.0);
+  if (u < 8.7861) return mrSeg(1., vec4(7.350, 6.160, 7.349, 4.960), (u - 8.2625) / 0.5236, 1.0000, -1.0);
+  if (u < 11.1399) return mrSeg(0., vec4(7.350, 4.960, 15.850, 4.260), (u - 8.7861) / 2.3538, 0.7175, 1.0);
+  if (u < 11.6198) return mrSeg(1., vec4(15.850, 4.260, 15.851, 3.160), (u - 11.1399) / 0.4800, 1.0000, 1.0);
+  if (u < 14.6716) return mrSeg(0., vec4(15.850, 3.160, 3.350, 2.460), (u - 11.6198) / 3.0518, 0.6338, -1.0);
+  if (u < 15.1080) return mrSeg(1., vec4(3.350, 2.460, 3.349, 1.460), (u - 14.6716) / 0.4363, 1.0000, -1.0);
+  if (u < 18.5190) return mrSeg(0., vec4(3.350, 1.460, 18.350, 0.800), (u - 15.1080) / 3.4110, 0.5907, 1.0);
+  if (u < 18.9390) return mrSeg(2., vec4(18.350, 0.800, 19.350, 0.800), (u - 18.5190) / 0.4200, 1.0000, 1.0);
+  if (u < 24.1390) return mrSeg(3., vec4(19.350, 0.800, 19.350, 10.420), (u - 18.9390) / 5.2000, 1.0000, -1.0);
+  if (u < 24.5590) return mrSeg(2., vec4(19.350, 10.420, 18.550, 10.420), (u - 24.1390) / 0.4200, 1.0000, -1.0);
+
+  return vec2(18.55, 10.42);
+}
+vec3 mrGlass(float k) { return k < .5 ? vec3(.05, .30, .75) : k < 1.5 ? vec3(.80, .10, .06) : k < 2.5 ? vec3(.10, .55, .26) : k < 3.5 ? vec3(.90, .52, .05) : k < 4.5 ? vec3(.48, .14, .66) : vec3(.72, .74, .78); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.03, .66, .0); f = clamp(f, .001, .999); vec2 g = f * vec2(20.48, 11.52); float px = 20.48 * PX / (1.7778 * 1.03);
+  vec3 col = bkPic(f); vec2 lean = pointerP() * .05;
+  // the bulbs sway in brightness a little, like old ones do
+  vec2 c4 = g - vec2(7.35, 4.96); float bar = floor(c4.x / 8.5 * 15.), ring_ = 0.; float inBar = step(0., c4.x) * step(c4.x, 8.5) * bkS(.02, -.03, c4.y + .0824 * c4.x + .29) * bkS(-.03, .03, c4.y + .0824 * c4.x + 1.83 - .073 * c4.x);
+  vec3 add = vec3(0.); float shade = 0.;
+  for (int i = 0; i < 11; i++) {
+    float n = float(i), u = fract(t / MR_T + n / MR_N) * MR_T; vec2 c = mrAt(u), v = (mrAt(min(u + .02, MR_T - .001)) - c) / .02, q = g - c;
+    // it rings the chime it's on; the light dies off over the next few
+    if (c.y < 5.05 && c.y > 4.2 && abs(c.y - (4.96 - .0824 * (c.x - 7.35))) < .03 && c.x > 7.35 && c.x < 15.9) { float at = (c.x - 7.35) / 8.5 * 15.; ring_ = max(ring_, bkS(-.15, .15, at - bar) * exp(-max(at - bar - .5, 0.) * .85)); }
+    if (abs(q.x - .1) > 1.1 || abs(q.y + .1) > 1.1) continue;
+    vec2 sh = q - vec2(.17, -.20); shade = max(shade, bkS(MR_R * 1.75, MR_R * .35, length(sh)) * .62);
+    float r = length(q), a = bkS(MR_R + px, MR_R - px, r); if (r > MR_R + px * 2.) continue;
+    vec2 w = q / MR_R; float z = sqrt(max(1. - dot(w, w), 0.)); vec3 nr = vec3(w, z), glass = mrGlass(mod(n * 5. + 1., 6.));
+    // a twist of white inside, turning as it rolls
+    float roll = (c.x + 0. * v.x) / MR_R; vec3 s = nr * .82 + vec3(0., 0., -.1); s.xy = rot(roll) * s.xy; s.yz = rot(n * 1.3 + .5) * s.yz; float tw = atan(s.y, s.x) + s.z * 3.2, band = bkS(.55, .95, sin(tw * 2.)) * bkS(.95, .35, length(s.xy)); vec3 body = mix(glass * (.30 + .55 * (1. - z) + .40 * bkS(.2, -.9, w.y + w.x * .5)), vec3(.92, .90, .84) * (.5 + .4 * z), band * .82);
+    float hi = pow(max(dot(nr, normalize(vec3(-.45 - lean.x, .62 - lean.y, .72))), 0.), 60.), warm = pow(max(dot(nr, normalize(vec3(.35, .75, .55))), 0.), 22.); body += vec3(1., .97, .90) * hi * 1.1 + vec3(1., .66, .34) * warm * .30 + glass * pow(max(dot(nr, normalize(vec3(.55, -.70, .30))), 0.), 5.) * .75; body *= mix(1., .55, pow(1. - z, 3.));
+    add = mix(add, body, a); shade = mix(shade, -1., a); if (a > .98) { col = body; }  else { col = mix(col * (1. - max(shade, 0.)), body, a); } shade = a > .02 ? -1. : shade;
+  }
+  if (shade > 0.) col *= 1. - shade;
+  float flick = .94 + .08 * inoise(vec2(floor(f.x * 14.) * 3. + floor(f.y * 8.) * 7., t * 1.3)); col = bkLight(col, f, vec3(1. + 2.6 * ring_ * inBar, flick, 1.)); col += bkPic(f) * ring_ * inBar * .55;
+  col += vec3(.30, .16, .03) * bkS(.72, .95, min(col.r, min(col.g, col.b)));
+  // the lift: cups going up behind its front rails
+  vec2 l = g - vec2(19.35, 0.); if (abs(l.x) < .40 && g.y > .35 && g.y < 10.9) { float s = MR_T / MR_N * (10.42 - .80) / 5.2, y = g.y - .80 - fract(t / MR_T * MR_N) * s; float k = abs(fract(y / s + .5) - .5) * s; y = (fract(y / s + .5) - .5) * s + MR_R + .045; col = mix(col, vec3(.62, .42, .22) * (.75 + .5 * bkS(-.05, .05, y)), bkS(.045 + px, .045 - px, abs(y)) * bkS(.32 + px, .32 - px, abs(l.x)) * bkS(10.6, 10.3, g.y)); }
+  return bkShade(col, p, .36, .40) * .96;
+}
+`),
+
+  // Iron hand: what's left of a giant machine in a flowering valley, a cherry tree grown up in its palm. Modelled and rendered in Blender;
+  // wind runs over the meadow, clouds and their shadows go by, petals come off the tree and three lamps on the arm still count.
+  ironhand: shader(`
+const float BK_H = 2304.;
+${BAKED_SCENE}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.07, .60, .0); f = bkLean(f, vec2(.014, .006));
+  // gusts: broad waves crossing the field, each leaning what grows and letting it spring back
+  float near0 = bkMap(f, 2.).r, y0 = 1. / max(.50 - f.y, .035); vec2 land = vec2((f.x - .5) * y0, y0); float gust = bkS(.38, .80, inoise(vec2(land.x * .55 - t * .55, land.y * .30 + t * .06))), sway = bkMap(f, 1.).g;
+  vec2 bend = vec2(.0030 * gust + .0008 * sin(t * 2.1 + land.x * 3.1 + f.y * 40.) + .0004 * sin(t * 5.3 + f.x * 260.), -.0010 * gust) * sway * (.25 + near0); vec2 at = f - bend;
+  vec4 m = bkMap(at, 0.); float sky = bkS(.4, .95, m.b); vec3 col = bkPic(at);
+  if (sky > .01) col = mix(col, bkSky(f, vec2(.0030, 0.), 26., t, 1728.), sky);
+  col *= 1. + sway * (1. - sky) * .24 * (gust - .35) * bkS(.55, .35, f.y);
+  // cloud shadows sliding down the valley; the lamps go one, two, three and rest
+  float shade = bkS(.42, .62, ifbm(vec2(land.x * .11 - t * .032, land.y * .085 + 3.))), beat = fract(t / 4.); vec3 on = vec3(1.06 - .40 * shade * bkS(.52, .40, f.y) - .16 * bkS(.5, .7, inoise(vec2(t * .06, 8.))) * bkS(.40, .52, f.y), .12 + 1.5 * (bkS(0., .03, beat) - bkS(.10, .15, beat) + bkS(.2, .23, beat) - bkS(.30, .35, beat) + bkS(.4, .43, beat) - bkS(.62, .80, beat)), 1.);
+  col = bkLight(col, f, on);
+  // petals off the tree, carried away downwind
+  for (int i = 0; i < 16; i++) {
+    float n = float(i), T = t / (11. + 5. * hash(vec2(n, 1.))) + hash(vec2(n, 4.)), a = fract(T), h = hash(vec2(floor(T), n)), far_ = .6 + .9 * hash(vec2(n, 9.)); vec2 c = vec2(.575, .70) + vec2(.10, .055) * (vec2(h, hash(vec2(n, floor(T) + 3.))) - .5) + vec2(a * (.30 + .28 * h) , -a * a * (.34 + .16 * h) + .025 * sin(a * 19. + n)) ; c.x += .012 * sin(a * 23. + n * 2.);
+    vec2 q = (at - c) * vec2(1.7778, 1.) / (.0055 * far_); if (abs(q.x) + abs(q.y) > 2.2) continue; q = rot(a * 21. + n) * q; q.y /= .30 + .70 * abs(sin(a * 31. + n * 3.)); float e = PX / (.0055 * far_), petal = bkS(1. + e, 1. - e, length(q * vec2(1., 1.45 + .5 * q.x)));
+    col = mix(col, vec3(.90, .47, .56) * (.75 + .35 * sin(a * 31. + n)), petal * bkS(0., .05, a) * bkS(1., .86, a));
+  }
+  // seeds and gnats in the sun over the grass
+  vec2 g = f * vec2(1.7778, 1.) * 15. + vec2(-t * .10, sin(t * .2) * .3); ivec2 id = ivec2(floor(g)); float h = ihash(id); vec2 o = .5 + .32 * vec2(sin(t * .7 + h * 50.), cos(t * .55 + h * 80.)); col += vec3(1., .88, .55) * step(h, .30) * bkS(.055, .0, length(fract(g) - o)) * bkS(.56, .40, f.y) * bkS(.06, .2, f.y) * .45 * (.6 + .4 * sin(t * 1.4 + h * 70.));
+  // a flock going over
+  for (int i = 0; i < 5; i++) {
+    float n = float(i), T = t * .011 + .47 - n * .010; vec2 c = vec2(fract(T) * 1.3 - .15, .885 + .03 * sin(T * 11.) - abs(n - 2.) * .007); float s = .0065, beat2 = sin(t * 5.6 + n * 1.9); vec2 q = (f - c) * vec2(1.7778, 1.) / s; if (abs(q.x) > 1.3 || abs(q.y) > 1.3) continue;
+    float y = abs(q.x) * (.30 + .44 * beat2) - q.x * q.x * .30, th = .15 * (1. - abs(q.x)) + .02, e = PX / s; col = mix(col, vec3(.13, .16, .20), bkS(th + e, th - e * .4, abs(q.y - y)) * step(abs(q.x), 1.) * .85);
+  }
+  return bkShade(col, p, .32, .40) * .98;
+}
+`),
+
+  // Sky lanterns: a river town at nightfall lets hundreds of paper lanterns go. The river, the hills and a lantern were modelled and
+  // rendered in Blender; the lanterns rise, sway and light the water here.
+  lanterns: shader(`
+const float BK_H = 3264.;
+${BAKED_SCENE}
+const float LN_Y = .452;   // the far waterline
+
+// One depth of lanterns: a slow lattice drifting up, one lantern to a cell at most. at is the place looked at, s cells to the picture's height.
+vec4 lnLayer(vec2 at, float s, float n, float t, float many, float lod) {
+  vec2 g = vec2(at.x * 1.7778 - t * .0045 / (1. + n * .3) + n * 3.7, at.y - t * (.0050 + .0105 * (8. / s))) * s; g.x += .16 * sin(t * .22 + floor(g.y) * 1.7 + n); ivec2 id = ivec2(floor(g)); int k = int(n) * 57; float h = ihash(id + k); if (h > many) return vec4(0.);
+  float a = ihash(id + k + 7), b = ihash(id + k + 19), sz = .30 + .11 * a; vec2 o = vec2(.5) + vec2(.5 - sz * .78, .5 - sz * .9) * (vec2(a, b) * 2. - 1.) * .9 + .035 * vec2(sin(t * .8 + h * 90.), sin(t * .6 + b * 70.)), q = fract(g) - o; float tilt = .10 * sin(t * .7 + h * 60.); vec2 w = rot(tilt) * q / sz;
+  vec4 c = bkCut(vec2(w.x * .5 + .5, w.y * .5 + .5), vec4(512. * floor(b * 3.99) + 2., 1728., 508., 512.), lod); float burn = .86 + .16 * sin(t * (2.2 + a) + h * 40.) * sin(t * 1.3 + b * 30.); float halo = exp(-dot(q, q) * 26.) * bkS(.5, .30, max(abs(q.x), abs(q.y)));
+  return vec4(c.rgb * vec3(1.10, .92, .70) * burn * 1.10 + vec3(1., .40, .12) * halo * .30 * burn, c.a);
+}
+// how near the scene is, to the pixel: 1 where nothing stands before a lantern that far off
+float lnClear(vec2 f, float near) { return bkS(.010, .002, textureLod(u_sprite, vec2(clamp(f.x, .001, .999), (2240.5 + clamp(1. - f.y, .001, .999) * 1152. - 0.) / BK_H), 0.).r - near) ; }
+vec3 lnOver(vec3 col, vec4 c, float k) { return col * (1. - c.a * k) + c.rgb * k; }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f0 = bkAt(p, 1.06, .62, .0), lean = pointerP(), f = bkLean(f0, vec2(.012, .005)); vec4 m = bkMap(f, 0.); float wet = m.g, d = max(LN_Y - f.y, 0.);
+  // the river: long slow ripples, tighter toward the far bank
+  float y = 1. / (d + .035); vec2 rip = vec2(inoise(vec2(f.x * 16. * (1. + y * .08), y * 5. + t * .8)) - .5, inoise(vec2(f.x * 9. * (1. + y * .08) + 5., y * 8. - t * 1.1)) - .5) * wet; vec2 at = f + rip * vec2(.004, .016) * (.25 + d * 2.2);
+  vec3 col = bkPic(at); float beat = inoise(vec2(t * 1.1, 3.)); vec2 cell = floor(f * vec2(34., 20.)); col = bkLight(col, f, vec3(.93 + .12 * sin(t * (.7 + ihash(ivec2(cell))) + ihash(ivec2(cell) + 5) * 50.), .9 + .25 * inoise(vec2(t * .3, 1.)), 1.));
+  vec3 e = vec3(.0); float px = u_res.y, up = bkS(LN_Y - .01, LN_Y + .10, f.y);
+  // far to near; the ones beyond the houses stay behind them
+  float o1 = lnClear(f, 0.2857), o2 = lnClear(f, 0.4795), o3 = lnClear(f, 0.7119);
+  col = lnOver(col, lnLayer(f0, 26., 1., t, .34, 2.6), up * o1); col = lnOver(col, lnLayer(f0 + lean * .003, 15., 2., t, .30, 1.6), up * o2);
+  // what the water gives back of them
+  // the water gives them back as long broken streaks of light
+  if (wet > .02 && d > 0.) {
+    float lines = .35 + 1.1 * bkS(.34, .72, inoise(vec2(f.x * 30. + rip.x * 14., y * 13. + t * 1.1))) * bkS(.25, .6, inoise(vec2(f.x * 75., y * 30. - t * 1.6))); vec3 g_ = vec3(0.);
+    for (int i = 0; i < 6; i++) { float k = (float(i) - 2.5) / 2.5, w = 1. - .7 * k * k; vec2 r = vec2(f0.x + rip.x * (.010 + .045 * d), LN_Y + d * 1.04 + k * (.012 + .075 * d) + rip.y * .03); g_ += w * (lnLayer(r, 15., 2., t, .30, 4.5).rgb * .8 + lnLayer(r, 8.5, 3., t, .26, 5.).rgb * 1.1); }
+    col += g_ * .105 * lines * wet * bkS(.0, .02, d) * bkS(.50, .10, d);
+  }
+  col = lnOver(col, lnLayer(f0 + lean * .008, 8.5, 3., t, .26, .5), bkS(LN_Y - .10, LN_Y + .04, f.y) * o3); vec4 big = lnLayer(f0 + lean * .020, 4.1, 4., t, .22, 0.); col = lnOver(col, big, 1.);
+  vec2 st = f * vec2(1.7778, 1.); col += bkS(.4, .95, m.b) * vec3(.85, .9, 1.) * stars(st, 26., .30, t) * bkS(.6, .8, f.y) * (1. - big.a);
+  return bkShade(col, p, .34, .40) * 1.04;
+}
+`),
+
+  // Tung tung tung: under the porch roof of a night watch post, a street lamp out in the fog, a hollow log and a baseball bat hanging from the beam.
+  // Porch, street, log and bat were modelled and rendered in Blender; the breeze that stirs those two, the fog, the lamp and the moths are worked out here.
+  tung: shader(`
+const float BK_H = 2752.;
+${BAKED_SCENE}
+const vec4 TG_D = vec4(0.61993, 0.98406, 0.20463, 0.72757), TG_B = vec4(0.50000, 0.99304, 0.20778, 0.73877); const vec2 TG_LAMP = vec2(0.34167, 0.65131);
+
+vec4 tgHang(vec2 f, vec4 at, float turn, float cell, float wide) { vec2 q = (f - at.xy) * vec2(1.7778, 1.); q = rot(-turn) * q / vec2(1.7778, 1.); vec2 c = vec2(q.x / at.z + .5, (q.y + at.w * .955) / at.w); if (c.x < .004 || c.y < .004 || c.x > .996 || c.y > .996) return vec4(0.); return bkCut(c, vec4(cell * 512., 1728., 512., 1024.), clamp(log2(1024. / at.w * PX / (1.03 * wide)), 0., 4.)); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float wide = max(1., u_res.x / u_res.y / 1.7778); vec2 A = vec2(1.7778, 1.), f = bkLean(bkAt(p, 1.03, .66, .0), vec2(.010, .004)); vec4 m = bkMap(f, 0.);
+  // an old bulb: a soft unsteadiness, a short dip now and then
+  float hum = .97 + .03 * inoise(vec2(t * 7., 1.)) - .22 * bkS(.90, .97, inoise(vec2(t * 1.7, 7.))) * (.6 + .4 * inoise(vec2(t * 21., 3.)));
+  vec3 col = bkLight(bkPic(f), f, vec3(1., 1., hum));
+  // the two that hang from the beam, a breath of wind in them
+  float gust = .6 + .4 * sin(t * .23);
+  vec4 v = tgHang(f, TG_D, (.008 * sin(t * .95) + .003 * sin(t * .41)) * gust, 0., wide); col = col * (1. - v.a) + v.rgb; v = tgHang(f, TG_B, (.026 * sin(t * 1.22 + .8) + .008 * sin(t * .53)) * gust, 1., wide); col = col * (1. - v.a) + v.rgb;
+  // fog rolling through the lamplight, out in the street
+  float n1 = ifbm(vec2(f.x * 2.6 - t * .030, f.y * 6. + t * .008)), n2 = ifbm(vec2(f.x * 5.4 + t * .022 + 7., f.y * 11.)), fog = bkS(.34, .78, n1 * .6 + n2 * .5), out_ = bkS(.62, .40, m.r) * (1. - v.a); vec2 l1 = (f - TG_LAMP) * A;
+  col = mix(col, col * .80 + vec3(.52, .28, .12) * .42, fog * bkS(.62, .30, f.y) * .38 * out_); col += vec3(1., .54, .20) * exp(-length(l1 * vec2(1., .72)) * 5.2) * (.08 + .20 * fog) * hum * bkS(.05, -.02, l1.y) * mix(.35, 1., out_);
+  // moths round the lamp
+  for (int i = 0; i < 7; i++) { float h = ihash(ivec2(i, 21)), w = t * (1.3 + 1.6 * h) + h * 40., R = .034 * (.55 + .8 * h); vec2 o = TG_LAMP + vec2(cos(w) * R + sin(w * 2.7) * R * .4, (sin(w * 1.3) * .62 + .25 * cos(w * 3.1)) * R * 1.4 - .010); float a = bkS(.0030, .0009, length((f - o) * A * vec2(1., 1.5 + sin(t * 40. + h * 9.)))); col = mix(col, vec3(1., .82, .52), a * .85 * (1. - v.a)); }
+  return bkShade(col, p, .30, .38) * 1.06;
+}
+`),
+
+  // Airship harbor: a town built up a pillar of rock over the clouds, a great airship tied to its mast. Town, piers and ships were
+  // modelled and rendered in Blender; here the tied ship rides at its lines, two others come and go, clouds roll and bunting flaps.
+  airships: shader(`
+const float BK_H = 2944.;
+${BAKED_SCENE}
+
+// A passing ship: which one (0, 1), its middle, its width on the picture, which way it's heading.
+vec4 ahShip(vec2 f, float which, vec2 c, float w, float dir, float tilt) { vec2 q = (f - c) * vec2(1.7778, 1.) / w; if (abs(q.x) > .56 || abs(q.y) > .36) return vec4(0.); q = rot(tilt) * q; q.x *= dir; return bkCut(vec2(q.x + .5, q.y / .625 + .5), vec4(which * 1024. + 1., 2304., 1022., 640.), 0.); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f0 = bkAt(p, 1.06, .655, .0), f = bkLean(f0, vec2(.014, .007));
+  // the great ship lifts and settles, held at the nose
+  float tied = bkS(.402, .24, f.x) * bkS(.46, .53, f.y); vec2 at = f + vec2(.0010 * sin(t * .37), .0045 * sin(t * .52) + .0018 * sin(t * .83 + 1.)) * tied;
+  vec4 m = bkMap(at, 0.); float flag = m.g; at += flag * vec2(.0012 * sin(t * 6. + f.x * 260.), .0022 * sin(t * 5. + f.x * 210. + f.y * 60.));
+  vec3 col = bkPic(at); m = bkMap(at, 0.); float sky = bkS(.4, .95, m.b), far_ = bkS(.40, .30, m.r);
+  if (sky > .01) col = mix(col, bkSky(f, vec2(mix(.0022, .0062, bkS(.42, .10, f.y)), 0.), 24., t, 1728.), sky);
+  vec2 cell = floor(f * vec2(60., 36.)); col = bkLight(col, f, vec3(.94 + .10 * inoise(vec2(t * .08, 2.)), .92 + .12 * sin(t * (.6 + ihash(ivec2(cell))) + ihash(ivec2(cell) + 7) * 40.), 1.));
+  // a small one far away over the hills, a nearer one coming through below
+  vec3 air = vec3(.80, .72, .56); float a = fract(t / 96. + .40), b = fract(t / 74. + .27);
+  vec4 s1 = ahShip(f0, 1., vec2(a * 1.5 - .25, .845 + .012 * sin(t * .3) + .03 * a), .150, 1., .02 * sin(t * .4)); col = mix(col, mix(s1.rgb, air, .34), s1.a * max(sky, far_ * .0));
+  vec4 s2 = ahShip(f0, 0., vec2(1.35 - b * 1.7, .315 + .016 * sin(t * .42) - .03 * b), .36, -1., .025 * sin(t * .33 + 1.)); col = mix(col, s2.rgb * vec3(1.02, .96, .90), s2.a * max(sky, far_));
+  // wisps in front of everything low down
+  float w = ifbm(vec2(f.x * 3.2 + t * .040, f.y * 8. + t * .006)) * .65 + ifbm(vec2(f.x * 7. + t * .07, f.y * 15. + 6.)) * .40, wisp = bkS(.50, .82, w + .22 * bkS(.30, .0, f.y)) * bkS(.40, .10, f.y); col = mix(col, vec3(.86, .74, .58), wisp * .55);
+  // gulls wheeling round the rock
+  for (int i = 0; i < 7; i++) {
+    float n = float(i), T = t * (.16 + .03 * hash(vec2(n, 1.))) + n * 1.7, r = .10 + .07 * hash(vec2(n, 5.)); vec2 c = vec2(.63 + r * cos(T), .70 + .10 * hash(vec2(n, 3.)) - .05 * n * .4 + r * .28 * sin(T)); float s = .0052 * (1. - .30 * sin(T)), beat = sin(t * (4.6 + hash(vec2(n, 8.))) + n * 2.) * bkS(-.3, .5, sin(t * .7 + n)); vec2 q = (f - c) * vec2(1.7778, 1.) / s; if (abs(q.x) > 1.3 || abs(q.y) > 1.3) continue;
+    float y = abs(q.x) * (.28 + .40 * beat) - q.x * q.x * .28, th = .14 * (1. - abs(q.x)) + .03, e = PX / s; col = mix(col, vec3(.97, .93, .86), bkS(th + e, th - e * .4, abs(q.y - y)) * step(abs(q.x), 1.) * .92);
+  }
+  return bkShade(col, p, .44, .42) * .98;
+}
+`),
+
+  // Pool day: a tiled pool from straight above on a hot afternoon. Pool, deck, parasols and everything afloat were modelled and rendered
+  // in Blender; the water bends the tiles, throws its net of light and carries the floats about here.
+  pool: shader(`
+const float BK_H = 2752.;
+${BAKED_SCENE}
+
+// The net light makes on the bottom: three crossing sets of folds, drawn thin where they meet.
+float pdNet(vec2 q, float t) { float a = 0.; vec2 w = q; for (int i = 0; i < 3; i++) { float n = float(i); w = rot(1.1) * w * 1.18 + vec2(t * .11, -t * .07); w += .42 * vec2(sin(w.y * 1.9 + t * .7 + n), cos(w.x * 1.7 - t * .6 + n * 2.)); a += 1. - abs(inoise(w * 1.25) * 2. - 1.); } return pow(a / 3., 7.) * 3.2; }
+// One floating thing: where it is now, its turn, how big; drawn from its cell of the sheet.
+vec3 pdAt(float n, float t) { vec2 home = n < 1. ? vec2(.60, .40) : n < 2. ? vec2(.80, .22) : n < 3. ? vec2(.40, .235) : n < 4. ? vec2(.17, .36) : n < 5. ? vec2(.735, .43) : n < 6. ? vec2(.575, .10) : n < 7. ? vec2(.955, .335) : vec2(.44, .475); float a = t * (.055 + .012 * hash(vec2(n, 2.))) + n * 1.9; return vec3(home + vec2(.042, .036) * vec2(sin(a) + .4 * sin(a * 2.3 + n), cos(a * 1.13) + .4 * sin(a * 1.9)), .16 * n + .55 * sin(a * .8 + n) + .03 * t * (mod(n, 2.) * 2. - 1.)); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.22, .60, -.075), lean = pointerP() * .006; f = clamp(f + lean, .001, .999); vec4 m = bkMap(f, 0.); float g = m.g, water = m.b, leaf = bkS(.72, .92, g);
+  vec2 w = f * vec2(1.7778, 1.) * 8.2; float e = .06, h0 = inoise(w * 1.1 + t * .32) + .5 * inoise(w * 2.3 - vec2(t * .5, t * .3)), hx = inoise((w + vec2(e, 0.)) * 1.1 + t * .32) + .5 * inoise((w + vec2(e, 0.)) * 2.3 - vec2(t * .5, t * .3)), hy = inoise((w + vec2(0., e)) * 1.1 + t * .32) + .5 * inoise((w + vec2(0., e)) * 2.3 - vec2(t * .5, t * .3)); vec2 dh = vec2(hx - h0, hy - h0) / e;
+  // rings pushed out by whatever is floating
+  vec3 at0; vec4 top = vec4(0.); float shade = 0., rim = 0.; vec2 push = vec2(0.);
+  for (int i = 0; i < 8; i++) {
+    float n = float(i); vec3 a = pdAt(n, t); float sz = (n > 3.5 && n < 4.5) ? .165 : n > 6.5 ? .175 : .185; vec2 d = (f - a.xy) * vec2(1.7778, 1.), sun = d - vec2(.062, -.050) - dh * .006; float r = length(d) / sz;
+    if (length(sun) < sz * .8) { vec2 q = rot(-a.z) * sun / (2. * sz) * 1.0 + .5; float col_ = mod(n, 4.), row = floor(n / 4.); shade = max(shade, bkCut(q, vec4(col_ * 512. + 1., 1728. + row * 512. + 1., 510., 510.), 3.2).a); }
+    if (r < 2.2) push += normalize(d + 1e-4) * sin(r * 13. - t * 2.2) * exp(-r * 1.7) * .22;
+    if (r < .8) { vec2 q = rot(-a.z + .02 * sin(t * 1.1 + n)) * d / (2. * sz) + .5; float col_ = mod(n, 4.), row = floor(n / 4.); vec4 c = bkCut(q, vec4(col_ * 512. + 1., 1728. + row * 512. + 1., 510., 510.), .0); top = mix(top, vec4(c.rgb, 1.), c.a * (1. - top.a * 0.)); rim = max(rim, bkCut(q, vec4(col_ * 512. + 1., 1728. + row * 512. + 1., 510., 510.), 3.6).a); }
+  }
+  dh += push * 2.4; vec2 bent = f + dh * vec2(.0036, .0064) * water, sway = leaf * vec2(.0011 * sin(t * 1.5 + f.y * 60. + f.x * 23.), .0014 * sin(t * 1.9 + f.x * 71.)); vec3 col = bkPic(bent + sway); float lit = bkShare(bent).r;
+  if (water > .01) {
+    float net = pdNet(w * .62 + dh * .10, t); vec3 c = col; c *= mix(vec3(.80, .92, .96), vec3(1.05, 1.03, 1.), lit); c *= 1. - .52 * shade; c += vec3(.62, .92, .86) * net * (.20 + .80 * lit) * (1. - .75 * shade) * .62;
+    float sky = bkS(.55, 1.5, dot(dh, vec2(-.62, .78))), glint = bkS(1.75, 2.3, dot(dh, vec2(-.75, .66))); c += vec3(.62, .80, .92) * sky * .10 + vec3(1., .97, .86) * glint * .55; c = mix(c, c * .80 + vec3(.02, .05, .06), rim * .55); col = mix(col, c, water);
+  }
+  col = bkLight(col, f, vec3(.95 + .09 * inoise(vec2(t * .11, 4.)), 1., 1.)); col = mix(col, top.rgb, top.a * bkS(.05, .35, water + top.a * 0. + bkS(.62, .55, f.y)));
+  // a gull's shadow going over once in a while
+  float T = fract(t / 31. + .7); vec2 q = (f - vec2(T * 2.2 - .5, .35 + .5 * T)) * vec2(1.7778, 1.) / .055; q = rot(-.42) * q; float beat = .75 + .25 * sin(t * 2.2), wing = bkS(.24, .02, abs(q.x + .45 * abs(q.y) / beat - .1) + .10 * abs(q.y)) * bkS(1.05, .85, abs(q.y) / beat), body = bkS(.16, .06, length(q * vec2(.34, 1.3))); col *= 1. - .30 * max(wing, body);
+  return bkShade(col, p, .42, .36) * .80;
+}
+`),
+
+  // Circuit board: a mainboard from the height of its capacitors. Board, chips and traces were modelled and rendered in Blender along with
+  // a map of every trace; here signals run along them, green for the most part and amber on the wide buses, and the memory lights breathe.
+  circuit: shader(`
+const float BK_H = 2880.;
+${BAKED_SCENE}
+
+vec3 cbPath(vec2 f, float lod) { return textureLod(u_sprite, vec2(clamp(f.x, .001, .999), (1728.5 + (1. - clamp(f.y, .001, .999)) * 1151.) / BK_H), lod).rgb; }
+// a signal: a bright head, a tail that thins out behind it; not every slot carries one
+vec3 cbRun(vec3 r, float t) {
+  float k = bkS(.16, .40, r.b) * bkS(.26, .42, length(r.rg - .5)); if (k <= 0.) return vec3(0.); float wide = step(.75, r.b), a = fract(atan(r.g - .5, r.r - .5) / 6.2832 - t * mix(.17, .26, wide)), b = 1. - a;
+  float s = exp(-b * 13.) * .85 + exp(-min(a, b) * 60.) * 1.5; return k * s * mix(vec3(.16, 1., .62), vec3(1., .62, .18), wide);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.22, .585, -.082); f = bkLean(f, vec2(.016, .008)); vec4 m = bkMap(f, 0.); vec3 col = bkPic(f), sh = bkShare(f);
+  // the memory's light runs along the sticks and falls on what's near; a slow drift in the lamp beside the board
+  float wave = .62 + .38 * sin(t * 1.25 - f.x * 13. + f.y * 7.); col = bkLight(col, f, vec3(wave * 1.10, .90 + .16 * sin(t * .23), 1.)); col = mix(col, col * mix(vec3(1.), vec3(.55, 1.1, 1.5), .5 + .5 * sin(t * .21 + f.x * 5.)), bkS(.25, .8, sh.r) * .55);
+  // processor working: bursts leave it and the whole board answers
+  float burst = pow(.5 + .5 * sin(t * .785), 6.); vec3 r = cbPath(f, 0.), run = cbRun(r, t); float on = bkS(.08, .28, r.b); col += on * vec3(.02, .14, .10) * (.30 + .7 * burst); col += run * (.95 + .35 * burst);
+  // glow spilled on the mask and on the feet of the parts
+  vec3 g = vec3(0.); for (int i = 0; i < 10; i++) { float n = float(i), a = n * 2.39996, w = .0016 + .0011 * n * (.45 + .55 * m.r); g += cbRun(cbPath(f + vec2(cos(a), sin(a) * 1.5) * w, 1.), t) * (1.15 - .09 * n); } col += g * (.050 + .34 * dot(col, vec3(.33)));
+  // motes near the lens
+  for (int i = 0; i < 2; i++) { float n = float(i), s = 9. - 3.5 * n; vec2 w = f * vec2(1.7778, 1.) * s + vec2(t * .035 + n * 4., -t * .018 + .3 * sin(t * .1)); ivec2 id = ivec2(floor(w)) + 40 * i; float h = ihash(id); vec2 o = .3 + .4 * vec2(ihash(id + 3), ihash(id + 8)); float d = length(fract(w) - o), rad = .035 + .09 * ihash(id + 5); col += step(h, .34) * bkS(rad, rad * .72, d) * (.55 + .45 * bkS(rad * .5, rad, d)) * mix(vec3(.25, .9, .7), vec3(1., .7, .35), step(.24, h)) * .050 * (.6 + .4 * sin(t * .7 + h * 60.)); }
+  return bkShade(col, p, .34, .40) * 1.04;
+}
+`),
+
+  // Sushi belt: a counter seat at a conveyor sushi bar. The bar and ten plates were modelled and rendered in Blender; the belt runs, the
+  // plates come round on it, tea steams and the neon hums here.
+  sushi: shader(`
+const float BK_H = 2496.;
+${BAKED_SCENE}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.16, .60, -.062); f = clamp(f + pointerP() * .004, .001, .999); vec4 m = bkMap(f, 0.); vec3 col = bkPic(f), sh = bkShare(f);
+  float hum = .93 + .05 * sin(t * 2.3) + .05 * inoise(vec2(t * 5., 1.)), dip = 1. - .45 * step(.985, hash(vec2(floor(t * 9.), 3.))) * step(.6, hash(vec2(floor(t * .5), 5.))), wx = (f.x - .5) * 25.6;
+  col = bkLight(col, f, vec3(.97 + .05 * sin(t * .7 + floor((wx + 10.6) / 5.7 + .5) * 2.1), hum * dip, 1.));
+  // the belt: metal scales sliding by, each lapping the next
+  vec2 g = vec2(wx, (f.y - .58) * 14.4 / .454); float run = t * .82, belt = bkS(-1.44, -1.40, g.y) * bkS(1.44, 1.40, g.y);
+  if (belt > 0.) { float x = g.x - run, r = x / 1.02 - .36 * (1. - g.y * g.y * .47), a = fract(r), e = PX * 25.6 / 1.7778; float lap = bkS(.0, .16, a), edge_ = bkS(.03 + e, .0, a) + bkS(.97 - e, 1., a) * .6; vec3 c = col * (.62 + .55 * lap + .22 * bkS(.35, .75, a) * bkS(1., .7, a)); c += vec3(1., .74, .46) * bkS(.05, .10, a) * bkS(.17, .11, a) * .10 * (.6 + .4 * cos((wx - .8) * 1.102)); c *= 1. - .55 * edge_; col = mix(col, c, belt); }
+  // plates: ten kinds in no fixed order, a gap now and then
+  float s = 3.10, u = (g.x - run) / s, up = (f.y - .58) * 14.4, lamp = .92 + .16 * cos((wx - .8) * 1.102);
+  for (int i = 0; i < 2; i++) {
+    float n = floor(u) + float(i) - step(fract(u), .5) , h = hash(vec2(n, 7.)), x = (u - n - .5) * s + s * .5 - s * .5; if (h > .90 || abs(x) > 1.9) continue; float k = floor(hash(vec2(n, 2.)) * 9.99), wob = .012 * sin(t * 7. + n * 3.);
+    vec2 sq = vec2((x - .10) / 1.28, (up + .16) / .56); col *= 1. - .62 * bkS(1.12, .55, length(sq)) * belt;
+    vec4 c = bkCut(vec2((x + 1.4) / 2.8, (up + 1.0 - wob) / 2.25), vec4(409.6 * mod(k, 5.) + 1., 1728. + 20. + 384. * floor(k / 5.), 407.6, 330.), 0.); col = mix(col, c.rgb * vec3(1.06, .97, .86) * lamp * (1. - .0 * h), c.a);
+  }
+  // steam off the cups on the counter, and a little from the kitchen side
+  for (int i = 0; i < 7; i++) {
+    float n = float(i); vec2 c = n < 1. ? vec2(-4.6, -4.9) : n < 2. ? vec2(3.4, -4.7) : n < 3. ? vec2(10.2, -5.0) : n < 4. ? vec2(-11.2, -4.8) : n < 5. ? vec2(-7.6, -10.4) : n < 6. ? vec2(1.6, -9.8) : vec2(8.4, -10.8); vec2 q = vec2(wx - c.x, (f.y - .58) * 14.4 - c.y * .454 - .75); if (abs(q.x) > 1. || q.y < -.05 || q.y > 2.6) continue;
+    float y = q.y, a = q.x - .24 * sin(y * 2.4 - t * 1.1 + n * 2.) * y * .55 - .10 * sin(y * 5.1 - t * 1.9 + n), w = .10 + .17 * y, wisp = bkS(.30, .75, inoise(vec2(a / w * 1.1 + n * 9., y * 1.5 - t * .75))) ; col += vec3(1., .86, .70) * exp(-a * a / (w * w)) * wisp * bkS(-.05, .35, y) * bkS(2.5, .6, y) * .17;
+  }
+  return bkShade(col, p, .40, .42) * .96;
+}
+`),
+
+  // Pinball: a table from the player's end. Table and flippers were modelled and rendered in Blender; one ball was played on its plan by
+  // the laws of motion, and that game runs here piece by piece, lighting what it hits, scoring on the display, then the next ball is shot.
+  pinball: shader(`
+const float BK_H = 2304.;
+${BAKED_SCENE}
+const float PB_T = 27.1793;
+
+// The game so far: the last bounce, the ball's place and speed then, what it struck, the score.
+void pbGame(float u, out float t0, out vec4 m, out float what, out float sum) {
+  t0 = 25.5793; m = vec4(0., -9., 0., 0.); what = 15.; sum = 27140.0;
+  if (u < 0.8000) { t0 = 0.0000; m = vec4(9.300, 1.400, 0.000, 27.500); what = 0.0; sum = 0.0; }
+  else if (u < 1.0960) { t0 = 0.8000; m = vec4(9.300, 19.240, -13.305, -0.587); what = 2.0; sum = 50.0; }
+  else if (u < 1.4693) { t0 = 1.0960; m = vec4(5.362, 18.497, -11.103, 9.674); what = 10.0; sum = 1050.0; }
+  else if (u < 1.7013) { t0 = 1.4693; m = vec4(1.217, 21.202, -11.103, -2.651); what = 1.0; sum = 1050.0; }
+  else if (u < 1.8727) { t0 = 1.7013; m = vec4(-1.359, 20.237, -3.794, 6.733); what = 14.0; sum = 1060.0; }
+  else if (u < 2.1767) { t0 = 1.8727; m = vec4(-2.009, 21.200, -3.794, -2.478); what = 1.0; sum = 1060.0; }
+  else if (u < 2.4820) { t0 = 2.1767; m = vec4(-3.163, 19.846, 4.336, -1.620); what = 14.0; sum = 1070.0; }
+  else if (u < 2.9633) { t0 = 2.4820; m = vec4(-1.839, 18.745, -3.115, 3.087); what = 14.0; sum = 1080.0; }
+  else if (u < 4.7533) { t0 = 2.9633; m = vec4(-3.338, 18.725, 1.629, 2.223); what = 14.0; sum = 1090.0; }
+  else if (u < 5.4353) { t0 = 4.7533; m = vec4(-0.412, 1.882, 2.168, 22.059); what = 3.0; sum = 1090.0; }
+  else if (u < 6.0827) { t0 = 5.4353; m = vec4(1.067, 13.903, -0.692, -14.022); what = 9.0; sum = 2090.0; }
+  else if (u < 6.5780) { t0 = 6.0827; m = vec4(0.612, 2.115, 7.169, 22.132); what = 4.0; sum = 2090.0; }
+  else if (u < 7.0200) { t0 = 6.5780; m = vec4(4.163, 11.482, -3.547, -16.626); what = 11.0; sum = 3090.0; }
+  else if (u < 7.6007) { t0 = 7.0200; m = vec4(2.590, 2.878, -2.319, 22.730); what = 4.0; sum = 3090.0; }
+  else if (u < 8.1953) { t0 = 7.6007; m = vec4(1.243, 13.885, -3.991, -15.624); what = 9.0; sum = 4090.0; }
+  else if (u < 8.7807) { t0 = 8.1953; m = vec4(-1.123, 2.314, -12.613, 19.367); what = 3.0; sum = 4090.0; }
+  else if (u < 9.7727) { t0 = 8.7807; m = vec4(-8.506, 11.423, 9.081, 11.758); what = 8.0; sum = 6590.0; }
+  else if (u < 10.2387) { t0 = 9.7727; m = vec4(0.503, 16.690, 4.539, 12.714); what = 9.0; sum = 7590.0; }
+  else if (u < 10.6693) { t0 = 10.2387; m = vec4(2.618, 21.203, 4.539, -3.661); what = 1.0; sum = 7590.0; }
+  else if (u < 10.9067) { t0 = 10.6693; m = vec4(4.573, 18.421, -2.426, 13.280); what = 10.0; sum = 8590.0; }
+  else if (u < 11.4620) { t0 = 10.9067; m = vec4(3.997, 21.207, -2.426, -5.607); what = 1.0; sum = 8590.0; }
+  else if (u < 11.6707) { t0 = 11.4620; m = vec4(2.649, 16.088, 11.829, -6.924); what = 9.0; sum = 9590.0; }
+  else if (u < 11.8667) { t0 = 11.6707; m = vec4(5.118, 14.361, 15.743, 2.966); what = 11.0; sum = 10590.0; }
+  else if (u < 12.1787) { t0 = 11.8667; m = vec4(8.204, 14.692, -8.659, 0.418); what = 1.0; sum = 10590.0; }
+  else if (u < 12.2820) { t0 = 12.1787; m = vec4(5.502, 14.190, -1.224, 13.444); what = 11.0; sum = 11590.0; }
+  else if (u < 12.3967) { t0 = 12.2820; m = vec4(5.375, 15.510, 3.765, -12.964); what = 10.0; sum = 12590.0; }
+  else if (u < 12.5553) { t0 = 12.3967; m = vec4(5.807, 13.938, 15.124, -4.155); what = 11.0; sum = 13590.0; }
+  else if (u < 13.4627) { t0 = 12.5553; m = vec4(8.207, 13.115, -8.318, -6.218); what = 1.0; sum = 13590.0; }
+  else if (u < 13.9947) { t0 = 13.4627; m = vec4(0.655, 2.134, -7.056, 21.232); what = 4.0; sum = 13590.0; }
+  else if (u < 14.3953) { t0 = 13.9947; m = vec4(-3.099, 11.589, -5.409, -8.286); what = 12.0; sum = 14090.0; }
+  else if (u < 14.9553) { t0 = 14.3953; m = vec4(-5.266, 7.226, 17.711, 3.232); what = 5.0; sum = 14200.0; }
+  else if (u < 15.4427) { t0 = 14.9553; m = vec4(4.652, 6.997, -14.246, 15.929); what = 6.0; sum = 14310.0; }
+  else if (u < 16.4513) { t0 = 15.4427; m = vec4(-2.291, 13.217, -3.261, 10.137); what = 12.0; sum = 14810.0; }
+  else if (u < 16.8913) { t0 = 16.4513; m = vec4(-5.580, 16.828, 0.256, 2.725); what = 13.0; sum = 15310.0; }
+  else if (u < 17.6887) { t0 = 16.8913; m = vec4(-5.467, 16.769, 1.802, 0.474); what = 13.0; sum = 15810.0; }
+  else if (u < 18.2253) { t0 = 17.6887; m = vec4(-4.030, 13.015, -4.919, -3.829); what = 12.0; sum = 16310.0; }
+  else if (u < 18.4240) { t0 = 18.2253; m = vec4(-6.670, 9.088, -9.214, 15.932); what = 5.0; sum = 16420.0; }
+  else if (u < 18.6967) { t0 = 18.4240; m = vec4(-8.501, 11.997, 6.634, 13.349); what = 8.0; sum = 18920.0; }
+  else if (u < 19.0040) { t0 = 18.6967; m = vec4(-6.692, 15.154, -5.893, -4.375); what = 13.0; sum = 19420.0; }
+  else if (u < 19.3900) { t0 = 19.0040; m = vec4(-8.503, 13.195, 4.243, -8.370); what = 8.0; sum = 21920.0; }
+  else if (u < 19.4993) { t0 = 19.3900; m = vec4(-6.865, 8.996, -15.015, 11.078); what = 5.0; sum = 22030.0; }
+  else if (u < 20.5520) { t0 = 19.4993; m = vec4(-8.507, 10.129, 12.898, 4.623); what = 8.0; sum = 24530.0; }
+  else if (u < 21.3767) { t0 = 20.5520; m = vec4(5.071, 7.793, -16.461, 9.536); what = 6.0; sum = 24640.0; }
+  else if (u < 22.3960) { t0 = 21.3767; m = vec4(-8.504, 11.236, 11.852, -1.185); what = 8.0; sum = 27140.0; }
+  else if (u < 24.0900) { t0 = 22.3960; m = vec4(3.577, 3.275, -0.113, 10.958); what = 1.0; sum = 27140.0; }
+  else if (u < 24.7507) { t0 = 24.0900; m = vec4(3.385, 3.185, -6.693, 2.902); what = 1.0; sum = 27140.0; }
+  else if (u < 25.5793) { t0 = 24.7507; m = vec4(-1.037, 2.265, 2.353, 1.200); what = 7.0; sum = 27140.0; }
+}
+vec2 pbBall(float u, float t0, vec4 m) { float a = u - t0; return m.xy + m.zw * a - vec2(0., 6.5) * a * a; }
+// the table's slope onto the picture, and how far from the eye
+vec3 pbSee(vec2 q) { vec3 w = vec3(q, 1.); return vec3(vec2(dot(vec3(0.053561, 0.015219, 0.569709), w), dot(vec3(0.005484, 0.076132, -0.131608), w)) / dot(vec3(0.002734, 0.037957, 1.000000), w), dot(vec3(0.05656, 0.78575, 20.70225), w)); }
+// what a strike lights: a flash at its place, dying off
+float pbFlash(vec2 f, float which, float age) {
+  if (age < 0. || age > 1.4) return 0.; vec2 c; float s = 60.; if (which > 8.5 && which < 11.5) c = which < 9.5 ? vec2(0.5510, 0.7049) : which < 10.5 ? vec2(0.6666, 0.7615) : vec2(0.6806, 0.6294); else if (which == 5.) c = vec2(0.2760, 0.3052); else if (which == 6.) c = vec2(0.7672, 0.3484); else if (which == 8.) { c = vec2(0.1893, 0.5341); s = 90.; } else return 0.;
+  vec2 d = (f - c) * vec2(1.7778, 1.15); return exp(-dot(d, d) * s) * exp(-age * 4.2) * (.75 + .25 * cos(age * 40.));
+}
+// one numeral in seven bars
+float pbDigit(vec2 q, float n) {
+  if (abs(q.x) > .62 || abs(q.y) > 1.12) return 0.; n = floor(n + .5); vec2 a = abs(q); float hx = bkS(.10, .05, abs(q.y)) * bkS(.44, .39, a.x), e = .05; float A = bkS(.10, .05, abs(q.y - 1.)) * bkS(.46, .41, a.x), D = bkS(.10, .05, abs(q.y + 1.)) * bkS(.46, .41, a.x), up = step(0., q.y) * bkS(.46, .41, abs(q.y - .5)), dn = step(q.y, 0.) * bkS(.46, .41, abs(q.y + .5)), L = bkS(.10, .05, abs(q.x + .5)), R = bkS(.10, .05, abs(q.x - .5));
+  bool n0 = n == 0., n1 = n == 1., n2 = n == 2., n3 = n == 3., n4 = n == 4., n5 = n == 5., n6 = n == 6., n7 = n == 7.; float o = 0.;
+  if (!n1 && !n4) o = max(o, A); if (!n0 && !n1 && !n7) o = max(o, hx); if (!n1 && !n4 && !n7) o = max(o, D); if (!n1 && !n2 && !n3 && !n7) o = max(o, up * L); if (!n5 && !n6) o = max(o, up * R); if (n0 || n2 || n6 || n == 8.) o = max(o, dn * L); if (!n2) o = max(o, dn * R); return o;
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.05, .67, .0); f = clamp(f + pointerP() * .004, .001, .999); vec4 mp = bkMap(f, 0.); vec3 sh = bkShare(f); float e = PX / 1.05;
+  float u = mod(t + 1.2, PB_T), t0, what, sum, t1, w1, s1, t2, w2, s2; vec4 m, m1; pbGame(u, t0, m, what, sum); pbGame(max(t0 - .002, 0.), t1, m1, w1, s1); vec4 mm; pbGame(max(t1 - .002, 0.), t2, mm, w2, s2);
+  // flippers: up for a moment round each shot, each its own side
+  float th, wh, sh_; vec4 mh; pbGame(u + .035, th, mh, wh, sh_); float lift = bkS(.17, .13, u + .035 - th), side = step(f.x, (vec4(0.35693, 0.00000, 0.73535, 0.23524)).x * .5 + (vec4(0.35693, 0.00000, 0.73535, 0.23524)).z * .5), up = lift * (wh == 3. ? side : wh == 4. ? 1. - side : 0.);
+  vec3 col = bkPic(f); vec4 fr = vec4(0.35693, 0.00000, 0.73535, 0.23524); vec2 fq = (f - fr.xy) / (fr.zw - fr.xy); if (up > 0. && fq.x > 0. && fq.y > 0. && fq.x < 1. && fq.y < 1.) { vec3 k = textureLod(u_sprite, vec2(fq.x * .5 + .5 / 2048. * (1. - 2. * fq.x), (1728.5 + (1. - fq.y) * 575.) / BK_H), 0.).rgb; col = mix(col, k, up * bkS(0., .02, min(min(fq.x, 1. - fq.x), 1. - fq.y))); }
+  // lamps in the field run in patterns, quicker after a hit; the caps breathe
+  float busy = exp(-(u - t0) * 1.6) * step(1.5, what), chase = .5 + .5 * sin(f.y * 34. + abs(f.x - .5) * 22. - t * 3.6), blink = .5 + .5 * sin(floor(t * 3.) * 2.1 + floor(f.x * 9.) * 1.9 + floor(f.y * 7.) * 2.7); float ins = mix(.30 + .95 * chase, .55 + .8 * blink, .35) + .5 * busy;
+  float hit = max(pbFlash(f, what, u - t0), max(pbFlash(f, w1, u - t1), pbFlash(f, w2, u - t2))); col = bkLight(col, f, vec3(ins, .86 + .10 * sin(t * 1.4) + 3.6 * hit, 1.)); col += hit * (vec3(1., .62, .28) * .16 + col * .55);
+  // the display
+  vec2 a = mix(vec2(0.3436, 0.8577), vec2(0.3384, 0.9525), .5), b = mix(vec2(0.6380, 0.8753), vec2(0.6425, 0.9691), .5), dq = f - mix(a, b, clamp((f.x - a.x) / (b.x - a.x), 0., 1.)); float hh = (vec2(0.3384, 0.9525) - vec2(0.3436, 0.8577)).y * .5, along = (f.x - a.x) / (b.x - a.x);
+  if (along > .02 && along < .98 && abs(dq.y) < hh) {
+    float shown = floor(mix(s1, sum, bkS(0., .35, u - t0)) / 10.) * 10. + 727000. * 0.; vec2 c = vec2(along * 9. - 1., dq.y / hh * 1.42); float i = floor(c.x), place = 6. - i; vec2 g = vec2((fract(c.x) - .5) * 1.75, c.y); g.x -= g.y * .10; float v = i < 0. || i > 6. ? -1. : mod(floor(shown / pow(10., place) + .001), 10.), lit = v < 0. ? 0. : (shown >= pow(10., place) || place < 1.5 ? pbDigit(g, v) : 0.); float ghost = v < 0. ? 0. : pbDigit(g, 8.); col = vec3(.020, .006, .004) + vec3(1., .34, .06) * (lit * (1.05 + .3 * busy) + ghost * .035);
+  }
+  // the ball: polished steel, the table turned over in it
+  vec2 q = pbBall(u, t0, m); vec3 c = pbSee(q); if (q.y > -1.6) {
+    float r = .40 * 39. / 36. / c.z * 1.7778; vec2 d = (f - c.xy) * vec2(1.7778, 1.), sd = (f - pbSee(q + vec2(.28, -.16)).xy + vec2(0., r * .55)) * vec2(1.7778, 1.7); float z = 14. + mp.b * 26., front = bkS(.9, .5, c.z - z); col *= 1. - .62 * bkS(r * 1.35, r * .55, length(sd)) * front;
+    float l = length(d); if (l < r + e * 2.) { vec3 n = vec3(d / r, sqrt(max(1. - l * l / (r * r), 0.))); vec3 env = textureLod(u_sprite, vec2(clamp(c.x + n.x * .10, .01, .99), (1. - clamp(c.y + .02 - n.y * .10, .01, .99)) * 1151. / BK_H), 2.).rgb; vec3 k = env * (.55 + .75 * n.z) + vec3(.30, .31, .35) * bkS(-.2, .9, n.y) * .8; k = mix(k, vec3(.05, .04, .06), bkS(.62, 1., l / r) * .75); k += vec3(1., .95, .86) * (pow(max(dot(n, normalize(vec3(-.42, .55, .72))), 0.), 70.) * 1.6 + pow(max(dot(n, normalize(vec3(.50, .62, .60))), 0.), 40.) * .5) + vec3(1., .5, .2) * hit * .5; col = mix(col, k, bkS(r + e, r - e, l) * front); }
+  }
+  return bkShade(col, p, .36, .40) * .94;
+}
+`),
+
+  // Sand table: a steel ball rolling through sand, drawing one long line that never lifts. It winds out into a flower, winds back in over it
+  // as the next, and so on. The groove, its banks and the grains are all worked out here.
+  sand: shader(`
+const float SD_R = .98, SD_N = 17., SD_T = 52.;
+float sdS(float a, float b, float x) { return smoothstep(a, b, x); }
+// Each drawing: how many petals, how deep, how much it twists toward the middle, and the finer beat laid over it.
+vec4 sdKind(float n) { n = mod(n, 6.); return n < .5 ? vec4(7., .15, 2.4, .000) : n < 1.5 ? vec4(5., .10, -4.2, .030) : n < 2.5 ? vec4(8., .11, 0., .040) : n < 3.5 ? vec4(3., .24, 5.2, .000) : n < 4.5 ? vec4(11., .06, 3.0, .025) : vec4(4., .20, -2.6, .035); }
+// how far the line reaches at this bearing, as a share of a plain spiral
+float sdWave(vec4 k, float a, float r) { float w = k.x * a + k.z * (r - SD_R) ; return 1. - k.y * (.5 - .5 * cos(w)) * 2. * sdS(.0, .35, r) - k.w * (.5 - .5 * cos(w * 2.)); }
+// one drawing's sand at q, made by the turns lo..hi of its line: height, and how much of the ground there is its own
+vec2 sdLine(vec2 q, vec4 k, float lo, float hi) {
+  float r = length(q), a = atan(q.y, q.x) / 6.28318; a = a < 0. ? a + 1. : a; float m = sdWave(k, a * 6.28318, r), s = r / m * SD_N / SD_R - a, n = floor(s + .5), own = 1.; if (n + a > hi) { n -= 1.; own = 0.; } else if (n + a < lo) { n += 1.; own = 0.; } if (n + a > hi || n + a < lo) return vec2(0.);
+  float gap = SD_R / SD_N * m, d = (s - n) * gap, sl = k.x * k.y * sin(k.x * a * 6.28318 + k.z * (r - SD_R)) * sdS(0., .35, r) / m; d *= inversesqrt(1. + sl * sl);
+  float e = abs(d); return vec2(-.0150 * exp(-e * e / .00019) + .0085 * exp(-(e - .0245) * (e - .0245) / .00011), max(own, sdS(.052, .030, e)));
+}
+// the ball at a turn of the line
+vec2 sdBall(float turn, vec4 k) { float a = turn * 6.28318, r = turn * SD_R / SD_N; float m = 1.; for (int i = 0; i < 5; i++) m = sdWave(k, a, r * m); return r * m * vec2(cos(a), sin(a)); }
+float sdTurn(float n, float f) { return SD_N * sqrt(mod(n, 2.) < .5 ? max(f, 0.) : max(1. - f, 0.)); }
+// the sand now: the new drawing where the ball has been, the last one where it hasn't, long low ripples round them
+float sdH(vec2 q, vec4 k, vec4 was, float turn, float outward) {
+  vec2 a = outward > .5 ? sdLine(q, k, 0., turn) : sdLine(q, k, turn, SD_N), b = sdLine(q, was, 0., SD_N); float edge = length(q) - SD_R;
+  float flat_ = .0052 * sin((q.y + .10 * sin(q.x * 2.3 + 1.) + .035 * sin(q.x * 6. + q.y * 2.)) * 62.) * sdS(.03, .16, edge); return mix(mix(flat_, b.x, b.y), a.x, a.y);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, narrow = sdS(.5, 1.3, aspect); vec2 l = pointerP(); 
+  // the table from a chair beside it: the plane falls away toward the top
+  vec2 c = vec2(.40 * narrow, .13); vec2 s = p - l * .012; s.y -= min(u_scroll, 3.) * .010; float w = 1. / (1. - .42 * (s.y - .1)), z = mix(1.40, 1.70, 1. - narrow); vec2 q = vec2((s.x - c.x) * w, (s.y - c.y) * w * 1.28) * z; q = rot(.35) * q;
+  float u = (t + 28.) / SD_T, n = floor(u), f = fract(u), outward = 1. - mod(n, 2.), turn = sdTurn(n, f); vec4 k = sdKind(n), was = sdKind(n - 1.);
+  // slope of the sand, and a lamp low at one side that goes slowly round
+  float e = .0022, h = sdH(q, k, was, turn, outward), hx = sdH(q + vec2(e, 0.), k, was, turn, outward), hy = sdH(q + vec2(0., e), k, was, turn, outward); vec2 grad = vec2(hx - h, hy - h) / e;
+  float g1 = noise(q * 420.), g2 = noise(q * 230. + 9.), wide = noise(q * 2.2 + 3.); grad += (vec2(g1, g2) - .5) * .34; vec3 nn = normalize(vec3(-grad, 1.));
+  float la = 2.25 + .55 * sin(t * .045); vec2 ld = vec2(cos(la), sin(la)); vec3 L = normalize(vec3(ld, .36)), L2 = normalize(vec3(-ld.y, ld.x, .55));
+  // its shadow falls off the banks into the grooves
+  float sh = 1.; for (int i = 1; i < 5; i++) { float d = float(i) * .0105; sh = min(sh, 1. - sdS(.0, .0045, sdH(q + ld * d, k, was, turn, outward) - h - d * .46)); }
+  float key = max(dot(nn, L), 0.) * sh, fill = max(dot(nn, L2), 0.); vec2 lamp = q - ld * 1.5; float fall = 1.5 / (1. + .55 * dot(lamp, lamp));
+  vec3 sand = mix(vec3(.66, .52, .42), vec3(.78, .66, .54), wide) * (.86 + .28 * g2); vec3 col = sand * (vec3(1.0, .70, .44) * key * 1.22 * fall + vec3(.13, .20, .40) * (.34 + .80 * fill) + vec3(.06, .045, .07));
+  col += vec3(1., .85, .6) * step(.985, hash(floor(q * 300.))) * pow(max(dot(reflect(-L, normalize(vec3(-grad * 1.8, 1.))), vec3(0., -.5, .86)), 0.), 6.) * .8 * sh;
+  // the ball
+  vec2 b = sdBall(turn, k), d = q - b; float r = .040, below = dot(d, ld); float sd = length(vec2(dot(d, vec2(-ld.y, ld.x)), below + .040)); vec2 sq = vec2(dot(d, vec2(-ld.y, ld.x)), (below + .055) * .52); col *= 1. - .72 * sdS(r * 1.15, r * .55, length(sq)) * step(below, .02);
+  vec2 up = rot(.35) * vec2(0., 1.); vec2 o = d - up * .018; float ln = length(o), px = PX * z * 1.2;
+  if (ln < r + px * 2.) {
+    vec3 m = vec3(o / r, sqrt(max(1. - ln * ln / (r * r), 0.))); float sky = dot(m.xy, up); vec3 rf = reflect(vec3(-up * .55, -.83), m); vec3 kk = mix(sand * vec3(.42, .30, .24), vec3(.10, .14, .24), sdS(-.15, .35, rf.z)); kk *= .75 + .5 * noise(b * 50. + m.xy * 5.); kk += vec3(1.2, .86, .55) * pow(max(dot(rf, normalize(vec3(ld, .55))), 0.), 26.) * 1.9 + vec3(.45, .60, .95) * pow(max(dot(rf, L2), 0.), 9.) * .45; kk *= .55 + .45 * sdS(1., .7, ln / r); col = mix(col, kk, sdS(r + px, r - px, ln));
+  }
+  col *= mix(1., .62, sdS(.9, 1.9, length(q * vec2(.8, 1.)))); col *= 1. - .40 * sdS(.12, -.22, p.x / aspect) * sdS(-.16, .12, p.y) * narrow; col *= 1. - .34 * sdS(-.10, .22, p.y) * (1. - narrow);
+  return 1. - exp(-col * 1.40);
+}
+`),
+
+  // Slot canyon: sandstone cut by floods, the sun reaching the floor in three places. Rock and light were modelled and rendered in Blender;
+  // clouds passing over the slit, the shafts, the dust in them and the sand running off a ledge are drawn here.
+  canyon: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+
+// A shaft from its gap (a, from.xy) to where it lands (b), its edges ragged like the gap it came through; z is how far off it stands.
+float slShaft(vec2 f, vec2 a, vec2 b, float w, float z, float far, float t, float n) {
+  float y = (f.y - b.y) / (a.y - b.y); vec2 c = mix(b, a, y); float x = (f.x - c.x) / w, e = abs(x); if (e > 1.6 || y < -.12) return 0.;
+  float rays = .55 + .45 * inoise(vec2(x * 3.1 + n * 7., t * .10)) + .35 * (inoise(vec2(x * 9. + n * 3., t * .16 + 5.)) - .5), dust = .60 + .80 * ifbm(vec2(x * 1.3 - t * .02, y * 3.2 - t * .045 + n * 5.));
+  return bkS(1.35, .25, e) * rays * dust * bkS(-.10, .10, y) * bkS(z - .02, z + .05, far);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.09, .60, .0); f = clamp(f + pointerP() * vec2(.012, .006) * (1.1 - textureLod(u_sprite, vec2(.5 + f.x * .5, (1152.5 + (1. - f.y) * 575.) / BK_H), 3.).r), .001, .999); vec4 m = bkMap(f, 0.); vec3 col = bkPic(f);
+  // a cloud crosses the slit now and then: light goes from the far end first and comes back the same way
+  float cl = bkS(.60, .74, inoise(vec2((t + 13.5) * .055 + 1.7 - m.r * .10, 4.))), s1 = 1. - .45 * cl; col = bkLight(col, f, vec3(s1, 1., 1.)); col *= mix(vec3(1.), vec3(.90, .92, 1.06), cl * .7);
+  float a = slShaft(f, vec2(.611, 1.059), vec2(.638, .087), .056, .26, m.r, t, 1.), b = slShaft(f, vec2(.593, .824), vec2(.609, .133), .034, .47, m.r, t, 2.), c = slShaft(f, vec2(.535, .663), vec2(.531, .161), .022, .72, m.r, t, 3.);
+  vec3 beam = vec3(1., .74, .46) * a * .50 + vec3(1., .68, .40) * b * .52 + vec3(1., .62, .36) * c * .40; col = 1. - (1. - col) * (1. - min(beam * s1, .92));
+  // dust turning in the light: seen only inside a shaft, or faintly near the lens
+  for (int i = 0; i < 3; i++) {
+    float n = float(i), sc = 15. + 11. * n; vec2 w = f * vec2(1.7778, 1.) * sc + vec2(.35 * sin(t * .13 + n * 2.) + t * .04, t * (.11 - .03 * n) + .25 * sin(t * .21 + n)); ivec2 id = ivec2(floor(w)) + 60 * i; float h = ihash(id); vec2 o = .25 + .5 * vec2(ihash(id + 3), ihash(id + 8)) + .16 * vec2(sin(t * .5 + h * 40.), cos(t * .4 + h * 30.)); float d = length(fract(w) - o), r = .035 + .035 * ihash(id + 5);
+    col += vec3(1., .82, .56) * step(h, .55) * bkS(r, r * .3, d) * (.03 + 1.5 * (a + b) * s1) * (.45 + .55 * sin(t * (.6 + h) + h * 50.)) * .55;
+  }
+  // sand running off a ledge on the left wall
+  vec2 q = vec2((f.x - .4315) * 1.7778, .515 - f.y); if (abs(q.x) < .05 && q.y > -.02) { float y = max(q.y, 0.), gust = .004 * sin(t * .7 + y * 6.) * y * 4., w = .0030 + .018 * y, x = (q.x - gust - .035 * sqrt(y)) / w, v = sqrt(y + .004) * 3.2 - t * 1.15, str = .45 + .85 * noise(vec2(x * 3. + 4., v * 9.)) * noise(vec2(x * 7., v * 26.)) * 1.8, run = .72 + .28 * sin(t * .31); col = mix(col, vec3(1., .66, .38) * (.50 + .34 * s1), exp(-x * x * 1.1) * str * bkS(-.004, .006, q.y) * bkS(.38, .22, y) * .50 * run); }
+  return bkShade(col, p, .40, .42);
+}
+`),
+
+  // Snow globe: a village under glass on a window sill at blue hour. The room was modelled and rendered in Blender; the snow is drawn here.
+  // Every half minute the globe is given a turn: the snow whirls up off the hill, slows, and settles again.
+  snowglobe: shader(`
+const float BK_H = 1728., SN_T = 34.;
+${BAKED_SCENE}
+
+// One drum of flakes turning about the globe's own axis, near side or far (s = 1, -1): q in globe radii from its centre.
+float snDrum(vec2 q, float r, float s, float turn, float drop, float up, float n, float lod) {
+  if (abs(q.x) > r * .985) return 0.; float a = asin(q.x / r), k = 5.6 + 1.2 * n; vec2 w = vec2((s * a * r + turn * (1.12 - .5 * r)) * k, (q.y + .06 * s * sqrt(max(r * r - q.x * q.x, 0.)) + drop) * k); w.y += .35 * sin(floor(w.x) * 2.4); ivec2 id = ivec2(floor(w)) + 97 * int(n) + (s > 0. ? 0 : 4001);
+  float h = ihash(id); if (h > up) return 0.; vec2 o = .22 + .56 * vec2(ihash(id + 3), ihash(id + 8)); vec2 d = fract(w) - o; d.x *= cos(a); float e = .045 + .085 * ihash(id + 5) * ihash(id + 6) + .02; return bkS(up, up - .05, h) * bkS(e, e * .35 - lod, length(d)) * (.55 + .45 * s * .5 + .25);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.09, .715, -.030); f = bkLean(f, vec2(.012, .006)); vec4 m = bkMap(f, 0.); vec3 col = bkPic(f), sh = bkShare(f);
+  // lamps in the village steady, candle and fairy lights each at their own pace
+  float fl = .90 + .10 * inoise(vec2(t * 2.6, 3.)) + .06 * sin(t * 1.7), tw = .80 + .28 * sin(t * .9 + f.x * 47.); col = bkLight(col, f, vec3(.96 + .06 * sin(t * 1.1 + f.x * 60.), mix(tw, fl, bkS(.75, .55, f.y)), 1.));
+  // it's snowing outside too, far past the focus
+  float out_ = m.b; if (out_ > .02) for (int i = 0; i < 2; i++) { float n = float(i); vec2 w = f * vec2(1.7778, 1.) * (5.5 + 3. * n) + vec2(t * .05 + .25 * sin(t * .2 + n), t * (.34 + .1 * n)); w.x += .3 * sin(floor(w.y) * 3.1); ivec2 id = ivec2(floor(w)) + 300 + 50 * i; vec2 o = .3 + .4 * vec2(ihash(id + 3), ihash(id + 8)); float r = .13 + .08 * ihash(id + 5); col += vec3(.42, .50, .80) * step(ihash(id), .6) * bkS(r, r * .72, length(fract(w) - o)) * .085 * out_; }
+  // the turn: it spins fast at first and runs down, never stepping back
+  float u = (t + 31.) / SN_T, n = floor(u), a = fract(u) * SN_T, run = 1. - exp(-a / 5.5), whole = 1. - exp(-SN_T / 5.5), turn = (n * whole + run) * 5.2 + t * .012, wake = bkS(0., 1.6, a), old = 1. - bkS(0., 1.6, a), aloft = mix(.10, .10 + .74 * exp(-pow(a / 17., 2.)), wake) , rise = .55 * (n + bkS(0., 4., a)) ;
+  float drop = t * .060 + mix(0., 1., 1.) * (a * .035 + n * SN_T * .035) - rise;
+  vec2 c = vec2(.725, .645), q = (f - c) * vec2(1.7778, 1.) / .386; float r = length(q), in_ = bkS(1.0, .97, r) * bkS(-.80, -.74, q.y);
+  if (in_ > 0.) {
+    float far = 0., near = 0.; for (int i = 0; i < 6; i++) { float k = float(i), rr = .32 + .125 * k; far += snDrum(q, rr, -1., turn, drop, aloft, k, 0.); near += snDrum(q, rr, 1., turn, drop, aloft, k, 0.); }
+    vec3 lit = mix(vec3(.62, .70, .98), vec3(1., .78, .50), bkS(-.10, -.62, q.y) * .75) * (.55 + .35 * bkS(.2, -.6, q.y)); float open_ = bkS(.72, .60, m.r); col += lit * (far * .62 * open_ + near * .95) * in_;
+    // a gleam slides over the glass as it turns
+    float g = bkS(.10, .0, abs(q.x * .8 + q.y * .6 - 1.6 + 3.4 * bkS(0., 5., a) )) * bkS(.55, .95, r) ; col += vec3(.60, .72, 1.) * g * .22 * in_;
+  }
+  return bkShade(col, p, .36, .40);
+}
+`),
+
+  // Lava lamps: three of them on a sideboard against printed wallpaper. Everything but the wax was modelled and rendered in Blender; the
+  // wax rises, pinches off, meets and sinks back here, and the room takes its light.
+  lava: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+
+float lvMin(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; return min(a, b) - h * h * k * .25; }
+// the wax in one lamp: distance to it, q across -1..1 (at the widest) and up 0..h
+float lvWax(vec2 q, float h, float t, float n) {
+  float d = q.y - .20 - .05 * sin(q.x * 3. + t * .5 + n), top = h - q.y - .05; d = lvMin(d, top + .06, .10);
+  for (int i = 0; i < 7; i++) {
+    float k = float(i), s = hash(vec2(k, n)), per = 17. + 16. * hash(vec2(k, n + 3.)), a = t / per + s * 9. + k * .37, u = .5 - .5 * cos(6.28318 * a); u = mix(u, u * u * (3. - 2. * u), .7); float r = .19 + .22 * hash(vec2(k, n + 6.)), wide = mix(1., .60, u);
+    vec2 c = vec2((hash(vec2(k, n + 9.)) - .5) * 1.0 * wide + .13 * sin(a * 9. + k), .02 + u * (h - .06)); float up = sin(6.28318 * a), st = 1. + .22 * abs(up); vec2 e = (q - c) * vec2(sqrt(st), 1. / st); d = lvMin(d, length(e) - r * (1. - .16 * u), .34);
+  }
+  return d;
+}
+vec4 lvLamp(vec2 f, vec4 l, float r1, float t, float n, vec3 wax, vec3 liq) {
+  float v = (f.y - l.y) / (l.z - l.y), R = mix(l.w, r1, clamp(v, 0., 1.)); vec2 q = vec2((f.x - l.x) / l.w, (f.y - l.y) / (l.w * 1.7778)); float e = PX / (l.w * 1.7778), x = (f.x - l.x) / R; if (abs(x) > 1.04 || v < -.12 || v > 1.02) return vec4(0.);
+  float lip = .10 * sqrt(max(1. - x * x, 0.)); float in_ = bkS(1.0, 1. - e * 1.6 * l.w / R, abs(x)) * bkS(-e, e, q.y + lip) * bkS(1.0, .995, v); if (in_ <= 0.) return vec4(0.);
+  // the round glass bends what's behind it
+  float bend = asin(clamp(x, -1., 1.)) * .6366; vec2 w = vec2(mix(x, bend, .55) * R / l.w, q.y); float h = (l.z - l.y) / (l.w * 1.7778), d = lvWax(w, h, t, n), g = .012; vec2 gr = vec2(lvWax(w + vec2(g, 0.), h, t, n) - d, lvWax(w + vec2(0., g), h, t, n) - d) / g;
+  float deep = clamp(-d / .22, 0., 1.), nz = sqrt(deep * (2. - deep)); vec3 N = normalize(vec3(gr * (1. - nz), nz + .05)); float under = bkS(1.15, -.15, v), core = 1. - x * x;
+  vec3 c = liq * (.22 + 1.05 * under * under + .10 * core) ; c += wax * exp(-max(d, 0.) * 6.) * .24;
+  vec3 k = wax * (.34 + .95 * under + .55 * max(-N.y, 0.) * (.6 + under) + .20 * nz); k = mix(k, k * vec3(1.15, 1.05, .8) + wax.yzx * .06, max(-N.y, 0.)); k += vec3(1., .9, .8) * pow(max(dot(N, normalize(vec3(-.5, .55, .7))), 0.), 24.) * .28; k *= .70 + .30 * nz;
+  c = mix(c, k, bkS(e * 1.4, -e * 1.4, d)); c *= .52 + .48 * sqrt(max(core, 0.));
+  // window light down the glass, a darker edge
+  c += vec3(1., .86, .74) * (bkS(.10, .0, abs(x + .66 - .05 * v)) * .20 * bkS(.02, .12, v) * bkS(.98, .84, v) + bkS(.035, .0, abs(x - .78)) * .16 * bkS(.1, .3, v) * bkS(.95, .6, v)); c = mix(c, c * .45, bkS(.90, 1., abs(x))); return vec4(c, in_);
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.06, .645, -.0); f = bkLean(f, vec2(.007, .003)); vec3 col = bkPic(f);
+  vec3 lv = vec3(1.) + .10 * vec3(sin(t * .37), sin(t * .29 + 2.), sin(t * .43 + 4.)) + .05 * vec3(sin(t * .91), sin(t * .77 + 1.), sin(t * 1.03 + 3.)); col = bkLight(col, f, lv);
+  vec4 a = lvLamp(f, vec4(0.64762, 0.49171, 0.88714, 0.04500), 0.02657, t + 40., 1., vec3(1., .13, .055), vec3(.95, .30, .045)), b = lvLamp(f, vec4(0.81429, 0.45349, 0.76106, 0.03500), 0.02067, t * .92 + 11., 2., vec3(1., .22, .62), vec3(.30, .085, .72)), c = lvLamp(f, vec4(0.48333, 0.44255, 0.71496, 0.03100), 0.01830, t * .96 + 71., 3., vec3(.72, .92, .16), vec3(.03, .42, .40));
+  col = mix(col, 1. - exp(-c.rgb * 2.0), c.a); col = mix(col, 1. - exp(-b.rgb * 2.0), b.a); col = mix(col, 1. - exp(-a.rgb * 2.0), a.a);
+  return bkShade(col, p, .34, .40);
+}
+`),
+
+  // Autumn river: a clear river bending through red and gold woods toward the hills. Modelled and rendered in Blender; the water's running,
+  // the leaves coming down and riding it, the light moving in the crowns and the drifting sky are done here.
+  autumn: shader(`
+const float BK_H = 2304.;
+${BAKED_SCENE}
+
+vec2 auRiver(vec2 f) { vec3 w = vec3(f, 1.); return vec2(dot(vec3(14.89705, 4.09078, -9.69925), w), dot(vec3(-1.96991, 31.08892, -6.38850), w)) / dot(vec3(-.00004, -1.62500, 1.), w); }
+float auBend(float y) { return 1.6 + 5.5 * sin(y * .058 - .55) + 1.2 * sin(y * .15 + 1.); }
+// a leaf: a blade folded along its rib, tumbling; q in its own lengths. Returns colour and cover.
+vec4 auLeaf(vec2 q, float a, float flip, float h) { q = rot(a) * q; q.x /= max(abs(flip), .16); float w = .30 * (1. - pow(abs(q.y) * 1.02, 1.7)), e = bkS(.05, -.03, abs(q.x) - w) * step(abs(q.y), .98); vec3 c = h < .35 ? vec3(.80, .20, .03) : h < .65 ? vec3(.88, .46, .06) : h < .85 ? vec3(.66, .07, .03) : vec3(.62, .50, .09); return vec4(c * (.62 + .38 * step(0., q.x * flip)) * (1. - .25 * bkS(.05, .0, abs(q.x))), e); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.09, .60, -.030); f = bkLean(f, vec2(.012, .005)); vec4 m = bkMap(f, 0.); vec2 g = f; float hor = .598;
+  // the river: ripples ride the flow, long and slow far off
+  float wet = bkS(.45, .85, m.g) * step(f.y, hor - .05); vec2 w = auRiver(f), r = vec2(w.x - auBend(w.y), w.y + t * 1.25); float far = clamp((w.y + 12.) / 60., 0., 1.);
+  if (wet > 0.) { float a = noise(vec2(r.x * 2.2, r.y * .9)) + .5 * noise(vec2(r.x * 5.5 + 4., r.y * 2.1)), b = noise(vec2(r.x * 2.2 + 9., r.y * .9 + 5.)); g += wet * vec2(a - .75, (b - .5) * 1.6) * mix(.0085, .0014, bkS(0., .8, far)); }
+  // crowns stirring
+  float crown = (1. - wet) * bkS(.40, .55, f.y) * bkS(.15, .5, m.r) * (1. - m.b); g += crown * vec2(.0011 * sin(t * 1.1 + f.x * 30. + f.y * 18.), .0009 * sin(t * 1.5 + f.x * 44.)); g = clamp(g, .001, .999);
+  vec3 col = bkPic(g); col = mix(col, bkSky(f, vec2(.0011, 0.), 90., t, 1728.) , m.b * bkS(.55, .68, f.y));
+  // sun coming and going through the leaves
+  float s = .88 + .22 * inoise(vec2(f.x * 3. + t * .06, f.y * 3. - t * .03)); col = bkLight(col, f, vec3(s, 1., 1.)); vec2 sun = (f - vec2(.98, 1.18)) * vec2(1.7778, 1.); float an = atan(sun.x, -sun.y); col += vec3(1., .66, .34) * (.55 + .45 * inoise(vec2(an * 13., t * .07))) * (.5 + .5 * inoise(vec2(an * 34. + 7., t * .10))) * exp(-length(sun) * 1.5) * .34 * (1. - .6 * m.r);
+  // sparkle where the water's rough
+  if (wet > 0.) { float k = noise(vec2(r.x * 6., r.y * 3.)) * noise(vec2(r.x * 9. + 3., r.y * 4.5 + t)); col += vec3(1., .80, .58) * wet * bkS(.42, .72, k) * .30 * bkS(-.6, .5, dot(col, vec3(.6)));
+    // leaves riding it down
+    for (int i = 0; i < 2; i++) { float n = float(i), sc = mix(.85, .55, n); vec2 v = vec2(r.x * sc + n * 3., (w.y + t * (1.05 + .2 * n)) * sc * .55); v.x += .22 * sin(v.y * 1.7 + n); ivec2 id = ivec2(floor(v)) + 80 * i; float h = ihash(id); if (h > .42) continue; vec2 o = .3 + .4 * vec2(ihash(id + 3), ihash(id + 8)), d = (fract(v) - o) / vec2(sc, sc * .55); float L = .17 + .10 * ihash(id + 5); vec4 l = auLeaf(d / L, h * 40. + t * .25 * (h - .2), .8, fract(h * 7.7)); col = mix(col, l.rgb * (.40 + .5 * s) * (1. - .5 * far), l.a * wet * bkS(1., .55, far)); } }
+  // leaves coming down through the air, near ones larger
+  for (int i = 0; i < 4; i++) {
+    float n = float(i), sc = 3.2 + 1.9 * n; vec2 v = f * vec2(1.7778, 1.) * sc; v += vec2(-t * (.22 + .05 * n) + .5 * sin(t * .33 + n * 2.), t * (.34 + .07 * n)); ivec2 id = ivec2(floor(v)) + 200 + 60 * i; float h = ihash(id); if (h > .30) continue; float ph = h * 90., sw = t * (.9 + h * 2.) + ph; vec2 o = .5 + vec2(.20 * sin(sw), .07 * cos(sw * 2.)), d = fract(v) - o; float L = .105 + .045 * ihash(id + 5); vec4 l = auLeaf(d / L, .9 * cos(sw) + ph, sin(sw * 1.3 + ph), fract(h * 13.)); col = mix(col, l.rgb * (.55 + .55 * s), l.a * (n > 2.5 ? .8 : 1.));
+  }
+  return bkShade(col, p, .40, .42);
+}
+`),
+
+  // Flip dots: a wall of small discs, black on one side and yellow on the other, turned over by magnets to draw a sunset, mountains,
+  // a bouncing ball and rings on a pond, one scene sweeping in over the last. Every disc is drawn here.
+  flipdots: shader(`
+const float FD_N = 58., FD_TICK = 5.5, FD_T = 13.;
+float fdS(float a, float b, float x) { return smoothstep(a, b, x); }
+// Bayer's 4 x 4 order: which discs turn first as a patch of the picture gets brighter
+float fdOrder(vec2 c) { ivec2 q = ivec2(mod(c, 4.)); int x = q.x ^ q.y, y = q.y; return (float(((x & 1) << 3) | ((y & 1) << 2) | (x & 2) | ((y & 2) >> 1)) + .5) / 16.; }
+float fdRidge(float x, float s) { return .55 * inoise(vec2(x, s)) + .28 * inoise(vec2(x * 2.3, s + 3.)) + .17 * inoise(vec2(x * 5.1, s + 7.)); }
+// each scene as light, 0..1, over the board (y up, -1..1 over the height, x to the right from the middle)
+float fdScene(vec2 c, float t, float k) {
+  vec2 q = c / 29.; k = mod(k, 5.); float v = 0.;
+  if (k < .5) {                                                        // the sun going down into a swell
+    vec2 s = q - vec2(.62, .50); float r = length(s); v = .10 + .20 * fdS(1.4, .2, r) + .22 * fdS(-.1, .5, q.y) * inoise(vec2(q.x * 1.6 - t * .12, q.y * 9.)); v = max(v, 1.1 * fdS(.345, .325, r)); if (q.y < .30) { float d = .32 - q.y, z = 1. / (d + .10); float w = sin(z * 9. + t * 2.6 + 1.6 * sin(q.x * z * 1.1 + t * .7) + 3. * inoise(vec2(q.x * 4., z * 2. + t * .4))) * .5 + .5; v = w * w * (.30 + 1.1 * exp(-pow(s.x / (.18 + d * .42), 2.))) + .05; }
+  } else if (k < 1.5) {                                                // ranges going by under a moon
+    vec2 s = q - vec2(.66, .70); v = .95 * step(length(s), .20) * step(.17, length(s - vec2(-.09, .05))) + step(.985, hash(c + 3.)) * .9; for (int i = 0; i < 4; i++) { float n = float(i), x = q.x * (.9 - .12 * n) + t * (.05 + .10 * n * n * .6) + n * 9.; float h = .26 - .36 * n + (.80 - .10 * n) * (fdRidge(x, n * 5. + 1.) - .5) * 1.5; float d = h - q.y; if (d > 0.) v = mix(.92, .10, fdS(.0, .42 - .04 * n, d)) * (.75 + .10 * n) * step(.030, d); }
+  } else if (k < 2.5) {                                                // a ball rolling along, light on it
+    float R = .52, x = mod(t * .34 + .9, 4.4) - 2.2; vec2 o = vec2(x, -.02 + .55 * abs(sin(t * 1.7)) * 1.); vec2 s = (q - o) / R; float r = length(s); v = q.y < -.48 ? .30 * fdS(-1.2, -.5, q.y) * fdS(.0, .5, length((q - vec2(o.x + .1, -.60)) * vec2(1. / (.5 + (o.y + .02) * .5), 5.))) + .06 : .0; if (r < 1.) { vec3 n = vec3(s, sqrt(1. - r * r)); float a = -t * .74; vec3 m = vec3(cos(a) * n.x - sin(a) * n.y, sin(a) * n.x + cos(a) * n.y, n.z); float beach = step(.5, fract(atan(m.y, m.z) / 6.2832 * 6.)); v = (.12 + .95 * max(dot(n, normalize(vec3(-.45, .65, .6))), 0.)) * mix(.34, 1.05, beach); } else if (r < 1.05) v = 0.;
+  } else if (k < 3.5) {                                                // rings on a pond, two drops at a time
+    for (int i = 0; i < 4; i++) { float n = float(i), T = t * .42 + n * .25, j = floor(T), u = fract(T); vec2 o = (vec2(hash(vec2(j, n)), hash(vec2(n, j + 4.))) - .5) * vec2(3., 1.5) + vec2(.3, 0.); float r = length((q - o) * vec2(1., 1.7)), w = r - u * 1.7; v += (1. - u) * exp(-w * w * 60.) * 1.5 * (.5 + .5 * cos(w * 30.)) + .6 * exp(-r * r * 90.) * fdS(.18, .0, u); } v += .06 + .05 * sin(q.y * 26. + sin(q.x * 6. + t) + t * .8);
+  } else {                                                             // looking down a turning funnel
+    vec2 s = q - vec2(.55, .20); float r = length(s) + .02, a = atan(s.y, s.x); v = (.5 + .5 * sin(a * 3. + log(r) * 5.6 - t * 2.4)); v = v * v * fdS(.03, .55, r) * 1.05 * fdS(2.6, .8, r);
+  }
+  return step(fdOrder(c), v);
+}
+// the disc's face at a tick, with the change of scene running across from the right
+float fdFace(vec2 c, float n) { float t = n / FD_TICK, k = floor(t / FD_T), a = t - k * FD_T, d = (52. - c.x) * .018 + .22 * hash(c + 4.) + .10 * sin(c.y * .24); float sc = a < d ? k - 1. : k; return fdScene(c, t, sc); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, narrow = fdS(.5, 1.3, aspect); vec2 q = p + pointerP() * .010; q.y -= min(u_scroll, 3.) * .008; q.x += (1. - narrow) * .16;
+  float n = mix(46., FD_N, narrow); vec2 g = q * n, c = floor(g) + 0., f = fract(g) - .5; float e = PX * n; vec2 id = c;
+  // each disc answers a hair after its neighbour, turns over fast, and settles
+  float lag = .35 * hash(c + 9.), tk = t * FD_TICK + 731. - lag, k = floor(tk), a = (tk - k) / FD_TICK; float now = fdFace(id, k), was = fdFace(id, k - 1.), u = clamp(a / .150, 0., 1.), turn = now == was ? 0. : (1. - u) * (1. - u) * (1. + u * .0); float ang = 3.14159 * turn; ang += now == was ? 0. : .22 * sin(min(a / .150 - 1., 3.) * 9.) * exp(-max(a / .150 - 1., 0.) * 5.) * step(1., a / .150);
+  float face = cos(ang) >= 0. ? now : was, sq = max(abs(cos(ang)), .05), lean = sin(ang) * (now > .5 ? 1. : -1.);
+  // the light over the board: warm from the upper right, falling off to the left
+  vec2 lp = q - vec2(.52 * narrow, .34); float lamp = .34 + 1.45 * exp(-dot(lp * vec2(.80, 1.1), lp * vec2(.80, 1.1)) * 1.35); vec2 L = normalize(vec2(.5, .8));
+  // panel, socket, shadow
+  vec2 cell = abs(f); float gap = fdS(.5, .5 - .045 - e, max(cell.x, cell.y)); vec3 col = vec3(.052, .053, .058) * (.70 + .50 * gap) + vec3(.012) * fdS(.45, .47, f.y) ; float r = length(f); col *= 1. - .55 * fdS(.47 + e, .43, r); float gr = noise(q * 210.); col *= .88 + .24 * gr;
+  vec2 ax = vec2(.7071, .7071), d = vec2(dot(f, ax), dot(f, vec2(-ax.y, ax.x))), sh = d - vec2(.0, .035) * (1. + abs(lean) * 2.); col *= 1. - .6 * fdS(.43, .36, length(vec2(sh.x, sh.y / max(sq, .3))));
+  vec2 dd = vec2(d.x, d.y / sq); float rr = length(dd), R = .425, in_ = fdS(R + e / sq, R - e, rr); vec3 yel = vec3(1.0, .84, .13), blk = vec3(.085, .087, .096); vec3 s = face > .5 ? yel : blk; float tint = hash(c + 1.); s *= face > .5 ? (.90 + .16 * tint) : (.85 + .3 * tint);
+  float tilt = .92 + .30 * lean + .10 * dot(f, L) * 2.; s *= tilt; s += vec3(1., .95, .8) * fdS(R - .055 - e, R - .012, rr) * fdS(R, R - .02, rr) * max(dot(normalize(f + 1e-4), L), 0.) * (face > .5 ? .20 : .12); s += vec3(1., .96, .85) * pow(max(1. - abs(abs(lean) - .55) * 2., 0.), 3.) * (face > .5 ? .35 : .20); s *= 1. - .5 * fdS(.075, .045, length(f - vec2(.30, -.30))) * step(sq, .98) * 0.;
+  col = mix(col, s, in_); // the magnet's notch
+  col = mix(col, vec3(.016), fdS(.085 + e, .085 - e, length(f - vec2(.33, -.33)))); col *= lamp * vec3(1.05, 1., .92);
+  // yellow thrown on the panel round lit discs
+  col += vec3(.10, .085, .008) * (1. - in_) * face * lamp * .5;
+  float dim = 1. - .52 * fdS(.12, -.22, p.x / aspect) * fdS(-.16, .12, p.y) * narrow; dim *= 1. - .46 * fdS(-.10, .22, p.y) * (1. - narrow); return (1. - exp(-col * 1.15 * dim));
+}
+`),
+
+  // Pixel valley: a farm under a waterfall, drawn 480 pixels wide on a palette of 44 colours. Land, mountains and clouds were modelled in
+  // Blender and rendered without smoothing; the water's colours cycle, the mill turns and the clouds go by a pixel at a time here.
+  pixel: shader(`
+const float BK_H = 270.;
+${BAKED_SCENE}
+
+vec4 pxAt(ivec2 q, int x0, int w) { return q.y < 0 || q.y > 269 ? vec4(0.) : texelFetch(u_sprite, ivec2(x0 + (((q.x % w) + w) % w), q.y), 0); }
+float pxBayer(ivec2 q) { int x = q.x & 3, y = q.y & 3, v = x ^ y; return (float(((v & 1) << 3) | ((y & 1) << 2) | ((v & 2)) | ((y & 2) >> 1)) + .5) / 16.; }
+vec3 pxSky(float v, ivec2 q) { float k = floor(clamp(v, 0., .999) * 8. + pxBayer(q) - .5); return k < 1. ? vec3(.105, .080, .235) : k < 2. ? vec3(.150, .100, .305) : k < 3. ? vec3(.225, .130, .375) : k < 4. ? vec3(.335, .170, .430) : k < 5. ? vec3(.470, .220, .455) : k < 6. ? vec3(.625, .290, .455) : k < 7. ? vec3(.780, .390, .440) : vec3(.900, .530, .440); }
+vec3 pxWater(float k) { return k < 1. ? vec3(.140, .150, .345) : k < 2. ? vec3(.200, .225, .455) : k < 3. ? vec3(.300, .310, .560) : k < 4. ? vec3(.470, .400, .640) : k < 5. ? vec3(.690, .530, .700) : vec3(.930, .770, .800); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.04, .60, -.012); f = clamp(f, .0005, .9995); ivec2 q = ivec2(floor(f.x * 480.), floor((1. - f.y) * 270.)); vec2 c = vec2(q) + .5, l = pointerP(); float bay = pxBayer(q);
+  // sky, a few stars, two decks of cloud: the far one slower and dimmer
+  vec3 col = pxSky(c.y / 118., q); float h = hash(c); if (h > .9965 && c.y < 62.) col += vec3(.55, .50, .62) * step(.35, sin(t * (.7 + 2. * hash(c + 3.)) + h * 9000.)) * step(c.y / 62., hash(c + 7.));
+  ivec2 o1 = ivec2(int(floor(t * 1.1 + 560. - l.x * 3.)), 138), o2 = ivec2(int(floor(t * 3.0 + 60. - l.x * 7.)), 58); vec4 s = pxAt(q + o1 * ivec2(1, 1), 960, 960); if (s.a > .5) col = mix(s.rgb, pxSky(c.y / 118., q), .5); s = pxAt(q + ivec2(o2.x, o2.y + 60), 960, 960); if (s.a > .5) col = s.rgb;
+  // a skein of birds crossing now and then
+  float bt = mod(t, 47.), fr = step(.5, fract(t * 2.2)); for (int i = 0; i < 5; i++) { float n = float(i); vec2 b = floor(vec2(520. - bt * 15. + abs(n - 2.) * 11., 34. + n * 6. + 5. * sin(t * .5 + n * .4))); vec2 d = abs(c - b - vec2(.5)); float up = mix(d.x * .5, 2. - d.x * .5, step(.5, fract(t * 2.2 + n * .23))); if (d.x < 4. && abs(c.y - b.y - .5 + up) < .6) col = vec3(.13, .09, .24); }
+  s = pxAt(q + ivec2(int(floor(-l.x * 1.5 + .5)), 0), 480, 480); if (q.x + 2 < 480 && s.a > .5) col = s.rgb;
+  // the land; cloud shadows slide over it
+  vec4 a = pxAt(q, 0, 480); bool lit = a.r > .93 && a.b < .5 && a.g > .7;
+  if (a.a > .5) {
+    if (a.b > .99 && a.r < .01) {
+      if (a.g > .5) {                                                  // the fall: long threads, broken as they go
+        float x = floor(c.x / 1.), v = noise(vec2(x * .42, (c.y - t * 44.) * .055)) * .62 + noise(vec2(x * .95 + 5., (c.y - t * 60.) * .10)) * .38, foot = bkS(128., 147., c.y); col = pxWater(clamp(floor(-.2 + v * 5.6 + foot * 1.8 + bay * .7 - .9 * bkS(.30, .50, abs(c.x - 283.) / 34.)), 0., 5.)); }
+      else if (c.y < 96.) col = pxWater(3. + floor(2.4 * noise(vec2(c.x * .3 + t * 3., c.y * 1.6))));
+      else {                                                           // the river: bands pulled out along the flow, widening toward the eye
+        float d = 1. / max(c.y - 118., 4.), y = d * 3400. , x = (c.x - 290.) * d * 26.; float v = noise(vec2(x * .55 + .6 * sin(y * .06), y * .115 + t * 1.5)) * .65 + noise(vec2(x * 1.5 + 3., y * .27 + t * 2.4)) * .35; float glow = bkS(210., 140., c.y); col = pxWater(clamp(floor(.1 + v * 4.6 + glow * 1.3 + bay * .7), 0., 5.)); float foam = noise(vec2(c.x * .25, c.y * .3 - t * 3.)); if (c.y < 156. && foam * bkS(158., 144., c.y) > .33 + bay * .2) col = pxWater(5.); }
+    } else {
+      col = a.rgb; float sh = inoise(vec2((c.x + t * 5.) * .010, c.y * .022 + 3.)); if (!lit && sh > .52 + bay * .035) col *= vec3(.74, .72, .84); if (lit) col *= .92 + .12 * step(.5, inoise(vec2(t * 1.3, floor(c.x / 14.)))); }
+  }
+  // spray at the foot of the fall
+  vec2 m = c - vec2(283.3, 166.8); float mist = noise(vec2(m.x * .13 + t * .5, m.y * .15 + t * 1.6)) * exp(-(m.x * m.x) / 620. - pow((m.y + 5.) / 11., 2.)); if (mist > .24 + bay * .34) col = mix(col, vec3(.93, .78, .82), .72);
+  // smoke from the farmhouse, puff by puff
+  vec2 ch = vec2(160.0, 144.4); for (int i = 0; i < 7; i++) { float n = float(i), u = fract(t * .075 + n / 7.), r = 1.5 + 6.5 * u; vec2 b = ch + vec2(26. * u * u + 3. * sin(u * 9. + t * .3 + n), -46. * u); if (length(floor(c - b) + .5) < r && u < .25 + .75 * (1. - bay)) col = length(c - b - vec2(-r * .3, -r * .3)) < r * .75 ? vec3(.80, .64, .74) : vec3(.56, .42, .62); }
+  // the mill's sails step round
+  vec2 g = c - vec2(203.0, 145.8); float R = 33.5; if (dot(g, g) < (R + 2.) * (R + 2.)) {
+    float an = floor(t * 7.) * 6.28318 / 56.; vec2 e = rot(an) * g; float quad = floor(atan(e.y, e.x) / 1.5708 + .5); e = rot(quad * 1.5708) * e; float al = e.x, of = e.y;
+    if (al > 0. && al < R && abs(of) < .75) col = vec3(.30, .17, .30); if (al > R * .24 && al < R && of > .75 && of < 5.8) { bool rib = mod(al, 5.) < 1. || of > 4.9; col = rib ? vec3(.42, .25, .36) : vec3(.93, .76, .66); } if (dot(g, g) < 6.) col = vec3(.22, .12, .24); }
+  return bkShade(col, p, .30, .40);
+}
+`),
+
+  // Knitted winter: a jumper's front with mountains, pines and a cabin worked into it. The chart is one pixel a stitch; every stitch is
+  // two strands of wool drawn here, and the snow, the stars and the smoke are stitches changing yarn.
+  knit: shader(`
+const float BK_H = 160.;
+${BAKED_SCENE}
+const float KN_W = 200., KN_S = .80;
+
+vec3 knYarn(float i) { return texelFetch(u_sprite, ivec2(int(i) * 8 + 4, 156), 0).rgb; }
+float knChart(vec2 c) { c.y += 27.; if (c.y > 149.) c.y = 112. + mod(c.y - 112., 24.); return floor(texelFetch(u_sprite, ivec2(int(clamp(c.x, 0., 199.)), int(clamp(c.y, 0., 149.))), 0).r * 255. / 20. - .2); }
+// The yarn at a stitch now: 0 night 1 dusk 2 sky 3 snow 4 shade 5 pine 6 pine 7 red 8 gold 9 wood 10 dark
+float knNow(vec2 c, float t) {
+  float k = knChart(c); if (k > 2.5) { if (k == 4. || k == 3. || k > 7.5) return k; }
+  if (k < 2.5) {
+    if (hash(c + 41.) > .986 && c.y < 60.) { if (sin(t * (.5 + hash(c)) + hash(c + 2.) * 40.) > .1) return 3.; }
+    float w = c.y - 36. - 6. * sin(c.x * .045 + t * .11) - 3. * sin(c.x * .11 - t * .17), len = 6. + 5. * inoise(vec2(c.x * .13 + t * .08, 3.)); if (w > -len && w < 1.5 && mod(c.x + floor(c.y * .5), 2.) < 1. + step(-3., w)) k = w > -2. ? 6. : w > -len * .55 ? 5. : 2.;
+    // smoke off the cabin
+    vec2 s = c - vec2(157., 53.); float a = -s.y; if (a > 0. && a < 24.) { float x = s.x - a * .42 - 1.6 * sin(a * .42 - t * 1.4); if (abs(x) < 1. + a * .10 && hash(vec2(floor(a * .5 - t * 1.8), floor(x))) > .30 + a * .022) return a < 12. ? 4. : 2.; }
+  }
+  // snow comes down a stitch at a time, wandering a stitch to the side
+  for (int i = 0; i < 2; i++) { float n = float(i), v = floor(t * (3.2 + 1.7 * n)), y = c.y - v; vec2 g = vec2(9. + 4. * n, 11. + 4. * n), id = floor(vec2(c.x, y) / g); vec2 o = floor(vec2(1. + (g.x - 3.) * hash(id + n * 9. + 1.), g.y * hash(id + n * 9. + 5.))); o.x += step(.5, fract(v * .13 + hash(id + 3.))); if (hash(id + n * 9.) > .35 && mod(c.x, g.x) == o.x && floor(mod(y, g.y)) == o.y && c.y < 88.) return 3.; }
+  return k;
+}
+// One strand of wool: q along and across in half widths. Height, and the light across its twist.
+vec2 knStrand(vec2 q, float len, float wide, float seed) { float e = abs(q.y) / wide, x = q.x / len; if (e > 1.) return vec2(-1., 0.); float h = sqrt(1. - e * e) * (1. - .35 * x * x); float tw = sin((q.x * 26. + q.y * 17.) + seed * 6.) * .5 + .5; return vec2(h, tw); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, narrow = bkS(.6, 1.6, aspect), wide = max(1., aspect / 1.7778); vec2 l = pointerP(), f = p / wide; f.y -= min(u_scroll, 3.) * .010; f.x += .18 * (1. - narrow) * 1.7778;
+  // the cloth hangs and breathes: long soft folds
+  float fold = sin(f.x * 3.1 + f.y * 1.3 + t * .22) * .5 + sin(f.x * 5.3 - f.y * 2.2 - t * .16 + 2.) * .3 + (inoise(f * 2.3 + vec2(t * .03, 0.)) - .5) * .9, e = .01; vec2 g = f + vec2(e, 0.); float fx = sin(g.x * 3.1 + g.y * 1.3 + t * .22) * .5 + sin(g.x * 5.3 - g.y * 2.2 - t * .16 + 2.) * .3 + (inoise(g * 2.3 + vec2(t * .03, 0.)) - .5) * .9; float slope = (fx - fold) / e; f += vec2(slope * .0022, fold * .004);
+  vec2 s = vec2((f.x / 1.7778 + .5) * KN_W, (.5 - f.y) * KN_W * .5625 / KN_S), c = floor(s), u = fract(s) - .5; u.y = -u.y;
+  float best = -1.; vec3 col = vec3(0.), nn = vec3(0., 0., 1.); float px = PX * 112.5 / wide;
+  // the strands that can reach this point: this stitch's and the ones above and below
+  for (int i = -1; i < 2; i++) {
+    vec2 id = c + vec2(0., float(i)); vec2 q = u + vec2(0., float(i)); q.y *= KN_S; float side = q.x < 0. ? -1. : 1.; q.x *= side; vec2 a = q - vec2(.235, .06), d = normalize(vec2(.40, .92)); vec2 r = vec2(dot(a, d), dot(a, vec2(d.y, -d.x))); r.y += .10 * (r.x + .1) * (r.x + .1); if (abs(r.x) > .66) continue; vec2 h = knStrand(r, .80, .245, hash(id) + side); if (h.x < 0.) continue; float z = h.x * .8 - float(i) * .42 - r.x * .55;
+    if (z > best) { best = z; vec3 y = knYarn(knNow(id, t)); float fiber = noise(vec2(r.x * 24. + r.y * 30., r.y * 60. + hash(id) * 90.)); vec2 nr = vec2(d.y, -d.x) * r.y / .245 ; nn = normalize(vec3(nr.x * side, nr.y * 1., .55)); col = pow(y, vec3(1.5)) * (.72 + .36 * h.y * bkS(1.2, .3, px * 8.)) * (.82 + .32 * fiber) * (.38 + .62 * h.x) * (.93 + .14 * hash(id + 7.)); }
+  }
+  if (best < -.9) col = knYarn(0.) * .05;
+  vec3 L = normalize(vec3(.45, .62, .62)); float dif = max(dot(nn, L), 0.), soft = .40 + .82 * dif; col *= soft * (1. + clamp(slope * .16, -.45, .45)) * vec3(1.06, 1., .93); col += .010 * vec3(1., .9, .8) * pow(1. - abs(nn.z), 2.);
+  // lamplight from the right; windows warm
+  float k = knChart(c); vec2 w = (s - vec2(144., 78.)) * vec2(1., KN_S); col *= .80 + .50 * exp(-dot((p - vec2(.45, .2)), (p - vec2(.45, .2))) * 1.6); if (k == 8. && c.y < 92.) col *= 1.75 + .15 * sin(t * 2.3); col += vec3(1., .55, .18) * exp(-dot(w, w) * .0055) * .035;
+  col *= 1. - .40 * bkS(.12, -.22, p.x / aspect) * bkS(-.16, .12, p.y) * narrow; col *= 1. - .42 * bkS(-.10, .22, p.y) * (1. - narrow); return 1. - exp(-col * 2.0);
+}
+`),
+
+  // Dominoes: a long run winding into a spiral. Every tile is a real block here, leaning on the next the way a falling run does; the run goes over from the
+  // outside in, then stands itself up again from the middle out. The bare table was rendered in Blender.
+  dominoes: shader(`
+const float BK_H = 1458.;
+uniform sampler2D u_sprite;
+float bkS(float a, float b, float x) { return smoothstep(a, b, x); }
+const int DM_N = 158; const ivec4 DM_R = ivec4(1154, 1298, 8, 12); const ivec2 DM_K = ivec2(5, 5); const vec3 DM_E = vec3(-3.50000, -17.50000, 14.50000), DM_F = vec3(0.18632, 0.79680, -0.57480), DM_X = vec3(1.13079, -0.26441, 0.00000), DM_U = vec3(0.08549, 0.36561, 0.53453), DM_L = vec3(-0.69575, 0.35412, 0.62492), DM_G = vec3(-13.00, -14.50, 27.00); const vec3 DM_S = vec3(.22, 1.16, 2.05);   // thick, wide, tall
+const float DM_FALL = .070, DM_RISE = .046;
+
+ivec3 dmGet(ivec2 p) { return ivec3(texelFetch(u_sprite, p, 0).rgb * 255. + .5); }
+// how far over tile i is: the run passes it, and it settles on the next
+float dmLean(int i, float t) {
+  float n = float(DM_N), T = n * (DM_FALL + DM_RISE) + 5.4, m = mod(t, T), u = min((m - .9) / DM_FALL - float(i), (n * DM_FALL + 2.7 - m) / DM_RISE + n - float(i) + 6.);
+  if (u <= 0.) return 0.; ivec3 q = dmGet(ivec2(int(min(u / 16., 1.) * 1023.), 1153)); return float(q.x * 256 + q.y) / 65535. * 1.5;
+}
+// tile i as a frame: where its hinge is, and how the world turns into it
+void dmTile(int i, float t, out vec3 at, out mat3 to) {
+  ivec3 a = dmGet(ivec2(2 * i, 1152)), b = dmGet(ivec2(2 * i + 1, 1152)); at = vec3(vec2(a.x * 256 + a.y, a.z * 256 + b.x) / 65535. * 32. - 16., 0.); float r = float(b.y * 256 + b.z) / 65535. * 6.2831853 - 3.1415927, l = dmLean(i, t), c = cos(r), s = sin(r), k = cos(l), h = sin(l);
+  to = mat3(vec3(c * k, -s, c * h), vec3(s * k, c, s * h), vec3(-h, 0., k));                  // columns: world x, y, z seen from the tile
+}
+// a ray through a block: in and out, x > y when it misses
+vec2 dmBlock(vec3 o, vec3 d, float grow) { vec3 m = 1. / d, c = vec3(-DM_S.x * .5, 0., DM_S.z * .5), a = -(o - c) * m, k = abs(m) * (DM_S * .5 + grow); vec3 n = a - k, f = a + k; return vec2(max(max(n.x, n.y), n.z), min(min(f.x, f.y), f.z)); }
+// how much of the lamp a place sees
+float dmShade(vec3 p, int self, float t) {
+  vec2 g = (p.xy - DM_L.xy * p.z / DM_L.z - DM_G.xy) / DM_G.z; if (g.x < 0. || g.y < 0. || g.x > .999 || g.y > .999) return 1.; ivec2 c = ivec2(g * 160.); float lit = 1.;
+  for (int j = 0; j < DM_K.y; j++) { ivec3 q = dmGet(ivec2(j % DM_R.w * 160 + c.x, DM_R.y + j / DM_R.w * 160 + c.y)); if (q.x == 0) break;
+    for (int h = 0; h < 3; h++) { int i = q[h] - 1; if (i < 0) break; if (i == self) continue; vec3 at; mat3 to; dmTile(i, t, at, to); vec2 s = dmBlock(to * (p - at), to * DM_L, .0); if (s.y > .02 && s.y > s.x) lit *= 1. - clamp((s.y - max(s.x, 0.)) / (.10 + .10 * max(s.x, 0.)), 0., 1.); } }
+  return lit;
+}
+vec3 dmTone(int i) {
+  float u = mod(float(i) / float(DM_N) * 12., 8.), f = fract(u); f = f * f * (3. - 2. * f); int a = int(u); vec3 c[2];
+  for (int k = 0; k < 2; k++) { int q = (a + k) % 8; c[k] = q == 0 ? vec3(.93, .20, .15) : q == 1 ? vec3(.98, .47, .10) : q == 2 ? vec3(.98, .76, .13) : q == 3 ? vec3(.36, .74, .34) : q == 4 ? vec3(.10, .66, .70) : q == 5 ? vec3(.17, .42, .88) : q == 6 ? vec3(.55, .28, .82) : vec3(.92, .20, .58); }
+  return mix(c[0], c[1], f);
+}
+// the ivory on a face: a line across, one to six pips on each half
+float dmPips(vec2 q, int i, float e) {
+  float w = bkS(.018 + e, .018 - e, abs(q.y - DM_S.z * .5)) * bkS(.47 + e, .47 - e, abs(q.x)); int h = q.y > DM_S.z * .5 ? 1 : 0, v = (i * 7 + h * 3 + i / 9) % 6 + 1; vec2 p = vec2(q.x, q.y - DM_S.z * (.25 + .5 * float(h))); vec2 a = abs(p); float d = 9.;
+  if (v % 2 == 1) d = length(p); if (v > 3) d = min(d, length(a - vec2(.30, .27))); else if (v > 1) { vec2 r = p.x * p.y < 0. ? a : vec2(9.); d = min(d, length(r - vec2(.30, .27))); } if (v == 6) d = min(d, length(vec2(a.x - .30, p.y))); return max(w, bkS(.098 + e, .098 - e, d));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, wide = max(1., aspect / 1.7778); vec2 f = vec2(p.x / (1.7778 * wide), p.y / wide) / 1.24 + .5; f.x += .10 * (1. - bkS(.6, 1.6, aspect)); f.y += .012 + min(u_scroll, 3.) * .010; f = clamp(f, .001, .999);
+  vec2 lean = pointerP(); vec3 eye = DM_E + vec3(lean.x * .55, 0., lean.y * .35), d = DM_F + DM_X * (f.x - .5) + DM_U * (f.y - .5); vec3 aim = DM_E + d * (-DM_E.z / d.z) * 1.; if (d.z < -.02) d = (aim - eye) / length(aim - eye) * length(d);   // the head moves, the table stays
+  d = normalize(d); float now = t + 3.6, px = PX / (1.24 * wide) * 1.7778 * .66; vec3 back = texture(u_sprite, vec2(f.x, (1. - f.y) * 1151. / BK_H)).rgb, w = eye + d * (-eye.z / d.z); float tb = -eye.z / d.z;
+  // the nearest block, and the one behind it to show through its edge
+  float n1 = 1e4, n2 = 1e4, c1 = 0., c2 = 0.; int i1 = -1, i2 = -1; ivec2 c = ivec2(f.x * 256., (1. - f.y) * 144.);
+  for (int j = 0; j < DM_K.x; j++) { ivec3 q = dmGet(ivec2(j % DM_R.z * 256 + c.x, DM_R.x + j / DM_R.z * 144 + c.y)); if (q.x == 0) break;
+    for (int h = 0; h < 3; h++) { int i = q[h] - 1; if (i < 0) break; vec3 at; mat3 to; dmTile(i, now, at, to); vec2 s = dmBlock(to * (eye - at), to * d, 0.); float k = clamp((s.y - s.x) / (px * s.x * 3.6), 0., 1.); if (s.y <= s.x || s.x < 0.) continue;
+      if (s.x < n1) { n2 = n1; i2 = i1; c2 = c1; n1 = s.x; i1 = i; c1 = k; } else if (s.x < n2) { n2 = s.x; i2 = i; c2 = k; } } }
+  vec2 lp = w.xy - vec2(4.2 + 1.6 * sin(t * .17), 4.6 + 1.2 * cos(t * .21)); float pool = .62 + .55 * exp(-dot(lp, lp) * .010);
+  vec3 col = back * (.42 + .68 * dmShade(w, -1, now)) * pool * 1.15;
+  for (int k = 0; k < 2; k++) {                                     // behind first, then the front one over it
+    int i = k == 0 ? i2 : i1; float n = k == 0 ? n2 : n1, cov = k == 0 ? c2 : c1; if (i < 0 || (k == 0 && c1 > .999)) continue;
+    vec3 at; mat3 to; dmTile(i, now, at, to); vec3 P = eye + d * n, q = to * (P - at), h = (q - vec3(-DM_S.x * .5, 0., DM_S.z * .5)) / (DM_S * .5), a = abs(h), r = (1. - a) * DM_S * .5, N = vec3(0.); float e = px * n, bv = .055;
+    if (a.x > a.y && a.x > a.z) N = vec3(sign(h.x), 0., 0.); else if (a.y > a.z) N = vec3(0., sign(h.y), 0.); else N = vec3(0., 0., sign(h.z));
+    vec3 soft = sign(h) * max(1. - r / bv, 0.); vec3 M = normalize(N + soft * .55); vec3 g = transpose(to) * M;                       // rounded edges catch the light
+    float face = N.x == 0. ? 0. : dmPips(vec2(q.y, q.z), i, e); vec3 base = mix(dmTone(i), vec3(.97, .94, .86), face), V = -d, H = normalize(DM_L + V), L2 = normalize(vec3(.62, -.58, .62)), H2 = normalize(L2 + V);
+    float lit = dmShade(P + transpose(to) * N * .012, i, now), deep = mix(.62, 1., bkS(0., 1.4, P.z)) * mix(.72, 1., abs(N.x) < .5 ? 1. : bkS(.0, 1.2, q.z)); vec3 up = mix(vec3(.25, .20, .34), vec3(.42, .41, .58), g.z * .5 + .5);
+    vec3 s = base * (up * deep + vec3(1.05, .86, .66) * max(dot(g, DM_L), 0.) * lit + vec3(.20, .24, .44) * max(dot(g, L2), 0.) * deep); s += vec3(1., .90, .74) * pow(max(dot(g, H), 0.), 70.) * .55 * lit + vec3(.55, .62, 1.) * pow(max(dot(g, H2), 0.), 40.) * .16;
+    vec2 lq = P.xy - vec2(4.2 + 1.6 * sin(t * .17), 4.6 + 1.2 * cos(t * .21)); s *= .70 + .46 * exp(-dot(lq, lq) * .010); s = s / (1. + .20 * dot(s, vec3(.33))); col = mix(col, s, cov);
+  }
+  float narrow = bkS(.5, 1.3, aspect); col *= 1. - .34 * bkS(.12, -.22, p.x / aspect) * bkS(-.16, .12, p.y) * narrow; return col * (1. - .38 * bkS(-.10, .22, p.y) * (1. - narrow));
+}
+`),
+
+  // Block waves: a field of painted wooden blocks standing side by side, pushed up and let down from below in slow swells. Every block is
+  // walked to and lit here; a swell starts in the middle, runs to the edge and the next one follows it.
+  blocks: shader(`
+float bwS(float a, float b, float x) { return smoothstep(a, b, x); }
+// how high block c stands at time t
+float bwH(vec2 c, float t) {
+  vec2 q = c - vec2(3., 4.); float r = length(q * vec2(1., 1.)), a = atan(q.y, q.x); float beat = t * .16, h = 0.;
+  // rings that swell, travel out and sink
+  float w = r * .34 - t * 1.05 + .55 * sin(a * 3. + t * .12) * bwS(1., 7., r); float env = .55 + .45 * sin(t * .21 + r * .05); h += pow(.5 + .5 * sin(w), 1.7) * 3.1 * env * bwS(34., 6., r);
+  float d = dot(c, normalize(vec2(1., .62))); h += pow(.5 + .5 * sin(d * .27 + t * .62 + 1.3 * sin(dot(c, vec2(-.07, .11)) + t * .17)), 2.) * 2.3 * (1. - .5 * env); h += .22 * ihash(ivec2(c) + 90);
+  return floor(h * 8. + .5) / 8. * .35 + h * .65;
+}
+vec3 bwPaint(vec2 c, float h, float t) {
+  float k = clamp(h / 4.6 + .10 * (ihash(ivec2(c) + 7) - .5), 0., 1.); vec3 a = vec3(.012, .070, .105), b = vec3(.030, .250, .270), d = vec3(.560, .480, .330), e = vec3(.690, .185, .070); vec3 col = mix(a, b, bwS(0., .30, k)); col = mix(col, d, bwS(.34, .58, k)); return mix(col, e, bwS(.56, .80, k));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, narrow = bwS(.6, 1.6, aspect), wide = max(1., aspect / 1.7778); vec2 l = pointerP(); float t0 = t + 8.;
+  // an eye without perspective, high on one side
+  float az = .66 + l.x * .03, el = .66 + l.y * .02; vec3 fw = normalize(vec3(cos(az) * cos(el), sin(az) * cos(el), -sin(el))), rt = vec3(-sin(az) * -1., cos(az) * -1., 0.), up = cross(rt, fw); vec2 s = p / wide; s.x -= .30 * narrow; s.y -= min(u_scroll, 3.) * .02 + .10; vec3 ro = (rt * s.x + up * s.y) * 23. - fw * 30. + vec3(3., 4., 2.), rd = fw;
+  // drop to the top of the tallest block, then walk block by block
+  float k0 = (ro.z - 5.6) / -rd.z; vec3 o = ro + rd * k0; vec2 c = floor(o.xy), st = sign(rd.xy), inv = 1. / abs(rd.xy), side = (st * (c - o.xy) + .5 + .5 * st) * inv; float far = 0., hit = -1.; vec3 n = vec3(0., 0., 1.), pos = o; float h = 0.;
+  for (int i = 0; i < 64; i++) {
+    h = bwH(c, t0); float zin = o.z + rd.z * far; float nx = min(side.x, side.y), zout = o.z + rd.z * nx;
+    if (zin <= h) { hit = far; break; }                                   // came in through the side
+    if (zout <= h) { hit = (h - o.z) / rd.z; n = vec3(0., 0., 1.); break; } // landed on top
+    if (side.x < side.y) { far = side.x; side.x += inv.x; c.x += st.x; n = vec3(-st.x, 0., 0.); } else { far = side.y; side.y += inv.y; c.y += st.y; n = vec3(0., -st.y, 0.); }
+  }
+  if (hit < 0.) return vec3(.01, .02, .03); pos = o + rd * hit; vec2 u = fract(pos.xy) - .5; vec3 pt = bwPaint(c, h, t0);
+  bool top = n.z > .5; vec2 q = top ? u : vec2(n.x != 0. ? u.y : u.x, pos.z); float px = PX * 23. / wide;
+  // end grain on top, long grain down the sides, both under paint worn at the edges
+  float seed = ihash(ivec2(c) + 31) * 40.; float g = top ? inoise(vec2(length(u + vec2(.8, .3) + seed * .01) * 22. + seed, 3.)) : inoise(vec2(q.x * 17. + seed, q.y * 1.3)); pt *= .86 + .24 * g; vec3 bare = mix(vec3(.36, .22, .115), vec3(.52, .34, .18), g);
+  float e = top ? .5 - max(abs(u.x), abs(u.y)) : min(.5 - abs(q.x), h - pos.z); float worn = bwS(.060, .012, e + .050 * (inoise(pos.xy * 7. + pos.z * 5. + seed) - .35)); pt = mix(pt, bare * .85, worn * .75);
+  // light from the left, low and warm; the sky from above, cool
+  vec3 L = normalize(vec3(-.62, .34, .62)); vec3 nn = n; float bev = bwS(.075, .0, e); if (top) nn = normalize(n + bev * .8 * (abs(u.x) > abs(u.y) ? vec3(sign(u.x), 0., 0.) : vec3(0., sign(u.y), 0.))); else nn = normalize(n + bwS(.075, .0, h - pos.z) * vec3(0., 0., .9));
+  float dif = max(dot(nn, L), 0.), sh = 1.; { vec3 sp = pos + n * .003; vec2 sc = c; vec2 ss = sign(L.xy), si = 1. / abs(L.xy), sd = (ss * (sc - sp.xy) + .5 + .5 * ss) * si; for (int i = 0; i < 12; i++) { float a; if (sd.x < sd.y) { a = sd.x; sd.x += si.x; sc.x += ss.x; } else { a = sd.y; sd.y += si.y; sc.y += ss.y; } float z = sp.z + L.z * a; if (z > 5.6) break; float hh = bwH(sc, t0); if (hh > z) { sh = 1. - bwS(.0, .10, hh - z); if (sh < .02) break; } } }
+  // corners: darker where neighbours stand higher (tops) and toward the foot (sides)
+  float ao = 1.; if (top) { float a = bwH(c + vec2(1., 0.), t0), b = bwH(c - vec2(1., 0.), t0), d = bwH(c + vec2(0., 1.), t0), f = bwH(c - vec2(0., 1.), t0); ao *= 1. - .50 * clamp(a - h, 0., 1.) * exp(-(.5 - u.x) * 3.2); ao *= 1. - .50 * clamp(b - h, 0., 1.) * exp(-(.5 + u.x) * 3.2); ao *= 1. - .50 * clamp(d - h, 0., 1.) * exp(-(.5 - u.y) * 3.2); ao *= 1. - .50 * clamp(f - h, 0., 1.) * exp(-(.5 + u.y) * 3.2); } else { vec2 o2 = c + n.xy; float a = bwH(o2, t0); ao = mix(.34, 1., bwS(0., 1.5, pos.z - a)); }
+  vec3 col = pt * (vec3(1.18, .92, .66) * dif * sh * 2.0 + vec3(.26, .36, .50) * (.42 + .58 * nn.z) * ao * .85 + vec3(.40, .20, .10) * max(-nn.x * .2 + .1, 0.) * ao);
+  float gap = bwS(.012 + px * .6, .004, top ? e : .5 - abs(q.x)); col *= 1. - .65 * gap; col = 1. - exp(-col * 1.75);
+  // the middle of the field in the light, the rim falling off
+  float r = length((p / wide - vec2(.30 * narrow, .12)) * vec2(.8, 1.)); col *= mix(1.05, .42, bwS(.25, 1.15, r)); col *= 1. - .42 * bwS(.12, -.22, p.x / aspect) * bwS(-.16, .12, p.y) * narrow; return col * (1. - .40 * bwS(-.10, .22, p.y) * (1. - narrow));
+}
+`),
+
+  // Endless stairs: nine balls hopping up a flight that comes back to where it began. The building was modelled and rendered in Blender
+  // without perspective, which is what lets the flight close; the balls are placed here by the step they are on.
+  stairs: shader(`
+const float BK_H = 1152.;
+${BAKED_SCENE}
+const vec2 ES_O = vec2(0.35402, 0.76222), ES_X = vec2(0.0228100, -0.0234100), ES_Y = vec2(0.0228100, 0.0234100), ES_Z = vec2(0.0000000, 0.0468300); const float ES_A = 12., ES_B = 6., ES_C = 5., ES_E = 13., ES_H = 0.194444;
+
+// step i of the flight in the picture; the step after the last one is the first
+vec2 esStep(float i) {
+  i = mod(i, ES_A + ES_B + ES_C + ES_E); vec2 q = i < ES_A ? vec2(i, 0.) : i < ES_A + ES_B ? vec2(ES_A, i - ES_A) : i < ES_A + ES_B + ES_C ? vec2(ES_A - (i - ES_A - ES_B), ES_B) : vec2(ES_A - ES_C, ES_B - (i - ES_A - ES_B - ES_C)); return ES_O + ES_X * q.x + ES_Y * q.y + ES_Z * i * ES_H;
+}
+// long flat clouds in layers
+float esCloud(vec2 q, float y, float s, float seed, float t) { float x = q.x * s + seed + t; float c = .5 * inoise(vec2(x, seed)) + .3 * inoise(vec2(x * 2.3, seed + 3.)) + .2 * inoise(vec2(x * 5.1, seed + 7.)); return bkS(.0, .0022, y + (c - .42) * .16 - q.y) * bkS(.40, .52, c + .06); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.04, .62, .0); vec2 g = f * vec2(1.7778, 1.), l = pointerP() * .006;
+  // evening: a graded sky, a large low sun, sheets of cloud going by at different speeds
+  vec3 col = mix(vec3(.70, .37, .36), vec3(.80, .50, .42), bkS(-.02, .30, g.y)); col = mix(col, vec3(.60, .32, .42), bkS(.26, .60, g.y)); col = mix(col, vec3(.29, .17, .34), bkS(.50, 1.02, g.y));
+  vec2 su = g - vec2(.42, .60) - l; float r = length(su); col = mix(col, vec3(.97, .72, .52), .9 * bkS(.1512, .1500, r)); col += vec3(.22, .09, .04) * exp(-r * 4.2) * (1. - bkS(.1512, .15, r));
+  for (int i = 0; i < 4; i++) { float n = float(i), v = .006 + .005 * n; vec2 q = g - l * (1. + n); float top = .665 - .125 * n; float c = esCloud(q, top, 1.5 - .16 * n, 13.7 * n + 2., t * v * 1.6), foot = bkS(top - .11, top - .02, q.y); vec3 k = i == 0 ? vec3(.77, .43, .42) : i == 1 ? vec3(.86, .56, .46) : i == 2 ? vec3(.74, .40, .41) : vec3(.62, .30, .37); col = mix(col, k, c * mix(.35, .92, foot)); }
+  { vec2 q = g; float st = 0.; vec3 s1 = vec3(1., .86, .80) * stars(q, 22., .30, t); col += s1 * bkS(.68, .95, g.y) * .8; }
+  // birds, far off, in a loose line
+  for (int i = 0; i < 6; i++) { float n = float(i); vec2 c = vec2(mod(t * .022 + .30 + n * .035 + .012 * sin(n * 5.), 2.3) - .25, .79 + .018 * sin(n * 2.4) + .012 * sin(t * .3 + n)); vec2 q = (g - c) / .0085; float w = sin(t * 5.5 + n * 1.9) * .5 + .12; float d = abs(q.y - abs(q.x) * w + .25 * q.x * q.x) ; col = mix(col, vec3(.25, .11, .24), bkS(.20, .06, d) * bkS(1.05, .85, abs(q.x))); }
+  vec4 b = textureLod(u_sprite, vec2(clamp(f.x, .001, .999), 1. - clamp(f.y, .001, .999)), 0.); vec3 bc = b.rgb;
+  // the balls: rest, crouch, leap to the next step, land
+  float N = ES_A + ES_B + ES_C + ES_E, R = length(ES_Z * vec2(1.7778, 1.)) * .40; vec3 ball = vec3(0.); float cov = 0.;
+  for (int i = 0; i < 9; i++) {
+    float n = float(i), T = t / 1.15 + n / 9., s = floor(T), u = fract(T), j = clamp((u - .30) / .56, 0., 1.), e = j * j * (3. - 2. * j) * .35 + j * .65; float at = n * N / 9. + s; vec2 a = esStep(at), c = esStep(at + 1.); vec2 foot = mix(a, c, e), pos = foot + ES_Z * 1.28 * 4. * j * (1. - j) * .62;
+    float cr = bkS(.10, .28, u) * bkS(.36, .29, u) + .85 * bkS(.85, .90, u) * bkS(1.02, .90, u) + .85 * 0.; float fl = sin(j * 3.1416) * .10; vec2 sq = vec2(1. + .20 * cr - fl * .5, 1. - .26 * cr + fl);
+    vec2 sh = (g - (foot * vec2(1.7778, 1.))) / R; float hgt = 4. * j * (1. - j); sh.y *= 1.75; bc = mix(bc, vec3(.30, .10, .20) * b.a, .62 * bkS(1.05 - .25 * hgt, .55 - .45 * hgt, length(sh)) * (1. - .45 * hgt));
+    vec2 q = (g - pos * vec2(1.7778, 1.)) / R - vec2(0., .92 * sq.y); q /= sq; float d = length(q); if (d > 1.15) continue; float aa = PX / R; vec3 nn = vec3(q, sqrt(max(0., 1. - d * d))); float li = dot(nn, normalize(vec3(-.52, .70, .50))); float hue = mod(n, 3.); vec3 hi = hue < .5 ? vec3(.99, .80, .42) : hue < 1.5 ? vec3(.36, .72, .70) : vec3(.98, .90, .78), lo = hue < .5 ? vec3(.80, .36, .24) : hue < 1.5 ? vec3(.10, .33, .42) : vec3(.68, .42, .42); vec3 k = mix(lo * .72, mix(lo, hi, bkS(.05, .85, li)), bkS(-.55, .15, li)); k += .18 * bkS(.90, .97, li); float m = bkS(1. + aa, 1. - aa, d); ball = mix(ball, k, m); cov = max(cov, m);
+  }
+  // the foot of everything sinks into the haze
+  float hz = bkS(.40, -.02, f.y) * .90; vec3 fog = col; bc = mix(bc, fog * b.a, hz); col = col * (1. - b.a) + bc; col = mix(col, ball, cov);
+  col *= .97 + .05 * inoise(f * vec2(620., 350.));
+  return bkShade(col, p, .42, .42);
+}
+`),
+
+  // Honeycomb: a sheet of wax cells seen from low over it, lit from behind. Honey wells up in them one after another, a cap of new wax
+  // closes over the full ones from the rim inward, and later it opens again and the honey sinks.
+  honey: shader(`
+float hcS(float a, float b, float x) { return smoothstep(a, b, x); }
+const vec2 HC_A = vec2(1., 0.), HC_B = vec2(.5, .8660254), HC_C = vec2(-.5, .8660254);
+// the cell a point lies in: its middle (xy) and the point seen from there (zw)
+vec4 hcCell(vec2 p) { const vec2 s = vec2(1., 1.7320508); vec2 a = mod(p, s) - s * .5, b = mod(p - s * .5, s) - s * .5; vec2 q = dot(a, a) < dot(b, b) ? a : b; return vec4(p - q, q); }
+float hcEdge(vec2 q) { return .5 - max(abs(dot(q, HC_A)), max(abs(dot(q, HC_B)), abs(dot(q, HC_C)))); }
+float hcId(vec2 c, float s) { return ihash(ivec2(floor(c * vec2(2., 1.1547) + .5)) + ivec2(37, 11) * int(s)); }
+// how full a cell is (0..1) and how far its cap has closed (0..1)
+vec2 hcFill(vec2 c, float t) {
+  float ph = dot(c, vec2(.034, -.048)) + .16 * sin(c.x * .5 + 1.) + .13 * sin(c.y * .62 + c.x * .2) + hcId(c, 1.) * .16; float u = fract(t / 56. - ph); return vec2(hcS(.04, .22, u) * hcS(.98, .86, u), hcS(.34, .46, u) * hcS(.80, .70, u));
+}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float aspect = u_res.x / u_res.y, narrow = hcS(.6, 1.6, aspect), wide = max(1., aspect / 1.7778); vec2 l = pointerP(); float t0 = t + 11.5;
+  float el = .88 + l.y * .02, az = .30 + l.x * .03; vec3 fw = normalize(vec3(sin(az) * cos(el), cos(az) * cos(el), -sin(el))), rt = normalize(cross(fw, vec3(0., 0., 1.))), up = cross(rt, fw); vec2 s = p / wide; s.y -= min(u_scroll, 3.) * .02; vec3 ro = vec3(0., 0., 6.4), rd = normalize(fw * 1.55 + rt * s.x + up * s.y);
+  float k = ro.z / -rd.z; vec2 w = ro.xy + rd.xy * k + vec2(61.3, 47.7 + t * .02); float px = PX * k / 1.55 / wide; w += .055 * vec2(sin(w.y * 1.3 + 1.), sin(w.x * 1.1)) + .03 * vec2(inoise(w * 1.7), inoise(w * 1.7 + 9.));
+  vec4 h = hcCell(w); vec2 c = h.xy, q = h.zw; float e = hcEdge(q), wall = .060 + .016 * inoise(w * 3. + 4.) + .010 * hcId(c, 3.); vec2 fc = hcFill(c, t0); float sd = hcId(c, 5.);
+  vec3 L = normalize(vec3(-.50, .62, .60)), V = -rd; vec3 lamp = vec3(1.25, 1.02, .72); float behind = exp(-dot(s - vec2(.42 * narrow, .20), s - vec2(.42 * narrow, .20)) * 1.5);
+  vec3 wax = mix(vec3(.62, .36, .105), vec3(.80, .53, .20), inoise(w * 2.3 + 3.)); vec3 col;
+  // inside the cell: down to the honey, or to a wall, or to the floor of three faces
+  float ap = .5 - wall; vec2 d2 = rd.xy / -rd.z; float dn = 1e3; vec2 wn = vec2(0.);
+  for (int i = 0; i < 3; i++) { vec2 a = i == 0 ? HC_A : i == 1 ? HC_B : HC_C; float v = dot(d2, a); if (abs(v) < 2e-4) v = v < 0. ? -2e-4 : 2e-4; float o = dot(q, a), x = (ap * sign(v) - o) / v; if (x < dn) { dn = x; wn = -a * sign(v); } }
+  float deep = 1.25, lev = mix(deep + .2, .07 + .05 * sd, fc.x), z = min(dn, min(lev, deep)); vec2 at = q + d2 * max(z, 0.); float ea = hcEdge(at) - wall;
+  vec3 glow = vec3(1., .47, .075) * (.30 + 1.5 * behind);
+  if (dn < min(lev, deep)) {                                                                                                  // the wall: thin wax, light coming through it
+    float dif = max(dot(vec3(wn, .0), L), 0.) * hcS(.9, .0, dn), cor = hcS(0., .14, abs(ea) * 0. + .5 - abs(fract(atan(at.y, at.x) / 1.0471975 + .5) - .5)); col = wax * (dif * lamp * 1.1 + vec3(.10, .09, .10)) + wax * glow * (.40 * exp(-dn * 1.1) + .16); col *= mix(.55, 1., cor); col *= mix(1., .45, hcS(.1, 1.1, dn)); col += glow * .35 * hcS(.22, .0, lev - dn) * fc.x;
+  } else if (lev < deep) {                                                                                                    // honey: amber, thickest in the middle, a lip climbing the wall, one clear glint
+    vec2 g = at + .02 * vec2(sin(t * .6 + sd * 40.), cos(t * .5 + sd * 30.)); float th = hcS(1.35, .1, lev); vec3 nn = normalize(vec3(-at * hcS(.13, .0, ea) * 2.2 - at * .16, 1.)); float fr = pow(1. - max(dot(nn, V), 0.), 4.); vec3 hon = mix(vec3(.50, .155, .008), vec3(.95, .42, .035), hcS(-.35, .45, dot(at, normalize(vec2(.5, -.62))) + .25 * behind)); col = hon * (.34 + 1.05 * behind) * (.62 + .5 * th); col += glow * .30 * hcS(.10, .0, ea);
+    vec3 H = normalize(L + V); float sp = dot(nn, H); col += lamp * (hcS(.9935, .9975, sp) * .75 + pow(max(sp, 0.), 40.) * .10) * hcS(.0, .04, ea); col += vec3(.55, .40, .30) * fr * .8; vec2 b = at - .22 * vec2(cos(sd * 40.), sin(sd * 40.)); float r = .022 + .02 * hcId(c, 7.); col += lamp * .35 * hcS(.012, .0, abs(length(b) - r)) * step(.45, sd) * hcS(-.2, 1., dot(b, L.xy) / r);
+  } else { float a = atan(at.y, at.x) + .5236, f = floor(mod(a / 2.0943951, 3.)); float fa = f < .5 ? .62 : f < 1.5 ? .40 : .82, ridge = hcS(.05, .0, abs(fract(a / 2.0943951 + .5) - .5) * length(at) * 2.); col = wax * fa * (vec3(.10, .08, .08) + glow * .30) * (.7 + .5 * ridge); col *= .7 + .3 * hcS(.0, .2, ea); }
+  col *= mix(1., .62 + .38 * hcS(.0, .16, e - wall), step(.05, lev) * .8);
+  // the cap: closing over the honey from the rim inward, dull and a little puckered
+  float into = e - wall, cp = fc.y * .46 - into + .025 * (inoise(at * 9. + c * 3.) - .5) * hcS(0., .1, into);
+  if (fc.y > .002 && cp > 0. && into > -.02) { vec2 g = q * 8. + c * 5.; vec2 gr = vec2(inoise(g + vec2(.12, 0.)) - inoise(g - vec2(.12, 0.)), inoise(g + vec2(0., .12)) - inoise(g - vec2(0., .12))); vec3 n = normalize(vec3(q * 1.05 - gr * .75, 1.)); float df = max(dot(n, L), 0.); vec3 cw = mix(vec3(.70, .44, .17), vec3(.86, .64, .34), inoise(c * 1.7 + q)); vec3 k = cw * (df * lamp * .92 + vec3(.13, .10, .10)) + cw * glow * .26; k *= .72 + .28 * hcS(.0, .10, into); k *= 1. + .25 * hcS(.03, .0, cp); col = mix(col * (1. - .5 * fc.y), k, hcS(-.004, .012 + px, cp)); }
+  // the rim of the cells: rounded, catching the lamp on one side
+  float rm = hcS(wall + px * .8, wall - px * .8 - .006, e); if (rm > 0.) { float a1 = abs(dot(q, HC_A)), a2 = abs(dot(q, HC_B)), a3 = abs(dot(q, HC_C)); vec2 dir = a1 > a2 && a1 > a3 ? HC_A * sign(dot(q, HC_A)) : a2 > a3 ? HC_B * sign(dot(q, HC_B)) : HC_C * sign(dot(q, HC_C)); float x = 1. - e / wall; vec3 n = normalize(vec3(-dir * (1. - x) * 1.25 + .35 * (vec2(inoise(w * 13.), inoise(w * 13. + 5.)) - .5), 1.)); float df = max(dot(n, L), 0.); vec3 r = wax * 1.18 * (df * df * lamp * 1.25 + vec3(.11, .09, .10)) + wax * glow * .42; r += lamp * .16 * pow(max(dot(n, normalize(L + V)), 0.), 30.); col = mix(col, r, rm); }
+  // the far cells softer and darker, the near ones out of the light
+  col *= mix(.40, 1.12, hcS(1.35, .15, length((s - vec2(.40 * narrow, .16)) * vec2(.75, 1.05)))); col = 1. - exp(-col * 1.45); col = pow(col, vec3(1.08, 1.12, 1.16));
+  col *= 1. - .46 * hcS(.12, -.22, p.x / aspect) * hcS(-.16, .12, p.y) * narrow; return col * (1. - .42 * hcS(-.10, .22, p.y) * (1. - narrow));
+}
+`),
+
+  // Treehouses: a village up in giant trees at the end of the day. Trees, huts, bridges and lanterns were modelled and rendered in
+  // Blender; the light coming through the haze, the leaves on the air, the birds and the lantern flames move here.
+  treehouse: shader(`
+const float BK_H = 1728.;
+${BAKED_SCENE}
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  vec2 f = bkAt(p, 1.14, .60, -.055); f = bkLean(f, vec2(.014, .006)); vec4 m = bkMap(f, 0.); float far = bkS(.60, .12, bkMap(f, 4.5).r);
+  // leaves on the near boughs stirring
+  vec3 c0 = bkPic(f); float leaf = bkS(.02, .10, c0.g - max(c0.r, c0.b * 1.05)); vec2 st = vec2(inoise(vec2(f.x * 26. + t * .7, f.y * 30.)) - .5, inoise(vec2(f.x * 24. + 9., f.y * 28. - t * .6)) - .5); vec3 col = mix(c0, bkPic(f + st * .0026), leaf);
+  // lantern flames, each with its own unrest
+  vec2 id = floor(f * vec2(22., 13.)); float fl = .90 + .14 * inoise(vec2(t * 3.1 + hash(id) * 40., 2.)) + .05 * sin(t * 11. + hash(id) * 30.); col = bkLight(col, f, vec3(1., 1., fl));
+  vec2 g = f * vec2(1.7778, 1.);
+  // shafts slanting down through the haze from the upper right, wide ones slow and thin ones slower
+  vec2 s = g - vec2(2.35, 1.75); float a = atan(s.y, s.x), r = length(s); float ray = .55 * inoise(vec2(a * 17. + t * .045, 2.)) + .45 * inoise(vec2(a * 41. - t * .06, 7.)); float mist = .55 + .75 * ifbm(vec2(g.x * 2.2 - t * .035, g.y * 3. + t * .012)); col += vec3(1., .66, .32) * bkS(.50, .86, ray) * bkS(2.7, .7, r) * mist * (.05 + .26 * far);
+  col = mix(col, vec3(.86, .60, .34), far * .20 * bkS(.55, 1.15, mist) * bkS(.75, .1, f.y));
+  // birds crossing between the far trunks
+  for (int i = 0; i < 5; i++) { float n = float(i); float T = t * .030 + .12 + n * .021; vec2 c = vec2(fract(T) * 2.3 - .25, .60 + .055 * sin(fract(T) * 5. + n) + .02 * sin(n * 7.)); vec2 q = (g - c) / .0075; if (abs(q.x) < 1.1 && abs(q.y) < 1.4) { float w = sin(t * 7. + n * 2.1) * .6 + .1; float d = abs(q.y - abs(q.x) * w + .3 * q.x * q.x); col = mix(col, vec3(.15, .09, .05), bkS(.24, .08, d) * bkS(1.05, .8, abs(q.x)) * far); } }
+  // motes in the light, leaves coming down
+  for (int k = 0; k < 2; k++) { float n = float(k), sc = 15. + 11. * n; vec2 q = g * sc + vec2(-t * .16 * (1. + n), t * .07) + n * 13.; q += .3 * vec2(sin(t * .3 + q.y * .7), cos(t * .26 + q.x * .6)); ivec2 c = ivec2(floor(q)); float h = ihash(c + 77 * k); if (h < .55) { float d = length(fract(q) - .25 - .5 * vec2(ihash(c + 5), ihash(c + 9))); col += vec3(1., .74, .40) * bkS(.055, .0, d) * (.25 + .75 * pow(.5 + .5 * sin(t * .9 + h * 60.), 3.)) * (.25 + .75 * far) * .75; } }
+  for (int k = 0; k < 3; k++) { float n = float(k), sc = 4.4 + 1.8 * n; vec2 q = g * sc; float cx = floor(q.x), h = ihash(ivec2(int(cx), 40 + k)); float v = .16 + .09 * h, y = q.y + t * v * sc * .34 + h * 17.; float cy = floor(y / 3.), h2 = ihash(ivec2(int(cx) * 7 + k, int(cy))); if (h2 > .60) continue; vec2 o = vec2(fract(q.x) - .5 - .28 * sin(y * 1.9 + h * 30.), mod(y, 3.) - 1.5); float an = 1.4 * sin(y * 1.9 + h * 30. + .8) + h2 * 6.; o = rot(an) * o; float tw = .35 + .65 * abs(cos(t * 1.7 + h2 * 50.)); o.y /= tw; float w = .036; float d = length(vec2(o.x, abs(o.y) + .040)) - .072; col = mix(col, mix(vec3(.42, .46, .10), vec3(.86, .50, .12), h2 * 1.6) * (.55 + .55 * tw), bkS(.010, -.010, d) * (.92 - .2 * n)); }
+  return bkShade(col, p, .32, .36) * .94;
+}
+`),
+
+  // Chess: a board on a garden table, playing through a game from London, 1851, and setting itself up again.
+  // Table, board and pieces were modelled and rendered in Blender under a tree in two winds; the game and the leaf shade are run here.
+  chess: shader(`
+const float BK_H = 3264.;
+${BAKED_SCENE}
+const int CH_N = 45;                                                                         // moves
+const vec2 CH_O = vec2(0.67742, 0.61948), CH_X = vec2(0.04509, 0.03483), CH_Y = vec2(-0.02928, 0.05363), CH_Z = vec2(0.00000, 0.07102);                                    // the board's middle and one square along each way, on the picture
+const float CH_P = 1.75;
+
+// where they all stand after each move, four to a word
+void chBoard(int s, out uvec4 a, out uvec4 b) {
+  switch (s) {
+    case 0: a = uvec4(50462976u, 117835012u, 185207048u, 252579084u); b = uvec4(858927408u, 926299444u, 993671480u, 1061043516u); break;
+    case 1: a = uvec4(50462976u, 117835012u, 185207048u, 252579100u); b = uvec4(858927408u, 926299444u, 993671480u, 1061043516u); break;
+    case 2: a = uvec4(50462976u, 117835012u, 185207048u, 252579100u); b = uvec4(858927408u, 926299428u, 993671480u, 1061043516u); break;
+    case 3: a = uvec4(50462976u, 117835012u, 185207048u, 252583196u); b = uvec4(858927408u, 926299428u, 993671480u, 1061043516u); break;
+    case 4: a = uvec4(50462976u, 117835012u, 185207048u, 252592156u); b = uvec4(858927408u, 926299421u, 993671480u, 1061043516u); break;
+    case 5: a = uvec4(50462976u, 117840388u, 185207048u, 252592156u); b = uvec4(858927408u, 926299421u, 993671480u, 1061043516u); break;
+    case 6: a = uvec4(50462976u, 117840388u, 185207048u, 252592156u); b = uvec4(858927408u, 926299421u, 523909432u, 1061043516u); break;
+    case 7: a = uvec4(50462976u, 117840389u, 185207048u, 252592156u); b = uvec4(858927408u, 926299421u, 523909432u, 1061043516u); break;
+    case 8: a = uvec4(50462976u, 117840389u, 185207048u, 252592156u); b = uvec4(858923312u, 926299421u, 523909432u, 1061043516u); break;
+    case 9: a = uvec4(50462976u, 117842181u, 185207048u, 252592156u); b = uvec4(858933296u, 926299421u, 523909432u, 1061043516u); break;
+    case 10: a = uvec4(50462976u, 117842181u, 185207048u, 252592156u); b = uvec4(858933296u, 926299421u, 523909432u, 1059929404u); break;
+    case 11: a = uvec4(50462976u, 118825221u, 185207048u, 252592156u); b = uvec4(858933296u, 926299421u, 523909432u, 1059929404u); break;
+    case 12: a = uvec4(50462976u, 118825221u, 185207048u, 252592156u); b = uvec4(858933296u, 926299421u, 792344888u, 1059929404u); break;
+    case 13: a = uvec4(50462976u, 118825221u, 319424776u, 252592156u); b = uvec4(858933296u, 926299421u, 792344888u, 1059929404u); break;
+    case 14: a = uvec4(50462976u, 118825221u, 319424776u, 252592156u); b = uvec4(858933296u, 926299421u, 792344888u, 1059536188u); break;
+    case 15: a = uvec4(50462976u, 119480581u, 319424776u, 252592156u); b = uvec4(858933296u, 926299421u, 792344888u, 1059536188u); break;
+    case 16: a = uvec4(50462976u, 119480581u, 319424776u, 252592156u); b = uvec4(858933296u, 926299421u, 641349944u, 1059536188u); break;
+    case 17: a = uvec4(50462976u, 119873797u, 319424776u, 252592156u); b = uvec4(858933296u, 926299421u, 641349944u, 1059536188u); break;
+    case 18: a = uvec4(50462976u, 119873797u, 319424776u, 252592156u); b = uvec4(858409008u, 926299421u, 641349944u, 1059536188u); break;
+    case 19: a = uvec4(50462976u, 119873797u, 319424776u, 253640732u); b = uvec4(858409008u, 926299421u, 641349944u, 1059536188u); break;
+    case 20: a = uvec4(50462976u, 119873797u, 319424776u, 253640732u); b = uvec4(858409008u, 926299421u, 641349944u, 1059929404u); break;
+    case 21: a = uvec4(50462976u, 103096581u, 319424776u, 253640732u); b = uvec4(858409008u, 926299421u, 641349944u, 1059929404u); break;
+    case 22: a = uvec4(50462976u, 103104773u, 319424776u, 253640732u); b = uvec4(857819184u, 926299421u, 641349944u, 1059929404u); break;
+    case 23: a = uvec4(50462976u, 103104773u, 319424776u, 522076188u); b = uvec4(857819184u, 926299421u, 641349944u, 1059929404u); break;
+    case 24: a = uvec4(50462976u, 103104773u, 319424776u, 522076188u); b = uvec4(857819184u, 926299421u, 775567672u, 1059929404u); break;
+    case 25: a = uvec4(50462976u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299421u, 775567672u, 1059929404u); break;
+    case 26: a = uvec4(50462976u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299421u, 641349944u, 1059929404u); break;
+    case 27: a = uvec4(352452864u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299421u, 641349944u, 1059929404u); break;
+    case 28: a = uvec4(352452864u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299421u, 641349944u, 1061043516u); break;
+    case 29: a = uvec4(354222336u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299465u, 641349944u, 1061043516u); break;
+    case 30: a = uvec4(354222336u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299465u, 758790456u, 1061043516u); break;
+    case 31: a = uvec4(354226688u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299465u, 758790456u, 1061043516u); break;
+    case 32: a = uvec4(354226688u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299465u, 758790456u, 1061036604u); break;
+    case 33: a = uvec4(354231040u, 103104773u, 319424776u, 656293916u); b = uvec4(857819184u, 926299465u, 758790456u, 1061036604u); break;
+    case 34: a = uvec4(354231040u, 103104773u, 319439368u, 656293916u); b = uvec4(857819184u, 926299465u, 154810680u, 1061036604u); break;
+    case 35: a = uvec4(355148544u, 103104773u, 319439368u, 656293916u); b = uvec4(857819184u, 926299465u, 154810680u, 1061036604u); break;
+    case 36: a = uvec4(355148544u, 1126514949u, 319439368u, 656293916u); b = uvec4(857819184u, 926299465u, 154810680u, 1061029436u); break;
+    case 37: a = uvec4(355148544u, 1126514949u, 319439368u, 656293924u); b = uvec4(857819184u, 926299465u, 154810680u, 1061029436u); break;
+    case 38: a = uvec4(355148612u, 1126514949u, 319439368u, 656293924u); b = uvec4(857819184u, 926299465u, 3815736u, 1061029436u); break;
+    case 39: a = uvec4(355148612u, 1126514956u, 319439368u, 656293924u); b = uvec4(857819184u, 926299465u, 3815736u, 1061029436u); break;
+    case 40: a = uvec4(355148612u, 1126514956u, 319439368u, 656293924u); b = uvec4(857819184u, 926299465u, 3811384u, 1061029436u); break;
+    case 41: a = uvec4(355148612u, 1127629068u, 319439368u, 656293924u); b = uvec4(857819184u, 927610185u, 3811384u, 1061029436u); break;
+    case 42: a = uvec4(355148612u, 1127629068u, 319439368u, 656293924u); b = uvec4(857819184u, 927610185u, 3811384u, 1061029435u); break;
+    case 43: a = uvec4(757801796u, 1127629068u, 319439368u, 656293924u); b = uvec4(857819184u, 927610185u, 3811384u, 1061029435u); break;
+    case 44: a = uvec4(1160454980u, 1127629068u, 319439368u, 656293924u); b = uvec4(857819184u, 927610185u, 3811384u, 1059915323u); break;
+    case 45: a = uvec4(1161044804u, 1127629068u, 319439368u, 656293924u); b = uvec4(857819184u, 927610185u, 3811384u, 1059915323u); break;
+    default: a = uvec4(0u); b = a;
+  }
+}
+int chSq(uvec4 a, uvec4 b, int i) { int w = i >> 2; uvec4 v = w < 4 ? a : b; w &= 3; return int(((w == 0 ? v.x : w == 1 ? v.y : w == 2 ? v.z : v.w) >> uint(8 * (i & 3))) & 255u); }
+int chKind(int i) { bool d = i >= 16; int k = d ? 31 - i : i; k = k > 7 ? 0 : k == 0 || k == 7 ? 1 : k == 1 || k == 6 ? 2 : k == 2 || k == 5 ? 3 : (k == 3) != d ? 4 : 5; return d ? k + 6 : k; }
+vec3 chAt(int q) { if (q < 64) return vec3(float(q & 7) - 3.5, float(q >> 3) - 3.5, 0.); float k = float(q & 7); return q < 72 ? vec3(5.35, 3.3 - k * .92, -.34) : vec3(-5.40, 3.3 - k * .92, -.34); }
+vec2 chPic(vec3 p) { return CH_O + CH_X * p.x + CH_Y * p.y + CH_Z * p.z; }
+vec4 chCell(vec2 q, int k, float lod) { return bkCut(q, vec4(float(k % 5) * 384. + 2., 1730. + float(k / 5) * 384., 380., 380.), lod); }
+
+vec3 theme(vec2 uv, vec2 p, float t) {
+  float wide = max(1., u_res.x / u_res.y / 1.7778); vec2 f = bkAt(p, 1.10, .66, -.018) + pointerP() * vec2(.003, .002); float T = float(CH_N) * CH_P + 13., u = mod(t + 45.6, T), sw = .85 * sin(t * .62) * (.6 + .4 * sin(t * .23 + 1.)) + .12 * sin(t * 1.9); vec2 on = vec2(1. + sw, 1. - sw);
+  vec3 col = bkLight(bkPic(f), f, vec3(on, 1.));
+  // which move, and how far into it; after the mate everything goes home
+  float mv = floor(u / CH_P), k = u / CH_P - mv; int s0 = min(int(mv), CH_N), s1 = min(s0 + 1, CH_N); float back = u - float(CH_N) * CH_P - 6.; if (back > 0.) { s0 = CH_N; s1 = 0; }
+  uvec4 a0, b0, a1, b1; chBoard(s0, a0, b0); chBoard(s1, a1, b1); float lod = clamp(log2(384. * PX / (0.287 * wide)) + .1, 0., 4.); vec4 hit[7]; float key[7]; int n = 0; float dark = 1.;
+  for (int i = 0; i < 32; i++) {
+    int a = chSq(a0, b0, i), z = chSq(a1, b1, i); vec3 A = chAt(a), w = A; int kd = chKind(i); float h = 0., lean = 0.;
+    if (a != z) { float e; vec3 Z = chAt(z); if (back > 0.) { float g = clamp((back - float((i * 7) % 32) * .075) / 1.5, 0., 1.); e = g * g * (3. - 2. * g); h = 1.5 * sin(3.14159 * e); } else if (z >= 64) { e = bkS(.34, .98, k); h = 1.9 * sin(3.14159 * e) + .15 * bkS(.30, .36, k) * bkS(.98, .6, k); } else { e = bkS(.10, .56, k); float hop = kd % 6 == 2 ? 1.25 : .30; h = hop * pow(max(sin(3.14159 * bkS(.04, .60, k)), 0.), .7); lean = (kd % 6 == 2 ? .10 : .16) * sin(6.28318 * bkS(.06, .58, k)); } w = mix(A, Z, e); }
+    if (u > float(CH_N) * CH_P + .7 && back < 0. && kd == 11) { float q = u - float(CH_N) * CH_P - .7; lean = -.10 * sin(q * 5.) * exp(-q * 1.1); }      // the beaten king rocks
+    vec2 b = chPic(w), c = b + vec2(0., 0.0908), sp = (chPic(vec3(w.xy + vec2(.333, -.593) * h, w.z)) + vec2(0., 0.0908)); vec2 r = (f - sp) / vec2(0.16129, 0.28674) + .5; if (r.x > .0 && r.y > .0 && r.x < 1. && r.y < 1.) dark *= 1. - .74 * chCell(r, 12 + kd % 6, lod + min(h * 1.6, 3.)).a / (1. + .5 * h);
+    c = b + CH_Z * h; vec2 d = (f - c) * vec2(1.7778, 1.); d = rot(lean * sign(chAt(z).x - A.x + .01)) * d; vec2 q = (d / vec2(1.7778, 1.) - vec2(0., 0.0908)) / vec2(0.16129, 0.28674) + .5; if (q.x < .1 || q.y < .02 || q.x > .9 || q.y > .98) continue; vec4 v = chCell(q, kd, lod); if (v.a < .004 || n > 6) continue;
+    vec3 g = bkShare(b); float lit = .40 + .72 * bkS(.10, .66, dot(g.rg, on)); v.rgb *= lit; float y = dot(w.xy, vec2(.5446, .8387)) - h * .3; int j = n++; for (; j > 0 && key[j - 1] < y; j--) { key[j] = key[j - 1]; hit[j] = hit[j - 1]; } key[j] = y; hit[j] = v;
+  }
+  vec3 sun = bkShare(f); col *= mix(1., dark, .30 + .70 * bkS(.05, .5, sun.r + sun.g)); for (int i = 0; i < n; i++) col = col * (1. - hit[i].a) + hit[i].rgb;
+  // steam off the tea
+  { vec2 q = (f - chPic(vec3(-7.6, -2.9, .30))) * vec2(1.7778, 1.); float y = q.y / .20; if (y > 0. && y < 1.) { float x = q.x + .018 * y * sin(y * 7. - t * 1.1) + .012 * (inoise(vec2(y * 5. - t * .8, 3.)) - .5); col += vec3(.9, .85, .78) * bkS(.020 + .035 * y, 0., abs(x)) * bkS(0., .15, y) * bkS(1., .3, y) * .16 * (.5 + inoise(vec2(q.x * 60., y * 5. - t * 1.2))); } }
+  // a leaf coming down now and then
+  { float P = 11., c = floor(t / P), v = fract(t / P) * 1.5; vec2 a = vec2(.30 + .5 * ihash(ivec2(int(c), 4)), 1.12 - v * 1.25) + vec2(.045 * sin(v * 9. + c), 0.), q = rot(sin(v * 9. + c + 1.) * 1.1 + c) * ((f - a) * vec2(1.7778, 1.)) / .020; q.y /= .35 + .65 * abs(cos(v * 11. + c)); float r = length(vec2(q.x / (.55 + .1 * q.y), q.y)); col = mix(col, mix(vec3(.62, .30, .06), vec3(.72, .50, .10), bkS(-.1, .1, q.x)), bkS(1.05, .95, r)); }
+  return bkShade(col, p, .34, .40) * .95;
 }
 `),
 };

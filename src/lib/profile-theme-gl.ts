@@ -94,6 +94,47 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   treasure: ["/images/profile-themes/treasure-cave-6.webp", "/images/profile-themes/treasure-lights-6.webp", "/images/profile-themes/treasure-flag.webp"],
   worldedge: ["/images/profile-themes/worldedge-sky.webp", "/images/profile-themes/worldedge-ship-4.webp"],
   dandan: "/images/profile-themes/dandan-logos.webp",
+  ferris: ["/images/profile-themes/ferris-picture.webp?v=ed83cd16", "/images/profile-themes/ferris-lights.webp?v=1045f4ab", "/images/profile-themes/ferris-wheel.webp?v=8ffb7f3c"],
+  whale: ["/images/profile-themes/whale-picture.webp?v=35d5e401", "/images/profile-themes/whale-lights.webp?v=94f772d4", "/images/profile-themes/whale-swim.webp?v=96ab7ced"],
+  terraces: ["/images/profile-themes/terraces-picture.webp?v=5c3bdba0", "/images/profile-themes/terraces-lights.webp?v=fcfdca16"],
+  balloons: ["/images/profile-themes/balloons-picture.webp?v=57f97564", "/images/profile-themes/balloons-lights.webp?v=f06ef015", "/images/profile-themes/balloons-set.webp?v=6c200572", "/images/profile-themes/balloons-sky.webp?v=4cb76d32"],
+  viaduct: ["/images/profile-themes/viaduct-picture.webp?v=f1c0c4a4", "/images/profile-themes/viaduct-lights.webp?v=eab9e302", "/images/profile-themes/viaduct-train.webp?v=9b746733", "/images/profile-themes/viaduct-sky.webp?v=cc9a385c"],
+  castle: ["/images/profile-themes/castle-picture.webp?v=75fccdb5", "/images/profile-themes/castle-lights.webp?v=decf7868", "/images/profile-themes/castle-sky.webp?v=68116ee9"],
+  startrails: ["/images/profile-themes/startrails-picture.webp?v=174b97db", "/images/profile-themes/startrails-lights.webp?v=a08179ee"],
+  tulips: ["/images/profile-themes/tulips-picture.webp?v=9c76cf83", "/images/profile-themes/tulips-lights.webp?v=6ea1f371", "/images/profile-themes/tulips-parts.webp?v=6d92f38e", "/images/profile-themes/tulips-sky.webp?v=b134dad3"],
+  islands: ["/images/profile-themes/islands-picture.webp?v=c242f4a2", "/images/profile-themes/islands-lights.webp?v=be4ace78", "/images/profile-themes/islands-sky.webp?v=bbd4e1c9", "/images/profile-themes/islands-near.webp?v=29f7ed9d"],
+  ringed: ["/images/profile-themes/ringed-picture.webp?v=aef74044", "/images/profile-themes/ringed-lights.webp?v=e3b000eb", "/images/profile-themes/ringed-near.webp?v=075c366b"],
+  jelly: "/images/profile-themes/jelly-set.webp?v=ed7fa1c3",
+  reef: ["/images/profile-themes/reef-picture.webp?v=8e26df1f", "/images/profile-themes/reef-lights.webp?v=6307afac", "/images/profile-themes/reef-fish.webp?v=13309303"],
+  mushrooms: ["/images/profile-themes/mushrooms-picture.webp?v=87a50008", "/images/profile-themes/mushrooms-lights.webp?v=2c7ae6c4"],
+  supercell: ["/images/profile-themes/supercell-picture.webp?v=506a8d3e", "/images/profile-themes/supercell-lights.webp?v=3e2af37e", "/images/profile-themes/supercell-sky.webp?v=409cd3ce"],
+  dandelions: ["/images/profile-themes/dandelions-picture.webp?v=b8271d68", "/images/profile-themes/dandelions-lights.webp?v=bf57a472", "/images/profile-themes/dandelions-seeds.webp?v=bd8b24e5"],
+  wisteria: ["/images/profile-themes/wisteria-picture.webp?v=74fc23d3", "/images/profile-themes/wisteria-lights.webp?v=3b5500ba"],
+  village: ["/images/profile-themes/village-picture.webp?v=7efb1ffc", "/images/profile-themes/village-lights.webp?v=5d1060b3", "/images/profile-themes/village-sky.webp?v=fb6f5ba3", "/images/profile-themes/village-parts.webp?v=8b9bc583"],
+  orbit: ["/images/profile-themes/orbit-map.webp?v=612fc96e", "/images/profile-themes/orbit-station.webp?v=a9c76d44"],
+  papersea: ["/images/profile-themes/papersea-sky.webp?v=3cacae4d", "/images/profile-themes/papersea-parts.webp?v=a74d8260"],
+  minicity: ["/images/profile-themes/minicity-picture.webp?v=6f594a64", "/images/profile-themes/minicity-lights.webp?v=04c0149b"],
+  tide: ["/images/profile-themes/tide-picture.webp?v=13cebc40", "/images/profile-themes/tide-lights.webp?v=4d0bd702"],
+  library: ["/images/profile-themes/library-picture.webp?v=a0ac2f3d", "/images/profile-themes/library-lights.webp?v=694d55c0"],
+  marbles: ["/images/profile-themes/marbles-picture.webp?v=7beede3c", "/images/profile-themes/marbles-lights.webp?v=64d1768a"],
+  ironhand: ["/images/profile-themes/ironhand-picture.webp?v=ae81e1d2", "/images/profile-themes/ironhand-lights.webp?v=de8db507", "/images/profile-themes/ironhand-sky.webp?v=701100d8"],
+  lanterns: ["/images/profile-themes/lanterns-picture.webp?v=37cc1ec6", "/images/profile-themes/lanterns-lights.webp?v=37c32feb", "/images/profile-themes/lanterns-parts.webp?v=e943f1df", "/images/profile-themes/lanterns-near.webp?v=3dd3b5b1"],
+  tung: ["/images/profile-themes/tung-picture.webp?v=0a727f31", "/images/profile-themes/tung-lights.webp?v=c3dcb0bc", "/images/profile-themes/tung-pair.webp?v=fd47525e"],
+  airships: ["/images/profile-themes/airships-picture.webp?v=66ff867d", "/images/profile-themes/airships-lights.webp?v=368371dd", "/images/profile-themes/airships-sky.webp?v=0a8330bc", "/images/profile-themes/airships-parts.webp?v=9d7aec9a"],
+  pool: ["/images/profile-themes/pool-picture.webp?v=852f2b6a", "/images/profile-themes/pool-lights.webp?v=32f9d68e", "/images/profile-themes/pool-parts.webp?v=8f1e5593"],
+  circuit: ["/images/profile-themes/circuit-picture.webp?v=bede6e59", "/images/profile-themes/circuit-lights.webp?v=62d464e5", "/images/profile-themes/circuit-paths.webp?v=94c2dea9"],
+  sushi: ["/images/profile-themes/sushi-picture.webp?v=a3824e82", "/images/profile-themes/sushi-lights.webp?v=7e8d6ec3", "/images/profile-themes/sushi-plates.webp?v=1ccc3050"],
+  pinball: ["/images/profile-themes/pinball-picture.webp?v=84b99f5d", "/images/profile-themes/pinball-lights.webp?v=3b8bf820", "/images/profile-themes/pinball-flips.webp?v=a49cd2d5"],
+  canyon: ["/images/profile-themes/canyon-picture.webp?v=4f52fcbe", "/images/profile-themes/canyon-lights.webp?v=9f1eec05"],
+  snowglobe: ["/images/profile-themes/snowglobe-picture.webp?v=c4227e04", "/images/profile-themes/snowglobe-lights.webp?v=0ff7b181"],
+  lava: ["/images/profile-themes/lava-picture.webp?v=473b2e08", "/images/profile-themes/lava-lights.webp?v=4eef9c11"],
+  autumn: ["/images/profile-themes/autumn-picture.webp?v=6b0fddd6", "/images/profile-themes/autumn-lights.webp?v=67153665", "/images/profile-themes/autumn-sky.webp?v=a4ee779c"],
+  pixel: "/images/profile-themes/pixel-land.webp?v=a066d63f",
+  knit: "/images/profile-themes/knit-chart.webp?v=86988ce4",
+  dominoes: ["/images/profile-themes/dominoes-table.webp?v=f9706ba0", "/images/profile-themes/dominoes-run.webp?v=3034a793"],
+  stairs: "/images/profile-themes/stairs-picture.webp?v=03bbf866",
+  treehouse: ["/images/profile-themes/treehouse-picture.webp?v=cba8fbc4", "/images/profile-themes/treehouse-lights.webp?v=f58c159f"],
+  chess: ["/images/profile-themes/chess-picture.webp?v=283bf23a", "/images/profile-themes/chess-lights.webp?v=3ef57b22", "/images/profile-themes/chess-pieces.webp?v=8219e39c"],
 };
 
 /* Geometry a theme draws over its shader, in the same canvas. */
@@ -182,12 +223,30 @@ class ThemeContext {
         if (images.length === 1) {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, images[0]!);
         } else {
+          const width = images[0]!.naturalWidth;
           const height = images.reduce((sum, image) => sum + image.naturalHeight, 0);
-          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, images[0]!.naturalWidth, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-          let top = 0;
-          for (const image of images) {
-            gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, gl.RGBA, gl.UNSIGNED_BYTE, image);
-            top += image.naturalHeight;
+          // some phones stop at 4096: the whole stack is scaled down there, and
+          // the shaders sample it 0..1, so everything stays in its place
+          const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
+          const canvas = height > limit ? document.createElement("canvas") : null;
+          if (canvas) {
+            const scale = limit / height;
+            canvas.width = Math.round(width * scale);
+            canvas.height = limit;
+            const target = canvas.getContext("2d");
+            let top = 0;
+            for (const image of images) {
+              target?.drawImage(image, 0, top * scale, canvas.width, image.naturalHeight * scale);
+              top += image.naturalHeight;
+            }
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+          } else {
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            let top = 0;
+            for (const image of images) {
+              gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top, gl.RGBA, gl.UNSIGNED_BYTE, image);
+              top += image.naturalHeight;
+            }
           }
         }
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);

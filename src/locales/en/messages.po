@@ -4745,6 +4745,10 @@ msgstr "Age"
 msgid "aim higher"
 msgstr "aim higher"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Airship harbor"
+msgstr "Airship harbor"
+
 #: src/routes/packs.tsx
 msgid "Album"
 msgstr "Album"
@@ -5628,6 +5632,10 @@ msgstr "Automatic tracking began on June 9, 2026. Older scores count if they are
 msgid "Autumn maple"
 msgstr "Autumn maple"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Autumn river"
+msgstr "Autumn river"
+
 #: src/components/ui/Avatar.tsx
 msgid "avatar"
 msgstr "avatar"
@@ -5833,6 +5841,14 @@ msgstr "Badge"
 msgid "Balance bar"
 msgstr "Balance bar"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Balloon valley"
+msgstr "Balloon valley"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Bamboo fountain"
+#~ msgstr "Bamboo fountain"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Ban from the board"
 msgstr "Ban from the board"
@@ -5883,6 +5899,10 @@ msgstr "bars"
 #: src/routes/discord.tsx
 msgid "Bars"
 msgstr "Bars"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Basalt coast"
+#~ msgstr "Basalt coast"
 
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
@@ -6259,6 +6279,10 @@ msgstr "Block"
 msgid "Block portal"
 msgstr "Block portal"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Block waves"
+msgstr "Block waves"
+
 #: src/components/layout/ThemePicker.tsx
 msgid "blue"
 msgstr "blue"
@@ -6278,6 +6302,10 @@ msgstr "Blue flames"
 #: src/components/supporter/loadout.ts
 msgid "Blue screen"
 msgstr "Blue screen"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Blueprint"
+#~ msgstr "Blueprint"
 
 #: src/components/me/dynamic-renders/controls.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
@@ -6360,6 +6388,10 @@ msgstr "Bottom"
 #: src/components/player/InsightModals.tsx
 msgid "bottom pp"
 msgstr "bottom pp"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Bowling"
+#~ msgstr "Bowling"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Box title (empty for SPOILER)"
@@ -6635,6 +6667,10 @@ msgstr "Calligraphy"
 msgid "Can't reach the bot right now. Refresh in a moment."
 msgstr "Can't reach the bot right now. Refresh in a moment."
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Canal lock"
+#~ msgstr "Canal lock"
+
 #: src/components/companella/AuthorizePage.tsx
 #: src/components/companella/InstallationList.tsx
 #: src/components/discord/FeedPlayersModal.tsx
@@ -6894,6 +6930,10 @@ msgstr "Cases, binders and wrappers"
 #: src/lib/supporter-pack-style.ts
 msgid "Cassette"
 msgstr "Cassette"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Castle in the clouds"
+msgstr "Castle in the clouds"
 
 #: src/components/supporter/loadout.ts
 msgid "Cat parade"
@@ -7247,6 +7287,10 @@ msgstr "Checking the difficulties"
 msgid "Checking with Discord"
 msgstr "Checking with Discord"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Chess"
+msgstr "Chess"
+
 #: src/components/communities/field-options.tsx
 msgid "Chinese"
 msgstr "Chinese"
@@ -7378,6 +7422,10 @@ msgstr "circles"
 #: src/routes/discord.tsx
 msgid "Circles"
 msgstr "Circles"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Circuit board"
+msgstr "Circuit board"
 
 #: src/lib/supporter-companions.ts
 msgid "Cirno fumo"
@@ -8481,6 +8529,10 @@ msgstr "Copy URL"
 msgid "Copying BBCode..."
 msgstr "Copying BBCode..."
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Coral reef"
+msgstr "Coral reef"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Corner"
 msgstr "Corner"
@@ -9351,6 +9403,10 @@ msgstr "Crystal cave"
 #~ msgid "Crystal facets and a rainbow foil rim."
 #~ msgstr "Crystal facets and a rainbow foil rim."
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Crystal mine"
+#~ msgstr "Crystal mine"
+
 #: src/components/supporter/loadout.ts
 msgid "Crystal wings"
 msgstr "Crystal wings"
@@ -9658,6 +9714,10 @@ msgstr "Dan skip"
 #: src/components/supporter/loadout.ts
 msgid "Dance pad"
 msgstr "Dance pad"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Dandelions"
+msgstr "Dandelions"
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Danger"
@@ -9974,6 +10034,10 @@ msgstr "Denim"
 msgid "Density"
 msgstr "Density"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Departures"
+#~ msgstr "Departures"
+
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Depth"
 msgstr "Depth"
@@ -9997,6 +10061,10 @@ msgstr "Description <0>(optional)</0>"
 #: src/components/packs/PackSummary.tsx
 msgid "Deselect {0}"
 msgstr "Deselect {0}"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Desert camp"
+#~ msgstr "Desert camp"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Desktop"
@@ -10266,6 +10334,10 @@ msgstr "does not count"
 msgid "Does not count toward the skill rating"
 msgstr "Does not count toward the skill rating"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Dominoes"
+msgstr "Dominoes"
+
 #: src/lib/supporter-companions.ts
 msgid "Don-chan"
 msgstr "Don-chan"
@@ -10291,6 +10363,10 @@ msgstr "Done"
 #: src/routes/recommendations.tsx
 msgid "done with it"
 msgstr "done with it"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Donut factory"
+#~ msgstr "Donut factory"
 
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Dot"
@@ -10650,6 +10726,10 @@ msgstr "Drop to read it"
 msgid "Drop your own .osr file"
 msgstr "Drop your own .osr file"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Drum machine"
+#~ msgstr "Drum machine"
+
 #: src/routes/snipes.tsx
 #~ msgid "DT and NC scores have their own board, and so do HT and DC. Every other mod shares the nomod board."
 #~ msgstr "DT and NC scores have their own board, and so do HT and DC. Every other mod shares the nomod board."
@@ -10661,6 +10741,10 @@ msgstr "DT/NC"
 #: src/lib/pack-run.ts
 msgid "Dual Stages"
 msgstr "Dual Stages"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Duck pond"
+#~ msgstr "Duck pond"
 
 #: src/lib/pack-run.ts
 msgid "Duet"
@@ -10878,6 +10962,10 @@ msgid "Echo"
 msgstr "Echo"
 
 #: src/lib/supporter-profile-themes.ts
+#~ msgid "Eclipse"
+#~ msgstr "Eclipse"
+
+#: src/lib/supporter-profile-themes.ts
 #~ msgid "Edge of the world"
 #~ msgstr "Edge of the world"
 
@@ -11046,6 +11134,10 @@ msgstr "Endless round"
 msgid "Endless round {round}"
 msgstr "Endless round {round}"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Endless stairs"
+msgstr "Endless stairs"
+
 #: src/components/packs/GoatPoll.tsx
 msgid "Ends {endsLabel}"
 msgstr "Ends {endsLabel}"
@@ -11104,6 +11196,10 @@ msgstr "Error: {0}ms - {1}ms avg"
 #: src/routes/developers.tsx
 msgid "Errors"
 msgstr "Errors"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Eruption"
+#~ msgstr "Eruption"
 
 #: src/components/discord/CommandShowcase.tsx
 #~ msgid "Estimate a chart's dan level, with its dan emblem."
@@ -12369,6 +12465,10 @@ msgstr "Fixed"
 msgid "Flames"
 msgstr "Flames"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Flamingos"
+#~ msgstr "Flamingos"
+
 #: src/lib/supporter-companions.ts
 msgid "Flandre fumo"
 msgstr "Flandre fumo"
@@ -12414,6 +12514,10 @@ msgstr "Flip ⇆"
 msgid "Flip direction"
 msgstr "Flip direction"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Flip dots"
+msgstr "Flip dots"
+
 #: src/components/player/bbcode/ImageEditorModal.tsx
 msgid "Flip horizontal"
 msgstr "Flip horizontal"
@@ -12435,6 +12539,10 @@ msgstr "Flip vertically"
 #: src/lib/replay-overlays.ts
 msgid "Flipped"
 msgstr "Flipped"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Floating market"
+#~ msgstr "Floating market"
 
 #: src/components/supporter/frames/FrameTools.tsx
 msgid "Flow"
@@ -12781,6 +12889,10 @@ msgstr "Full width"
 msgid "Fullscreen"
 msgstr "Fullscreen"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Funicular"
+#~ msgstr "Funicular"
+
 #: src/components/prism/PrismUpdates.tsx
 #~ msgid "Funwari Fuwari [7K] yoshilove's Uryu~ at 0:12. Each release shows the share of its v25 cost it keeps in v26."
 #~ msgstr "Funwari Fuwari [7K] yoshilove's Uryu~ at 0:12. Each release shows the share of its v25 cost it keeps in v26."
@@ -13096,6 +13208,14 @@ msgstr "Glow ring"
 msgid "Glow size"
 msgstr "Glow size"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Glowing mushrooms"
+msgstr "Glowing mushrooms"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Glowing tide"
+msgstr "Glowing tide"
+
 #: src/components/me/GoalsPanel.tsx
 msgid "go again"
 msgstr "go again"
@@ -13293,6 +13413,10 @@ msgstr "graveyard"
 msgid "Graveyard"
 msgstr "Graveyard"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Great library"
+msgstr "Great library"
+
 #: src/components/communities/field-options.tsx
 msgid "Greek"
 msgstr "Greek"
@@ -13312,6 +13436,10 @@ msgstr "Green"
 #: src/components/supporter/loadout.ts
 msgid "Green hat"
 msgstr "Green hat"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Greenhouse"
+#~ msgstr "Greenhouse"
 
 #: src/components/supporter/themes/LayerPanel.tsx
 #: src/routes/packs.tsx
@@ -13401,6 +13529,10 @@ msgstr "Handjack"
 msgid "Handstream"
 msgstr "Handstream"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Harbor cranes"
+#~ msgstr "Harbor cranes"
+
 #: src/routes/recommendations.tsx
 msgid "hard"
 msgstr "hard"
@@ -13436,6 +13568,10 @@ msgstr "Harlequin"
 #: src/components/communities/field-options.tsx
 msgid "Harmful, hateful or a scam"
 msgstr "Harmful, hateful or a scam"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Harvest"
+#~ msgstr "Harvest"
 
 #: src/routes/workshop.themes.index.tsx
 msgid "Has a draft you haven't published"
@@ -13557,6 +13693,10 @@ msgstr "Heavy pixel"
 #: src/components/communities/field-options.tsx
 msgid "Hebrew"
 msgstr "Hebrew"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Hedge maze"
+#~ msgstr "Hedge maze"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 #~ msgid "Height"
@@ -14053,6 +14193,10 @@ msgstr "Home Country"
 msgid "Home Stage"
 msgstr "Home Stage"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Honeycomb"
+msgstr "Honeycomb"
+
 #: src/components/packs/album/AlbumView.tsx
 msgid "Honorary roster"
 msgstr "Honorary roster"
@@ -14085,6 +14229,10 @@ msgstr "Host is paused."
 #: src/components/live/LiveSpectatePage.tsx
 #~ msgid "Host is selecting a song."
 #~ msgstr "Host is selecting a song."
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Hot spring"
+#~ msgstr "Hot spring"
 
 #: src/lib/pack-run.ts
 msgid "Hot Streak"
@@ -14310,9 +14458,21 @@ msgstr "I understand I'm responsible for what I put in my frames, and that one b
 msgid "I understand I'm responsible for what I put in my themes, and that one breaking the <0>Terms</0> can be taken down."
 msgstr "I understand I'm responsible for what I put in my themes, and that one breaking the <0>Terms</0> can be taken down."
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Ice cave"
+#~ msgstr "Ice cave"
+
 #: src/components/supporter/loadout.ts
 msgid "Ice fairy"
 msgstr "Ice fairy"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Icebound"
+#~ msgstr "Icebound"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Icebreaker"
+#~ msgstr "Icebreaker"
 
 #: src/routes/developers.tsx
 msgid "Ids and <0>@usernames</0>, separated by commas."
@@ -14855,6 +15015,10 @@ msgstr "invite"
 msgid "Invite link"
 msgstr "Invite link"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Iron hand"
+msgstr "Iron hand"
+
 #: src/lib/streak-game.ts
 msgid "Is {hidden}'s oldest top play older or newer than {shown}'s?"
 msgstr "Is {hidden}'s oldest top play older or newer than {shown}'s?"
@@ -15052,6 +15216,10 @@ msgstr "Jackspeed"
 msgid "Japanese"
 msgstr "Japanese"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Jellyfish"
+msgstr "Jellyfish"
+
 #: src/lib/supporter-name-fonts.ts
 msgid "Jersey"
 msgstr "Jersey"
@@ -15201,6 +15369,10 @@ msgstr "Jumptrill chart. This play counts toward skill ratings but not toward da
 msgid "June 16, 2026"
 msgstr "June 16, 2026"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Jungle falls"
+#~ msgstr "Jungle falls"
+
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Just me"
@@ -15221,6 +15393,10 @@ msgstr "Kappa signal"
 #: src/lib/supporter-name-styles.ts
 msgid "Karaoke"
 msgstr "Karaoke"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Karst river"
+#~ msgstr "Karst river"
 
 #: src/lib/supporter-pack-style.ts
 msgid "Katana"
@@ -15447,6 +15623,10 @@ msgstr "Kiai Time"
 msgid "Kind"
 msgstr "Kind"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Kite festival"
+#~ msgstr "Kite festival"
+
 #: src/components/supporter/loadout.ts
 msgid "Knight helmet"
 msgstr "Knight helmet"
@@ -15454,6 +15634,10 @@ msgstr "Knight helmet"
 #: src/components/supporter/loadout.ts
 msgid "Knit hood"
 msgstr "Knit hood"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Knitted winter"
+msgstr "Knitted winter"
 
 #: src/components/supporter/loadout.ts
 msgid "Knob lasers"
@@ -15517,6 +15701,10 @@ msgstr "Labels"
 #: src/routes/dan-estimates.tsx
 msgid "Ladder"
 msgstr "Ladder"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Lagoon"
+#~ msgstr "Lagoon"
 
 #. placeholder {0}: shown(card.owner, card.ownerName)
 #: src/components/packs/collections/board/CardBoard.tsx
@@ -15682,9 +15870,17 @@ msgstr "Latest"
 msgid "Latvian"
 msgstr "Latvian"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Launch pad"
+#~ msgstr "Launch pad"
+
 #: src/lib/supporter-name-styles.ts
 msgid "Lava lamp"
 msgstr "Lava lamp"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Lava lamps"
+msgstr "Lava lamps"
 
 #: src/components/supporter/SupportCheckout.tsx
 msgid "lava.top asks for your email when you pay. Type the same one here, so the payment reaches your account."
@@ -15974,6 +16170,10 @@ msgstr "Light wings"
 msgid "Lighten"
 msgstr "Lighten"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Lighthouse"
+#~ msgstr "Lighthouse"
+
 #: src/components/supporter/loadout.ts
 #: src/lib/supporter-pack-style.ts
 msgid "Lightning"
@@ -16119,6 +16319,10 @@ msgstr "List"
 msgid "listed"
 msgstr "listed"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Listening array"
+#~ msgstr "Listening array"
+
 #: src/components/supporter/WorkshopFrames.tsx
 #~ msgid "Lists show avatars as circles. Draw the frame again around the template's circle and lists use it; without one, your avatar stays square there."
 #~ msgstr "Lists show avatars as circles. Draw the frame again around the template's circle and lists use it; without one, your avatar stays square there."
@@ -16134,6 +16338,10 @@ msgstr "Lists show avatars round. Draw the frame again round the circle, or"
 #: src/components/communities/field-options.tsx
 msgid "Lithuanian"
 msgstr "Lithuanian"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Little city"
+msgstr "Little city"
 
 #: src/lib/replay-overlays.ts
 msgid "Live BPM"
@@ -16166,6 +16374,10 @@ msgstr "Live score tracker"
 #: src/routes/tracker.tsx
 msgid "Live score tracker - {countryName}"
 msgstr "Live score tracker - {countryName}"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Live show"
+#~ msgstr "Live show"
 
 #: src/routes/tracker.tsx
 msgid "Live updates delayed"
@@ -16813,6 +17025,10 @@ msgstr "Loved"
 #~ msgid "Loved and graveyard plays only reach this site through tracking, or when someone adds them with Add a missing score."
 #~ msgstr "Loved and graveyard plays only reach this site through tracking, or when someone adds them with Add a missing score."
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Low orbit"
+msgstr "Low orbit"
+
 #: src/components/me/MyDataPanel.tsx
 msgid "Low PP"
 msgstr "Low PP"
@@ -17278,6 +17494,10 @@ msgstr "Maps under 1pp"
 msgid "Marathon"
 msgstr "Marathon"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Marble run"
+msgstr "Marble run"
+
 #. placeholder {0}: formatNumber(Math.max(0, event.totalScore - event.victimTotalScore!))
 #: src/routes/snipes.tsx
 msgid "Margin <0>+{0}</0>"
@@ -17310,6 +17530,10 @@ msgstr "marked hard"
 #: src/lib/supporter-name-fonts.ts
 msgid "Marker"
 msgstr "Marker"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Mars base"
+#~ msgstr "Mars base"
 
 #: src/components/supporter/SupporterExtras.tsx
 #: src/routes/support.tsx
@@ -17516,6 +17740,10 @@ msgstr "Meters"
 msgctxt "overall rating method"
 msgid "Method"
 msgstr "Method"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Metro"
+#~ msgstr "Metro"
 
 #: src/lib/pack-run.ts
 msgid "Metronome"
@@ -17951,6 +18179,10 @@ msgstr "Motion"
 #: src/components/supporter/frames/FrameHistory.tsx
 msgid "Motion on {name}"
 msgstr "Motion on {name}"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Mountain pass"
+#~ msgstr "Mountain pass"
 
 #: src/components/packs/collections/board/CardBoard.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
@@ -18606,6 +18838,10 @@ msgstr "next tier"
 #: src/components/player/ProfileStatCards.tsx
 msgid "Night owl"
 msgstr "Night owl"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Night train"
+msgstr "Night train"
 
 #: src/lib/pack-run.ts
 msgid "Nightcore"
@@ -20976,6 +21212,10 @@ msgstr "Order number from the receipt"
 msgid "Original song titles"
 msgstr "Original song titles"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Orrery"
+#~ msgstr "Orrery"
+
 #: src/components/maps/PlayResults.tsx
 #: src/components/player/ScoreRows.tsx
 #~ msgid "osu! accuracy"
@@ -21465,6 +21705,10 @@ msgstr "Paint the mask with the brush, eraser or gradient."
 msgid "Paint the mask: the brush hides, the eraser brings back"
 msgstr "Paint the mask: the brush hides, the eraser brings back"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Painted hills"
+#~ msgstr "Painted hills"
+
 #. placeholder {0}: layer.name
 #: src/components/supporter/frames/FrameHistory.tsx
 msgid "Painted on {0}"
@@ -21491,6 +21735,14 @@ msgstr "Pan across"
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Pan down"
 msgstr "Pan down"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Paper layers"
+#~ msgstr "Paper layers"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Paper sea"
+msgstr "Paper sea"
 
 #: src/components/supporter/loadout.ts
 #: src/lib/supporter-companions.ts
@@ -22096,6 +22348,10 @@ msgstr "Picture..."
 msgid "Pictures"
 msgstr "Pictures"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Pinball"
+msgstr "Pinball"
+
 #: src/components/layout/ThemePicker.tsx
 msgid "pink"
 msgstr "pink"
@@ -22144,6 +22400,10 @@ msgstr "Pixel hearts"
 #: src/lib/supporter-name-fonts.ts
 msgid "Pixel sans"
 msgstr "Pixel sans"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Pixel valley"
+msgstr "Pixel valley"
 
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Place again as a new layer"
@@ -22610,6 +22870,10 @@ msgstr "Polish"
 msgid "Polygon"
 msgstr "Polygon"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Pool day"
+msgstr "Pool day"
+
 #: src/routes/recommendations.tsx
 msgid "popular"
 msgstr "popular"
@@ -22712,6 +22976,10 @@ msgstr "Posts newly ranked maps that players are gaining pp on, and new 4K and 7
 #: src/components/discord/FeedPlayersModal.tsx
 #~ msgid "Posts top plays from the {0} picked players only."
 #~ msgstr "Posts top plays from the {0} picked players only."
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Potter's wheel"
+#~ msgstr "Potter's wheel"
 
 #: src/components/player/FeaturedPlays.tsx
 #: src/components/player/ProfileParts.tsx
@@ -22975,6 +23243,10 @@ msgstr "Previous preview"
 #: src/routes/snipes.tsx
 msgid "Previously"
 msgstr "Previously"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Print shop"
+#~ msgstr "Print shop"
 
 #: src/lib/pack-run.ts
 #: src/routes/news_.prism.tsx
@@ -24202,6 +24474,10 @@ msgstr "Refund"
 msgid "Refunds"
 msgstr "Refunds"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Regatta"
+#~ msgstr "Regatta"
+
 #: src/lib/chain-run.ts
 msgid "Region"
 msgstr "Region"
@@ -25055,6 +25331,10 @@ msgstr "Rice bowl"
 msgid "Rice level"
 msgstr "Rice level"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Rice terraces"
+msgstr "Rice terraces"
+
 #: src/components/packs/StreakGame.tsx
 msgid "right"
 msgstr "right"
@@ -25088,6 +25368,10 @@ msgstr "Rights in osu!, osu!mania, osu! game branding, ruleset names, score data
 msgid "Ring"
 msgstr "Ring"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Ringed planet"
+msgstr "Ringed planet"
+
 #: src/lib/replay-overlays.ts
 #: src/lib/signature-shared.ts
 msgid "Rings"
@@ -25096,6 +25380,10 @@ msgstr "Rings"
 #: src/components/packs/PackMilestone.tsx
 #~ msgid "Road to {target} packs"
 #~ msgstr "Road to {target} packs"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Roadside diner"
+#~ msgstr "Roadside diner"
 
 #: src/routes/supporter.tsx
 msgid "Roll"
@@ -25112,6 +25400,10 @@ msgstr "Roll"
 #: src/routes/supporter.tsx
 msgid "Roll again"
 msgstr "Roll again"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Roller coaster"
+#~ msgstr "Roller coaster"
 
 #: src/routes/news_.prism.tsx
 msgid "Rolls this fast get played as chords, and Prism rates them as chords."
@@ -25319,6 +25611,10 @@ msgstr "Same frame, new art. Whoever wears it gets this."
 msgid "Same name as on osu!"
 msgstr "Same name as on osu!"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Sand table"
+msgstr "Sand table"
+
 #: src/components/player/ActivityPanel.tsx
 msgid "Sat"
 msgstr "Sat"
@@ -25336,6 +25632,10 @@ msgstr "Saturation"
 #: src/components/me/MyDataPanel.tsx
 msgid "Saturdays"
 msgstr "Saturdays"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Savanna"
+#~ msgstr "Savanna"
 
 #: src/components/communities/CommunityEditModal.tsx
 #: src/components/companella/InstallationList.tsx
@@ -25916,6 +26216,14 @@ msgstr "Search..."
 #: src/components/skins/SkinPreviewPickers.tsx
 msgid "searching"
 msgstr "searching"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Seaside funfair"
+msgstr "Seaside funfair"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Seaside town"
+#~ msgstr "Seaside town"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/frames/FrameTools.tsx
@@ -27682,6 +27990,18 @@ msgstr "Skips the last few players and maps you were shown."
 msgid "Skull"
 msgstr "Skull"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Sky islands"
+msgstr "Sky islands"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Sky lanterns"
+msgstr "Sky lanterns"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Sky whale"
+msgstr "Sky whale"
+
 #: src/components/supporter/frames/FrameInspector.tsx
 msgid "Slant X"
 msgstr "Slant X"
@@ -27707,6 +28027,14 @@ msgstr "Slim ring"
 #: src/components/player/ProfileStatCards.tsx
 msgid "Slot {0}"
 msgstr "Slot {0}"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Slot canyon"
+msgstr "Slot canyon"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Slot cars"
+#~ msgstr "Slot cars"
 
 #: src/components/communities/field-options.tsx
 msgid "Slovak"
@@ -27828,12 +28156,17 @@ msgstr "Snipes aren't tracked for {name}"
 #~ msgstr "Snipes don't apply to Global"
 
 #: src/components/supporter/loadout.ts
+#: src/lib/supporter-profile-themes.ts
 msgid "Snow globe"
 msgstr "Snow globe"
 
 #: src/lib/pack-run.ts
 msgid "Snowball"
 msgstr "Snowball"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Soap film"
+msgstr "Soap film"
 
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Soft"
@@ -28080,6 +28413,10 @@ msgstr "Source code"
 #: src/routes/hashi.tsx
 #~ msgid "Source code on GitHub"
 #~ msgstr "Source code on GitHub"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Space colony"
+#~ msgstr "Space colony"
 
 #: src/lib/pack-run.ts
 msgid "Space Key"
@@ -28444,6 +28781,10 @@ msgstr "Star rating"
 #: src/routes/recommendations/map/$beatmapId.tsx
 msgid "star rating shown for 1.0x"
 msgstr "star rating shown for 1.0x"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Star trails"
+msgstr "Star trails"
 
 #: src/components/supporter/loadout.ts
 msgid "Stardust"
@@ -28812,6 +29153,10 @@ msgstr "Strongest skill keymode"
 msgid "Style"
 msgstr "Style"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Submarine"
+#~ msgstr "Submarine"
+
 #. placeholder {0}: result.submissionId ?? ""
 #: src/components/companella/TestClientPanel.tsx
 msgid "Submission {0} finished."
@@ -28916,6 +29261,10 @@ msgstr "Sunset"
 #: src/lib/chain-run.ts
 msgid "Super Rare"
 msgstr "Super Rare"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Supercell"
+msgstr "Supercell"
 
 #: src/routes/__root.tsx
 #: src/routes/support.tsx
@@ -29085,6 +29434,10 @@ msgstr "Sure? The card leaves the collection"
 msgid "Sure? This also takes {selectedOffBoard, plural, one {# card off the board} other {# cards off the board}}"
 msgstr "Sure? This also takes {selectedOffBoard, plural, one {# card off the board} other {# cards off the board}}"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Sushi belt"
+msgstr "Sushi belt"
+
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "Sustained vibro detected. Individual clears need 95%+ accuracy, at least 2:1 MAX:300 and OD9+ without widened hit windows to count."
 #~ msgstr "Sustained vibro detected. Individual clears need 95%+ accuracy, at least 2:1 MAX:300 and OD9+ without widened hit windows to count."
@@ -29144,6 +29497,10 @@ msgstr "Sweep"
 #: src/components/supporter/loadout.ts
 msgid "Swept wings"
 msgstr "Swept wings"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Swing ride"
+#~ msgstr "Swing ride"
 
 #. placeholder {0}: displayCountryName(viewerCountryCode, locale)
 #: src/components/layout/Nav.tsx
@@ -29297,6 +29654,10 @@ msgstr "Tap the stack or drag the top card to draw"
 #: src/components/packs/run/chain/tutorial/ChainTutorial.tsx
 msgid "Tap this card to put it in the row."
 msgstr "Tap this card to put it in the row."
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Tape deck"
+#~ msgstr "Tape deck"
 
 #: src/components/supporter/loadout.ts
 msgid "Taped page"
@@ -32538,6 +32899,10 @@ msgstr "Top Thousand"
 msgid "Toploader"
 msgstr "Toploader"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Torchlight run"
+#~ msgstr "Torchlight run"
+
 #: src/components/packs/run/RunTally.tsx
 msgid "Total"
 msgstr "Total"
@@ -32668,6 +33033,10 @@ msgstr "Treasure cave"
 msgid "Treasure chest"
 msgstr "Treasure chest"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Treehouses"
+msgstr "Treehouses"
+
 #: src/lib/signature-style.ts
 msgid "Triangles"
 msgstr "Triangles"
@@ -32764,6 +33133,10 @@ msgstr "Tue"
 msgid "Tuesdays"
 msgstr "Tuesdays"
 
+#: src/lib/supporter-profile-themes.ts
+msgid "Tulip fields"
+msgstr "Tulip fields"
+
 #: src/routes/recommendations.tsx
 msgid "tune your recs"
 msgstr "tune your recs"
@@ -32772,6 +33145,10 @@ msgstr "tune your recs"
 #: src/lib/supporter-companions.ts
 msgid "Tung tung sahur keycap"
 msgstr "Tung tung sahur keycap"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Tung tung tung"
+msgstr "Tung tung tung"
 
 #: src/components/communities/field-options.tsx
 msgid "Turkish"
@@ -32993,6 +33370,10 @@ msgstr "Ukrainian"
 #: src/lib/chain-run.ts
 msgid "Ultra Rare"
 msgstr "Ultra Rare"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Umbrellas"
+#~ msgstr "Umbrellas"
 
 #: src/components/settings/LazySettingsPanel.tsx
 msgid "Unable to load settings."
@@ -34185,6 +34566,10 @@ msgstr "Watching a replay"
 msgid "Watermark"
 msgstr "Watermark"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Watermill"
+#~ msgstr "Watermill"
+
 #: src/routes/recommendations.tsx
 msgid "We don't have enough data on players near your pp to build recommendations. Try another key mode, or check back once more nearby players are tracked."
 msgstr "We don't have enough data on players near your pp to build recommendations. Try another key mode, or check back once more nearby players are tracked."
@@ -34623,6 +35008,10 @@ msgstr "Win a run."
 msgid "Wind Down"
 msgstr "Wind Down"
 
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Wind farm"
+#~ msgstr "Wind farm"
+
 #: src/lib/pack-run.ts
 msgid "Wind Up"
 msgstr "Wind Up"
@@ -34642,6 +35031,10 @@ msgstr "Winter"
 #: src/components/supporter/loadout.ts
 msgid "Winter pine"
 msgstr "Winter pine"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Winter village"
+msgstr "Winter village"
 
 #: src/lib/supporter-name-styles.ts
 msgid "Wireframe"
@@ -34671,6 +35064,10 @@ msgstr "Wishlist is full (5)"
 #: src/components/supporter/loadout.ts
 msgid "Wisteria"
 msgstr "Wisteria"
+
+#: src/lib/supporter-profile-themes.ts
+msgid "Wisteria pond"
+msgstr "Wisteria pond"
 
 #: src/components/supporter/loadout.ts
 msgid "Witch hat and broom"
@@ -34735,6 +35132,10 @@ msgstr "Won on score, not pp"
 #: src/components/supporter/loadout.ts
 #~ msgid "Wonky bones"
 #~ msgstr "Wonky bones"
+
+#: src/lib/supporter-profile-themes.ts
+#~ msgid "Woodblock rain"
+#~ msgstr "Woodblock rain"
 
 #: src/components/layout/ChangelogModal.tsx
 msgid "working on next"
