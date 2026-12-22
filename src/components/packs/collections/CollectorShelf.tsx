@@ -24,6 +24,7 @@ import {
   type LivePackCommunityCollectionPage,
   type PackCardMark,
 } from "#/lib/live-backend";
+import { Avatar } from "../../ui/Avatar";
 import { CountryFlag } from "../../ui/CountryFlag";
 import { CardSpotlight, type CardSpotlightTarget } from "../CardSpotlight";
 import { CollectionCardPlaceholder, CollectionCardTile } from "../CardTile";
@@ -164,15 +165,7 @@ function CollectorHeader({ profile }: { profile: LivePackCollectorProfile }) {
   return (
     <div>
       <div className="flex items-center gap-3">
-        <img
-          src={collector.avatarUrl}
-          alt=""
-          width={52}
-          height={52}
-          className="h-13 w-13 shrink-0 rounded-full object-cover"
-          style={{ width: 52, height: 52 }}
-          draggable={false}
-        />
+        <Avatar url={collector.avatarUrl} userId={collector.userId} size={52} framed />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             {collector.countryCode ? (
