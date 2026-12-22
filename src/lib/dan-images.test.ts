@@ -75,8 +75,17 @@ describe("getDanTierImageSrc", () => {
   });
 
   it("stays null where the ladder has no badge", () => {
-    expect(getDanTierImageSrc("18+", "ln")).toBeNull();
+    expect(getDanTierImageSrc("22+", "ln")).toBeNull();
     expect(getDanTierImageSrc("7+", undefined, 5)).toBeNull();
+  });
+
+  it("has the 4K LN drawings past the rated ladder on disk", () => {
+    for (const level of [18, 19, 20, 21]) {
+      for (const suffix of ["--", "-", "", "+", "++"]) {
+        const src = getDanTierImageSrc(`${level}${suffix}`, "ln")!.replace(/\?.*$/, "");
+        expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
+      }
+    }
   });
 
   it("has every tier drawing on disk for every badge", () => {

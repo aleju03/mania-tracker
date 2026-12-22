@@ -1,6 +1,6 @@
 // Dan badge artwork lookup, shared by the admin classifier page and the maps
 // search surfaces. Assets: /images/dans/reform (4K RC, svg 1-10 + webp greeks
-// through eta), /images/dans/ln (4K LN 1-17), /images/dans/7k (JinJin 7K, RC
+// through eta), /images/dans/ln (4K LN 1-21), /images/dans/7k (JinJin 7K, RC
 // circles + ln- diamonds, 0-10 + gamma/azimuth/zenith/stellium),
 // /images/dans/6k (Arkman regular + sunnyxxy LN, RC hexagons + ln- upright
 // hexagons, each 0-9 plus terra/celestial/mystery/nihility/finish). The 6K
@@ -55,7 +55,8 @@ export function getDanImageSrc(label: string, family?: string, keyCount?: number
     // other keymodes have their own dan courses; the 4K logos would be wrong
     return null;
   }
-  if (family === "ln" && /^(1[0-7]|[1-9])$/.test(label)) {
+  // The art runs past the rated ladder, which ends at 17 (LN_LADDER_TOP).
+  if (family === "ln" && /^(1[0-9]|2[01]|[1-9])$/.test(label)) {
     return `/images/dans/ln/${label}.svg`;
   }
   const extension = DAN_IMAGE_EXTENSIONS[label];
