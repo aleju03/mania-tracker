@@ -452,7 +452,7 @@ function DetailsPage({
           maxLength={SKIN_DESCRIPTION_MAX_LENGTH}
           rows={3}
           onChange={(event) => setDescription(event.target.value)}
-          placeholder={t`What you changed, whose skin it was, settings to use`}
+          placeholder={t`A line about the skin`}
           className={`mt-2.5 block resize-y leading-relaxed ${FIELD}`}
         />
       </label>

@@ -3832,6 +3832,7 @@ msgid "A light with rays, that can pulse and turn"
 msgstr "带光线的光源，可以脉动和旋转"
 
 #: src/components/skins/SkinSettingsModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "A line about the skin"
 msgstr "一句关于皮肤的介绍"
 
@@ -35074,8 +35075,8 @@ msgid "What would you add or change?"
 msgstr "你想增加或修改什么？"
 
 #: src/components/skins/SkinUploadForm.tsx
-msgid "What you changed, whose skin it was, settings to use"
-msgstr "你改了什么、原本是谁的皮肤、推荐的设置"
+#~ msgid "What you changed, whose skin it was, settings to use"
+#~ msgstr "你改了什么、原本是谁的皮肤、推荐的设置"
 
 #: src/routes/hashi.tsx
 #~ msgid "What you need"

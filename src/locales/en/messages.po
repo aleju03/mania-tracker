@@ -3843,6 +3843,7 @@ msgid "A light with rays, that can pulse and turn"
 msgstr "A light with rays, that can pulse and turn"
 
 #: src/components/skins/SkinSettingsModal.tsx
+#: src/components/skins/SkinUploadForm.tsx
 msgid "A line about the skin"
 msgstr "A line about the skin"
 
@@ -35140,8 +35141,8 @@ msgid "What would you add or change?"
 msgstr "What would you add or change?"
 
 #: src/components/skins/SkinUploadForm.tsx
-msgid "What you changed, whose skin it was, settings to use"
-msgstr "What you changed, whose skin it was, settings to use"
+#~ msgid "What you changed, whose skin it was, settings to use"
+#~ msgstr "What you changed, whose skin it was, settings to use"
 
 #: src/routes/hashi.tsx
 #~ msgid "What you need"
