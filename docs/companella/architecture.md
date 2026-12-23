@@ -97,7 +97,7 @@ Backend, all under `backend/src/integrations/companella/`:
 | `poll-hold.ts` | Holds a player's recent-score polls while Hashi's presence is live, and polls once when it ends. |
 | `official-timing.ts` | Stores an import's timing for the official play osu! delivers for the same run, and pairs and clamps it for the skill compute. |
 | `local-import.ts`, `local-import-limits.ts` | Local imports: plays the game had already saved on the player's computer, sent from the app. The check before sending, a chart named by md5 alone, the batch's rating pass, and their own limits (see "Local imports"). |
-| `local-import-runner.ts` | Works through waiting local imports, one player at a time in turn. |
+| `local-import-runner.ts` | Works through waiting local imports: every other turn to the smallest, the rest around every player. |
 | `local-import-thread.ts` | The thread it runs on, with its own database connection. |
 | `read-ahead.ts` | Fetches the next plays' replays before their turn. |
 | `import-refusals.ts` | Whose play a refused import was matched with, for the admin. |

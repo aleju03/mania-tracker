@@ -64,7 +64,9 @@ it only when it is there. Etterna plays are not taken.
   into the player's own rows. 2,000 plays take about 25 ms, so 8,000 saved
   plays are checked in a handful of calls a few seconds apart at most.
 - **Processing.** `local-import-runner.ts`, not the job queue: a waiting play is
-  its submission row in `queued`. The runner takes players in turn, one
+  its submission row in `queued`. Every other turn goes to the player with the
+  fewest plays left and the rest go around every player, so a small import is
+  done soon and a large one never stops. It takes one
   player's plays on the same chart together and never two of a chart at once,
   retries with the job's own waits, and puts back what a restart left half
   done. It runs on a thread with its own database connection
@@ -178,7 +180,12 @@ every result the same.
 minute, 451 with replays fetched ahead, then 572 with three slots and 612 with
 four, at the same CPU a play. Keeping whole replay bundles in memory instead was
 left out: with 30 players in turn nearly every play would download its bundle
-again. Choosing the next 100 plays out of 132,000 waiting takes 0.3 s.
+again. Choosing the next 100 plays takes 0.3 s with a million waiting.
+
+Turns, simulated with ten players each of 4,400, 800 and 50 plays at 130 a minute:
+going around everyone finished them after 6.7, 2.1 and 0.2 hours. With every
+other turn to the smallest, half are done by 5.8, 1.1 and 0.1 hours and the last
+by 6.7, 1.6 and 0.1.
 
 A careful edit of one's own replay still passes, and so does a copy of a play
 the site has never seen.
