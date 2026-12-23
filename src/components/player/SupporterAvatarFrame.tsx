@@ -9,7 +9,7 @@ import { DAN_BADGE_BOXES } from "../../lib/dan-badge-boxes";
 import { danBareLabel, getDanImageSrc } from "../../lib/dan-images";
 import { fetchLiveSupporterProfileLook } from "../../lib/live-backend";
 import { DAN_SKILLSET_META } from "../../lib/skill-axes";
-import { isDrawableFrame, subscribeWorkshopFrames, supporterFrameGeometry, supporterFramePartSrc, supporterFrameSrc, workshopFramesVersion, type FrameDan, type SupporterAvatarFrameId } from "../../lib/supporter-avatar-frames";
+import { isDrawableFrame, subscribeWorkshopFrames, supporterFrameGeometry, supporterFramePartSrc, supporterFrameSrc, workshopFramesVersion, type FrameDan, type FrameNameText, type FrameTiers, type SupporterAvatarFrameId } from "../../lib/supporter-avatar-frames";
 
 /* The frame art over a supporter's avatar. Place it inside a relative box the
    exact size of the avatar; it reaches past that box by the frame's overhang
@@ -19,13 +19,14 @@ import { isDrawableFrame, subscribeWorkshopFrames, supporterFrameGeometry, suppo
    SSR. `still` holds it on the PNG anyway (a picker sweeping through frames
    would otherwise start a video decode per frame), as does a still-only frame.
    A frame with a dan window lays the wearer's own dan badge (`userId`) on its
-   art, and the Trophy shelf stands their dans on itself; with no one to ask (a
-   signed-out showcase) they show a sample. */
+   art, the Trophy shelf stands their dans on itself, the Tier list holds the
+   players they picked, and some print their name; with no one to ask (a signed-out showcase) they show
+   a sample. */
 
 const SAMPLE_DAN: FrameDan = { key: "4:rc:overall", label: "alpha", family: "rc", keyCount: 4, skillset: null };
 const SAMPLE_SHELF: FrameDan[] = ["9", "10", "alpha", "beta", "gamma"].map((label) => ({ ...SAMPLE_DAN, label }));
 
-/* Bumped when the viewer picks another dan, so every frame showing theirs asks again. */
+/* Bumped when the viewer picks another dan or changes their tier list, so every frame showing theirs asks again. */
 let danPickVersion = 0;
 const danPickListeners = new Set<() => void>();
 export function announceFrameDanPicked(): void {
@@ -38,31 +39,32 @@ function subscribeDanPicks(listener: () => void): () => void {
 }
 
 /* The wearer's dan for a frame with a dan window, and their shelf of dans for
-   the Trophy shelf (null while it is on its way). */
-function useFrameDans(frame: SupporterAvatarFrameId, userId: number | null | undefined): { dan: FrameDan | null; shelf: FrameDan[] | null } {
+   the Trophy shelf (null while it is on its way), and the players on their Tier list. */
+function useFrameDans(frame: SupporterAvatarFrameId, userId: number | null | undefined): { dan: FrameDan | null; shelf: FrameDan[] | null; tiers: FrameTiers | null } {
   const geometry = supporterFrameGeometry(frame);
-  const wants = Boolean(geometry.danWindow || geometry.danShelf);
-  const [dan, setDan] = useState<{ userId: number; dan: FrameDan | null; shelf: FrameDan[] } | null>(null);
+  const wants = Boolean(geometry.danWindow || geometry.danShelf || geometry.tierRows);
+  const [dan, setDan] = useState<{ userId: number; dan: FrameDan | null; shelf: FrameDan[]; tiers: FrameTiers | null } | null>(null);
   const picks = useSyncExternalStore(subscribeDanPicks, () => danPickVersion, () => 0);
   useEffect(() => {
     if (!wants || !userId) return;
     let alive = true;
     void fetchLiveSupporterProfileLook(userId).then((value) => {
-      if (alive) setDan({ userId, dan: value.dan, shelf: value.shelf });
+      if (alive) setDan({ userId, dan: value.dan, shelf: value.shelf, tiers: value.tiers });
     });
     return () => {
       alive = false;
     };
   }, [wants, userId, picks]);
-  if (!wants) return { dan: null, shelf: null };
-  if (!userId) return { dan: SAMPLE_DAN, shelf: SAMPLE_SHELF };
-  return dan?.userId === userId ? { dan: dan.dan, shelf: dan.shelf } : { dan: null, shelf: null };
+  if (!wants) return { dan: null, shelf: null, tiers: null };
+  if (!userId) return { dan: SAMPLE_DAN, shelf: SAMPLE_SHELF, tiers: null };
+  return dan?.userId === userId ? { dan: dan.dan, shelf: dan.shelf, tiers: dan.tiers } : { dan: null, shelf: null, tiers: null };
 }
 
-/* The name a name-label frame prints: the one handed in, else the wearer's
+/* The name a frame that prints one says: the one handed in, else the wearer's
    (`userId`), else a sample. Null while theirs is still on its way. */
 function useFrameName(frame: SupporterAvatarFrameId, userId: number | null | undefined, name: string | null | undefined): string | null {
-  const wants = Boolean(supporterFrameGeometry(frame).nameLabel) && !name;
+  const geometry = supporterFrameGeometry(frame);
+  const wants = Boolean(geometry.nameLabel || geometry.nameText) && !name;
   const [found, setFound] = useState<{ userId: number; name: string | null } | null>(null);
   useEffect(() => {
     if (!wants || !userId) return;
@@ -91,7 +93,7 @@ function canPlayAlphaVideo(): boolean {
 export function SupporterAvatarFrame({ frame, still: holdStill = false, round = false, userId, name }: { frame: SupporterAvatarFrameId; still?: boolean; /* drawn round, as lists do */ round?: boolean; userId?: number | null; /* the wearer's name, where the caller has it (saves a name-label frame asking) */ name?: string | null }) {
   const [animate, setAnimate] = useState(false);
   useEffect(() => setAnimate(canPlayAlphaVideo()), []);
-  const { dan, shelf } = useFrameDans(frame, userId);
+  const { dan, shelf, tiers } = useFrameDans(frame, userId);
   const label = useFrameName(frame, userId, name);
   const { i18n } = useLingui();
   // a workshop frame draws once its art has arrived with some payload
@@ -112,9 +114,10 @@ export function SupporterAvatarFrame({ frame, still: holdStill = false, round = 
   const playing = animate && !holdStill;
   if (geometry.nameLabel) return <LiveDesktopIcon name={label} playing={playing} className={className} style={style} />;
   if (geometry.danShelf) return <LiveTrophyShelf frame={frame} dans={shelf ?? []} playing={playing} className={className} style={style} />;
+  if (geometry.tierRows && tiers) return <LiveTierList frame={frame} tiers={tiers} className={className} style={style} />;
   // the DFJK keycaps and the 7K board also answer the viewer's own keys (LiveDfjkKeys, LiveSevenKey)
   const liveKeys = playing && (frame === "dfjk-keys" || frame === "seven-key");
-  const wrapped = Boolean(geometry.danWindow) || liveKeys;
+  const wrapped = Boolean(geometry.danWindow || geometry.nameText) || liveKeys;
   const fill = wrapped ? "absolute inset-0 h-full w-full" : className;
   const fillStyle = wrapped ? undefined : style;
   // a round avatar in a frame with a round still plays only the round version's own loop
@@ -144,6 +147,14 @@ export function SupporterAvatarFrame({ frame, still: holdStill = false, round = 
   }
   // Note highway plays live, so its chart never repeats
   if (playing && frame === "note-highway") return <LiveNoteHighway key={frame} className={className} style={style} />;
+  if (geometry.nameText) {
+    return (
+      <div aria-hidden className={className} style={style}>
+        {art}
+        {label && geometry.nameText.map((line, i) => <NameText key={i} name={label} line={line} />)}
+      </div>
+    );
+  }
   if (!geometry.danWindow) return art;
 
   // the art and the badge move as one, so the art's swing is CSS, not in the video
@@ -259,6 +270,66 @@ function LiveNoteHighway({ className, style }: { className: string; style: CSSPr
   const ref = useRef<SVGSVGElement>(null);
   useEffect(() => (ref.current ? startNoteHighway(ref.current) : undefined), []);
   return <svg ref={ref} aria-hidden viewBox="0 -28 184 212" className={className} style={style} />;
+}
+
+/* The Tier list frame with the wearer's own picks: its still without the sample
+   covers, and each player's avatar where a cover was. Units are the design's. */
+const TIER_TILE = 21.4, TIER_STEP = 23, TIER_LEFT = 57.6, TIER_TOPS = [176.6, 201.4];
+function LiveTierList({ frame, tiers, className, style }: { frame: SupporterAvatarFrameId; tiers: FrameTiers; className: string; style: CSSProperties }) {
+  return (
+    <svg aria-hidden viewBox="0 0 226 238" className={className} style={style}>
+      <image href={supporterFramePartSrc(frame, "bare")} width="226" height="238" />
+      {tiers.map((row, tier) =>
+        row.map((player, i) => <image key={player.id} href={player.avatarUrl} x={TIER_LEFT + i * TIER_STEP} y={TIER_TOPS[tier]} width={TIER_TILE} height={TIER_TILE} preserveAspectRatio="xMidYMid slice" />),
+      )}
+    </svg>
+  );
+}
+
+const NAME_TEXT_FONTS: Record<FrameNameText["font"], { family: string; weight: number }> = {
+  fredoka: { family: '"Name Fredoka", "Tracker Round", sans-serif', weight: 700 },
+  sans: { family: '"Noto Sans", "Open Sans", Verdana, "Liberation Sans", sans-serif', weight: 700 },
+};
+
+/* A line of a frame's art that says the wearer's name, in an SVG sized to the
+   line's room so it scales with the frame. A line too long for its room is set
+   smaller, never squeezed. */
+function NameText({ name, line }: { name: string; line: FrameNameText }) {
+  const text = useRef<SVGTextElement>(null);
+  const [measured, setMeasured] = useState<{ said: string; width: number } | null>(null);
+  const said = `${line.before ?? ""}${line.letters === "upper" ? name.toUpperCase() : line.letters === "address" ? name.toLowerCase().replaceAll(" ", "_") : name}${line.after ?? ""}`;
+  const { family, weight } = NAME_TEXT_FONTS[line.font];
+  useEffect(() => {
+    let alive = true;
+    const measure = () => {
+      const node = text.current;
+      if (!alive || !node) return;
+      // its width at full size, whatever size it is set in now
+      const width = (node.getComputedTextLength() * line.size) / Number(node.getAttribute("font-size"));
+      if (width) setMeasured({ said, width });
+    };
+    // the line's own font may still be on its way
+    void document.fonts.load(`${weight} ${line.size}px ${family}`, said).then(measure, measure);
+    return () => {
+      alive = false;
+    };
+  }, [said, family, weight, line.size]);
+  const [width, height] = line.units;
+  const inset = line.inset ?? 0;
+  // until it is measured, a guess from the letter count
+  const natural = measured?.said === said ? measured.width : said.length * line.size * 0.6;
+  const size = line.size * Math.min(1, (width - 2 * inset) / natural);
+  const [x, y, w, h] = line.rect;
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="absolute"
+      style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
+    >
+      {/* centred on the letters' cap height, so a smaller name stays in the middle */}
+      <text ref={text} x={line.align === "left" ? inset : width / 2} y={height / 2 + size * 0.35} fontSize={size.toFixed(2)} fontWeight={weight} textAnchor={line.align === "left" ? "start" : "middle"} fill={line.color} fontFamily={family}>{said}</text>
+    </svg>
+  );
 }
 
 /* The Desktop icon frame's shortcut arrow, an 11 x 11 pixel box at 2.5 units a

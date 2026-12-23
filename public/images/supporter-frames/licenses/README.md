@@ -78,3 +78,11 @@ external models, textures or photographs.
 The Mango box, Miku hair, Sticker laptop, Block portal, Horse ears, Fox ears and Boombox frames (December 2026) are modelled,
 painted and rendered for this site, with no external models, textures, photographs or game art. The Miku hair frame
 shows Hatsune Miku's hairstyle; the character belongs to Crypton Future Media, not the site.
+
+The other still and pixel frames added with the Visual novel frame in December 2026 (Butterflies to Home page, 1999 in
+`supporter-avatar-frames.ts`) are modelled, painted or drawn for this site, with no external models, textures, photographs or
+game art. Their lettering is set in the name fonts under `public/fonts/name/` (licences beside them) and Noto Sans and Serif CJK (SIL
+Open Font License 1.1).
+
+The Visual novel frame (December 2026) is drawn for this site in code, with no game art; its lettering, and the wearer's
+name the site prints on it, is Fredoka (SIL Open Font License 1.1).

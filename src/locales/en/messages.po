@@ -4567,6 +4567,14 @@ msgstr "Add a picture"
 msgid "Add a player"
 msgstr "Add a player"
 
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Add a player to A"
+msgstr "Add a player to A"
+
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Add a player to B"
+msgstr "Add a player to B"
+
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "Add a round version (optional)"
 msgstr "Add a round version (optional)"
@@ -4664,6 +4672,11 @@ msgstr "Add overlay"
 #: src/components/packs/WishlistLine.tsx
 msgid "Add players from the missing cards in your collection. Eligible packs have a growing chance to include one of your wishes."
 msgstr "Add players from the missing cards in your collection. Eligible packs have a growing chance to include one of your wishes."
+
+#. placeholder {0}: tier.name
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Add players to {0}"
+msgstr "Add players to {0}"
 
 #: src/components/player/AddScoreModal.tsx
 msgid "Add score"
@@ -4819,6 +4832,10 @@ msgstr "Admin: flood the rail with fake pulls to preview the animation"
 msgid "Advanced"
 msgstr "Advanced"
 
+#: src/components/supporter/loadout.ts
+msgid "Adventure"
+msgstr "Adventure"
+
 #: src/lib/supporter-name-styles.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Aero"
@@ -4888,6 +4905,10 @@ msgstr "Album"
 #: src/components/packs/album/AlbumView.tsx
 msgid "Albums"
 msgstr "Albums"
+
+#: src/components/supporter/loadout.ts
+msgid "Alien invaders"
+msgstr "Alien invaders"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Align left"
@@ -5085,6 +5106,10 @@ msgstr "Already in set"
 msgid "Already in the collection"
 msgstr "Already in the collection"
 
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "already on it"
+msgstr "already on it"
+
 #: src/components/packs/GoatPoll.tsx
 msgid "Already on the board."
 msgstr "Already on the board."
@@ -5280,6 +5305,10 @@ msgstr "Angel wings"
 msgid "Angle"
 msgstr "Angle"
 
+#: src/components/supporter/loadout.ts
+msgid "Anime"
+msgstr "Anime"
+
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Another one"
 msgstr "Another one"
@@ -5320,6 +5349,10 @@ msgstr "Answer with a 2xx within 8 seconds. A failed delivery is tried twice mor
 #: src/lib/supporter-pack-style.ts
 msgid "Anti-static bag"
 msgstr "Anti-static bag"
+
+#: src/components/supporter/loadout.ts
+msgid "Antlers in bloom"
+msgstr "Antlers in bloom"
 
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
@@ -6004,6 +6037,10 @@ msgstr "Balloon valley"
 #~ msgid "Bamboo fountain"
 #~ msgstr "Bamboo fountain"
 
+#: src/components/supporter/loadout.ts
+msgid "Bamboo moon"
+msgstr "Bamboo moon"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Ban from the board"
 msgstr "Ban from the board"
@@ -6043,6 +6080,10 @@ msgstr "Bar colors"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Bar note height."
 msgstr "Bar note height."
+
+#: src/components/supporter/loadout.ts
+msgid "Barbed wire"
+msgstr "Barbed wire"
 
 #: src/routes/skins.tsx
 msgid "bars"
@@ -6110,6 +6151,10 @@ msgstr "BBCode"
 #: src/routes/bbcode.tsx
 msgid "BBCode editor"
 msgstr "BBCode editor"
+
+#: src/components/supporter/loadout.ts
+msgid "Beach"
+msgstr "Beach"
 
 #: src/components/supporter/SupportShowcase.tsx
 #~ msgid "Beatmap"
@@ -6410,9 +6455,14 @@ msgstr "Black belt"
 msgid "Black cat plush"
 msgstr "Black cat plush"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Black hole"
 msgstr "Black hole"
+
+#: src/components/supporter/loadout.ts
+msgid "Black lightning"
+msgstr "Black lightning"
 
 #: src/components/replay/ReplayControls.tsx
 msgid "Black playfield"
@@ -6462,6 +6512,10 @@ msgstr "blue"
 #: src/lib/signature-style.ts
 msgid "Blue"
 msgstr "Blue"
+
+#: src/components/supporter/loadout.ts
+msgid "Blue cavern"
+msgstr "Blue cavern"
 
 #: src/lib/supporter-companions.ts
 msgid "Blue fairy"
@@ -6659,6 +6713,10 @@ msgid "BROKE"
 msgstr "BROKE"
 
 #: src/components/supporter/loadout.ts
+msgid "Broken glass"
+msgstr "Broken glass"
+
+#: src/components/supporter/loadout.ts
 msgid "Bronze laurel"
 msgstr "Bronze laurel"
 
@@ -6783,11 +6841,19 @@ msgstr "Bullet hell"
 msgid "Bullet list"
 msgstr "Bullet list"
 
+#: src/components/supporter/loadout.ts
+msgid "Bullet pattern"
+msgstr "Bullet pattern"
+
 #. placeholder {0}: tierLabel(entry.tier)
 #. placeholder {1}: tierLabel(entry.targetTier)
 #: src/components/packs/ForgePanel.tsx
 #~ msgid "Burn 5 duplicate {0} copies for one {1} card"
 #~ msgstr "Burn 5 duplicate {0} copies for one {1} card"
+
+#: src/components/supporter/loadout.ts
+msgid "Butterflies"
+msgstr "Butterflies"
 
 #: src/components/packs/run/chain/ChainShop.tsx
 #: src/components/packs/run/RunShop.tsx
@@ -6834,6 +6900,14 @@ msgstr "Calculating skills..."
 #: src/lib/supporter-name-fonts.ts
 msgid "Calligraphy"
 msgstr "Calligraphy"
+
+#: src/components/supporter/loadout.ts
+msgid "Calling card"
+msgstr "Calling card"
+
+#: src/components/supporter/loadout.ts
+msgid "Camellias"
+msgstr "Camellias"
 
 #: src/routes/__root.tsx
 #~ msgid "Can't pay with Ko-fi? You can tip through lava.top."
@@ -6909,6 +6983,10 @@ msgstr "Canvas unavailable."
 #: src/components/player/DanEvidenceModal.tsx
 #~ msgid "capped"
 #~ msgstr "capped"
+
+#: src/components/supporter/loadout.ts
+msgid "Capybara hot spring"
+msgstr "Capybara hot spring"
 
 #: src/lib/supporter-pack-style.ts
 msgid "Carbon fiber"
@@ -7179,6 +7257,10 @@ msgstr "Chained cards score twice."
 #: src/components/supporter/loadout.ts
 msgid "Chains"
 msgstr "Chains"
+
+#: src/components/supporter/loadout.ts
+msgid "Chainsaw"
+msgstr "Chainsaw"
 
 #: src/components/supporter/frames/FrameTools.tsx
 msgid "Chalk"
@@ -7590,6 +7672,10 @@ msgstr "Christmas Miku"
 #: src/lib/supporter-name-styles.ts
 msgid "Chrome"
 msgstr "Chrome"
+
+#: src/components/supporter/loadout.ts
+msgid "Chrome tribal"
+msgstr "Chrome tribal"
 
 #. placeholder {0}: LOADOUT_NUMBERS.storyboard.finishTimes
 #: src/lib/pack-run.ts
@@ -9362,6 +9448,10 @@ msgstr "Count for the brightest color"
 msgid "Count verified clears"
 msgstr "Count verified clears"
 
+#: src/components/supporter/loadout.ts
+msgid "Countdown"
+msgstr "Countdown"
+
 #. placeholder {0}: String(threshold)
 #: src/components/me/GoalsPanel.tsx
 msgid "counting {0}pp+ plays"
@@ -9573,6 +9663,10 @@ msgid "crop {0}×{1}"
 msgstr "crop {0}×{1}"
 
 #: src/components/supporter/loadout.ts
+msgid "Crossed katanas"
+msgstr "Crossed katanas"
+
+#: src/components/supporter/loadout.ts
 #: src/lib/pack-run.ts
 msgid "Crown"
 msgstr "Crown"
@@ -9745,6 +9839,10 @@ msgstr "Cut"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Cut LN tail"
 msgstr "Cut LN tail"
+
+#: src/components/supporter/loadout.ts
+msgid "Cut-paper forest"
+msgstr "Cut-paper forest"
 
 #: src/routes/hashi.tsx
 msgid "Cutting a map down to one part in Hashi"
@@ -9942,6 +10040,7 @@ msgid "dark"
 msgstr "dark"
 
 #: src/components/supporter/frames/FrameEditor.tsx
+#: src/components/supporter/loadout.ts
 msgid "Dark"
 msgstr "Dark"
 
@@ -10946,6 +11045,10 @@ msgstr "Drop your own .osr file"
 #: src/lib/goal-format.ts
 msgid "DT/NC"
 msgstr "DT/NC"
+
+#: src/components/supporter/loadout.ts
+msgid "Dual screen console"
+msgstr "Dual screen console"
 
 #: src/lib/pack-run.ts
 msgid "Dual Stages"
@@ -12245,6 +12348,10 @@ msgstr "Fewer plays than the population baseline asks for, so this rating reads 
 msgid "Fields may be added to this response. None will be renamed or removed."
 msgstr "Fields may be added to this response. None will be renamed or removed."
 
+#: src/components/supporter/loadout.ts
+msgid "Fighting game"
+msgstr "Fighting game"
+
 #: src/components/replay/ReplayCustomMediaControls.tsx
 #: src/components/skins/SkinUpdateModal.tsx
 msgid "File"
@@ -12773,6 +12880,10 @@ msgstr "Flipped"
 msgid "Flow"
 msgstr "Flow"
 
+#: src/components/supporter/loadout.ts
+msgid "Flower cards"
+msgstr "Flower cards"
+
 #: src/components/packs/ForgePanel.tsx
 #~ msgid "Flowing ribbons of teal and violet."
 #~ msgstr "Flowing ribbons of teal and violet."
@@ -12952,6 +13063,10 @@ msgstr "Four traits"
 #: src/components/supporter/loadout.ts
 msgid "Fox ears"
 msgstr "Fox ears"
+
+#: src/components/supporter/loadout.ts
+msgid "Fox mask"
+msgstr "Fox mask"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "fps"
@@ -13229,6 +13344,10 @@ msgstr "General"
 #~ msgid "Generate URL"
 #~ msgstr "Generate URL"
 
+#: src/components/supporter/loadout.ts
+msgid "Geode"
+msgstr "Geode"
+
 #: src/components/communities/field-options.tsx
 msgid "German"
 msgstr "German"
@@ -13353,6 +13472,7 @@ msgstr "Give the email you'll pay with, then pay on lava.top. The payment finds 
 msgid "Give the set a name."
 msgstr "Give the set a name."
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-name-styles.ts
 msgid "Glitch"
 msgstr "Glitch"
@@ -14421,10 +14541,15 @@ msgstr "home"
 msgid "Home Country"
 msgstr "Home Country"
 
+#: src/components/supporter/loadout.ts
+msgid "Home page, 1999"
+msgstr "Home page, 1999"
+
 #: src/lib/pack-run.ts
 msgid "Home Stage"
 msgstr "Home Stage"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Honeycomb"
 msgstr "Honeycomb"
@@ -14701,6 +14826,10 @@ msgstr "I understand I'm responsible for what I put in my themes, and that one b
 #: src/lib/supporter-profile-themes.ts
 #~ msgid "Ice cave"
 #~ msgstr "Ice cave"
+
+#: src/components/supporter/loadout.ts
+msgid "Ice crystals"
+msgstr "Ice crystals"
 
 #: src/components/supporter/loadout.ts
 msgid "Ice fairy"
@@ -15164,6 +15293,10 @@ msgstr "Ink marble"
 msgid "Ink plum"
 msgstr "Ink plum"
 
+#: src/components/supporter/loadout.ts
+msgid "Ink splat"
+msgstr "Ink splat"
+
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/routes/bbcode.tsx
 msgid "Inline code"
@@ -15470,6 +15603,10 @@ msgstr "Jacks"
 msgid "Jackspeed"
 msgstr "Jackspeed"
 
+#: src/components/supporter/loadout.ts
+msgid "Japan"
+msgstr "Japan"
+
 #: src/components/communities/field-options.tsx
 msgid "Japanese"
 msgstr "Japanese"
@@ -15534,6 +15671,10 @@ msgstr "Joke charts"
 #: src/components/maps/ChartLabelReport.tsx
 msgid "Joke or broken"
 msgstr "Joke or broken"
+
+#: src/components/supporter/loadout.ts
+msgid "Joker hand"
+msgstr "Joker hand"
 
 #: src/components/packs/CollectorJournal.tsx
 #~ msgid "Journal"
@@ -15889,6 +16030,10 @@ msgstr "Kiai Time"
 msgid "Kind"
 msgstr "Kind"
 
+#: src/components/supporter/loadout.ts
+msgid "Kintsugi"
+msgstr "Kintsugi"
+
 #: src/lib/supporter-profile-themes.ts
 #~ msgid "Kite festival"
 #~ msgstr "Kite festival"
@@ -15923,6 +16068,7 @@ msgstr "Knob lasers"
 msgid "Ko-fi's monthly payment renews by itself. You can cancel any time on Ko-fi."
 msgstr "Ko-fi's monthly payment renews by itself. You can cancel any time on Ko-fi."
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Koi pond"
 msgstr "Koi pond"
@@ -16366,6 +16512,10 @@ msgstr "Legendary and better cards score nothing."
 msgid "Legendary charms and endless runs"
 msgstr "Legendary charms and endless runs"
 
+#: src/components/supporter/loadout.ts
+msgid "Lemon branch"
+msgstr "Lemon branch"
+
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/replay/ReplayControls.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
@@ -16419,6 +16569,10 @@ msgstr "Level"
 #: src/components/packs/collections/RecordBoards.tsx
 msgid "levels"
 msgstr "levels"
+
+#: src/components/supporter/loadout.ts
+msgid "Life and mana"
+msgstr "Life and mana"
 
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Lift"
@@ -17387,14 +17541,26 @@ msgstr "Made for resolution"
 msgid "Made for, e.g. 1920x1080"
 msgstr "Made for, e.g. 1920x1080"
 
+#: src/components/supporter/loadout.ts
+msgid "Magic circle"
+msgstr "Magic circle"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameTools.tsx
 msgid "Magic wand"
 msgstr "Magic wand"
 
+#: src/components/supporter/loadout.ts
+msgid "Magma"
+msgstr "Magma"
+
 #: src/lib/supporter-pack-style.ts
 msgid "Magnetic case"
 msgstr "Magnetic case"
+
+#: src/components/supporter/loadout.ts
+msgid "Mahjong tiles"
+msgstr "Mahjong tiles"
 
 #: src/lib/packs.ts
 msgid "Main 4K players only"
@@ -17497,6 +17663,10 @@ msgstr "manager"
 #: src/lib/supporter-companions.ts
 msgid "Maneki-neko"
 msgstr "Maneki-neko"
+
+#: src/components/supporter/loadout.ts
+msgid "Manga page"
+msgstr "Manga page"
 
 #: src/components/supporter/loadout.ts
 msgid "Mango box"
@@ -17957,6 +18127,10 @@ msgstr "Maxwell the cat"
 msgid "Mean"
 msgstr "Mean"
 
+#: src/components/supporter/loadout.ts
+msgid "Mecha"
+msgstr "Mecha"
+
 #: src/lib/pack-run.ts
 msgid "Medal Hunter"
 msgstr "Medal Hunter"
@@ -18009,6 +18183,10 @@ msgstr "members"
 #: src/routes/teams.tsx
 msgid "Members"
 msgstr "Members"
+
+#: src/components/supporter/loadout.ts
+msgid "Menacing"
+msgstr "Menacing"
 
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameLayersPanel.tsx
@@ -18245,6 +18423,10 @@ msgstr "Mods beaten"
 #: src/lib/pack-run.ts
 msgid "Mods have no effect."
 msgstr "Mods have no effect."
+
+#: src/components/supporter/loadout.ts
+msgid "Modular synth"
+msgstr "Modular synth"
 
 #: src/lib/supporter-companions.ts
 msgid "Mokou fumo"
@@ -18483,6 +18665,10 @@ msgstr "Motion on {name}"
 #~ msgid "Mountain pass"
 #~ msgstr "Mountain pass"
 
+#: src/components/supporter/loadout.ts
+msgid "Mouse in the maze"
+msgstr "Mouse in the maze"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameTools.tsx
@@ -18607,6 +18793,14 @@ msgstr "Multiplayer"
 #: src/components/supporter/frames/FrameLayersPanel.tsx
 msgid "Multiply"
 msgstr "Multiply"
+
+#: src/components/supporter/loadout.ts
+msgid "Museum frame"
+msgstr "Museum frame"
+
+#: src/components/supporter/loadout.ts
+msgid "Mushroom ring"
+msgstr "Mushroom ring"
 
 #: src/components/replay/ReplayControls.tsx
 msgid "Music"
@@ -18796,6 +18990,10 @@ msgstr "Neon ears"
 #: src/lib/supporter-name-fonts.ts
 msgid "Neon lines"
 msgstr "Neon lines"
+
+#: src/components/supporter/loadout.ts
+msgid "Neon sign"
+msgstr "Neon sign"
 
 #: src/components/supporter/SupportCheckout.tsx
 msgid "Network"
@@ -22524,6 +22722,10 @@ msgstr "Perspective"
 msgid "Phone"
 msgstr "Phone"
 
+#: src/components/supporter/loadout.ts
+msgid "Piano keys"
+msgstr "Piano keys"
+
 #. placeholder {0}: need - selected.length
 #: src/components/packs/run/chain/ChainPackStage.tsx
 msgid "Pick {0}"
@@ -22768,13 +22970,46 @@ msgid "Pixel"
 msgstr "Pixel"
 
 #: src/components/supporter/loadout.ts
+msgid "Pixel art"
+msgstr "Pixel art"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel city"
+msgstr "Pixel city"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel galleon"
+msgstr "Pixel galleon"
+
+#: src/components/supporter/loadout.ts
 msgid "Pixel hearts"
 msgstr "Pixel hearts"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel library"
+msgstr "Pixel library"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel October"
+msgstr "Pixel October"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel reef"
+msgstr "Pixel reef"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel sakura"
+msgstr "Pixel sakura"
 
 #: src/lib/supporter-name-fonts.ts
 msgid "Pixel sans"
 msgstr "Pixel sans"
 
+#: src/components/supporter/loadout.ts
+msgid "Pixel space"
+msgstr "Pixel space"
+
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Pixel valley"
 msgstr "Pixel valley"
@@ -23257,6 +23492,10 @@ msgstr "Polygon"
 msgid "Pool day"
 msgstr "Pool day"
 
+#: src/components/supporter/loadout.ts
+msgid "Pop art"
+msgstr "Pop art"
+
 #: src/routes/recommendations.tsx
 msgid "popular"
 msgstr "popular"
@@ -23280,6 +23519,14 @@ msgstr "Popular with the players around you, and you have no top play on it with
 #: src/routes/recommendations.tsx
 msgid "popularity"
 msgstr "popularity"
+
+#: src/components/supporter/loadout.ts
+msgid "Portal"
+msgstr "Portal"
+
+#: src/components/supporter/loadout.ts
+msgid "Porthole"
+msgstr "Porthole"
 
 #: src/components/communities/field-options.tsx
 msgid "Portuguese"
@@ -25711,6 +25958,10 @@ msgstr "Revoke this connection? It stops submitting right away."
 #~ msgid "Revoking stops an installation from submitting straight away. Scores it already imported stay in your history until you delete them."
 #~ msgstr "Revoking stops an installation from submitting straight away. Scores it already imported stay in your history until you delete them."
 
+#: src/components/supporter/loadout.ts
+msgid "Ribbon and lace"
+msgstr "Ribbon and lace"
+
 #: src/components/player/ProfileStatCards.tsx
 msgid "rice"
 msgstr "rice"
@@ -25822,6 +26073,10 @@ msgstr "rose"
 #: src/lib/signature-shared.ts
 msgid "Rose"
 msgstr "Rose"
+
+#: src/components/supporter/loadout.ts
+msgid "Roses"
+msgstr "Roses"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Rotate every color in the selection"
@@ -25988,6 +26243,10 @@ msgstr "Run won"
 msgid "Run won! Endless from here"
 msgstr "Run won! Endless from here"
 
+#: src/components/supporter/loadout.ts
+msgid "Rune stones"
+msgstr "Rune stones"
+
 #: src/routes/discord.tsx
 msgid "Runs up to one accuracy point under the pass bar. 4K LN courses have none."
 msgstr "Runs up to one accuracy point under the pass bar. 4K LN courses have none."
@@ -26066,6 +26325,10 @@ msgstr "Save changes"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Save changes for everyone"
 msgstr "Save changes for everyone"
+
+#: src/components/supporter/loadout.ts
+msgid "Save crystal"
+msgstr "Save crystal"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Save draft"
@@ -27337,6 +27600,10 @@ msgstr "Shattered stars"
 msgid "Sheet music"
 msgstr "Sheet music"
 
+#: src/components/supporter/loadout.ts
+msgid "Shells and pearls"
+msgstr "Shells and pearls"
+
 #: src/lib/pattern-labels.ts
 #~ msgid "Shield Streams"
 #~ msgstr "Shield Streams"
@@ -27377,6 +27644,10 @@ msgstr "Shifting, irregular patterns that punish bad reading."
 #: src/lib/pack-run.ts
 msgid "Shine"
 msgstr "Shine"
+
+#: src/components/supporter/loadout.ts
+msgid "Shooter status bar"
+msgstr "Shooter status bar"
 
 #: src/components/packs/run/chain/ChainTable.tsx
 #: src/components/packs/run/RunHud.tsx
@@ -28056,6 +28327,10 @@ msgstr "Signed: tap to unsign"
 msgid "Silly"
 msgstr "Silly"
 
+#: src/components/supporter/loadout.ts
+msgid "Silver filigree"
+msgstr "Silver filigree"
+
 #: src/lib/pack-run.ts
 msgid "Silver pack"
 msgstr "Silver pack"
@@ -28456,6 +28731,7 @@ msgstr "Skull"
 msgid "Sky islands"
 msgstr "Sky islands"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Sky lanterns"
 msgstr "Sky lanterns"
@@ -28663,6 +28939,10 @@ msgstr "Solid"
 #: src/lib/supporter-name-styles.ts
 msgid "Solid colour"
 msgstr "Solid colour"
+
+#: src/components/supporter/loadout.ts
+msgid "Solitaire win"
+msgstr "Solitaire win"
 
 #: src/components/discord/FeedPlayersModal.tsx
 msgid "Some"
@@ -28905,6 +29185,10 @@ msgstr "Spanish"
 msgid "Spares recycle for +{bonus}%"
 msgstr "Spares recycle for +{bonus}%"
 
+#: src/components/supporter/loadout.ts
+msgid "Speaker wall"
+msgstr "Speaker wall"
+
 #: src/routes/workshop.themes.index.tsx
 msgid "Spec"
 msgstr "Spec"
@@ -29023,6 +29307,10 @@ msgstr "Speeds the song up to 1.5x."
 #: src/components/supporter/loadout.ts
 msgid "Spell card"
 msgstr "Spell card"
+
+#: src/components/supporter/loadout.ts
+msgid "Spider web"
+msgstr "Spider web"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
@@ -29619,6 +29907,10 @@ msgstr "Strongest skill keymode"
 msgid "Style"
 msgstr "Style"
 
+#: src/components/supporter/loadout.ts
+msgid "Style meter"
+msgstr "Style meter"
+
 #: src/lib/supporter-profile-themes.ts
 #~ msgid "Submarine"
 #~ msgstr "Submarine"
@@ -29692,6 +29984,10 @@ msgstr "Submitting..."
 msgid "Subregions"
 msgstr "Subregions"
 
+#: src/components/supporter/loadout.ts
+msgid "Succulents"
+msgstr "Succulents"
+
 #: src/lib/pack-run.ts
 msgid "Sudden Death"
 msgstr "Sudden Death"
@@ -29699,6 +29995,10 @@ msgstr "Sudden Death"
 #: src/routes/report.tsx
 msgid "Suggestions, ideas or anything else about the site."
 msgstr "Suggestions, ideas or anything else about the site."
+
+#: src/components/supporter/loadout.ts
+msgid "Summer wires"
+msgstr "Summer wires"
 
 #: src/components/player/ActivityPanel.tsx
 msgid "Sun"
@@ -29990,9 +30290,14 @@ msgstr "Synced to your osu! account."
 msgid "Syncing to your osu! account..."
 msgstr "Syncing to your osu! account..."
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Synthwave"
 msgstr "Synthwave"
+
+#: src/components/supporter/loadout.ts
+msgid "System window"
+msgstr "System window"
 
 #: src/routes/communities.tsx
 msgid "tags"
@@ -30006,6 +30311,11 @@ msgstr "tags"
 #: src/routes/maps.tsx
 msgid "Tags"
 msgstr "Tags"
+
+#. placeholder {0}: player.username
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Take {0} off"
+msgstr "Take {0} off"
 
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Take a colour while painting"
@@ -30455,6 +30765,7 @@ msgid "That didn't go through. Try again."
 msgstr "That didn't go through. Try again."
 
 #: src/components/player/FeaturedPlays.tsx
+#: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/SupporterExtras.tsx
 #: src/routes/discord.tsx
 msgid "That didn't save. Try again."
@@ -32911,6 +33222,10 @@ msgstr "This round is set on {0} [{1}]. {fits} cards score x{2}."
 msgid "This round is set on a map. {fits} cards score x1.25."
 msgstr "This round is set on a map. {fits} cards score x1.25."
 
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "This row is full. Take a player off to add another."
+msgstr "This row is full. Take a player off to add another."
+
 #: src/components/packs/run/chain/ChainEnd.tsx
 #: src/components/replay/ReplaySideBySidePicker.tsx
 msgid "This run"
@@ -33097,6 +33412,10 @@ msgstr "Tier changed to {tierLabel}"
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Tier colour"
 msgstr "Tier colour"
+
+#: src/components/supporter/loadout.ts
+msgid "Tier list"
+msgstr "Tier list"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
@@ -33333,6 +33652,10 @@ msgstr "Took the board's #{0} spot"
 #~ msgid "Took the country board's #{0} spot"
 #~ msgstr "Took the country board's #{0} spot"
 
+#: src/components/supporter/loadout.ts
+msgid "Tooled leather"
+msgstr "Tooled leather"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Tools"
 msgstr "Tools"
@@ -33506,6 +33829,10 @@ msgstr "Tournament"
 msgid "tournaments, mapping, casual"
 msgstr "tournaments, mapping, casual"
 
+#: src/components/supporter/loadout.ts
+msgid "Toy bricks"
+msgstr "Toy bricks"
+
 #: src/components/me/GoalsPanel.tsx
 msgid "Track measurable goals automatically"
 msgstr "Track measurable goals automatically"
@@ -33599,6 +33926,10 @@ msgstr "Transform"
 msgid "Transparent background"
 msgstr "Transparent background"
 
+#: src/components/supporter/loadout.ts
+msgid "Travel chess"
+msgstr "Travel chess"
+
 #: src/lib/supporter-name-styles.ts
 msgid "Treasure"
 msgstr "Treasure"
@@ -33610,6 +33941,10 @@ msgstr "Treasure cave"
 #: src/components/supporter/loadout.ts
 msgid "Treasure chest"
 msgstr "Treasure chest"
+
+#: src/components/supporter/loadout.ts
+msgid "Treasure map"
+msgstr "Treasure map"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Treehouses"
@@ -34629,6 +34964,10 @@ msgstr "v26 mostly changes LN and Bracket ratings. Overall moved on 331 of the 4
 msgid "Vaporwave"
 msgstr "Vaporwave"
 
+#: src/components/supporter/loadout.ts
+msgid "Vector rocks"
+msgstr "Vector rocks"
+
 #: src/components/communities/field-options.tsx
 msgid "Verified"
 msgstr "Verified"
@@ -34917,6 +35256,11 @@ msgstr "Visible to"
 msgid "Visual"
 msgstr "Visual"
 
+#: src/components/supporter/loadout.ts
+msgid "Visual novel"
+msgstr "Visual novel"
+
+#: src/components/supporter/loadout.ts
 #: src/routes/news_.prism.tsx
 msgid "Visualizer"
 msgstr "Visualizer"
@@ -35040,6 +35384,10 @@ msgstr "Waiting for the theme"
 msgid "Waiting for your payment. This updates by itself once it's confirmed."
 msgstr "Waiting for your payment. This updates by itself once it's confirmed."
 
+#: src/components/supporter/loadout.ts
+msgid "Wall of televisions"
+msgstr "Wall of televisions"
+
 #: src/lib/chain-run.ts
 msgid "Wallet"
 msgstr "Wallet"
@@ -35143,6 +35491,10 @@ msgstr "Watch with the player's own skin"
 #: src/components/replay/ReplayControls.tsx
 msgid "Watch with the player's own skin ({ownerSkinName})"
 msgstr "Watch with the player's own skin ({ownerSkinName})"
+
+#: src/components/supporter/loadout.ts
+msgid "Watching"
+msgstr "Watching"
 
 #: src/components/player/LivePresence.tsx
 msgid "Watching {player}'s replay"

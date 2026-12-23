@@ -4552,6 +4552,14 @@ msgstr "添加图片"
 msgid "Add a player"
 msgstr "添加玩家"
 
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Add a player to A"
+msgstr "添加玩家到 A"
+
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Add a player to B"
+msgstr "添加玩家到 B"
+
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "Add a round version (optional)"
 msgstr "添加圆形版本（可选）"
@@ -4649,6 +4657,11 @@ msgstr "添加覆盖层"
 #: src/components/packs/WishlistLine.tsx
 msgid "Add players from the missing cards in your collection. Eligible packs have a growing chance to include one of your wishes."
 msgstr "从收藏中缺少的卡片添加玩家。符合条件的卡包有逐渐增加的概率包含一张心愿卡。"
+
+#. placeholder {0}: tier.name
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Add players to {0}"
+msgstr "添加玩家到 {0}"
 
 #: src/components/player/AddScoreModal.tsx
 msgid "Add score"
@@ -4804,6 +4817,10 @@ msgstr "管理员：用假抽卡刷满侧栏以预览动画"
 msgid "Advanced"
 msgstr "高级"
 
+#: src/components/supporter/loadout.ts
+msgid "Adventure"
+msgstr "冒险"
+
 #: src/lib/supporter-name-styles.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Aero"
@@ -4873,6 +4890,10 @@ msgstr "卡册"
 #: src/components/packs/album/AlbumView.tsx
 msgid "Albums"
 msgstr "卡册"
+
+#: src/components/supporter/loadout.ts
+msgid "Alien invaders"
+msgstr "外星入侵者"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Align left"
@@ -5070,6 +5091,10 @@ msgstr "已在卡组中"
 msgid "Already in the collection"
 msgstr "已经在收藏夹里了"
 
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "already on it"
+msgstr "已在榜上"
+
 #: src/components/packs/GoatPoll.tsx
 msgid "Already on the board."
 msgstr "已经在名单上了。"
@@ -5265,6 +5290,10 @@ msgstr "天使翅膀"
 msgid "Angle"
 msgstr "角度"
 
+#: src/components/supporter/loadout.ts
+msgid "Anime"
+msgstr "动漫"
+
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Another one"
 msgstr "其他"
@@ -5305,6 +5334,10 @@ msgstr "请在 8 秒内返回 2xx。发送失败会再重试两次。连续失�
 #: src/lib/supporter-pack-style.ts
 msgid "Anti-static bag"
 msgstr "防静电袋"
+
+#: src/components/supporter/loadout.ts
+msgid "Antlers in bloom"
+msgstr "花开鹿角"
 
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
@@ -5989,6 +6022,10 @@ msgstr "热气球山谷"
 #~ msgid "Bamboo fountain"
 #~ msgstr "惊鹿"
 
+#: src/components/supporter/loadout.ts
+msgid "Bamboo moon"
+msgstr "竹月"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Ban from the board"
 msgstr "禁止使用展板"
@@ -6028,6 +6065,10 @@ msgstr "条形音符颜色"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Bar note height."
 msgstr "条形音符高度。"
+
+#: src/components/supporter/loadout.ts
+msgid "Barbed wire"
+msgstr "铁丝网"
 
 #: src/routes/skins.tsx
 msgid "bars"
@@ -6095,6 +6136,10 @@ msgstr "BBCode"
 #: src/routes/bbcode.tsx
 msgid "BBCode editor"
 msgstr "BBCode 编辑器"
+
+#: src/components/supporter/loadout.ts
+msgid "Beach"
+msgstr "海滩"
 
 #: src/components/supporter/SupportShowcase.tsx
 #~ msgid "Beatmap"
@@ -6395,9 +6440,14 @@ msgstr "黑带"
 msgid "Black cat plush"
 msgstr "黑猫玩偶"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Black hole"
 msgstr "黑洞"
+
+#: src/components/supporter/loadout.ts
+msgid "Black lightning"
+msgstr "黑色闪电"
 
 #: src/components/replay/ReplayControls.tsx
 msgid "Black playfield"
@@ -6447,6 +6497,10 @@ msgstr "蓝"
 #: src/lib/signature-style.ts
 msgid "Blue"
 msgstr "蓝色"
+
+#: src/components/supporter/loadout.ts
+msgid "Blue cavern"
+msgstr "蓝色洞穴"
 
 #: src/lib/supporter-companions.ts
 msgid "Blue fairy"
@@ -6644,6 +6698,10 @@ msgid "BROKE"
 msgstr "损坏"
 
 #: src/components/supporter/loadout.ts
+msgid "Broken glass"
+msgstr "碎玻璃"
+
+#: src/components/supporter/loadout.ts
 msgid "Bronze laurel"
 msgstr "青铜桂冠"
 
@@ -6768,11 +6826,19 @@ msgstr "弹幕地狱"
 msgid "Bullet list"
 msgstr "无序列表"
 
+#: src/components/supporter/loadout.ts
+msgid "Bullet pattern"
+msgstr "弹幕"
+
 #. placeholder {0}: tierLabel(entry.tier)
 #. placeholder {1}: tierLabel(entry.targetTier)
 #: src/components/packs/ForgePanel.tsx
 #~ msgid "Burn 5 duplicate {0} copies for one {1} card"
 #~ msgstr "熔掉 5 张重复的{0}卡，换 1 张{1}卡"
+
+#: src/components/supporter/loadout.ts
+msgid "Butterflies"
+msgstr "蝴蝶"
 
 #: src/components/packs/run/chain/ChainShop.tsx
 #: src/components/packs/run/RunShop.tsx
@@ -6819,6 +6885,14 @@ msgstr "正在计算技能…"
 #: src/lib/supporter-name-fonts.ts
 msgid "Calligraphy"
 msgstr "书法体"
+
+#: src/components/supporter/loadout.ts
+msgid "Calling card"
+msgstr "预告信"
+
+#: src/components/supporter/loadout.ts
+msgid "Camellias"
+msgstr "山茶花"
 
 #: src/routes/__root.tsx
 #~ msgid "Can't pay with Ko-fi? You can tip through lava.top."
@@ -6894,6 +6968,10 @@ msgstr "画布不可用。"
 #: src/components/player/DanEvidenceModal.tsx
 #~ msgid "capped"
 #~ msgstr "已封顶"
+
+#: src/components/supporter/loadout.ts
+msgid "Capybara hot spring"
+msgstr "水豚温泉"
 
 #: src/lib/supporter-pack-style.ts
 msgid "Carbon fiber"
@@ -7164,6 +7242,10 @@ msgstr "连锁的卡片计分两次。"
 #: src/components/supporter/loadout.ts
 msgid "Chains"
 msgstr "锁链"
+
+#: src/components/supporter/loadout.ts
+msgid "Chainsaw"
+msgstr "电锯"
 
 #: src/components/supporter/frames/FrameTools.tsx
 msgid "Chalk"
@@ -7575,6 +7657,10 @@ msgstr "圣诞初音"
 #: src/lib/supporter-name-styles.ts
 msgid "Chrome"
 msgstr "铬面"
+
+#: src/components/supporter/loadout.ts
+msgid "Chrome tribal"
+msgstr "镀铬图腾"
 
 #. placeholder {0}: LOADOUT_NUMBERS.storyboard.finishTimes
 #: src/lib/pack-run.ts
@@ -9347,6 +9433,10 @@ msgstr "最亮颜色对应的数量"
 msgid "Count verified clears"
 msgstr "计入已认证通过"
 
+#: src/components/supporter/loadout.ts
+msgid "Countdown"
+msgstr "倒计时"
+
 #. placeholder {0}: String(threshold)
 #: src/components/me/GoalsPanel.tsx
 msgid "counting {0}pp+ plays"
@@ -9558,6 +9648,10 @@ msgid "crop {0}×{1}"
 msgstr "裁剪 {0}×{1}"
 
 #: src/components/supporter/loadout.ts
+msgid "Crossed katanas"
+msgstr "交叉武士刀"
+
+#: src/components/supporter/loadout.ts
 #: src/lib/pack-run.ts
 msgid "Crown"
 msgstr "王冠"
@@ -9730,6 +9824,10 @@ msgstr "截断"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Cut LN tail"
 msgstr "截断长条尾"
+
+#: src/components/supporter/loadout.ts
+msgid "Cut-paper forest"
+msgstr "剪纸森林"
 
 #: src/routes/hashi.tsx
 msgid "Cutting a map down to one part in Hashi"
@@ -9927,6 +10025,7 @@ msgid "dark"
 msgstr "深色"
 
 #: src/components/supporter/frames/FrameEditor.tsx
+#: src/components/supporter/loadout.ts
 msgid "Dark"
 msgstr "深色"
 
@@ -10931,6 +11030,10 @@ msgstr "拖入你自己的 .osr 文件"
 #: src/lib/goal-format.ts
 msgid "DT/NC"
 msgstr "DT/NC"
+
+#: src/components/supporter/loadout.ts
+msgid "Dual screen console"
+msgstr "双屏掌机"
 
 #: src/lib/pack-run.ts
 msgid "Dual Stages"
@@ -12219,6 +12322,10 @@ msgstr "游玩次数少于统计基准所需，因此该评分只是估算值"
 msgid "Fields may be added to this response. None will be renamed or removed."
 msgstr "此响应可能会新增字段，但不会重命名或删除已有字段。"
 
+#: src/components/supporter/loadout.ts
+msgid "Fighting game"
+msgstr "格斗游戏"
+
 #: src/components/replay/ReplayCustomMediaControls.tsx
 #: src/components/skins/SkinUpdateModal.tsx
 msgid "File"
@@ -12747,6 +12854,10 @@ msgstr "翻转"
 msgid "Flow"
 msgstr "流量"
 
+#: src/components/supporter/loadout.ts
+msgid "Flower cards"
+msgstr "花札"
+
 #: src/components/packs/ForgePanel.tsx
 #~ msgid "Flowing ribbons of teal and violet."
 #~ msgstr "流动的青绿与紫色光带。"
@@ -12926,6 +13037,10 @@ msgstr "四个特征"
 #: src/components/supporter/loadout.ts
 msgid "Fox ears"
 msgstr "狐耳"
+
+#: src/components/supporter/loadout.ts
+msgid "Fox mask"
+msgstr "狐狸面具"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "fps"
@@ -13203,6 +13318,10 @@ msgstr "综合"
 #~ msgid "Generate URL"
 #~ msgstr "生成链接"
 
+#: src/components/supporter/loadout.ts
+msgid "Geode"
+msgstr "晶洞"
+
 #: src/components/communities/field-options.tsx
 msgid "German"
 msgstr "德语"
@@ -13327,6 +13446,7 @@ msgstr "填写你将用来付款的邮箱，然后在 lava.top 付款。付款�
 msgid "Give the set a name."
 msgstr "给卡组起个名字。"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-name-styles.ts
 msgid "Glitch"
 msgstr "故障"
@@ -14395,10 +14515,15 @@ msgstr "首页"
 msgid "Home Country"
 msgstr "本国"
 
+#: src/components/supporter/loadout.ts
+msgid "Home page, 1999"
+msgstr "个人主页，1999"
+
 #: src/lib/pack-run.ts
 msgid "Home Stage"
 msgstr "主场"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Honeycomb"
 msgstr "蜂巢"
@@ -14671,6 +14796,10 @@ msgstr "我了解我需要对主题中的内容负责，违反<0>条款</0>的�
 #: src/lib/supporter-profile-themes.ts
 #~ msgid "Ice cave"
 #~ msgstr "冰洞"
+
+#: src/components/supporter/loadout.ts
+msgid "Ice crystals"
+msgstr "冰晶"
 
 #: src/components/supporter/loadout.ts
 msgid "Ice fairy"
@@ -15126,6 +15255,10 @@ msgstr "墨纹大理石"
 msgid "Ink plum"
 msgstr "墨梅"
 
+#: src/components/supporter/loadout.ts
+msgid "Ink splat"
+msgstr "墨水飞溅"
+
 #: src/components/player/bbcode/BBCodeEditor.tsx
 #: src/routes/bbcode.tsx
 msgid "Inline code"
@@ -15432,6 +15565,10 @@ msgstr "叠"
 msgid "Jackspeed"
 msgstr "速叠"
 
+#: src/components/supporter/loadout.ts
+msgid "Japan"
+msgstr "日本"
+
 #: src/components/communities/field-options.tsx
 msgid "Japanese"
 msgstr "日语"
@@ -15496,6 +15633,10 @@ msgstr "整活谱"
 #: src/components/maps/ChartLabelReport.tsx
 msgid "Joke or broken"
 msgstr "恶搞或有问题"
+
+#: src/components/supporter/loadout.ts
+msgid "Joker hand"
+msgstr "小丑手牌"
 
 #: src/components/packs/CollectorJournal.tsx
 #~ msgid "Journal"
@@ -15851,6 +15992,10 @@ msgstr "Kiai Time"
 msgid "Kind"
 msgstr "类型"
 
+#: src/components/supporter/loadout.ts
+msgid "Kintsugi"
+msgstr "金缮"
+
 #: src/lib/supporter-profile-themes.ts
 #~ msgid "Kite festival"
 #~ msgstr "风筝节"
@@ -15885,6 +16030,7 @@ msgstr "旋钮激光"
 msgid "Ko-fi's monthly payment renews by itself. You can cancel any time on Ko-fi."
 msgstr "Ko-fi 的月付会自动续费。你可以随时在 Ko-fi 上取消。"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Koi pond"
 msgstr "锦鲤池"
@@ -16328,6 +16474,10 @@ msgstr "Legendary 及以上卡片不计分。"
 msgid "Legendary charms and endless runs"
 msgstr "传说护符和无尽模式"
 
+#: src/components/supporter/loadout.ts
+msgid "Lemon branch"
+msgstr "柠檬枝"
+
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/replay/ReplayControls.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
@@ -16381,6 +16531,10 @@ msgstr "等级"
 #: src/components/packs/collections/RecordBoards.tsx
 msgid "levels"
 msgstr "级"
+
+#: src/components/supporter/loadout.ts
+msgid "Life and mana"
+msgstr "生命与魔力"
 
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Lift"
@@ -17349,14 +17503,26 @@ msgstr "适配分辨率"
 msgid "Made for, e.g. 1920x1080"
 msgstr "适配分辨率，例如 1920x1080"
 
+#: src/components/supporter/loadout.ts
+msgid "Magic circle"
+msgstr "魔法阵"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameTools.tsx
 msgid "Magic wand"
 msgstr "魔棒"
 
+#: src/components/supporter/loadout.ts
+msgid "Magma"
+msgstr "岩浆"
+
 #: src/lib/supporter-pack-style.ts
 msgid "Magnetic case"
 msgstr "磁吸卡砖"
+
+#: src/components/supporter/loadout.ts
+msgid "Mahjong tiles"
+msgstr "麻将牌"
 
 #: src/lib/packs.ts
 msgid "Main 4K players only"
@@ -17459,6 +17625,10 @@ msgstr "管理员"
 #: src/lib/supporter-companions.ts
 msgid "Maneki-neko"
 msgstr "招财猫"
+
+#: src/components/supporter/loadout.ts
+msgid "Manga page"
+msgstr "漫画页"
 
 #: src/components/supporter/loadout.ts
 msgid "Mango box"
@@ -17919,6 +18089,10 @@ msgstr "猫猫 Maxwell"
 msgid "Mean"
 msgstr "平均偏差"
 
+#: src/components/supporter/loadout.ts
+msgid "Mecha"
+msgstr "机甲"
+
 #: src/lib/pack-run.ts
 msgid "Medal Hunter"
 msgstr "奖章猎人"
@@ -17971,6 +18145,10 @@ msgstr "成员数"
 #: src/routes/teams.tsx
 msgid "Members"
 msgstr "成员"
+
+#: src/components/supporter/loadout.ts
+msgid "Menacing"
+msgstr "压迫感"
 
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameLayersPanel.tsx
@@ -18207,6 +18385,10 @@ msgstr "击败的 Mod"
 #: src/lib/pack-run.ts
 msgid "Mods have no effect."
 msgstr "Mod 无效。"
+
+#: src/components/supporter/loadout.ts
+msgid "Modular synth"
+msgstr "模块合成器"
 
 #: src/lib/supporter-companions.ts
 msgid "Mokou fumo"
@@ -18445,6 +18627,10 @@ msgstr "{name} 的运动"
 #~ msgid "Mountain pass"
 #~ msgstr "山口公路"
 
+#: src/components/supporter/loadout.ts
+msgid "Mouse in the maze"
+msgstr "迷宫老鼠"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameTools.tsx
@@ -18569,6 +18755,14 @@ msgstr "多人游戏"
 #: src/components/supporter/frames/FrameLayersPanel.tsx
 msgid "Multiply"
 msgstr "正片叠底"
+
+#: src/components/supporter/loadout.ts
+msgid "Museum frame"
+msgstr "博物馆画框"
+
+#: src/components/supporter/loadout.ts
+msgid "Mushroom ring"
+msgstr "蘑菇圈"
 
 #: src/components/replay/ReplayControls.tsx
 msgid "Music"
@@ -18758,6 +18952,10 @@ msgstr "霓虹耳朵"
 #: src/lib/supporter-name-fonts.ts
 msgid "Neon lines"
 msgstr "霓虹线条"
+
+#: src/components/supporter/loadout.ts
+msgid "Neon sign"
+msgstr "霓虹灯牌"
 
 #: src/components/supporter/SupportCheckout.tsx
 msgid "Network"
@@ -22486,6 +22684,10 @@ msgstr "透视"
 msgid "Phone"
 msgstr "手机"
 
+#: src/components/supporter/loadout.ts
+msgid "Piano keys"
+msgstr "钢琴键"
+
 #. placeholder {0}: need - selected.length
 #: src/components/packs/run/chain/ChainPackStage.tsx
 msgid "Pick {0}"
@@ -22730,13 +22932,46 @@ msgid "Pixel"
 msgstr "像素"
 
 #: src/components/supporter/loadout.ts
+msgid "Pixel art"
+msgstr "像素画"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel city"
+msgstr "像素城市"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel galleon"
+msgstr "像素帆船"
+
+#: src/components/supporter/loadout.ts
 msgid "Pixel hearts"
 msgstr "像素爱心"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel library"
+msgstr "像素图书馆"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel October"
+msgstr "像素十月"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel reef"
+msgstr "像素珊瑚礁"
+
+#: src/components/supporter/loadout.ts
+msgid "Pixel sakura"
+msgstr "像素樱花"
 
 #: src/lib/supporter-name-fonts.ts
 msgid "Pixel sans"
 msgstr "像素无衬线"
 
+#: src/components/supporter/loadout.ts
+msgid "Pixel space"
+msgstr "像素太空"
+
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Pixel valley"
 msgstr "像素山谷"
@@ -23219,6 +23454,10 @@ msgstr "多边形"
 msgid "Pool day"
 msgstr "泳池时光"
 
+#: src/components/supporter/loadout.ts
+msgid "Pop art"
+msgstr "波普艺术"
+
 #: src/routes/recommendations.tsx
 msgid "popular"
 msgstr "热门"
@@ -23242,6 +23481,14 @@ msgstr "在你附近的玩家中很热门，而你在这些模组下还没有它
 #: src/routes/recommendations.tsx
 msgid "popularity"
 msgstr "热门程度"
+
+#: src/components/supporter/loadout.ts
+msgid "Portal"
+msgstr "传送门"
+
+#: src/components/supporter/loadout.ts
+msgid "Porthole"
+msgstr "舷窗"
 
 #: src/components/communities/field-options.tsx
 msgid "Portuguese"
@@ -25673,6 +25920,10 @@ msgstr "撤销这个连接？它会立即停止提交。"
 #~ msgid "Revoking stops an installation from submitting straight away. Scores it already imported stay in your history until you delete them."
 #~ msgstr ""
 
+#: src/components/supporter/loadout.ts
+msgid "Ribbon and lace"
+msgstr "丝带与蕾丝"
+
 #: src/components/player/ProfileStatCards.tsx
 msgid "rice"
 msgstr "rice"
@@ -25784,6 +26035,10 @@ msgstr "玫瑰红"
 #: src/lib/signature-shared.ts
 msgid "Rose"
 msgstr "玫瑰图"
+
+#: src/components/supporter/loadout.ts
+msgid "Roses"
+msgstr "玫瑰"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Rotate every color in the selection"
@@ -25950,6 +26205,10 @@ msgstr "本局胜利"
 msgid "Run won! Endless from here"
 msgstr "本局胜利！之后进入无尽模式"
 
+#: src/components/supporter/loadout.ts
+msgid "Rune stones"
+msgstr "符文石"
+
 #: src/routes/discord.tsx
 msgid "Runs up to one accuracy point under the pass bar. 4K LN courses have none."
 msgstr "准确率比通过线低不超过 1 个百分点的成绩。4K LN 段位没有这一项。"
@@ -26028,6 +26287,10 @@ msgstr "保存更改"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Save changes for everyone"
 msgstr "保存改动，对所有人生效"
+
+#: src/components/supporter/loadout.ts
+msgid "Save crystal"
+msgstr "存档水晶"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Save draft"
@@ -27299,6 +27562,10 @@ msgstr "碎星"
 msgid "Sheet music"
 msgstr "乐谱"
 
+#: src/components/supporter/loadout.ts
+msgid "Shells and pearls"
+msgstr "贝壳与珍珠"
+
 #: src/lib/pattern-labels.ts
 #~ msgid "Shield Streams"
 #~ msgstr "盾流"
@@ -27339,6 +27606,10 @@ msgstr "多变而不规则的键型，读谱不好就吃亏。"
 #: src/lib/pack-run.ts
 msgid "Shine"
 msgstr "闪耀"
+
+#: src/components/supporter/loadout.ts
+msgid "Shooter status bar"
+msgstr "射击游戏状态栏"
 
 #: src/components/packs/run/chain/ChainTable.tsx
 #: src/components/packs/run/RunHud.tsx
@@ -28010,6 +28281,10 @@ msgstr "已签：点击取消"
 msgid "Silly"
 msgstr "搞怪"
 
+#: src/components/supporter/loadout.ts
+msgid "Silver filigree"
+msgstr "银丝花边"
+
 #: src/lib/pack-run.ts
 msgid "Silver pack"
 msgstr "银色卡包"
@@ -28410,6 +28685,7 @@ msgstr "骷髅"
 msgid "Sky islands"
 msgstr "天空群岛"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Sky lanterns"
 msgstr "天灯"
@@ -28617,6 +28893,10 @@ msgstr "纯色"
 #: src/lib/supporter-name-styles.ts
 msgid "Solid colour"
 msgstr "纯色"
+
+#: src/components/supporter/loadout.ts
+msgid "Solitaire win"
+msgstr "纸牌胜利"
 
 #: src/components/discord/FeedPlayersModal.tsx
 msgid "Some"
@@ -28859,6 +29139,10 @@ msgstr "西班牙语"
 msgid "Spares recycle for +{bonus}%"
 msgstr "回收重复时多得 {bonus}%"
 
+#: src/components/supporter/loadout.ts
+msgid "Speaker wall"
+msgstr "音箱墙"
+
 #: src/routes/workshop.themes.index.tsx
 msgid "Spec"
 msgstr "规范"
@@ -28977,6 +29261,10 @@ msgstr "把歌曲加快到 1.5倍速。"
 #: src/components/supporter/loadout.ts
 msgid "Spell card"
 msgstr "符卡"
+
+#: src/components/supporter/loadout.ts
+msgid "Spider web"
+msgstr "蜘蛛网"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
@@ -29573,6 +29861,10 @@ msgstr "最强技能的键数"
 msgid "Style"
 msgstr "样式"
 
+#: src/components/supporter/loadout.ts
+msgid "Style meter"
+msgstr "风格评分"
+
 #: src/lib/supporter-profile-themes.ts
 #~ msgid "Submarine"
 #~ msgstr "潜水艇"
@@ -29646,6 +29938,10 @@ msgstr "提交中..."
 msgid "Subregions"
 msgstr "子区域"
 
+#: src/components/supporter/loadout.ts
+msgid "Succulents"
+msgstr "多肉植物"
+
 #: src/lib/pack-run.ts
 msgid "Sudden Death"
 msgstr "Sudden Death"
@@ -29653,6 +29949,10 @@ msgstr "Sudden Death"
 #: src/routes/report.tsx
 msgid "Suggestions, ideas or anything else about the site."
 msgstr "建议、想法，或关于本站的任何其它内容。"
+
+#: src/components/supporter/loadout.ts
+msgid "Summer wires"
+msgstr "夏日电线"
 
 #: src/components/player/ActivityPanel.tsx
 msgid "Sun"
@@ -29944,9 +30244,14 @@ msgstr "已同步到你的 osu! 账号。"
 msgid "Syncing to your osu! account..."
 msgstr "正在同步到你的 osu! 账号…"
 
+#: src/components/supporter/loadout.ts
 #: src/lib/supporter-profile-themes.ts
 msgid "Synthwave"
 msgstr "Synthwave"
+
+#: src/components/supporter/loadout.ts
+msgid "System window"
+msgstr "系统窗口"
 
 #: src/routes/communities.tsx
 msgid "tags"
@@ -29960,6 +30265,11 @@ msgstr "标签"
 #: src/routes/maps.tsx
 msgid "Tags"
 msgstr "标签"
+
+#. placeholder {0}: player.username
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Take {0} off"
+msgstr "移除 {0}"
 
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Take a colour while painting"
@@ -30409,6 +30719,7 @@ msgid "That didn't go through. Try again."
 msgstr "没有成功，请重试。"
 
 #: src/components/player/FeaturedPlays.tsx
+#: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/SupporterExtras.tsx
 #: src/routes/discord.tsx
 msgid "That didn't save. Try again."
@@ -32849,6 +33160,10 @@ msgstr "本回合的谱面是 {0} [{1}]。{fits} 卡得分 x{2}。"
 msgid "This round is set on a map. {fits} cards score x1.25."
 msgstr "这一回合设在一张地图上。{fits} 卡得分 x1.25。"
 
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "This row is full. Take a player off to add another."
+msgstr "这一行已满。移除一名玩家后才能再添加。"
+
 #: src/components/packs/run/chain/ChainEnd.tsx
 #: src/components/replay/ReplaySideBySidePicker.tsx
 msgid "This run"
@@ -33035,6 +33350,10 @@ msgstr "等级变更为 {tierLabel}"
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Tier colour"
 msgstr "稀有度颜色"
+
+#: src/components/supporter/loadout.ts
+msgid "Tier list"
+msgstr "排行梯队"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
@@ -33271,6 +33590,10 @@ msgstr "占据了榜单第 {0} 名"
 #~ msgid "Took the country board's #{0} spot"
 #~ msgstr "占据了国家/地区榜第 {0} 名"
 
+#: src/components/supporter/loadout.ts
+msgid "Tooled leather"
+msgstr "雕花皮革"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Tools"
 msgstr "工具"
@@ -33440,6 +33763,10 @@ msgstr "比赛"
 msgid "tournaments, mapping, casual"
 msgstr "比赛、制谱、休闲"
 
+#: src/components/supporter/loadout.ts
+msgid "Toy bricks"
+msgstr "玩具积木"
+
 #: src/components/me/GoalsPanel.tsx
 msgid "Track measurable goals automatically"
 msgstr "自动追踪可衡量的目标"
@@ -33533,6 +33860,10 @@ msgstr "变换"
 msgid "Transparent background"
 msgstr "透明背景"
 
+#: src/components/supporter/loadout.ts
+msgid "Travel chess"
+msgstr "旅行象棋"
+
 #: src/lib/supporter-name-styles.ts
 msgid "Treasure"
 msgstr "宝藏"
@@ -33544,6 +33875,10 @@ msgstr "藏宝洞"
 #: src/components/supporter/loadout.ts
 msgid "Treasure chest"
 msgstr "宝箱"
+
+#: src/components/supporter/loadout.ts
+msgid "Treasure map"
+msgstr "藏宝图"
 
 #: src/lib/supporter-profile-themes.ts
 msgid "Treehouses"
@@ -34563,6 +34898,10 @@ msgstr "v26 主要改动 LN 和衩的评分。48,129 张 6K-8K 谱面中有 331 
 msgid "Vaporwave"
 msgstr "Vaporwave"
 
+#: src/components/supporter/loadout.ts
+msgid "Vector rocks"
+msgstr "矢量陨石"
+
 #: src/components/communities/field-options.tsx
 msgid "Verified"
 msgstr "已认证"
@@ -34851,6 +35190,11 @@ msgstr "可见范围"
 msgid "Visual"
 msgstr "可视化"
 
+#: src/components/supporter/loadout.ts
+msgid "Visual novel"
+msgstr "视觉小说"
+
+#: src/components/supporter/loadout.ts
 #: src/routes/news_.prism.tsx
 msgid "Visualizer"
 msgstr "可视化"
@@ -34974,6 +35318,10 @@ msgstr "正在等待主题"
 msgid "Waiting for your payment. This updates by itself once it's confirmed."
 msgstr "正在等待你的付款。确认后这里会自动更新。"
 
+#: src/components/supporter/loadout.ts
+msgid "Wall of televisions"
+msgstr "电视墙"
+
 #: src/lib/chain-run.ts
 msgid "Wallet"
 msgstr "钱包"
@@ -35077,6 +35425,10 @@ msgstr "用玩家自己的皮肤观看"
 #: src/components/replay/ReplayControls.tsx
 msgid "Watch with the player's own skin ({ownerSkinName})"
 msgstr "用玩家自己的皮肤观看（{ownerSkinName}）"
+
+#: src/components/supporter/loadout.ts
+msgid "Watching"
+msgstr "注视"
 
 #: src/components/player/LivePresence.tsx
 msgid "Watching {player}'s replay"

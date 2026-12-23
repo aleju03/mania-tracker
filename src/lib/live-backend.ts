@@ -7,7 +7,7 @@ import { PACK_MAX_PLAYER_CARDS, PACK_MAX_PLAYER_IDS } from "./pack-limits";
 import { createServerFn } from "@tanstack/react-start";
 import type { CardMotif } from "./card-motif";
 import { detectPrivateServer } from "./private-servers";
-import { isSupporterAvatarFrame, parseFrameDan, parseWorkshopFrameArt, registerWorkshopFrames, type FrameDan, type SupporterAvatarFrameId } from "./supporter-avatar-frames";
+import { isSupporterAvatarFrame, parseFrameDan, parseFrameTiers, parseWorkshopFrameArt, registerWorkshopFrames, type FrameDan, type FrameTiers, type SupporterAvatarFrameId } from "./supporter-avatar-frames";
 import { parseSubmittedFrames, type SubmittedFrame } from "./workshop-frames";
 import { isSupporterNameFont, type SupporterNameFontId } from "./supporter-name-fonts";
 import { isSupporterProfileTheme, parseProfileThemeOptions, type ProfileThemeOptions, type SupporterProfileThemeId } from "./supporter-profile-themes";
@@ -5147,12 +5147,14 @@ export interface SupporterProfileLook {
   dan: FrameDan | null;
   /* The dans on their Trophy shelf frame, left to right (five at most). */
   shelf: FrameDan[];
-  /* Their osu! name, which the Desktop icon frame labels itself with. */
+  /* The players on their Tier list frame, null for none. */
+  tiers: FrameTiers | null;
+  /* Their osu! name, which the frames that print it take. */
   username: string | null;
   /* The figure beside their profile's numbers, null for none. */
   companion: SupporterCompanion | null;
 }
-const NO_SUPPORTER_LOOK: SupporterProfileLook = { look: null, runStartedAt: null, rankPinned: false, renewing: false, patron: false, shownRank: null, rankFire: true, frame: null, nameStyle: null, nameFont: null, nameOutline: null, profileTheme: null, profileThemeOptions: {}, customTheme: null, profileStats: null, profileSkillKeys: null, profileStatsData: {}, profilePlays: null, packStyle: NO_PACK_STYLE, companion: null, dan: null, shelf: [], username: null };
+const NO_SUPPORTER_LOOK: SupporterProfileLook = { look: null, runStartedAt: null, rankPinned: false, renewing: false, patron: false, shownRank: null, rankFire: true, frame: null, nameStyle: null, nameFont: null, nameOutline: null, profileTheme: null, profileThemeOptions: {}, customTheme: null, profileStats: null, profileSkillKeys: null, profileStatsData: {}, profilePlays: null, packStyle: NO_PACK_STYLE, companion: null, dan: null, shelf: [], tiers: null, username: null };
 interface SupporterLookCacheEntry {
   at: number;
   value: Promise<SupporterProfileLook>;
@@ -5261,6 +5263,7 @@ export function parseSupporterProfileLook(raw: unknown): SupporterProfileLook {
     companion: parseSupporterCompanion(body.companion),
     dan: parseFrameDan(body.dan),
     shelf: Array.isArray(body.shelf) ? body.shelf.map(parseFrameDan).filter((dan): dan is FrameDan => dan !== null).slice(0, 5) : [],
+    tiers: parseFrameTiers(body.tiers),
     username: typeof body.username === "string" && body.username ? body.username : null,
   };
 }

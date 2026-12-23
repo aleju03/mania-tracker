@@ -14,7 +14,7 @@ import {
    frame whose avatar stays square in a list (framedAvatarStyle's round
    exception). `video` only for a frame that loops, `roundVideo` only for one
    whose round still loops too. Frames the site draws live (the name label, the
-   dan badge, the trophy shelf) give their still alone. */
+   dan badge, the trophy shelf) give their still alone, and the line a name goes on is bare. */
 
 export interface FrameManifestEntry {
   box: readonly [number, number, number, number];

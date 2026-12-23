@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { bridgeAuthHeaders } from "./live-backend-tokens";
 import { getServerLiveBackendUrl } from "./live-backend";
-import { isSupporterAvatarFrame, isWorkshopFrameId, parseFrameDan, parseWorkshopFrameArt, type FrameDan, type SupporterAvatarFrameId, type WorkshopFrameArt } from "./supporter-avatar-frames";
+import { isSupporterAvatarFrame, isWorkshopFrameId, parseFrameDan, parseFrameTiers, parseWorkshopFrameArt, FRAME_TIER_ROW_MAX, type FrameDan, type FrameTiers, type SupporterAvatarFrameId, type WorkshopFrameArt } from "./supporter-avatar-frames";
 import { FRAME_NAME_MAX, parseSubmittedFrames, type SubmittedFrame } from "./workshop-frames";
 import { isSupporterNameFont, type SupporterNameFontId } from "./supporter-name-fonts";
 import { isSupporterNameOutline, isSupporterNameStyle, type SupporterNameStyleId } from "./supporter-name-styles";
@@ -191,6 +191,36 @@ export const saveFrameDanChoice = createServerFn({ method: "POST" })
     if (response.status === 403) throw new Error("Your supporter time has run out.");
     if (!response.ok) throw new Error(String(body?.error ?? `Server ${response.status}`));
     return readFrameDanChoices(body);
+  });
+
+/* The players on the viewer's Tier list frame. */
+export const fetchFrameTiers = createServerFn({ method: "GET" }).handler(async (): Promise<FrameTiers | null> => {
+  const viewer = await requireViewer();
+  if (!viewer) return null;
+  const response = await fetch(`${viewer.base}/api/supporters/self/frame-tiers?userId=${viewer.userId}`, { headers: bridgeAuthHeaders() });
+  if (!response.ok) throw new Error(`Server ${response.status}`);
+  return parseFrameTiers(((await response.json().catch(() => null)) as { tiers?: unknown } | null)?.tiers);
+});
+
+/* Sets both rows at once, by player id. */
+export const saveFrameTiers = createServerFn({ method: "POST" })
+  .validator((data: { tiers?: unknown }) => {
+    const tiers = data?.tiers;
+    if (!Array.isArray(tiers) || tiers.length !== 2 || !tiers.every((row) => Array.isArray(row) && row.length <= FRAME_TIER_ROW_MAX && row.every((id) => Number.isSafeInteger(id) && id > 0))) throw new Error("Pick up to six players a row.");
+    return { tiers: tiers as number[][] };
+  })
+  .handler(async ({ data }): Promise<FrameTiers | null> => {
+    const viewer = await requireViewer();
+    if (!viewer) throw new Error("Log in first.");
+    const response = await fetch(`${viewer.base}/api/supporters/self/frame-tiers`, {
+      method: "POST",
+      headers: bridgeAuthHeaders(true),
+      body: JSON.stringify({ userId: viewer.userId, tiers: data.tiers }),
+    });
+    const body = await response.json().catch(() => null) as { error?: unknown; tiers?: unknown } | null;
+    if (response.status === 403) throw new Error("Your supporter time has run out.");
+    if (!response.ok) throw new Error(String(body?.error ?? `Server ${response.status}`));
+    return parseFrameTiers(body?.tiers);
   });
 
 /* Sets the dans on the Trophy shelf, in order; an empty list goes back to the default. */

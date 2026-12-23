@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
@@ -8,10 +8,12 @@ import {
 } from "../../lib/supporter-card-looks";
 import { SUPPORTER_FOIL_LABELS, SUPPORTER_FOILS, type SupporterFoilId } from "../../lib/supporter-foils";
 import {
+  FRAME_TIER_ROW_MAX,
   FRAMED_AVATAR_RADIUS,
   framedAvatarStyle,
   supporterFrameGeometry,
   workshopFrameName,
+  type FrameTiers,
   type SupporterAvatarFrameId,
 } from "../../lib/supporter-avatar-frames";
 import { SUPPORTER_NAME_FONT_LABELS, type SupporterNameFontId } from "../../lib/supporter-name-fonts";
@@ -20,10 +22,12 @@ import { SupporterStyledName } from "./SupporterNameStyle";
 import { announceFrameDanPicked, frameDanName, SupporterAvatarFrame } from "../player/SupporterAvatarFrame";
 import { danBareLabel, getDanImageSrc } from "../../lib/dan-images";
 import { DAN_SKILLSET_META } from "../../lib/skill-axes";
-import { fetchFrameDanChoices, fetchOwnWorkshopFrames, FRAME_SHELF_MAX, saveFrameDanChoice, saveFrameShelfChoice, type FrameDanChoices } from "../../lib/supporter-look-settings";
+import { fetchFrameDanChoices, fetchFrameTiers, fetchOwnWorkshopFrames, FRAME_SHELF_MAX, saveFrameDanChoice, saveFrameShelfChoice, saveFrameTiers, type FrameDanChoices } from "../../lib/supporter-look-settings";
 import { fetchLiveWorkshopFrames, forgetLiveSupporterLook } from "../../lib/live-backend";
 import { registerSubmittedFrames, type SubmittedFrame } from "../../lib/workshop-frames";
-import { avatarUrlUserId } from "../ui/Avatar";
+import { searchPlayers } from "../../lib/player-search";
+import { avatarImageSrc, avatarUrlUserId } from "../ui/Avatar";
+import { SearchInput } from "../ui/SearchInput";
 import { CheckBadge, LockIcon, PasteIcon, UploadIcon } from "./LoadoutIcons";
 import { FoilPreview } from "./FoilPreview";
 import { DEFAULT_PACK_ART_STYLE, getCachedPackFrontCanvas } from "../packs/packArt";
@@ -806,6 +810,7 @@ function FrameDrawer({ current, disabled, avatar, onTry, onPick }: DrawerProps) 
       )}
       {frame && supporterFrameGeometry(frame).danWindow && <FrameDanPicker avatar={avatar} disabled={disabled} />}
       {frame && supporterFrameGeometry(frame).danShelf && <FrameDanPicker shelf avatar={avatar} disabled={disabled} />}
+      {frame && supporterFrameGeometry(frame).tierRows && <FrameTierPicker avatar={avatar} disabled={disabled} />}
       {activeSet && "set" in activeSet && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-osu-f1">
           <span className="mr-1">{i18n._(activeSet.chips)}</span>
@@ -921,6 +926,93 @@ function FrameDanPicker({ avatar, disabled, shelf = false }: { avatar: string | 
             </button>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/* Who stands in the A and B rows of the viewer's Tier list. A click on a row
+   makes it the one a searched player goes to; a click on a player takes them
+   off. Every change saves at once. */
+const TIER_LABELS = [{ name: "A", color: "#ffbf7f" }, { name: "B", color: "#ffff7f" }] as const;
+function FrameTierPicker({ avatar, disabled }: { avatar: string | undefined; disabled: boolean }) {
+  const { t } = useLingui();
+  const [tiers, setTiers] = useState<FrameTiers | null>(null);
+  const [row, setRow] = useState<0 | 1>(0);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const viewerId = avatarUrlUserId(avatar);
+  useEffect(() => {
+    let alive = true;
+    void fetchFrameTiers().then((value) => alive && setTiers(value ?? [[], []])).catch(() => alive && setTiers([[], []]));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const taken = useMemo(() => new Set([...(tiers?.flat().map((player) => player.id) ?? []), ...(viewerId ? [viewerId] : [])]), [tiers, viewerId]);
+  if (!tiers) return null;
+
+  const save = (next: FrameTiers) => {
+    if (saving || disabled) return;
+    const before = tiers;
+    setSaving(true);
+    setFailed(false);
+    setTiers(next);
+    void saveFrameTiers({ data: { tiers: next.map((players) => players.map((player) => player.id)) } })
+      .then((value) => {
+        setTiers(value ?? [[], []]);
+        if (viewerId) forgetLiveSupporterLook(viewerId);
+        announceFrameDanPicked();
+      })
+      .catch(() => {
+        setTiers(before);
+        setFailed(true);
+      })
+      .finally(() => setSaving(false));
+  };
+  const full = tiers[row].length >= FRAME_TIER_ROW_MAX;
+  return (
+    <div className="mt-4 border-t border-white/5 pt-3">
+      <div className="grid gap-1">
+        {TIER_LABELS.map((tier, i) => (
+          <div key={tier.name} className={`flex h-12 items-stretch overflow-hidden rounded-md bg-osu-b6 ${row === i ? "ring-1 ring-white/60" : ""}`}>
+            <button type="button" onClick={() => setRow(i as 0 | 1)} aria-pressed={row === i} aria-label={t`Add players to ${tier.name}`} className="w-12 shrink-0 cursor-pointer text-[18px] font-bold text-[#2a1a1a] hover:brightness-110" style={{ backgroundColor: tier.color }}>
+              {tier.name}
+            </button>
+            <div className="flex flex-1 items-center gap-1 px-1">
+              {tiers[i].map((player) => (
+                <button
+                  key={player.id}
+                  type="button"
+                  disabled={disabled || saving}
+                  onClick={() => save(tiers.map((players) => players.filter((held) => held.id !== player.id)) as FrameTiers)}
+                  title={t`Take ${player.username} off`}
+                  aria-label={t`Take ${player.username} off`}
+                  className="group relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded-sm disabled:cursor-default"
+                >
+                  <img src={avatarImageSrc(player.avatarUrl, player.id)} alt="" className="h-full w-full object-cover" />
+                  <span aria-hidden className="absolute inset-0 grid place-items-center bg-black/60 text-[16px] font-bold leading-none text-white opacity-0 hover:opacity-100 group-hover:opacity-100 group-focus-visible:opacity-100">×</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2">
+        {full ? (
+          <p className="py-2 text-[12px] text-osu-f1">{t`This row is full. Take a player off to add another.`}</p>
+        ) : (
+          <SearchInput
+            // only players the site knows: their avatar and name come from it
+            onSearch={(query) => searchPlayers(query, { fallbackToOsu: false })}
+            onSelect={(user) => save(tiers.map((players, i) => (i === row ? [...players, { id: user.id, username: user.username, avatarUrl: user.avatar_url }] : players)) as FrameTiers)}
+            disabledIds={taken}
+            disabledNote={t`already on it`}
+            placeholder={row === 0 ? t`Add a player to A` : t`Add a player to B`}
+            className="w-full"
+          />
+        )}
+        {failed && <p role="alert" className="mt-1.5 text-[12px] text-osu-red">{t`That didn't save. Try again.`}</p>}
       </div>
     </div>
   );

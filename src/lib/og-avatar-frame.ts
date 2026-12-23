@@ -2,7 +2,8 @@
 // site lays a frame's art over the avatar (SupporterAvatarFrame.tsx); here the
 // same still is laid over it with sharp, by the same geometry
 // (supporter-avatar-frames.ts). Frames the site draws live with the wearer's
-// own name or dans on them come out as their still, without those.
+// own name or dans on them come out as their still, without those (the line
+// the name goes on stays bare).
 
 import {
   isSupporterAvatarFrame,

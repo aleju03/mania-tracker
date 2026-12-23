@@ -6,6 +6,23 @@
    pick against the same ids (SUPPORTER_AVATAR_FRAMES in features/supporters.ts);
    how the picker groups them lives in SupporterFramePicker. */
 
+/* One line of a frame's art that says the wearer's name. */
+export interface FrameNameText {
+  /* The line's room, [left, top, width, height] as fractions of the art's canvas, and the same room in the design's units (the avatar is 124 wide). */
+  rect: readonly [number, number, number, number];
+  units: readonly [number, number];
+  /* The letters' size in those units; a name too long for the room is set smaller. */
+  size: number;
+  font: "fredoka" | "sans";
+  color: string;
+  align?: "left";
+  /* Room kept free at each end, for a line set in the middle of a plate. */
+  inset?: number;
+  letters?: "upper" | "address";
+  before?: string;
+  after?: string;
+}
+
 export interface FrameGeometry {
   /* Where the art's canvas sits: [left, top, width, height] in avatar widths, from the avatar's top-left corner. */
   box: readonly [number, number, number, number];
@@ -31,6 +48,12 @@ export interface FrameGeometry {
   /* Drawn live instead of from its files, because it carries the wearer's own
      name as a label (LiveDesktopIcon in SupporterAvatarFrame.tsx). */
   nameLabel?: true;
+  /* Where the wearer's own name is printed on the still, which the art leaves bare. */
+  nameText?: readonly FrameNameText[];
+  /* Its A and B rows hold players the wearer picks (LiveTierList in
+     SupporterAvatarFrame.tsx); with none picked it is its still, whose rows are
+     filled with sample covers. */
+  tierRows?: true;
   /* Drawn live from parts, because it stands the wearer's own dans on it
      (LiveTrophyShelf in SupporterAvatarFrame.tsx): its still is the bare shelf. */
   danShelf?: true;
@@ -47,6 +70,33 @@ export interface FrameGeometry {
      width, height] as fractions of the art's canvas, and its corner radius as a
      fraction of its width. */
   sheenCard?: readonly [number, number, number, number, number];
+}
+
+/* A player on someone's Tier list frame. */
+export interface FrameTierPlayer {
+  id: number;
+  username: string;
+  avatarUrl: string;
+}
+
+/* The A and B rows, with at most this many players each; the wearer has S to themself. */
+export const FRAME_TIER_ROW_MAX = 6;
+export type FrameTiers = [FrameTierPlayer[], FrameTierPlayer[]];
+
+/* The rows as the backend sends them, or null when nobody is on either. */
+export function parseFrameTiers(raw: unknown): FrameTiers | null {
+  if (!Array.isArray(raw)) return null;
+  const row = (value: unknown): FrameTierPlayer[] =>
+    (Array.isArray(value) ? value : [])
+      .flatMap((entry: unknown) => {
+        const player = (entry && typeof entry === "object" ? entry : {}) as Record<string, unknown>;
+        const id = Number(player.id);
+        if (!Number.isSafeInteger(id) || id <= 0 || typeof player.username !== "string") return [];
+        return [{ id, username: player.username, avatarUrl: typeof player.avatarUrl === "string" && player.avatarUrl ? player.avatarUrl : `https://a.ppy.sh/${id}` }];
+      })
+      .slice(0, FRAME_TIER_ROW_MAX);
+  const tiers: FrameTiers = [row(raw[0]), row(raw[1])];
+  return tiers[0].length + tiers[1].length > 0 ? tiers : null;
 }
 
 /* A player's own dan, for a frame that shows it: the one they picked from
@@ -149,6 +199,97 @@ const FRAME_GEOMETRY = {
   "horse-ears": { roundStill: true, stillOnly: true, box: [-0.3468, -0.5, 1.7581, 2.0242], overhang: [0.3105, 0.4617, 0.375, 0.4859] },
   "fox-ears": { roundStill: true, stillOnly: true, box: [-0.3871, -0.4839, 1.7581, 1.9274], overhang: [0.351, 0.452, 0.333, 0.399] },
   "boombox": { roundStill: true, stillOnly: true, box: [-0.4274, -0.5, 1.8468, 2.0323], overhang: [0.3891, 0.4637, 0.3871, 0.498] },
+  butterflies: { roundStill: true, stillOnly: true, box: [-0.5161, -0.5, 1.9839, 1.9677], overhang: [0.4677, 0.4476, 0.4113, 0.3911] },
+  "butterflies-monarch": { roundStill: true, stillOnly: true, box: [-0.5161, -0.5, 1.9839, 1.9677], overhang: [0.4677, 0.4476, 0.4113, 0.3911] },
+  "maze-chase": { squareWindow: true, box: [-0.4516, -0.5806, 1.9032, 2.0484], overhang: [0.3871, 0.5323, 0.3871, 0.3871] },
+  "fighter-bars": { squareWindow: true, stillOnly: true, box: [-0.4677, -0.5161, 1.9355, 2.0484], overhang: [0.4032, 0.4677, 0.4032, 0.4516] },
+  "portal-ring": { roundStill: true, box: [-0.4355, -0.4194, 1.871, 1.8548], overhang: [0.2782, 0.2218, 0.3871, 0.3468] },
+  "portal-orange": { roundStill: true, box: [-0.4355, -0.4194, 1.871, 1.8548], overhang: [0.2782, 0.2218, 0.3871, 0.3468] },
+  "ink-splat": { roundStill: true, stillOnly: true, box: [-0.4839, -0.4032, 1.9839, 1.9516], overhang: [0.4315, 0.3589, 0.4435, 0.4718] },
+  "life-and-mana": { roundStill: true, stillOnly: true, box: [-0.5161, -0.3871, 2.0484, 1.9516], overhang: [0.4637, 0.3427, 0.4677, 0.4879] },
+  "rune-stone": { roundStill: true, stillOnly: true, box: [-0.4032, -0.4032, 1.8065, 1.8226], overhang: [0.3589, 0.3548, 0.3306, 0.3347] },
+  "calling-card": { roundStill: true, stillOnly: true, box: [-0.4355, -0.4194, 1.8548, 1.9032], overhang: [0.3831, 0.3831, 0.3669, 0.4032] },
+  menacing: { roundStill: true, stillOnly: true, box: [-0.4839, -0.3548, 2.0161, 1.8548], overhang: [0.4355, 0.3145, 0.4637, 0.4315] },
+  mecha: { roundStill: true, stillOnly: true, box: [-0.4516, -0.5323, 1.9032, 2.0161], overhang: [0.3952, 0.4879, 0.3952, 0.4194] },
+  "crossed-katanas": { roundStill: true, stillOnly: true, box: [-0.4194, -0.4355, 1.9032, 1.9194], overhang: [0.3669, 0.3992, 0.4194, 0.4194] },
+  "koi-pond": { roundStill: true, stillOnly: true, box: [-0.4677, -0.4516, 1.9516, 1.9516], overhang: [0.4032, 0.3992, 0.4153, 0.4194] },
+  kintsugi: { roundStill: true, stillOnly: true, box: [-0.4194, -0.4032, 1.8548, 1.8548], overhang: [0.371, 0.3629, 0.3669, 0.371] },
+  roses: { roundStill: true, stillOnly: true, box: [-0.4355, -0.4677, 1.8871, 1.9839], overhang: [0.379, 0.4274, 0.3952, 0.4395] },
+  "roses-white": { roundStill: true, stillOnly: true, box: [-0.4355, -0.4677, 1.8871, 1.9839], overhang: [0.379, 0.4274, 0.3952, 0.4395] },
+  "roses-blue": { roundStill: true, stillOnly: true, box: [-0.4355, -0.4677, 1.8871, 1.9839], overhang: [0.379, 0.4274, 0.3952, 0.4395] },
+  geode: { roundStill: true, stillOnly: true, box: [-0.4032, -0.3871, 1.7903, 1.8387], overhang: [0.3508, 0.3387, 0.3306, 0.3831] },
+  "geode-emerald": { roundStill: true, stillOnly: true, box: [-0.4032, -0.3871, 1.7903, 1.8387], overhang: [0.3508, 0.3387, 0.3306, 0.3831] },
+  "geode-rose": { roundStill: true, stillOnly: true, box: [-0.4032, -0.3871, 1.7903, 1.8387], overhang: [0.3508, 0.3387, 0.3306, 0.3831] },
+  "ribbon-lace": { roundStill: true, stillOnly: true, box: [-0.7581, -0.6935, 2.5161, 2.629], overhang: [0.6935, 0.6532, 0.6935, 0.8669] },
+  "gallery-frame": { roundStill: true, stillOnly: true, box: [-0.3548, -0.3387, 1.7097, 1.7097], overhang: [0.2984, 0.2903, 0.2984, 0.3105] },
+  "chrome-tribal": { roundStill: true, stillOnly: true, box: [-0.4677, -0.4839, 1.9355, 1.9839], overhang: [0.4194, 0.4355, 0.4194, 0.4355] },
+  "spider-web": { roundStill: true, stillOnly: true, box: [-0.2742, -0.2581, 1.7097, 1.5484], overhang: [0.2218, 0.2218, 0.3952, 0.2218] },
+  magma: { roundStill: true, stillOnly: true, box: [-0.4194, -0.4355, 1.8548, 1.871], overhang: [0.375, 0.3831, 0.371, 0.371] },
+  "piano-ring": { roundStill: true, stillOnly: true, box: [-0.4355, -0.4194, 1.871, 1.871], overhang: [0.375, 0.375, 0.375, 0.379] },
+  "neon-sign": { roundStill: true, stillOnly: true, box: [-0.4516, -0.4516, 1.9032, 2.0645], overhang: [0.3871, 0.4113, 0.3871, 0.5403] },
+  "magic-circle": { roundStill: true, stillOnly: true, box: [-0.5484, -0.5484, 2.0968, 2.0968], overhang: [0.4758, 0.4758, 0.4758, 0.4798] },
+  "system-window": { roundStill: true, stillOnly: true, box: [-0.4839, -0.4355, 1.9677, 2.0484], overhang: [0.4073, 0.3589, 0.4194, 0.5323] },
+  "barbed-wire": { roundStill: true, stillOnly: true, box: [-0.2903, -0.2903, 1.6129, 1.6129], overhang: [0.2581, 0.25, 0.2742, 0.2581] },
+  "pixel-city": { squareWindow: true, box: [-0.5484, -0.5, 2.0968, 2.0323], overhang: [0.4839, 0.4516, 0.4839, 0.4516] },
+  "pixel-valley": { squareWindow: true, box: [-0.6452, -0.5323, 2.2258, 2.0968], overhang: [0.5968, 0.4839, 0.5161, 0.4839] },
+  "alien-invaders": { squareWindow: true, box: [-0.4355, -0.5, 1.871, 2.0323], overhang: [0.371, 0.4516, 0.371, 0.4516] },
+  synthwave: { roundStill: true, stillOnly: true, box: [-0.6452, -0.5968, 2.2903, 2.1129], overhang: [0.5766, 0.5242, 0.5927, 0.4476] },
+  succulents: { roundStill: true, stillOnly: true, box: [-0.4194, -0.4032, 1.8387, 1.8387], overhang: [0.3629, 0.3548, 0.3548, 0.3548] },
+  beach: { roundStill: true, stillOnly: true, box: [-0.4839, -0.4032, 1.9677, 1.9516], overhang: [0.4234, 0.3508, 0.4153, 0.4798] },
+  "treasure-map": { roundStill: true, stillOnly: true, box: [-0.4032, -0.4355, 1.8226, 1.9032], overhang: [0.3427, 0.3871, 0.3548, 0.3911] },
+  "kitsune-mask": { roundStill: true, stillOnly: true, box: [-0.3871, -0.5161, 1.9194, 2.0968], overhang: [0.3226, 0.4677, 0.4637, 0.5] },
+  "broken-glass": { roundStill: true, stillOnly: true, box: [-0.4839, -0.5323, 1.9839, 2.0806], overhang: [0.4355, 0.4919, 0.4435, 0.4758] },
+  "pixel-space": { squareWindow: true, stillOnly: true, box: [-0.629, -0.5, 2.2258, 2.0806], overhang: [0.5645, 0.4516, 0.5323, 0.5] },
+  "pixel-reef": { squareWindow: true, stillOnly: true, box: [-0.4839, -0.5, 2.0161, 2.0323], overhang: [0.4355, 0.4516, 0.4677, 0.4516] },
+  honeycomb: { roundStill: true, stillOnly: true, box: [-0.4355, -0.4677, 1.8871, 1.9677], overhang: [0.3831, 0.4234, 0.3831, 0.4274] },
+  "lemon-branch": { roundStill: true, stillOnly: true, box: [-0.5, -0.5, 2.0161, 2.0323], overhang: [0.4516, 0.4597, 0.4516, 0.4637] },
+  "mushroom-ring": { roundStill: true, stillOnly: true, box: [-0.5323, -0.5323, 2.0645, 1.9839], overhang: [0.4718, 0.4274, 0.4677, 0.3831] },
+  "gallery-black": { roundStill: true, stillOnly: true, box: [-0.3548, -0.3387, 1.7097, 1.7097], overhang: [0.2984, 0.2903, 0.2984, 0.3105] },
+  camellia: { roundStill: true, stillOnly: true, box: [-0.5484, -0.5, 2.1129, 2.0323], overhang: [0.496, 0.4637, 0.5, 0.4556] },
+  "adventure-hud": { squareWindow: true, stillOnly: true, box: [-0.5323, -0.5484, 2.0645, 2.0968], overhang: [0.4677, 0.5, 0.4677, 0.4677] },
+  visualizer: { roundStill: true, box: [-0.4032, -0.3065, 1.8065, 1.7742], overhang: [0.3347, 0.1573, 0.3347, 0.4032] },
+  "crystal-growth": { roundStill: true, stillOnly: true, box: [-0.5484, -0.5161, 2.0645, 2.0645], overhang: [0.4395, 0.4355, 0.3347, 0.4435] },
+  "silver-filigree": { roundStill: true, stillOnly: true, box: [-0.5, -0.5, 2.0, 2.0], overhang: [0.4516, 0.4476, 0.4516, 0.4516] },
+  "pop-art": { roundStill: true, stillOnly: true, box: [-0.5161, -0.5484, 1.9516, 2.1452], overhang: [0.4718, 0.5121, 0.3831, 0.5403] },
+  glitch: { roundStill: true, stillOnly: true, box: [-0.4677, -0.3871, 1.9032, 1.8065], overhang: [0.4234, 0.3387, 0.3952, 0.3548] },
+  "toy-bricks": { roundStill: true, stillOnly: true, box: [-0.4839, -0.371, 1.9677, 1.9194], overhang: [0.4315, 0.3306, 0.4274, 0.4758] },
+  "black-lightning": { roundStill: true, stillOnly: true, box: [-0.5484, -0.4839, 2.0645, 2.0645], overhang: [0.496, 0.4032, 0.4677, 0.5081] },
+  "pixel-sakura": { squareWindow: true, stillOnly: true, box: [-0.5968, -0.5, 2.2419, 2.0323], overhang: [0.5484, 0.4516, 0.5806, 0.4516] },
+  "pixel-ship": { squareWindow: true, stillOnly: true, box: [-0.6129, -0.6129, 2.2419, 2.2742], overhang: [0.5484, 0.5645, 0.5645, 0.5806] },
+  "black-hole": { roundStill: true, stillOnly: true, box: [-0.5968, -0.5806, 2.1774, 2.1613], overhang: [0.5, 0.4879, 0.4677, 0.4839] },
+  "manga-page": { squareWindow: true, stillOnly: true, box: [-0.4677, -0.5323, 1.9355, 2.0968], overhang: [0.4073, 0.4879, 0.4073, 0.4879] },
+  countdown: { squareWindow: true, stillOnly: true, box: [-0.4516, -0.5161, 1.9032, 2.129], overhang: [0.375, 0.4355, 0.375, 0.5403] },
+  mahjong: { squareWindow: true, stillOnly: true, box: [-0.2742, -0.2581, 1.5484, 1.5484], overhang: [0.2097, 0.2097, 0.2097, 0.2137] },
+  hanafuda: { roundStill: true, stillOnly: true, box: [-0.3871, -0.5323, 1.8065, 2.0968], overhang: [0.3306, 0.4919, 0.3589, 0.4919] },
+  watching: { roundStill: true, stillOnly: true, box: [-0.5161, -0.4032, 1.9839, 1.9194], overhang: [0.4637, 0.3589, 0.4113, 0.4476] },
+  "modular-synth": { squareWindow: true, stillOnly: true, box: [-0.4839, -0.4839, 1.9839, 2.0484], overhang: [0.4315, 0.4395, 0.4315, 0.4879] },
+  porthole: { squareWindow: true, stillOnly: true, box: [-0.5161, -0.4516, 2.0161, 2.0], overhang: [0.4677, 0.3992, 0.4435, 0.4798] },
+  danmaku: { roundStill: true, stillOnly: true, box: [-0.6452, -0.6452, 2.2903, 2.2903], overhang: [0.5806, 0.5806, 0.5806, 0.5847] },
+  "style-meter": { roundStill: true, stillOnly: true, box: [-0.6452, -0.5323, 2.2742, 2.1129], overhang: [0.5847, 0.4556, 0.5726, 0.5121] },
+  cavern: { roundStill: true, stillOnly: true, box: [-0.5484, -0.5484, 2.0968, 2.0806], overhang: [0.4919, 0.4919, 0.504, 0.4879] },
+  "bamboo-moon": { roundStill: true, stillOnly: true, box: [-0.5161, -0.5, 2.0323, 2.0323], overhang: [0.4516, 0.4516, 0.4556, 0.4556] },
+  "sky-lanterns": { roundStill: true, stillOnly: true, box: [-0.5161, -0.5, 2.0323, 2.0323], overhang: [0.4516, 0.4516, 0.4556, 0.4556] },
+  "capybara-onsen": { roundStill: true, stillOnly: true, box: [-0.5323, -0.6129, 2.0968, 2.1452], overhang: [0.4798, 0.5645, 0.5081, 0.4597] },
+  "mermaid-shell": { roundStill: true, stillOnly: true, box: [-0.5, -0.4194, 2.0161, 1.871], overhang: [0.4395, 0.371, 0.4516, 0.3871] },
+  "save-crystal": { roundStill: true, stillOnly: true, box: [-0.4355, -0.6129, 1.8226, 2.371], overhang: [0.379, 0.4839, 0.2984, 0.6895] },
+  "pixel-library": { squareWindow: true, stillOnly: true, box: [-0.5161, -0.5161, 2.0484, 2.0484], overhang: [0.4677, 0.4677, 0.4677, 0.4516] },
+  "pixel-autumn": { squareWindow: true, stillOnly: true, box: [-0.5645, -0.5645, 2.129, 2.1129], overhang: [0.5, 0.5161, 0.5, 0.4677] },
+  "speaker-wall": { squareWindow: true, stillOnly: true, box: [-0.5, -0.5323, 2.0161, 2.1129], overhang: [0.4476, 0.4798, 0.4476, 0.496] },
+  antlers: { roundStill: true, stillOnly: true, box: [-0.5806, -0.4677, 2.1613, 2.0645], overhang: [0.5242, 0.4194, 0.5202, 0.5282] },
+  "summer-wires": { roundStill: true, stillOnly: true, box: [-0.5161, -0.5, 2.0323, 2.0323], overhang: [0.4516, 0.4516, 0.4556, 0.4556] },
+  "paper-forest": { squareWindow: true, stillOnly: true, box: [-0.7581, -0.7581, 2.5161, 2.5323], overhang: [0.6935, 0.6935, 0.6976, 0.6976] },
+  "tooled-leather": { roundStill: true, stillOnly: true, box: [-0.5645, -0.5645, 2.1452, 2.1452], overhang: [0.5121, 0.5161, 0.5161, 0.5121] },
+  "travel-chess": { roundStill: true, stillOnly: true, box: [-0.6613, -0.5968, 2.3387, 2.2258], overhang: [0.6008, 0.5524, 0.6048, 0.5444] },
+  "tv-stack": { roundStill: true, stillOnly: true, box: [-0.6774, -0.7097, 2.2903, 2.3387], overhang: [0.6169, 0.6734, 0.5524, 0.5524] },
+  "joker-hand": { roundStill: true, stillOnly: true, box: [-0.5161, -0.4032, 2.0484, 1.8226], overhang: [0.4677, 0.3548, 0.4677, 0.3387] },
+  "fps-hud": { squareWindow: true, stillOnly: true, box: [-0.5323, -0.2258, 2.0645, 1.7419], overhang: [0.4677, 0.1774, 0.4677, 0.4355] },
+  "dual-screen": { squareWindow: true, stillOnly: true, box: [-0.5, -0.1935, 2.0, 2.0484], overhang: [0.4355, 0.1532, 0.4355, 0.7863] },
+  chainsaw: { squareWindow: true, stillOnly: true, box: [-0.4516, -0.2742, 1.9194, 1.8065], overhang: [0.3911, 0.2298, 0.4073, 0.4556] },
+  "tier-list": { squareWindow: true, stillOnly: true, box: [-0.5323, -0.3226, 1.8226, 1.9194], overhang: [0.4798, 0.2702, 0.2218, 0.5161], tierRows: true },
+  "solitaire-cascade": { squareWindow: true, stillOnly: true, box: [-0.5323, -0.5, 2.0806, 2.0645], overhang: [0.4758, 0.4516, 0.4758, 0.4919] },
+  "vector-rocks": { squareWindow: true, stillOnly: true, box: [-0.5161, -0.5, 2.0323, 2.0323], overhang: [0.4556, 0.4556, 0.4556, 0.4556] },
+  "homepage-1999": { squareWindow: true, stillOnly: true, box: [-0.4355, -0.5, 1.871, 2.0323], overhang: [0.371, 0.4516, 0.379, 0.4677], nameText: [{ rect: [0.1035, 0.0315, 0.7026, 0.0607], units: [163, 15.3], size: 9, font: "sans", color: "#fff", align: "left", letters: "upper", after: "'S HOME PAGE !!!" }, { rect: [0.2026, 0.0899, 0.7371, 0.0472], units: [171, 11.9], size: 7, font: "sans", color: "#202020", align: "left", letters: "address", before: "http://members.mania/~", after: "/index.html" }] },
+  "visual-novel": { roundStill: true, stillOnly: true, box: [-0.4516, -0.3387, 2.0484, 1.9516], overhang: [0.375, 0.2702, 0.5363, 0.5484], nameText: [{ rect: [0.1063, 0.6674, 0.252, 0.0702], units: [64, 17], size: 10, font: "fredoka", color: "#fff", inset: 2 }] },
   skull: { roundStill: true, stillOnly: true, box: [-0.3387, -0.3387, 1.9355, 1.9355], overhang: [0.2702, 0.25, 0.3226, 0.3145] },
   "propeller-hat": { roundStill: true, box: [-0.5645, -0.6452, 2.129, 2.129], overhang: [0, 0.6048, 0, 0] },
   "propeller-hat-candy": { roundStill: true, box: [-0.5645, -0.6452, 2.129, 2.129], overhang: [0.2137, 0.6048, 0, 0.3024] },
