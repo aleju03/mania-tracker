@@ -29,7 +29,6 @@ const REASONS: Record<HoldReason, string> = {
 /** A flagged play counts and is most often fine, so what caught it is said without accusing anyone. */
 const FLAGGED_REASONS: Partial<Record<HoldReason, string>> = {
   copied_inputs: "Timing similar to another player's",
-  generated_inputs: "Very steady timing",
 };
 
 const reasonLabel = (reason: HoldReason, flagged: boolean) => (flagged ? FLAGGED_REASONS[reason] : undefined) ?? REASONS[reason];

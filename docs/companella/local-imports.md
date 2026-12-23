@@ -122,7 +122,6 @@ gave it away, beyond the osu! score it matched (below).
 | The same, where either side could be the owner | held; the other copy too when only this replay names its sender |
 | Press timing at 0.6 to 0.8 | flagged: counts until an admin rejects it |
 | Presses dead on (spread under 3 ms) | held |
-| Presses that never drift (independent of each other) | flagged: counts until an admin rejects it |
 | Under another name: another site player's username, over 1.3 times the player's level, or no level in that keymode | flagged: counts until an admin rejects it |
 | Under a name an admin refused | held by name |
 | Under their own name (or an earlier username osu! lists) | never held on level |
@@ -164,11 +163,13 @@ Measured 2026-12-20:
   was the same replay twice, and no other passed 0.58. A copy with 8 ms of
   random jitter on every press stays above 0.6 in 99.7% of cases and above 0.8
   in 95%.
-- The first big import (2026-12-23): 12 of 10,737 plays never drifted, ordinary
-  plays of 92 to 100% on nine maps, about what chance gives. That test flags
-  since. Another 6 came to 0.60 to 0.71 of another player's timing, mostly on
-  vibro and jack maps, two runs of one map near the same other play, so a match
-  under 0.8 flags too. Plays either had held were let through once, flagged
+- Presses that never drift (independent of each other) used to be flagged:
+  25 of 20,696 imports (2026-12-23), ordinary plays of 88 to 100%, about what
+  chance gives, so they are not looked for any more.
+- The first big import (2026-12-23): 6 of 10,737 plays came to 0.60 to 0.71 of
+  another player's timing, mostly on vibro and jack maps, two runs of one map
+  near the same other play, so a match under 0.8 flags instead of holding.
+  Plays already held were let through once, flagged
   (`press-flag-conversion.ts`).
 - Generated-press test: 0.14% of those replays, and 87% of random noise. It
   needs 1,000 hits, since under that 1.3% of genuine replays read as generated.

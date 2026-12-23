@@ -29,14 +29,14 @@ afterEach(cleanup);
 it("says what flagged a play without accusing anyone, and keeps the plain words for hidden ones", async () => {
   const entry = (userId: number, counting: number, replays: object[]) => ({ userId, username: `p${userId}`, avatarUrl: "x", countryCode: null, plays: 2, counting, lastHeldAt: "", names: [], replays });
   held.players.mockResolvedValue({ players: 2, plays: 4, counting: 3, entries: [
-    entry(1, 2, [{ reason: "generated_inputs", plays: 1 }, { reason: "copied_inputs", plays: 1 }]),
-    entry(2, 1, [{ reason: "generated_inputs", plays: 1, counting: 1 }, { reason: "copied_inputs", plays: 1, counting: 0 }]),
+    entry(1, 2, [{ reason: "copied_inputs", plays: 2 }]),
+    entry(2, 1, [{ reason: "generated_inputs", plays: 1, counting: 0 }, { reason: "copied_inputs", plays: 1, counting: 1 }]),
   ] });
   const play = { playerName: "p", chart: { title: "Song", version: "Hard" }, keyCount: 4, overall: 30, accuracy: 0.99, playedAt: null, other: { userId: 9, username: "Other", correlation: 0.61 } };
   held.plays.mockResolvedValue([{ ...play, scoreId: "a", reason: "copied_inputs", counting: true }, { ...play, scoreId: "b", reason: "copied_inputs", counting: false }]);
   const { container } = render(<ImportHoldsPanel page={0} query="" onPageChange={() => {}} onQueryChange={() => {}} />);
-  expect(await screen.findByTitle("Very steady timing, Timing similar to another player's")).toBeTruthy();
-  expect(screen.getByTitle("Very steady timing, Copied key presses")).toBeTruthy();
+  expect(await screen.findByTitle("Timing similar to another player's")).toBeTruthy();
+  expect(screen.getByTitle("Made-up key presses, Timing similar to another player's")).toBeTruthy();
   fireEvent.click(container.querySelector('[role="button"]')!);
   expect((await screen.findAllByText(/Song/)).length).toBe(2);
   expect(container.textContent).toContain("flagged, timing similar to Other's (61%)");
