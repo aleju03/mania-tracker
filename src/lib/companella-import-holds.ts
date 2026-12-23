@@ -27,7 +27,8 @@ export interface HeldPlayer {
   counting: number;
   lastHeldAt: string;
   names: HeldName[];
-  replays: Array<{ reason: HoldReason; plays: number }>;
+  /** `counting` are the flagged ones; a backend from before it leaves it out. */
+  replays: Array<{ reason: HoldReason; plays: number; counting?: number }>;
 }
 
 export interface HeldPlayersPage {

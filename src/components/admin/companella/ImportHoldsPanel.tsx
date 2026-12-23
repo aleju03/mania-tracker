@@ -27,6 +27,14 @@ const REASONS: Record<HoldReason, string> = {
   date_mismatch: "Game newer than the play",
 };
 
+/** A flagged play counts and is most often fine, so what caught it is said without accusing anyone. */
+const FLAGGED_REASONS: Partial<Record<HoldReason, string>> = {
+  copied_inputs: "Timing similar to another player's",
+  generated_inputs: "Very steady timing",
+};
+
+const reasonLabel = (reason: HoldReason, flagged: boolean) => (flagged ? FLAGGED_REASONS[reason] : undefined) ?? REASONS[reason];
+
 type Decision = { nameKey?: string; scoreId?: string };
 type Decide = (player: HeldPlayer, count: boolean, target?: Decision) => void;
 
@@ -96,8 +104,10 @@ function PlayerPlays({ player, busy, onDecide }: { player: HeldPlayer; busy: boo
             </div>
             <div className="truncate text-[12px] text-osu-f1">
               {player.names.length > 1 ? <>as {play.playerName || "no name"}, </> : null}
-              {play.counting ? "flagged, " : null}{play.counting && play.reason === "copied_inputs" ? "similar key presses" : REASONS[play.reason].toLowerCase()}
-              {play.other ? <> {play.counting ? "to" : "from"} {play.other.username || `#${play.other.userId}`} ({Math.round(play.other.correlation * 100)}%)</> : null}
+              {play.counting ? "flagged, " : null}
+              {play.counting && play.other
+                ? <>timing similar to {play.other.username || `#${play.other.userId}`}'s ({Math.round(play.other.correlation * 100)}%)</>
+                : <>{reasonLabel(play.reason, play.counting).toLowerCase()}{play.other ? <> from {play.other.username || `#${play.other.userId}`} ({Math.round(play.other.correlation * 100)}%)</> : null}</>}
               {play.playedAt ? `, ${formatTimeAgo(play.playedAt)}` : null}
             </div>
           </div>
@@ -166,7 +176,10 @@ function SubHeading({ children }: { children: ReactNode }) {
 function PlayerRow({ player, open, busy, onToggle, onDecide }: {
   player: HeldPlayer; open: boolean; busy: boolean; onToggle: () => void; onDecide: Decide;
 }) {
-  const reasons = [...new Set([...player.names.flatMap((name) => name.reasons), ...player.replays.map((entry) => entry.reason)])].map((reason) => REASONS[reason]);
+  const reasons = [...new Set([
+    ...player.names.flatMap((name) => name.reasons.map((reason) => REASONS[reason])),
+    ...player.replays.map((entry) => reasonLabel(entry.reason, entry.counting != null ? entry.counting === entry.plays : player.counting === player.plays)),
+  ])];
   const best = player.names.flatMap((name) => name.best ?? []).sort((a, b) => pastLevel(b) - pastLevel(a))[0] ?? null;
   const reasonText = `${reasons.slice(0, 2).join(", ")}${reasons.length > 2 ? ` and ${reasons.length - 2} more` : ""}`;
   const [first] = player.names;
