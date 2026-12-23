@@ -160,8 +160,10 @@ vec2 bkAt(vec2 p, float zoom, float focus, float lift) {
 vec4 bkMap(vec2 f, float lod) { return textureLod(u_sprite, vec2(.5 + clamp(f.x, .002, .998) * .5, (1152.5 + (1. - clamp(f.y, .002, .998)) * 575.) / BK_H), lod); }
 vec3 bkShare(vec2 f) { return textureLod(u_sprite, vec2(clamp(f.x, .002, .998) * .5, (1152.5 + (1. - clamp(f.y, .002, .998)) * 575.) / BK_H), 0.).rgb; }
 vec3 bkPic(vec2 f) { return texture(u_sprite, vec2(clamp(f.x, .001, .999), (1. - clamp(f.y, .001, .999)) * 1151. / BK_H)).rgb; }
-// Near things slide further than far ones as the pointer moves.
-vec2 bkLean(vec2 f, vec2 k) { vec2 l = pointerP() * k; return clamp(f + l * (.35 + .65 * bkMap(f + l * .5, 3.).r), .001, .999); }
+// The pointer from the middle, held at the edges: over a banner it goes on past them, and a wide one would swing further than a page.
+vec2 bkPointer() { return (clamp(u_pointer, 0., 1.) - .5) * vec2(min(u_res.x / u_res.y, 1.7778), 1.); }
+// The picture slides as one piece as the pointer moves. Shifting it by nearness bends whatever stands in front of something far.
+vec2 bkLean(vec2 f, vec2 k) { return clamp(f + bkPointer() * k * .7, .001, .999); }
 // The picture drifting along vel (picture widths a second) without ever running out: two copies half a turn apart, each fading while it restarts.
 vec3 bkDrift(vec2 f, vec2 vel, float turn, float t) {
   float a = fract(t / turn), b = fract(a + .5);
@@ -5568,7 +5570,7 @@ vec3 theme(vec2 uv, vec2 p, float t) {
 
   // the whale, right of the middle, rising a little and settling
   float aspect = u_res.x / u_res.y, wide_ = max(1., aspect / 1.7778), narrow = bkS(.6, 1.6, aspect);
-  vec2 c = vec2(.655 + .022 * sin(t * .11), .5 + .235 / wide_ + .016 * sin(t * .17)) + pointerP() * vec2(-.006, -.004);
+  vec2 c = vec2(.655 + .022 * sin(t * .11), .5 + .235 / wide_ + .016 * sin(t * .17)) + bkPointer() * vec2(-.006, -.004);
   float len = mix(.29, .60, narrow) / pow(wide_, .75), ph = t * 1.02 + .30 * sin(t * 1.02) + 3.4;                    // a beat every six seconds, quicker going down than coming up
   c += vec2(.012 * sin(ph - 2.2), .004 * sin(ph - 1.)) * len;                                       // each stroke pushes it on a little
   vec2 q = (f - c) * vec2(1., .5625); q = rot(.15 + .035 * sin(t * .19 + .9)) * q / len; q = vec2(q.x, q.y * 2.) + .5;
@@ -5648,7 +5650,7 @@ vec3 bvBalloons(vec3 col, vec2 f, float t, float px) {
     // rising while its burner is lit, sinking a little after, and drifting with the air at its height
     float T = t * (.045 + .02 * h1) + h2 * 7., k = fract(T), lit = bkS(.0, .03, k) * bkS(.30, .20, k);
     float rise = bkS(.02, .42, k) * bkS(1., .46, k);
-    vec2 c = b.xy + vec2(sin(t * .021 * (1. + h1) + n * 2.) * .016, rise * .016 - .008) + pointerP() * vec2(-.014, -.006) * b.w;
+    vec2 c = b.xy + vec2(sin(t * .021 * (1. + h1) + n * 2.) * .016, rise * .016 - .008) + bkPointer() * vec2(-.014, -.006) * b.w;
     vec2 q = (f - c) * vec2(1.7778, 1.) / (b.z * 1.7778);
     if (abs(q.x) > .40 || abs(q.y) > .54) continue;
     q = rot(.030 * sin(t * .23 + n * 3.)) * q;
@@ -5740,7 +5742,7 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   }
   // snow, three depths of it
   for (int i = 0; i < 3; i++) {
-    float fi = float(i), k = 34. - 11. * fi; vec2 d = f * vec2(1.7778, 1.) + pointerP() * .010 * fi;
+    float fi = float(i), k = 34. - 11. * fi; vec2 d = f * vec2(1.7778, 1.) + bkPointer() * .010 * fi;
     d.x += t * (.010 + .007 * fi) + .012 * sin(t * .5 + d.y * 5. + fi * 2.); d.y += t * (.030 + .020 * fi); d *= k;
     ivec2 id = ivec2(floor(d)); float h = ihash(id + 57 * i); if (h > .46) continue;
     float r = max(.035 + .05 * h, PX * k * .8), e = length(fract(d) - .2 - .6 * vec2(ihash(id + 11), ihash(id + 23)));
@@ -5882,7 +5884,7 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   col = tuSails(col, f, vec2(.66446, .62641), .1077, T + .2, .04, px);
   // petals on the wind
   for (int i = 0; i < 3; i++) {
-    float fi = float(i), k = 7. - 1.7 * fi; vec2 d = f * vec2(1.7778, 1.) + pointerP() * .012 * fi;
+    float fi = float(i), k = 7. - 1.7 * fi; vec2 d = f * vec2(1.7778, 1.) + bkPointer() * .012 * fi;
     d.x -= t * (.050 + .022 * fi); d.y += t * .008 + .020 * sin(t * .7 + d.x * 5. + fi * 2.); d *= k;
     ivec2 id = ivec2(floor(d)); float h = ihash(id + 57 * i); if (h > .30) continue;
     vec2 q = fract(d) - .25 - .5 * vec2(ihash(id + 11), ihash(id + 23)); q = rot(t * (1. + 2. * h) + h * 40.) * q; float r = .026 + .07 * h;
@@ -6000,7 +6002,7 @@ vec3 rpSky(vec2 q, float t, float aa, float st) {
 
 vec3 theme(vec2 uv, vec2 p, float t) {
   float wide = max(1., u_res.x / u_res.y / 1.7778), aa = PX / (1.05 * wide);
-  vec2 f = bkAt(p, 1.05, .64, .0); vec2 far = f + pointerP() * .003; f = bkLean(f, vec2(.012, .006));
+  vec2 f = bkAt(p, 1.05, .64, .0); vec2 far = f + bkPointer() * .003; f = bkLean(f, vec2(.012, .006));
   vec4 m = bkMap(f, 0.); float sky = bkS(.35, .85, m.b), lake = rpLake(f);
   vec2 at = f, r = vec2(0.);
   if (lake > .01) { float k = mix(300., 70., m.r); r = vec2(inoise(vec2(f.x * k * .4 + t * .12, f.y * k * 2.4 - t * .30)), inoise(vec2(f.x * k * .7 - t * .16, f.y * k * 3.4 + t * .24))) - .5; at = f + r * vec2(.0022, .0036) * lake; at = mix(f, at, rpLake(at)); }
@@ -6173,7 +6175,7 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   col += (glow * .9 + vec3(.02, .05, .07)) * mist * .55;
   // spores: three depths of them, drifting up and round; the near ones are out of focus
   for (int i = 0; i < 3; i++) {
-    float n = float(i), s = n == 0. ? 34. : n == 1. ? 19. : 7.; vec2 g = f * vec2(1.7778, 1.) + pointerP() * (.004 + .012 * n); g += vec2(.012 * sin(t * .4 + f.y * 9. + n * 2.), -t * (.010 + .006 * n)); g *= s; ivec2 id = ivec2(floor(g)) + 60 * i; float h = ihash(id); if (h > (n == 2. ? .16 : .42)) continue;
+    float n = float(i), s = n == 0. ? 34. : n == 1. ? 19. : 7.; vec2 g = f * vec2(1.7778, 1.) + bkPointer() * (.004 + .012 * n); g += vec2(.012 * sin(t * .4 + f.y * 9. + n * 2.), -t * (.010 + .006 * n)); g *= s; ivec2 id = ivec2(floor(g)) + 60 * i; float h = ihash(id); if (h > (n == 2. ? .16 : .42)) continue;
     vec2 o = .25 + .5 * vec2(ihash(id + 5), ihash(id + 11)) + .16 * vec2(sin(t * .6 + h * 90.), cos(t * .5 + h * 50.)); float d = length(fract(g) - o), r = n == 0. ? .055 : n == 1. ? .060 : .13, tw = .55 + .45 * sin(t * (1.1 + h * 2.) + h * 70.);
     vec3 c = fract(h * 37.) < .5 ? vec3(.35, 1., .86) : fract(h * 37.) < .8 ? vec3(.74, .50, 1.) : vec3(1., .66, .30); float k = n == 2. ? bkS(r, r * .55, d) * .10 : bkS(max(r, PX * s), 0., d) * .95 + exp(-d * d * 60.) * .16; col += c * k * tw * bkS(.05, .25, f.y) * (n == 2. ? 1. : bkS(.98, .55, f.y));
   }
@@ -6273,7 +6275,7 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   col += vec3(1., .80, .56) * bkS(.42, .85, ray) * exp(-length(s) * 1.15) * .34 * (1. - .6 * m.r);
   // petals: they fall in slow zigzags, tumbling
   for (int i = 0; i < 3; i++) {
-    float n = float(i), k = 17. - 5. * n; vec2 g = f * vec2(1.7778, 1.) + pointerP() * .010 * n; g.y += t * (.022 + .010 * n); g.x += .020 * sin(t * .55 + g.y * 9. + n * 2.) - t * .006; g *= k; ivec2 id = ivec2(floor(g)) + 70 * i; float h = ihash(id); if (h > .20) continue;
+    float n = float(i), k = 17. - 5. * n; vec2 g = f * vec2(1.7778, 1.) + bkPointer() * .010 * n; g.y += t * (.022 + .010 * n); g.x += .020 * sin(t * .55 + g.y * 9. + n * 2.) - t * .006; g *= k; ivec2 id = ivec2(floor(g)) + 70 * i; float h = ihash(id); if (h > .20) continue;
     vec2 q = fract(g) - .3 - .4 * vec2(ihash(id + 3), ihash(id + 8)); q = rot(t * (.5 + h * 3.) + h * 60.) * q; float tw = cos(t * (1.1 + h * 5.) + h * 90.); q.y /= .35 + .65 * abs(tw); float r = .074 + .026 * ihash(id + 5), e = PX * k * 1.2;
     float d = length(q * vec2(1., 1.35) + vec2(0., .25 * q.x * q.x / r)) - r; col = mix(col, mix(vec3(.62, .44, .92), vec3(.95, .84, 1.), .5 + .5 * tw) * .92, bkS(e, -e, d) * bkS(.16, .34, f.y) * bkS(1.02, .80, f.y) * .92);
   }
@@ -6340,7 +6342,7 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   col = mix(col, vec3(.62, .60, .78), puff * .72);
   // snow
   for (int i = 0; i < 3; i++) {
-    float n = float(i), k = 36. - 12. * n; vec2 d = f * vec2(1.7778, 1.) + pointerP() * .010 * n; d.x += t * (.006 + .005 * n) + .012 * sin(t * .5 + d.y * 5. + n * 2.); d.y += t * (.026 + .017 * n); d *= k; ivec2 id = ivec2(floor(d)); float h = ihash(id + 57 * i); if (h > .42) continue;
+    float n = float(i), k = 36. - 12. * n; vec2 d = f * vec2(1.7778, 1.) + bkPointer() * .010 * n; d.x += t * (.006 + .005 * n) + .012 * sin(t * .5 + d.y * 5. + n * 2.); d.y += t * (.026 + .017 * n); d *= k; ivec2 id = ivec2(floor(d)); float h = ihash(id + 57 * i); if (h > .42) continue;
     float r = max(.035 + .05 * h, PX * k * .8), e = length(fract(d) - .2 - .6 * vec2(ihash(id + 11), ihash(id + 23))); col += vec3(.80, .84, 1.) * bkS(r, r * .2, e) * (.26 + .12 * n);
   }
   return bkShade(col, p, .34, .36) * .92;
@@ -6595,7 +6597,7 @@ vec3 theme(vec2 uv, vec2 p, float t) {
   vec2 q = (f - vec2(.485, .55)) * vec2(1.7778, 1.); float run = q.x * .55 - q.y, side = q.x + q.y * .62, shaft = bkS(-.10, .25, run) * bkS(1.1, .35, run) * bkS(.24, .06, abs(side - .10)), bars = .72 + .28 * bkS(.25, .75, inoise(vec2(side * 21. + 3., t * .05)));
   col += vec3(1., .66, .42) * shaft * bars * .085 * day * (1. - sky);
   for (int i = 0; i < 3; i++) {
-    float n = float(i), s = 30. - 9. * n; vec2 w = f * vec2(1.7778, 1.) + pointerP() * .012 * n; w += vec2(.014 * sin(t * .23 + w.y * 7. + n), .010 * sin(t * .19 + w.x * 6.) - t * -.0022 * (1. + n)); w *= s; ivec2 id = ivec2(floor(w)) + 50 * i; float h = ihash(id); if (h > .40) continue;
+    float n = float(i), s = 30. - 9. * n; vec2 w = f * vec2(1.7778, 1.) + bkPointer() * .012 * n; w += vec2(.014 * sin(t * .23 + w.y * 7. + n), .010 * sin(t * .19 + w.x * 6.) - t * -.0022 * (1. + n)); w *= s; ivec2 id = ivec2(floor(w)) + 50 * i; float h = ihash(id); if (h > .40) continue;
     vec2 o = .3 + .4 * vec2(ihash(id + 3), ihash(id + 8)) + .15 * vec2(sin(t * .5 + h * 60.), cos(t * .4 + h * 90.)); float r = .045 + .03 * n, d = length(fract(w) - o); col += vec3(1., .80, .52) * bkS(max(r, PX * s), 0., d) * (.16 + .55 * shaft + .22 * exp(-dot(f - vec2(.56, .78), f - vec2(.56, .78)) * 20.)) * (.55 + .45 * sin(t * (.8 + h) + h * 90.)) * (n == 2. ? .5 : 1.);
   }
   // a page or two on its way down, swinging side to side
@@ -6642,7 +6644,7 @@ vec3 mrGlass(float k) { return k < .5 ? vec3(.05, .30, .75) : k < 1.5 ? vec3(.80
 
 vec3 theme(vec2 uv, vec2 p, float t) {
   vec2 f = bkAt(p, 1.03, .66, .0); f = clamp(f, .001, .999); vec2 g = f * vec2(20.48, 11.52); float px = 20.48 * PX / (1.7778 * 1.03);
-  vec3 col = bkPic(f); vec2 lean = pointerP() * .05;
+  vec3 col = bkPic(f); vec2 lean = bkPointer() * .05;
   // the bulbs sway in brightness a little, like old ones do
   vec2 c4 = g - vec2(7.35, 4.96); float bar = floor(c4.x / 8.5 * 15.), ring_ = 0.; float inBar = step(0., c4.x) * step(c4.x, 8.5) * bkS(.02, -.03, c4.y + .0824 * c4.x + .29) * bkS(-.03, .03, c4.y + .0824 * c4.x + 1.83 - .073 * c4.x);
   vec3 add = vec3(0.); float shade = 0.;
@@ -6721,7 +6723,7 @@ float lnClear(vec2 f, float near) { return bkS(.010, .002, textureLod(u_sprite, 
 vec3 lnOver(vec3 col, vec4 c, float k) { return col * (1. - c.a * k) + c.rgb * k; }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec2 f0 = bkAt(p, 1.06, .62, .0), lean = pointerP(), f = bkLean(f0, vec2(.012, .005)); vec4 m = bkMap(f, 0.); float wet = m.g, d = max(LN_Y - f.y, 0.);
+  vec2 f0 = bkAt(p, 1.06, .62, .0), lean = bkPointer(), f = bkLean(f0, vec2(.012, .005)); vec4 m = bkMap(f, 0.); float wet = m.g, d = max(LN_Y - f.y, 0.);
   // the river: long slow ripples, tighter toward the far bank
   float y = 1. / (d + .035); vec2 rip = vec2(inoise(vec2(f.x * 16. * (1. + y * .08), y * 5. + t * .8)) - .5, inoise(vec2(f.x * 9. * (1. + y * .08) + 5., y * 8. - t * 1.1)) - .5) * wet; vec2 at = f + rip * vec2(.004, .016) * (.25 + d * 2.2);
   vec3 col = bkPic(at); float beat = inoise(vec2(t * 1.1, 3.)); vec2 cell = floor(f * vec2(34., 20.)); col = bkLight(col, f, vec3(.93 + .12 * sin(t * (.7 + ihash(ivec2(cell))) + ihash(ivec2(cell) + 5) * 50.), .9 + .25 * inoise(vec2(t * .3, 1.)), 1.));
@@ -6812,7 +6814,7 @@ float pdNet(vec2 q, float t) { float a = 0.; vec2 w = q; for (int i = 0; i < 3; 
 vec3 pdAt(float n, float t) { vec2 home = n < 1. ? vec2(.60, .40) : n < 2. ? vec2(.80, .22) : n < 3. ? vec2(.40, .235) : n < 4. ? vec2(.17, .36) : n < 5. ? vec2(.735, .43) : n < 6. ? vec2(.575, .10) : n < 7. ? vec2(.955, .335) : vec2(.44, .475); float a = t * (.055 + .012 * hash(vec2(n, 2.))) + n * 1.9; return vec3(home + vec2(.042, .036) * vec2(sin(a) + .4 * sin(a * 2.3 + n), cos(a * 1.13) + .4 * sin(a * 1.9)), .16 * n + .55 * sin(a * .8 + n) + .03 * t * (mod(n, 2.) * 2. - 1.)); }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec2 f = bkAt(p, 1.22, .60, -.075), lean = pointerP() * .006; f = clamp(f + lean, .001, .999); vec4 m = bkMap(f, 0.); float g = m.g, water = m.b, leaf = bkS(.72, .92, g);
+  vec2 f = bkAt(p, 1.22, .60, -.075), lean = bkPointer() * .006; f = clamp(f + lean, .001, .999); vec4 m = bkMap(f, 0.); float g = m.g, water = m.b, leaf = bkS(.72, .92, g);
   vec2 w = f * vec2(1.7778, 1.) * 8.2; float e = .06, h0 = inoise(w * 1.1 + t * .32) + .5 * inoise(w * 2.3 - vec2(t * .5, t * .3)), hx = inoise((w + vec2(e, 0.)) * 1.1 + t * .32) + .5 * inoise((w + vec2(e, 0.)) * 2.3 - vec2(t * .5, t * .3)), hy = inoise((w + vec2(0., e)) * 1.1 + t * .32) + .5 * inoise((w + vec2(0., e)) * 2.3 - vec2(t * .5, t * .3)); vec2 dh = vec2(hx - h0, hy - h0) / e;
   // rings pushed out by whatever is floating
   vec3 at0; vec4 top = vec4(0.); float shade = 0., rim = 0.; vec2 push = vec2(0.);
@@ -6868,7 +6870,7 @@ const float BK_H = 2496.;
 ${BAKED_SCENE}
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec2 f = bkAt(p, 1.16, .60, -.062); f = clamp(f + pointerP() * .004, .001, .999); vec4 m = bkMap(f, 0.); vec3 col = bkPic(f), sh = bkShare(f);
+  vec2 f = bkAt(p, 1.16, .60, -.062); f = clamp(f + bkPointer() * .004, .001, .999); vec4 m = bkMap(f, 0.); vec3 col = bkPic(f), sh = bkShare(f);
   float hum = .93 + .05 * sin(t * 2.3) + .05 * inoise(vec2(t * 5., 1.)), dip = 1. - .45 * step(.985, hash(vec2(floor(t * 9.), 3.))) * step(.6, hash(vec2(floor(t * .5), 5.))), wx = (f.x - .5) * 25.6;
   col = bkLight(col, f, vec3(.97 + .05 * sin(t * .7 + floor((wx + 10.6) / 5.7 + .5) * 2.1), hum * dip, 1.));
   // the belt: metal scales sliding by, each lapping the next
@@ -6964,7 +6966,7 @@ float pbDigit(vec2 q, float n) {
 }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec2 f = bkAt(p, 1.05, .67, .0); f = clamp(f + pointerP() * .004, .001, .999); vec4 mp = bkMap(f, 0.); vec3 sh = bkShare(f); float e = PX / 1.05;
+  vec2 f = bkAt(p, 1.05, .67, .0); f = clamp(f + bkPointer() * .004, .001, .999); vec4 mp = bkMap(f, 0.); vec3 sh = bkShare(f); float e = PX / 1.05;
   float u = mod(t + 1.2, PB_T), t0, what, sum, t1, w1, s1, t2, w2, s2; vec4 m, m1; pbGame(u, t0, m, what, sum); pbGame(max(t0 - .002, 0.), t1, m1, w1, s1); vec4 mm; pbGame(max(t1 - .002, 0.), t2, mm, w2, s2);
   // flippers: up for a moment round each shot, each its own side
   float th, wh, sh_; vec4 mh; pbGame(u + .035, th, mh, wh, sh_); float lift = bkS(.17, .13, u + .035 - th), side = step(f.x, (vec4(0.35693, 0.00000, 0.73535, 0.23524)).x * .5 + (vec4(0.35693, 0.00000, 0.73535, 0.23524)).z * .5), up = lift * (wh == 3. ? side : wh == 4. ? 1. - side : 0.);
@@ -7049,7 +7051,7 @@ float slShaft(vec2 f, vec2 a, vec2 b, float w, float z, float far, float t, floa
 }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec2 f = bkAt(p, 1.09, .60, .0); f = clamp(f + pointerP() * vec2(.012, .006) * (1.1 - textureLod(u_sprite, vec2(.5 + f.x * .5, (1152.5 + (1. - f.y) * 575.) / BK_H), 3.).r), .001, .999); vec4 m = bkMap(f, 0.); vec3 col = bkPic(f);
+  vec2 f = bkAt(p, 1.09, .60, .0); f = bkLean(f, vec2(.012, .006)); vec4 m = bkMap(f, 0.); vec3 col = bkPic(f);
   // a cloud crosses the slit now and then: light goes from the far end first and comes back the same way
   float cl = bkS(.60, .74, inoise(vec2((t + 13.5) * .055 + 1.7 - m.r * .10, 4.))), s1 = 1. - .45 * cl; col = bkLight(col, f, vec3(s1, 1., 1.)); col *= mix(vec3(1.), vec3(.90, .92, 1.06), cl * .7);
   float a = slShaft(f, vec2(.611, 1.059), vec2(.638, .087), .056, .26, m.r, t, 1.), b = slShaft(f, vec2(.593, .824), vec2(.609, .133), .034, .47, m.r, t, 2.), c = slShaft(f, vec2(.535, .663), vec2(.531, .161), .022, .72, m.r, t, 3.);
@@ -7228,7 +7230,7 @@ vec3 pxSky(float v, ivec2 q) { float k = floor(clamp(v, 0., .999) * 8. + pxBayer
 vec3 pxWater(float k) { return k < 1. ? vec3(.140, .150, .345) : k < 2. ? vec3(.200, .225, .455) : k < 3. ? vec3(.300, .310, .560) : k < 4. ? vec3(.470, .400, .640) : k < 5. ? vec3(.690, .530, .700) : vec3(.930, .770, .800); }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec2 f = bkAt(p, 1.04, .60, -.012); f = clamp(f, .0005, .9995); ivec2 q = ivec2(floor(f.x * 480.), floor((1. - f.y) * 270.)); vec2 c = vec2(q) + .5, l = pointerP(); float bay = pxBayer(q);
+  vec2 f = bkAt(p, 1.04, .60, -.012); f = clamp(f, .0005, .9995); ivec2 q = ivec2(floor(f.x * 480.), floor((1. - f.y) * 270.)); vec2 c = vec2(q) + .5, l = bkPointer(); float bay = pxBayer(q);
   // sky, a few stars, two decks of cloud: the far one slower and dimmer
   vec3 col = pxSky(c.y / 118., q); float h = hash(c); if (h > .9965 && c.y < 62.) col += vec3(.55, .50, .62) * step(.35, sin(t * (.7 + 2. * hash(c + 3.)) + h * 9000.)) * step(c.y / 62., hash(c + 7.));
   ivec2 o1 = ivec2(int(floor(t * 1.1 + 560. - l.x * 3.)), 138), o2 = ivec2(int(floor(t * 3.0 + 60. - l.x * 7.)), 58); vec4 s = pxAt(q + o1 * ivec2(1, 1), 960, 960); if (s.a > .5) col = mix(s.rgb, pxSky(c.y / 118., q), .5); s = pxAt(q + ivec2(o2.x, o2.y + 60), 960, 960); if (s.a > .5) col = s.rgb;
@@ -7285,7 +7287,7 @@ float knNow(vec2 c, float t) {
 vec2 knStrand(vec2 q, float len, float wide, float seed) { float e = abs(q.y) / wide, x = q.x / len; if (e > 1.) return vec2(-1., 0.); float h = sqrt(1. - e * e) * (1. - .35 * x * x); float tw = sin((q.x * 26. + q.y * 17.) + seed * 6.) * .5 + .5; return vec2(h, tw); }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  float aspect = u_res.x / u_res.y, narrow = bkS(.6, 1.6, aspect), wide = max(1., aspect / 1.7778); vec2 l = pointerP(), f = p / wide; f.y -= min(u_scroll, 3.) * .010; f.x += .18 * (1. - narrow) * 1.7778;
+  float aspect = u_res.x / u_res.y, narrow = bkS(.6, 1.6, aspect), wide = max(1., aspect / 1.7778); vec2 l = bkPointer(), f = p / wide; f.y -= min(u_scroll, 3.) * .010; f.x += .18 * (1. - narrow) * 1.7778;
   // the cloth hangs and breathes: long soft folds
   float fold = sin(f.x * 3.1 + f.y * 1.3 + t * .22) * .5 + sin(f.x * 5.3 - f.y * 2.2 - t * .16 + 2.) * .3 + (inoise(f * 2.3 + vec2(t * .03, 0.)) - .5) * .9, e = .01; vec2 g = f + vec2(e, 0.); float fx = sin(g.x * 3.1 + g.y * 1.3 + t * .22) * .5 + sin(g.x * 5.3 - g.y * 2.2 - t * .16 + 2.) * .3 + (inoise(g * 2.3 + vec2(t * .03, 0.)) - .5) * .9; float slope = (fx - fold) / e; f += vec2(slope * .0022, fold * .004);
   vec2 s = vec2((f.x / 1.7778 + .5) * KN_W, (.5 - f.y) * KN_W * .5625 / KN_S), c = floor(s), u = fract(s) - .5; u.y = -u.y;
@@ -7428,7 +7430,7 @@ vec2 esStep(float i) {
 float esCloud(vec2 q, float y, float s, float seed, float t) { float x = q.x * s + seed + t; float c = .5 * inoise(vec2(x, seed)) + .3 * inoise(vec2(x * 2.3, seed + 3.)) + .2 * inoise(vec2(x * 5.1, seed + 7.)); return bkS(.0, .0022, y + (c - .42) * .16 - q.y) * bkS(.40, .52, c + .06); }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec2 f = bkAt(p, 1.04, .62, .0); vec2 g = f * vec2(1.7778, 1.), l = pointerP() * .006;
+  vec2 f = bkAt(p, 1.04, .62, .0); vec2 g = f * vec2(1.7778, 1.), l = bkPointer() * .006;
   // evening: a graded sky, a large low sun, sheets of cloud going by at different speeds
   vec3 col = mix(vec3(.70, .37, .36), vec3(.80, .50, .42), bkS(-.02, .30, g.y)); col = mix(col, vec3(.60, .32, .42), bkS(.26, .60, g.y)); col = mix(col, vec3(.29, .17, .34), bkS(.50, 1.02, g.y));
   vec2 su = g - vec2(.42, .60) - l; float r = length(su); col = mix(col, vec3(.97, .72, .52), .9 * bkS(.1512, .1500, r)); col += vec3(.22, .09, .04) * exp(-r * 4.2) * (1. - bkS(.1512, .15, r));
@@ -7589,7 +7591,7 @@ vec2 chPic(vec3 p) { return CH_O + CH_X * p.x + CH_Y * p.y + CH_Z * p.z; }
 vec4 chCell(vec2 q, int k, float lod) { return bkCut(q, vec4(float(k % 5) * 384. + 2., 1730. + float(k / 5) * 384., 380., 380.), lod); }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  float wide = max(1., u_res.x / u_res.y / 1.7778); vec2 f = bkAt(p, 1.10, .66, -.018) + pointerP() * vec2(.003, .002); float T = float(CH_N) * CH_P + 13., u = mod(t + 45.6, T), sw = .85 * sin(t * .62) * (.6 + .4 * sin(t * .23 + 1.)) + .12 * sin(t * 1.9); vec2 on = vec2(1. + sw, 1. - sw);
+  float wide = max(1., u_res.x / u_res.y / 1.7778); vec2 f = bkAt(p, 1.10, .66, -.018) + bkPointer() * vec2(.003, .002); float T = float(CH_N) * CH_P + 13., u = mod(t + 45.6, T), sw = .85 * sin(t * .62) * (.6 + .4 * sin(t * .23 + 1.)) + .12 * sin(t * 1.9); vec2 on = vec2(1. + sw, 1. - sw);
   vec3 col = bkLight(bkPic(f), f, vec3(on, 1.));
   // which move, and how far into it; after the mate everything goes home
   float mv = floor(u / CH_P), k = u / CH_P - mv; int s0 = min(int(mv), CH_N), s1 = min(s0 + 1, CH_N); float back = u - float(CH_N) * CH_P - 6.; if (back > 0.) { s0 = CH_N; s1 = 0; }
@@ -7632,7 +7634,7 @@ vec4 skPetal(vec2 q, float v, float k, float lod) {
 }
 // A depth of falling petals: cells n to the screen's height, each with at most one. They drift down and to the left on the wind.
 vec3 skFall(vec3 col, vec2 p, vec2 f, float n, float speed, float share, float size, float blur, float t, int seed) {
-  vec2 g = p + pointerP() * vec2(.10, .06) / n * 4.; g.y += t * speed + u_scroll * 2. / n; g.x += t * speed * .62 + .022 * sin(t * .5 + g.y * 5. + float(seed)); g *= n;
+  vec2 g = p + bkPointer() * vec2(.10, .06) / n * 4.; g.y += t * speed + u_scroll * 2. / n; g.x += t * speed * .62 + .022 * sin(t * .5 + g.y * 5. + float(seed)); g *= n;
   ivec2 id = ivec2(floor(g)) + seed * 57; float h = ihash(id); if (h > share) return col;
   float a = ihash(id + 5), c = ihash(id + 11), d = ihash(id + 23); vec2 q = fract(g) - .5 - .68 * (1. - size) * (vec2(a, c) - .5);
   q += (1. - size) * .16 * vec2(sin(t * (.7 + a) + c * 40.), .5 * cos(t * (1.4 + 2. * a) + c * 80.)); q = rot(d * 6.28 + .5 * sin(t * (.6 + c) + a * 30.)) * q / size;
@@ -7642,7 +7644,7 @@ vec3 skFall(vec3 col, vec2 p, vec2 f, float n, float speed, float share, float s
 }
 
 vec3 theme(vec2 uv, vec2 p, float t) {
-  vec2 f = bkAt(p, 1.07, .47, .0), l = pointerP(); float gust = bkS(.35, 1., .5 + .5 * sin(t * .41 + .8 * sin(t * .17)));
+  vec2 f = bkAt(p, 1.07, .47, .0), l = bkPointer(); float gust = bkS(.35, 1., .5 + .5 * sin(t * .41 + .8 * sin(t * .17)));
   // behind: the limbs keep still, the flowers on them stir, the nearer ones more
   vec2 b = bkLean(f, vec2(.010, .006)); vec4 m = bkMap(b, 1.); vec2 w = skWind(b, t, gust);
   vec2 bw = b + w * bkS(.55, 1., m.g) * vec2(.0016, .0011) * (.35 + 1.1 * m.r);

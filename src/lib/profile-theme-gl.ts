@@ -108,7 +108,7 @@ const THEME_SPRITES: Partial<Record<SupporterProfileThemeId, string | readonly s
   ringed: ["/images/profile-themes/ringed-picture.webp?v=aef74044", "/images/profile-themes/ringed-lights.webp?v=e3b000eb", "/images/profile-themes/ringed-near.webp?v=075c366b"],
   jelly: "/images/profile-themes/jelly-set.webp?v=ed7fa1c3",
   reef: ["/images/profile-themes/reef-picture.webp?v=8e26df1f", "/images/profile-themes/reef-lights.webp?v=6307afac", "/images/profile-themes/reef-fish.webp?v=13309303"],
-  mushrooms: ["/images/profile-themes/mushrooms-picture.webp?v=87a50008", "/images/profile-themes/mushrooms-lights.webp?v=2c7ae6c4"],
+  mushrooms: ["/images/profile-themes/mushrooms-picture.webp?v=87a50008", "/images/profile-themes/mushrooms-lights.webp?v=4ea615ca"],
   supercell: ["/images/profile-themes/supercell-picture.webp?v=506a8d3e", "/images/profile-themes/supercell-lights.webp?v=3e2af37e", "/images/profile-themes/supercell-sky.webp?v=409cd3ce"],
   dandelions: ["/images/profile-themes/dandelions-picture.webp?v=b8271d68", "/images/profile-themes/dandelions-lights.webp?v=bf57a472", "/images/profile-themes/dandelions-seeds.webp?v=bd8b24e5"],
   wisteria: ["/images/profile-themes/wisteria-picture.webp?v=74fc23d3", "/images/profile-themes/wisteria-lights.webp?v=3b5500ba"],
