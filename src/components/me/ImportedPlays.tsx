@@ -200,19 +200,22 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
   return (
     <div className="space-y-2">
       {onlyWithPlays ? <h2 className="text-[15px] font-bold text-white">{t`Imported plays`}</h2> : null}
-      {view === "plays" || upload ? (
-        <div className="rounded-lg border border-osu-b3/20 bg-osu-b4 p-2">
-          <FeedSearch value={query} onChange={setQuery} />
+      {/* The switch keeps its place in every view: only what is beside and below it changes. */}
+      <div className="flex h-[50px] items-stretch gap-2">
+        <div className="flex shrink-0 items-stretch rounded-lg border border-osu-b3/20 bg-osu-b4 p-1.5" role="group" aria-label={t`Show imports as`}>
+          <ViewButton active={view === "plays"} onClick={() => showView("plays")}>{t`Plays`}</ViewButton>
+          <ViewButton active={view === "uploads"} onClick={() => showView("uploads")}>{t`Uploads`}</ViewButton>
         </div>
-      ) : null}
-      <div className="flex items-start gap-2">
+        {view === "plays" || upload ? (
+          <div className="flex min-w-0 flex-1 items-center rounded-lg border border-osu-b3/20 bg-osu-b4 p-2 [&>*]:w-full">
+            <FeedSearch value={query} onChange={setQuery} />
+          </div>
+        ) : null}
+      </div>
+      {view === "plays" || upload ? <div className="flex items-start gap-2">
         {/* translate="no": player names, and counts that drop as plays go. */}
         <div translate="no" className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-          <div className="mr-1.5 flex rounded-lg bg-osu-b4 p-0.5" role="group" aria-label={t`Show imports as`}>
-            <ViewButton active={view === "plays"} onClick={() => showView("plays")}>{t`Plays`}</ViewButton>
-            <ViewButton active={view === "uploads"} onClick={() => showView("uploads")}>{t`Uploads`}</ViewButton>
-          </div>
-          {view === "uploads" ? (upload ? (
+          {upload ? (
             <button
               type="button"
               onClick={() => openUpload(null)}
@@ -224,7 +227,7 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
               <span className="tabular-nums text-osu-pink-light">{upload.plays.toLocaleString("en-US")}</span>
               <X className="h-3.5 w-3.5 text-osu-pink-light" />
             </button>
-          ) : null) : (
+          ) : (
             <>
               {names.length > 1 ? <NameChip label={t`All names`} plays={totalPlays} active={name == null} onClick={() => pickName(null)} /> : null}
               {shownNames.map((entry) => (
@@ -244,21 +247,19 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
             </>
           )}
         </div>
-        {view === "plays" || upload ? (
-          <button
-            type="button"
-            onClick={() => {
-              setError(null);
-              setSelected(new Set());
-              setRemoving(upload);
-              setSheetOpen(true);
-            }}
-            className="shrink-0 px-2 py-1.5 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light"
-          >
-            {upload ? t`Remove upload` : t`Remove all`}
-          </button>
-        ) : null}
-      </div>
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            setSelected(new Set());
+            setRemoving(upload);
+            setSheetOpen(true);
+          }}
+          className="shrink-0 px-2 py-1 text-[12px] font-semibold text-osu-f1 transition-colors cursor-pointer hover:text-osu-red-light"
+        >
+          {upload ? t`Remove upload` : t`Remove all`}
+        </button>
+      </div> : null}
       {progressRow}
       {failed ? <div className="text-center text-[12px] text-osu-red-light">{t`Couldn't load your imported plays. Try again in a moment.`}</div> : null}
       {view === "uploads" && !upload ? (
@@ -343,7 +344,7 @@ function ViewButton({ active, onClick, children }: { active: boolean; onClick: (
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`rounded-md px-2.5 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${active ? "bg-osu-pink/15 text-white" : "text-osu-f1 hover:text-white"}`}
+      className={`rounded-md px-3 text-[12px] font-semibold transition-colors cursor-pointer ${active ? "bg-osu-pink/15 text-white" : "text-osu-f1 hover:text-white"}`}
     >
       {children}
     </button>
