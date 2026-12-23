@@ -34,7 +34,8 @@ else the installation's latest username; never the replay's player name. The
 time is the play time clamped to the receipt time. The pp is the play's own
 `companella_local_score_pp` value at the current pp version, shown for every
 account; it enters no total except the restricted simulated pp. Tracker
-snapshots merge these rows on read, new ones go out live as their own
+snapshots merge these rows on read, only those played and received within the
+score retention window (14 days), new ones go out live as their own
 `companella_score` SSE event, and profile recent sections carry them in
 `imports`. A reconnecting browser's replay of those events runs the same
 listing rules again, so a play or owner hidden since is not sent. A play osu!
