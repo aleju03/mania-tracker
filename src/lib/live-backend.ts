@@ -5714,7 +5714,10 @@ export function noteSignedInViewer(id: number | null): void {
 }
 
 /* The routes the backend answers only for the site (isSiteOnlyPath in
-   backend/src/http/snapshots.ts). */
+   backend/src/http/snapshots.ts) that server-side rendering reads. Its list
+   also holds /api/live and the profile's recent, replay-scores, skill-history
+   and skill-plays: only browsers read those, and on the skill ones the token
+   sent here would open owner-only answers. */
 function isSiteOnlyPath(path: string): boolean {
   const pathname = path.split("?")[0];
   return pathname.startsWith("/api/snapshots/")
