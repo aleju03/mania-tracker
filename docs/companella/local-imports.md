@@ -122,7 +122,7 @@ gave it away, beyond the osu! score it matched (below).
 | The same, where either side could be the owner | held; the other copy too when only this replay names its sender |
 | Press timing at 0.6 to 0.8 | flagged: counts until an admin rejects it |
 | Presses dead on (spread under 3 ms) | held |
-| Under another name: another site player's username, over 1.3 times the player's level, or no level in that keymode | flagged: counts until an admin rejects it |
+| Under another name: another site player's username (not `Guest`, osu!'s name for a signed-out player), over 1.3 times the player's level, or no level in that keymode | flagged: counts until an admin rejects it |
 | Under a name an admin refused | held by name |
 | Under their own name (or an earlier username osu! lists) | never held on level |
 
