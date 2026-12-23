@@ -123,7 +123,6 @@ gave it away, beyond the osu! score it matched (below).
 | Press timing at 0.6 to 0.8 | flagged: counts until an admin rejects it |
 | Presses dead on (spread under 3 ms) | held |
 | Presses that never drift (independent of each other) | flagged: counts until an admin rejects it |
-| A stable version more than 2 days newer than the play | held |
 | Under another name: another site player's username, over 1.3 times the player's level, or no level in that keymode | flagged: counts until an admin rejects it |
 | Under a name an admin refused | held by name |
 | Under their own name (or an earlier username osu! lists) | never held on level |

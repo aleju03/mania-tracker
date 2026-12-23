@@ -24,7 +24,6 @@ const REASONS: Record<HoldReason, string> = {
   refused_name: "Hidden name",
   copied_inputs: "Copied key presses",
   generated_inputs: "Made-up key presses",
-  date_mismatch: "Game newer than the play",
 };
 
 /** A flagged play counts and is most often fine, so what caught it is said without accusing anyone. */
