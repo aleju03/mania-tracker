@@ -258,6 +258,11 @@ msgstr "{0, plural, one {# pack left} other {# packs left}}"
 msgid "{0, plural, one {# pack} other {# packs}}"
 msgstr "{0, plural, one {# pack} other {# packs}}"
 
+#. placeholder {0}: total - done
+#: src/components/me/ImportProgressRow.tsx
+msgid "{0, plural, one {# play is} other {# plays are}} still waiting and won't be imported. The ones already imported stay. You can send the rest again from Hashi."
+msgstr "{0, plural, one {# play is} other {# plays are}} still waiting and won't be imported. The ones already imported stay. You can send the rest again from Hashi."
+
 #. placeholder {0}: profileInsights.keyPpTracked
 #: src/routes/player/$username.tsx
 msgid "{0, plural, one {# play this site tracked below your top 200 counts here too, so each keymode gets its own list instead of sharing one.} other {# plays this site tracked below your top 200 count here too, so each keymode gets its own list instead of sharing one.}}"
@@ -1645,6 +1650,10 @@ msgstr "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a ba
 #~ msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
 #~ msgstr "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
 
+#: src/components/me/ImportProgressRow.tsx
+msgid "{doneText} of {totalText}"
+msgstr "{doneText} of {totalText}"
+
 #: src/components/skins/SkinCard.tsx
 msgid "{downloadCountLabel} downloads"
 msgstr "{downloadCountLabel} downloads"
@@ -1762,6 +1771,10 @@ msgstr "{hours, plural, one {# hour} other {# hours}}"
 #: src/components/player/SkillBreakdown.tsx
 msgid "{hours, plural, one {in # hour} other {in # hours}}"
 msgstr "{hours, plural, one {in # hour} other {in # hours}}"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "{hours} h left"
+msgstr "{hours} h left"
 
 #: src/lib/streak-game.ts
 msgid "{hours} hours"
@@ -1932,6 +1945,10 @@ msgstr "{mins}m"
 #: src/lib/format.ts
 msgid "{mins}m ago"
 msgstr "{mins}m ago"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "{minutesLeft} min left"
+msgstr "{minutesLeft} min left"
 
 #: src/components/me/MyDataPanel.tsx
 msgid "{mod}: {pct}% of plays"
@@ -6818,6 +6835,14 @@ msgstr "Cancel"
 #: src/components/packs/CollectionPanel.tsx
 #~ msgid "Cancel forge"
 #~ msgstr "Cancel forge"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "Cancel the import"
+msgstr "Cancel the import"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "Cancel the import?"
+msgstr "Cancel the import?"
 
 #: src/components/replay/ReplayExportPanel.tsx
 msgid "Cancelled"
@@ -13370,6 +13395,10 @@ msgstr "go again"
 msgid "go back"
 msgstr "go back"
 
+#: src/components/me/ImportProgressRow.tsx
+msgid "Go back"
+msgstr "Go back"
+
 #: src/components/layout/StaleBuildNotice.tsx
 #: src/routes/__root.tsx
 msgid "Go home"
@@ -14816,6 +14845,10 @@ msgstr "Images from {sourceName}"
 msgid "Import"
 msgstr "Import"
 
+#: src/components/me/ImportProgressRow.tsx
+msgid "Import paused"
+msgstr "Import paused"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Import share code"
 msgstr "Import share code"
@@ -14868,6 +14901,10 @@ msgstr "imported via {0}"
 #: src/components/player/AddScoreModal.tsx
 msgid "importing"
 msgstr "importing"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "Importing your plays"
+msgstr "Importing your plays"
 
 #. placeholder {0}: importProgress ?? 0
 #: src/components/replay/ReplaySkinSettingsModal.tsx
@@ -22238,6 +22275,14 @@ msgstr "pause overlay, fail and section screens, countdown"
 msgid "Pause preview"
 msgstr "Pause preview"
 
+#: src/components/me/ImportProgressRow.tsx
+msgid "Pause the import"
+msgstr "Pause the import"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "paused"
+msgstr "paused"
+
 #: src/routes/replay.tsx
 #~ msgid "Paused"
 #~ msgstr "Paused"
@@ -25443,6 +25488,10 @@ msgstr "Results grade"
 #: src/components/maps/ChartPreviewPanel.tsx
 msgid "Resume chart preview"
 msgstr "Resume chart preview"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "Resume the import"
+msgstr "Resume the import"
 
 #: src/routes/replay.tsx
 msgid "Resume this map"
@@ -30291,6 +30340,10 @@ msgstr "That did not go through. Try again."
 #: src/components/packs/SetsView.tsx
 msgid "That did not save. Try again."
 msgstr "That did not save. Try again."
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "That didn't go through. Try again in a moment."
+msgstr "That didn't go through. Try again in a moment."
 
 #: src/lib/chain-run.ts
 msgid "That didn't go through. Try again."

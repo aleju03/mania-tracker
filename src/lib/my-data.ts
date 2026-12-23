@@ -484,6 +484,42 @@ export const fetchMyImports = createServerFn({ method: "GET" })
     }
   });
 
+/** The viewer's import still being worked through on the server. */
+export interface MyImportProgress {
+  done: number;
+  total: number;
+  paused: boolean;
+  minutesLeft: number | null;
+}
+
+/** Null when nothing waits, undefined when it could not be read. */
+export type MyImportProgressAnswer = MyImportProgress | null | undefined;
+
+async function importProgress(action?: "pause" | "resume" | "cancel"): Promise<MyImportProgressAnswer> {
+  const { setResponseHeader } = await import("@tanstack/react-start/server");
+  setResponseHeader("Cache-Control", "private, no-store");
+  const cfg = await myDataBackend();
+  if (!cfg) return undefined;
+  const url = `${cfg.base}/api/my-data/import-progress`;
+  try {
+    const response = action
+      ? await fetch(url, { method: "POST", headers: cfg.headers, body: JSON.stringify({ userId: cfg.userId, action }) })
+      : await fetch(`${url}?userId=${cfg.userId}`, { headers: cfg.headers });
+    return response.ok ? ((await response.json()) as { progress: MyImportProgress | null }).progress : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export const fetchMyImportProgress = createServerFn({ method: "GET" }).handler(() => importProgress());
+
+export const changeMyImport = createServerFn({ method: "POST" })
+  .validator((data: { action: "pause" | "resume" | "cancel" }) => {
+    if (data?.action !== "pause" && data?.action !== "resume" && data?.action !== "cancel") throw new Error("Invalid action");
+    return { action: data.action };
+  })
+  .handler(({ data }) => importProgress(data.action));
+
 /** Removes a slice of the viewer's imports, one name's or all of them; call again while some remain. */
 export const removeMyImports = createServerFn({ method: "POST" })
   .validator((data: { all: true } | { name: string }): { all: true } | { name: string } => {

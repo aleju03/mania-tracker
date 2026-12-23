@@ -74,8 +74,18 @@ it only when it is there. Etterna plays are not taken.
   hold each other up. The next plays' replays are fetched while the current ones
   are worked on (`read-ahead.ts`). It has no
   pause between plays and `COMPANELLA_LOCAL_IMPORT_SLOTS` slots. While
-  `HostPressure` is high it keeps one slot, which rests as long as it worked.
+  `HostPressure` is high (CPU pressure past `COMPANELLA_LOCAL_IMPORT_CPU_PRESSURE`,
+  50, where the other background work stops at 40) it keeps one slot, which rests as long as it worked.
   Live plays keep the `companella` lane and never wait for it.
+- **Progress.** `import-progress.ts`, on the Imported plays tab of My Stats
+  through `/api/my-data/import-progress` (bridge only: `GET` reads, `POST` takes
+  `pause`, `resume` or `cancel`). The runner counts finished plays into
+  `companella_import_progress`, one row a player while any of theirs wait, and
+  reads who paused every two seconds. The time left is at the player's own speed
+  over the last minutes. Cancelling ends the waiting plays as rejected with
+  `import_cancelled`, which can be reserved again, so the check reads them as
+  `new`; plays already added stay, and plays still being uploaded are not
+  touched.
 - **Timing.** `companella_local_import_timing` in the log, every five minutes of
   a batch and at its end: plays, plays a minute, time worked and rested, the
   time in each stage (`stage-times.ts`), how many other plays were compared and

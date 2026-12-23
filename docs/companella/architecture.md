@@ -99,6 +99,7 @@ Backend, all under `backend/src/integrations/companella/`:
 | `local-import.ts`, `local-import-limits.ts` | Local imports: plays the game had already saved on the player's computer, sent from the app. The check before sending, a chart named by md5 alone, the batch's rating pass, and their own limits (see "Local imports"). |
 | `local-import-runner.ts` | Works through waiting local imports: every other turn to the smallest, the rest around every player. |
 | `local-import-thread.ts` | The thread it runs on, with its own database connection. |
+| `import-progress.ts` | How far a player's import is, and pausing or cancelling it. |
 | `read-ahead.ts` | Fetches the next plays' replays before their turn. |
 | `import-refusals.ts` | Whose play a refused import was matched with, for the admin. |
 | `native-analysis.ts` | An import's chart work through the Rust addon, and when its numbers may be used. |

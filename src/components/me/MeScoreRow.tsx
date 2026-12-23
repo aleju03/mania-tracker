@@ -27,7 +27,7 @@ function accColor(acc: number): string {
   return "text-osu-f1";
 }
 
-function coverThumb(score: MyDataScoreRow): string | null {
+export function coverThumb(score: MyDataScoreRow): string | null {
   const covers = score.beatmapset?.covers;
   if (covers?.list) return covers.list;
   if (covers?.cover) return covers.cover;

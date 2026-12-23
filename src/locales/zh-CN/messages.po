@@ -270,6 +270,11 @@ msgstr "{0, plural, other {剩余 # 个卡包}}"
 msgid "{0, plural, one {# pack} other {# packs}}"
 msgstr "{0, plural, other {# 个卡包}}"
 
+#. placeholder {0}: total - done
+#: src/components/me/ImportProgressRow.tsx
+msgid "{0, plural, one {# play is} other {# plays are}} still waiting and won't be imported. The ones already imported stay. You can send the rest again from Hashi."
+msgstr "还有 {0, plural, other {# 个成绩}}在等待，将不会导入。已经导入的会保留。其余的可以从 Hashi 重新发送。"
+
 #. placeholder {0}: profileInsights.keyPpTracked
 #: src/routes/player/$username.tsx
 msgid "{0, plural, one {# play this site tracked below your top 200 counts here too, so each keymode gets its own list instead of sharing one.} other {# plays this site tracked below your top 200 count here too, so each keymode gets its own list instead of sharing one.}}"
@@ -1634,6 +1639,10 @@ msgstr "每个 key 每分钟 {DEFAULT_RATE} 次请求。批量请求中的每位
 #~ msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
 #~ msgstr "每个密钥每分钟 {DEFAULT_RATE} 次请求。批量请求中的每位玩家或每张谱面都算一次请求，单张谱面请求的每个倍速也各算一次。响应可缓存 10 分钟，排行榜 5 分钟，最佳成绩、狙击和谱面成绩 1 分钟。超出限制会收到 429，并带有 <0>Retry-After</0> 头。"
 
+#: src/components/me/ImportProgressRow.tsx
+msgid "{doneText} of {totalText}"
+msgstr "{doneText} / {totalText}"
+
 #: src/components/skins/SkinCard.tsx
 msgid "{downloadCountLabel} downloads"
 msgstr "{downloadCountLabel} 次下载"
@@ -1751,6 +1760,10 @@ msgstr "{hours, plural, other {# 小时}}"
 #: src/components/player/SkillBreakdown.tsx
 msgid "{hours, plural, one {in # hour} other {in # hours}}"
 msgstr "{hours, plural, other {# 小时后}}"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "{hours} h left"
+msgstr "剩余 {hours} 小时"
 
 #: src/lib/streak-game.ts
 msgid "{hours} hours"
@@ -1921,6 +1934,10 @@ msgstr "{mins} 分"
 #: src/lib/format.ts
 msgid "{mins}m ago"
 msgstr "{mins} 分钟前"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "{minutesLeft} min left"
+msgstr "剩余 {minutesLeft} 分钟"
 
 #: src/components/me/MyDataPanel.tsx
 msgid "{mod}: {pct}% of plays"
@@ -6803,6 +6820,14 @@ msgstr "取消"
 #: src/components/packs/CollectionPanel.tsx
 #~ msgid "Cancel forge"
 #~ msgstr "取消锻造"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "Cancel the import"
+msgstr "取消导入"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "Cancel the import?"
+msgstr "取消导入？"
 
 #: src/components/replay/ReplayExportPanel.tsx
 msgid "Cancelled"
@@ -13344,6 +13369,10 @@ msgstr "再来一次"
 msgid "go back"
 msgstr "返回"
 
+#: src/components/me/ImportProgressRow.tsx
+msgid "Go back"
+msgstr "返回"
+
 #: src/components/layout/StaleBuildNotice.tsx
 #: src/routes/__root.tsx
 msgid "Go home"
@@ -14778,6 +14807,10 @@ msgstr "来自 {sourceName} 的图片"
 msgid "Import"
 msgstr "导入"
 
+#: src/components/me/ImportProgressRow.tsx
+msgid "Import paused"
+msgstr "导入已暂停"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "Import share code"
 msgstr "导入分享码"
@@ -14830,6 +14863,10 @@ msgstr "通过 {0} 导入"
 #: src/components/player/AddScoreModal.tsx
 msgid "importing"
 msgstr "导入中"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "Importing your plays"
+msgstr "正在导入你的成绩"
 
 #. placeholder {0}: importProgress ?? 0
 #: src/components/replay/ReplaySkinSettingsModal.tsx
@@ -22200,6 +22237,14 @@ msgstr "暂停界面、失败与段落画面、倒计时"
 msgid "Pause preview"
 msgstr "暂停试听"
 
+#: src/components/me/ImportProgressRow.tsx
+msgid "Pause the import"
+msgstr "暂停导入"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "paused"
+msgstr "已暂停"
+
 #: src/routes/replay.tsx
 #~ msgid "Paused"
 #~ msgstr ""
@@ -25405,6 +25450,10 @@ msgstr "结算评级"
 #: src/components/maps/ChartPreviewPanel.tsx
 msgid "Resume chart preview"
 msgstr "继续谱面预览"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "Resume the import"
+msgstr "继续导入"
 
 #: src/routes/replay.tsx
 msgid "Resume this map"
@@ -30245,6 +30294,10 @@ msgstr "操作没有成功。请重试。"
 #: src/components/packs/SetsView.tsx
 msgid "That did not save. Try again."
 msgstr "保存失败，请重试。"
+
+#: src/components/me/ImportProgressRow.tsx
+msgid "That didn't go through. Try again in a moment."
+msgstr "操作未成功，请稍后再试。"
 
 #: src/lib/chain-run.ts
 msgid "That didn't go through. Try again."

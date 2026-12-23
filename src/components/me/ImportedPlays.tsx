@@ -4,7 +4,8 @@ import { useLingui } from "@lingui/react/macro";
 
 import { fetchMyImports, removeMyImports, removeMyTrackedScores, type MyDataPage, type MyImportedPlay, type MyImportName } from "../../lib/my-data";
 import { FeedSearch, Pagination } from "./feed-controls";
-import { MeScoreRow } from "./MeScoreRow";
+import { ImportProgressRow, useImportProgress } from "./ImportProgressRow";
+import { coverThumb, MeScoreRow } from "./MeScoreRow";
 import { RemovalPill, RemovePlaysSheet } from "./RemovePlaysSheet";
 
 /** Names shown before "Show all": a folder of old replays can hold dozens. */
@@ -76,7 +77,14 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
     void loadPage(0);
   }, [loadPage]);
 
+  const pageIndexRef = useRef(0);
+  const importing = useImportProgress(() => {
+    void loadPage(pageIndexRef.current);
+    onRemoved();
+  });
+
   const pageIndex = page ? Math.floor(page.offset / Math.max(1, page.limit)) : 0;
+  pageIndexRef.current = pageIndex;
   const names = page?.names ?? [];
   const totalPlays = names.reduce((sum, entry) => sum + entry.plays, 0);
   const scopePlays = name == null ? totalPlays : names.find((entry) => entry.name === name)?.plays ?? 0;
@@ -128,7 +136,12 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
     await loadPage(0);
   };
 
-  if (onlyWithPlays && totalPlays === 0) return null;
+  const covers = (page?.items ?? []).map(coverThumb).filter((cover): cover is string => cover != null).slice(0, 3);
+  const progressRow = importing.progress ? (
+    <ImportProgressRow progress={importing.progress} covers={covers} busy={importing.busy} failed={importing.failed} onChange={importing.change} />
+  ) : null;
+
+  if (onlyWithPlays && totalPlays === 0 && !progressRow) return null;
   if (!page) {
     return failed ? (
       <Notice>{t`Couldn't load your imported plays. Try again in a moment.`}</Notice>
@@ -139,7 +152,7 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
     );
   }
   if (totalPlays === 0) {
-    return <Notice>{t`No imported plays yet.`}</Notice>;
+    return progressRow ?? <Notice>{t`No imported plays yet.`}</Notice>;
   }
 
   const shownNames = allNames ? names : names.filter((entry, index) => index < NAMES_SHOWN || entry.name === name);
@@ -180,6 +193,7 @@ export function ImportedPlays({ onlyWithPlays = false, mapProps, onRemoved }: {
           {t`Remove all`}
         </button>
       </div>
+      {progressRow}
       {failed ? <div className="text-center text-[12px] text-osu-red-light">{t`Couldn't load your imported plays. Try again in a moment.`}</div> : null}
       {page.items.length === 0 ? (
         <Notice>{t`No imported plays match that search.`}</Notice>

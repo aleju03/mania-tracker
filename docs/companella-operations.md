@@ -48,8 +48,9 @@ Local imports: `COMPANELLA_LOCAL_IMPORT` (on; `false` hides and refuses them),
 `COMPANELLA_LOCAL_IMPORT_CHECKS_PER_MINUTE` (120),
 `COMPANELLA_LOCAL_IMPORT_BUNDLE_REQUESTS_PER_MINUTE` (240),
 `COMPANELLA_LOCAL_IMPORT_MAX_IN_FLIGHT` (50000),
-`COMPANELLA_LOCAL_IMPORT_MAX_BYTES_PER_DAY` (1 GiB) and
-`COMPANELLA_LOCAL_IMPORT_SLOTS` (2, how many are worked on at once).
+`COMPANELLA_LOCAL_IMPORT_MAX_BYTES_PER_DAY` (1 GiB),
+`COMPANELLA_LOCAL_IMPORT_SLOTS` (2, how many are worked on at once) and
+`COMPANELLA_LOCAL_IMPORT_CPU_PRESSURE` (50, where they slow down).
 `COMPANELLA_UPLOAD_TURNS` (4) is how many upload requests the serving
 process works on at once; the rest wait in order and are never refused.
 `COMPANELLA_NATIVE_ANALYSIS` (off) uses the Rust addon without the native

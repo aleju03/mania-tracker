@@ -7,6 +7,7 @@ import { getI18n } from "../../lib/i18n";
 import type { MyDataSkillBreakdown, MyDataSkillMode, MyDataSummary } from "../../lib/my-data";
 
 const mocks = vi.hoisted(() => ({
+  importProgress: vi.fn(async (): Promise<unknown> => null),
   viewer: { id: 123, username: "player", countryCode: "CR", avatarUrl: null } as { id: number; username: string; countryCode: string; avatarUrl: null } | null,
   noDans: false,
   summary: vi.fn(),
@@ -40,6 +41,8 @@ vi.mock("../../lib/my-data", () => ({
   fetchMyDataTopPlays: mocks.top,
   removeMyTrackedScores: mocks.remove,
   fetchMyImports: mocks.imports,
+  fetchMyImportProgress: mocks.importProgress,
+  changeMyImport: async () => null,
   removeMyImports: mocks.removeImports,
   resetMySkills: mocks.resetSkills,
   MY_DATA_PAGE_SIZE: 50,
@@ -64,6 +67,7 @@ vi.mock("./RosterOptInCard", () => ({
 }));
 vi.mock("./TrackingToasts", () => ({ showTrackingStartedToast: () => undefined }));
 vi.mock("./MeScoreRow", () => ({
+  coverThumb: () => null,
   MeScoreRow: ({ score, onToggleSelected }: { score: { scoreIdentity?: string }; onToggleSelected?: () => void }) =>
     onToggleSelected ? <button type="button" onClick={onToggleSelected}>{`select ${score.scoreIdentity}`}</button> : null,
 }));
