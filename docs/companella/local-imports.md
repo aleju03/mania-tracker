@@ -130,7 +130,9 @@ The press timing is how far off each of up to 512 notes was. It is read from
 the other plays' replays the first time something is compared with them and
 kept in `companella_timing_signatures` (512 bytes a play), with the new play's
 own when there was any other to compare it with. A changed name,
-date or score, or a shift of every press, leaves it as it was.
+date or score, or a shift of every press, leaves it as it was. Two plays are
+compared with each note read against the median of the notes around it, so two
+players who both run early through the same slow part of a map do not match.
 
 A refused play's match is kept in `companella_import_refusals`
 (`import-refusals.ts`): which check decided, the other player, their osu! score
@@ -157,12 +159,12 @@ live or admin-imported play under their own name when that is higher; local
 imports speak only for a keymode nothing else does. The settle pass looks at
 level holds again once the batch is in.
 
-Measured 2026-12-20:
+Measured:
 
-- 129,212 pairs of different names on one chart, from 6,552 replays: one pair
-  was the same replay twice, and no other passed 0.58. A copy with 8 ms of
-  random jitter on every press stays above 0.6 in 99.7% of cases and above 0.8
-  in 95%.
+- 435,064 pairs of different players on one chart, from 49,355 plays
+  (2026-12-23): 5 pass 0.6 and none 0.8. A copy with 8 ms of random jitter on
+  every press stays above 0.6 in 99% of cases and above 0.8 in 90%. Before
+  shared early or late stretches were left out, 43 pairs passed 0.6, up to 0.76.
 - Presses that never drift (independent of each other) used to be flagged:
   25 of 20,696 imports (2026-12-23), ordinary plays of 88 to 100%, about what
   chance gives, so they are not looked for any more.
