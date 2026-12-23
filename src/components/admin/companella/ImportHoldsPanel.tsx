@@ -7,7 +7,7 @@ import { ConfirmModal } from "../../ui/ConfirmModal";
 import { CountryFlag } from "../../ui/CountryFlag";
 import { Skeleton } from "../../ui/LoadingSkeleton";
 import { Pagination } from "../../ui/Pagination";
-import { decideHeldImports, listHeldPlayers, listHeldPlays, type HeldName, type HeldPlay, type HeldPlayer, type HeldPlayersPage, type HoldReason } from "../../../lib/companella-import-holds";
+import { decideHeldImports, listHeldPlayers, listHeldPlays, listRefusedImports, type HeldName, type HeldPlay, type HeldPlayer, type HeldPlayersPage, type HoldReason, type RefusedImport, type RefusedImportsPage } from "../../../lib/companella-import-holds";
 import { formatAccuracy, formatNumber, formatTimeAgo } from "../../../lib/format";
 
 const PAGE_SIZE = 25;
@@ -237,6 +237,71 @@ function PlayerRow({ player, open, busy, onToggle, onDecide }: {
   );
 }
 
+const CHECKS: Record<RefusedImport["check"], string> = {
+  osu_same_time: "Same score at the same time as",
+  osu_same_result: "Same result as",
+  timing: "Same key presses as",
+};
+
+function PlayerLink({ userId, username }: { userId: number; username: string }) {
+  return (
+    <Link to="/player/$username" params={{ username: String(userId) }} className="font-semibold text-white hover:text-osu-pink-light">
+      {username || `#${userId}`}
+    </Link>
+  );
+}
+
+/** Plays refused as another player's, with whose they matched. Nothing waits on them. */
+function RefusedImports({ query }: { query: string }) {
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [list, setList] = useState<RefusedImportsPage | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    listRefusedImports({ data: { limit, query } })
+      .then((next) => { if (live) { setList(next); setFailed(false); } })
+      .catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [limit, query]);
+
+  if (failed) return <p className="text-[12px] text-osu-red-light">Could not load refused imports.</p>;
+  if (!list || list.total === 0) return null;
+  return (
+    <section className="pt-5">
+      <h2 className="pb-2 text-[13px] text-osu-f1"><span className="font-semibold text-white">{plays(list.total)}</span> refused as another player's</h2>
+      {list.refusals.map((play) => (
+        <div key={play.submissionId} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-white/[0.07] py-2 text-[12px] text-osu-f1">
+          <div className="min-w-0 flex-1 basis-[260px]">
+            <div className="truncate text-[13px] text-osu-l2">
+              {play.chart.title ?? "Unknown chart"}{play.chart.version ? <span className="text-osu-f1"> [{play.chart.version}]</span> : null}
+            </div>
+            <div className="truncate">
+              <PlayerLink userId={play.userId} username={play.username} /> as {play.playerName || "no name"}{play.playedAt ? `, played ${formatTimeAgo(play.playedAt)}` : null}
+            </div>
+          </div>
+          <div className="min-w-0 flex-1 basis-[260px]">
+            <div className="truncate">
+              {CHECKS[play.check]} <PlayerLink userId={play.other.userId} username={play.other.username} />
+              {play.other.correlation == null ? null : ` (${Math.round(play.other.correlation * 100)}%)`}
+            </div>
+            <div className="truncate">
+              {play.check === "timing" ? `import ${play.other.scoreId}` : (
+                <a href={`https://osu.ppy.sh/scores/${play.other.scoreId}`} target="_blank" rel="noreferrer" className="hover:text-white">score {play.other.scoreId}</a>
+              )}
+              , refused {formatTimeAgo(play.refusedAt)}
+            </div>
+          </div>
+        </div>
+      ))}
+      {list.refusals.length < Math.min(list.total, 100) ? (
+        <div className="border-t border-white/[0.07] py-2">
+          <button onClick={() => setLimit((current) => Math.min(100, current + PAGE_SIZE))} className={BUTTON}>Show more</button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
   page: number;
   query: string;
@@ -358,6 +423,8 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
           />
         </>
       )}
+
+      <RefusedImports key={query} query={query} />
 
       {countAsk ? (
         <ConfirmModal

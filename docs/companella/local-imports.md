@@ -15,7 +15,10 @@ it only when it is there. Etterna plays are not taken.
   `played_at` and an optional `online_score_id`, and answers `new`, `tracked`
   (`source` `app` or `osu`), `deleted` or `rejected` (with the receipt's
   error), plus `chart_known`. It reads the player's own rows only, so it never
-  says another account has a play. It is a hint; the receipt decides.
+  says another account has a play. It is a hint; the receipt decides. A play on
+  a map that is not mania is `rejected` with `not_mania`, from the map's stored
+  mode and convert mark (osu! gives a converted map's mode as mania); a file
+  with no map row is left to the reservation.
 - **Key.** The idempotency key is `local:<replay sha256>` and nothing else is
   taken. A receipt that ended without an answer about the play (`expired`,
   `processing_failed`, `installation_revoked`) opens again when reserved again;
@@ -24,7 +27,8 @@ it only when it is there. Etterna plays are not taken.
   after the play's row is gone.
 - **Chart.** Without the map's file the manifest may carry `chart: { md5 }`
   alone. The site fills in the rest from its own copy, or answers
-  `422 chart_unavailable`. osu! is not asked.
+  `422 chart_unavailable`, or `422 not_mania` when its copy is not a mania map
+  (sending the file would be refused too). osu! is not asked.
 - **Bundles.** `local-import-bundles.ts`, advertised as `local_import.bundle`.
   `POST local-imports/reserve` takes up to 250 manifests and answers each
   one's receipt or error in the order given; `PUT local-imports/files` takes
@@ -60,11 +64,20 @@ it only when it is there. Etterna plays are not taken.
   into the player's own rows. 2,000 plays take about 25 ms, so 8,000 saved
   plays are checked in a handful of calls a few seconds apart at most.
 - **Processing.** `local-import-runner.ts`, not the job queue: a waiting play is
-  its submission row in `queued`. The runner takes players in turn, retries with
-  the job's own waits, and puts back what a restart left half done. It has no
+  its submission row in `queued`. The runner takes players in turn, one
+  player's plays on the same chart together and never two of a chart at once,
+  retries with the job's own waits, and puts back what a restart left half
+  done. It runs on a thread with its own database connection
+  (`local-import-thread.ts`), so the worker's other jobs and imports do not
+  hold each other up. The next plays' replays are fetched while the current ones
+  are worked on (`read-ahead.ts`). It has no
   pause between plays and `COMPANELLA_LOCAL_IMPORT_SLOTS` slots. While
   `HostPressure` is high it keeps one slot, which rests as long as it worked.
   Live plays keep the `companella` lane and never wait for it.
+- **Timing.** `companella_local_import_timing` in the log, every five minutes of
+  a batch and at its end: plays, plays a minute, time worked and rested, the
+  time in each stage (`stage-times.ts`), how many other plays were compared and
+  how many of those had to be read from their replays.
 - **Chart work.** A play on a file and speed that an import was already rated on
   by today's calc takes its chart facts from there (`readImportChartFacts`).
   Otherwise the chart is rated by the Rust addon (`native-analysis.ts`), but
@@ -81,12 +94,13 @@ it only when it is there. Etterna plays are not taken.
 Any name is taken: people play offline and on private servers under other
 ones. `ownership.ts` decides whether a play is refused, or held (quarantined,
 with a row in `companella_name_holds`) for an admin. The receipt says
-`review: "held"`, and a rejection never says what gave it away.
+`review: "held"`, and a rejection never says which check
+gave it away, beyond the osu! score it matched (below).
 
 | Check | Outcome |
 |---|---|
 | Replay named `osu!topus` or `osu!` | `automated_play_mods` |
-| osu! gave the site the play for someone else: the same total within 5 minutes, or the same judgements, combo and total at any date (10 or more judgements under MAX) | `replay_on_another_account` |
+| osu! gave the site the play for someone else: the same total within 5 minutes, with 10 or more judgements under MAX, or the same judgements, combo and total at any date with 10 or more 200s or worse | `replay_on_another_account` |
 | Same press timing as another account's import (correlation 0.8 or more), where that one arrived live, or is under its holder's own name and this one is not | `replay_on_another_account` |
 | The same, where either side could be the owner | held; the other copy too when only this replay names its sender |
 | Press timing at 0.6 to 0.8 | held |
@@ -98,8 +112,16 @@ with a row in `companella_name_holds`) for an admin. The receipt says
 
 The press timing is how far off each of up to 512 notes was. It is read from
 the other plays' replays the first time something is compared with them and
-kept in `companella_timing_signatures` (512 bytes a play). A changed name,
+kept in `companella_timing_signatures` (512 bytes a play), with the new play's
+own when there was any other to compare it with. A changed name,
 date or score, or a shift of every press, leaves it as it was.
+
+A refused play's match is kept in `companella_import_refusals`
+(`import-refusals.ts`): which check decided, the other player, their osu! score
+or import, and the correlation for press timing. It is listed under the held
+imports for the admin. The player gets one part of it: `osu_score_id` in the
+error, wherever the refusal is answered, when an osu! score was matched. A
+match with another player's import is never mentioned.
 
 Flagged and held plays are on `/admin/bridgers?tab=holds` (`import-holds.ts`),
 one row per player, the most plays first. A flag is a `companella_name_holds`
@@ -131,6 +153,12 @@ Measured 2026-12-20:
 - Name and level rules over 10,443 stored imports under other names: 3.0% held
   (24 of 91 players, 30 decisions), half of them under another site player's
   username.
+- Same result (2026-12-22): in 255,288 osu! passes, 99 pairs of different
+  players had the same judgements, combo and total on one map. All 99 were full
+  combos of MAX and 300s only, whose total follows from the number of 300s, so
+  300s do not count towards the any-date rule. Plays refused before that were
+  judged again once (`import-refusal-recheck.ts`). No pair passed the
+  five-minute rule.
 - Left out: plays by one account that overlap in time, which 161 players have.
 
 Speed, on 200 real replays on a development PC (2026-12-20): CPU per play went
@@ -138,6 +166,19 @@ from 302 ms to 100 ms with the addon, and to 66 ms with 135 of the 200 reusing
 chart facts. Two slots did 50,000 to 68,000 plays an hour, the same with 25,000
 waiting. 900 ratings compared field by field between the TS, the addon and
 reused facts had no difference. The VPS is slower and shared with the site.
+
+On the server a batch of 4,391 plays ran at 80 to 180 a minute and dropped
+under 10 whenever other jobs held the worker's event loop (2026-12-22). Of its
+work, the largest part was reading other players' replays to compare with: up
+to 11,208 for 1,756 charts. On a development PC, 390 of those plays with the
+loop held 70% of the time went from 140 a minute to 539 on the thread, with
+every result the same.
+
+30 players at once (376 real plays on the same PC, 60 ms a storage read): 376 a
+minute, 451 with replays fetched ahead, then 572 with three slots and 612 with
+four, at the same CPU a play. Keeping whole replay bundles in memory instead was
+left out: with 30 players in turn nearly every play would download its bundle
+again. Choosing the next 100 plays out of 132,000 waiting takes 0.3 s.
 
 A careful edit of one's own replay still passes, and so does a copy of a play
 the site has never seen.

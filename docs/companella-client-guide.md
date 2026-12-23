@@ -377,6 +377,11 @@ already saved. Read the limits from it and hide the feature when it is null.
 
    Each answer has `status` (`new`, `tracked`, `deleted` or `rejected`),
    `source`, `chart_known`, and `error` when rejected. Send only `new` ones.
+   A play on a map that is not mania is `rejected` with `not_mania`; a
+   reservation for one answers the same code.
+   A `replay_on_another_account` error has `osu_score_id` (a string) when osu!
+   has the same result for another player, for a link to
+   `https://osu.ppy.sh/scores/<id>`. Without it, show the message alone.
 2. Reserve and upload as usual, with `capture_kind: "local_import"`
    and the key `local:<replay sha256>`. With no `.osu` at hand and
    `chart_known: true`, send `"chart": { "md5": "…" }` alone.

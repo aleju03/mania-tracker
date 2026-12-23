@@ -98,6 +98,9 @@ Backend, all under `backend/src/integrations/companella/`:
 | `official-timing.ts` | Stores an import's timing for the official play osu! delivers for the same run, and pairs and clamps it for the skill compute. |
 | `local-import.ts`, `local-import-limits.ts` | Local imports: plays the game had already saved on the player's computer, sent from the app. The check before sending, a chart named by md5 alone, the batch's rating pass, and their own limits (see "Local imports"). |
 | `local-import-runner.ts` | Works through waiting local imports, one player at a time in turn. |
+| `local-import-thread.ts` | The thread it runs on, with its own database connection. |
+| `read-ahead.ts` | Fetches the next plays' replays before their turn. |
+| `import-refusals.ts` | Whose play a refused import was matched with, for the admin. |
 | `native-analysis.ts` | An import's chart work through the Rust addon, and when its numbers may be used. |
 | `ownership.ts` | Whether a local import is another player's, looks made up, or is past what the player has shown, and the admin's decisions on names. |
 | `timing-match.ts` | The press-timing signature two plays are compared by, and the test for generated presses. |

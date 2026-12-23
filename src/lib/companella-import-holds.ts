@@ -51,7 +51,27 @@ export interface HeldPlay {
   playedAt: string | null;
 }
 
+/** A local import refused because the play is another player's. */
+export interface RefusedImport {
+  submissionId: string;
+  userId: number;
+  username: string;
+  playerName: string;
+  playedAt: string | null;
+  refusedAt: string;
+  check: "osu_same_time" | "osu_same_result" | "timing";
+  /** scoreId is an osu! score's, except for a timing match, which is another import. */
+  other: { userId: number; username: string; scoreId: string; correlation: number | null };
+  chart: { title: string | null; version: string | null };
+}
+
+export interface RefusedImportsPage {
+  total: number;
+  refusals: RefusedImport[];
+}
+
 const PATH = "/api/admin/companella/import-holds";
+const REFUSALS_PATH = "/api/admin/companella/import-refusals";
 
 async function adminFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const base = getServerLiveBackendUrl();
@@ -87,6 +107,20 @@ export const listHeldPlayers = createServerFn({ method: "GET" })
     const response = await adminFetch(`${PATH}?${query.toString()}`);
     if (!response.ok) throw new Error(`Server ${response.status} for ${PATH}`);
     return await response.json() as HeldPlayersPage;
+  });
+
+export const listRefusedImports = createServerFn({ method: "GET" })
+  .validator((data: { limit?: number; offset?: number; query?: string } | undefined) => ({
+    ...page(data), query: typeof data?.query === "string" ? data.query.trim().slice(0, 40) : "",
+  }))
+  .handler(async ({ data }): Promise<RefusedImportsPage> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("List refused imports");
+    const query = new URLSearchParams({ limit: String(data.limit), offset: String(data.offset) });
+    if (data.query) query.set("q", data.query);
+    const response = await adminFetch(`${REFUSALS_PATH}?${query.toString()}`);
+    if (!response.ok) throw new Error(`Server ${response.status} for ${REFUSALS_PATH}`);
+    return await response.json() as RefusedImportsPage;
   });
 
 export const listHeldPlays = createServerFn({ method: "GET" })
