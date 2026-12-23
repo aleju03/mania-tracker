@@ -1646,8 +1646,10 @@ function SearchSection({ apiBase }: { apiBase: string }) {
               ["q", "string", t`Text in the title, artist, mapper or difficulty name.`],
               ["keys", "string", <Trans key="keys">Key counts separated by commas, like <Code>4,7</Code>.</Trans>],
               ["skills", "string", <Trans key="skills">The skillsets a rice chart files under: <Code>speed</Code>, <Code>stamina</Code>, <Code>tech</Code> and <Code>jack</Code> on 4K, <Code>speed</Code>, <Code>tech</Code>, <Code>jack</Code> and <Code>stream</Code> on 6K and 7K. Leaves vibro charts out unless you set <Code>vibro</Code>.</Trans>],
+              ["excludeSkills", "string", <Trans key="excludeSkills">Skillsets to leave out, from the same list as <Code>skills</Code>. A chart filed under any of them is dropped.</Trans>],
               ["patterns", "string", <Trans key="patterns">A main pattern: <Code>jack</Code>, <Code>stream</Code>, <Code>jumpstream</Code>, <Code>handstream</Code>, <Code>stamina</Code>, <Code>chordjack</Code>, <Code>tech</Code> or <Code>ln</Code>. Or a detected one, like <Code>speedjack</Code>, <Code>quadstream</Code>, <Code>bracket</Code> or <Code>lnrelease</Code>. A wrong one answers with the list.</Trans>],
-              ["danMin / danMax", "string", <Trans key="dan">A dan as the site writes it, like <Code>7</Code>, <Code>gamma</Code> or <Code>gamma-</Code>, or a <Code>value</Code> from this API, like <Code>8.71</Code>. Both ends are included, and <Code>gamma</Code> covers everything from <Code>gamma--</Code> to <Code>gamma++</Code>. Needs <Code>keys</Code> set to just 4, 6 or 7.</Trans>],
+              ["excludePatterns", "string", <Trans key="excludePatterns">Patterns to leave out, from the same list as <Code>patterns</Code>. A main pattern drops every chart where it shows strongly, not only the ones it leads.</Trans>],
+              ["danMin / danMax", "string", <Trans key="dan">A dan as the site writes it, like <Code>7</Code>, <Code>gamma</Code> or <Code>gamma-</Code>, where <Code>gamma</Code> covers everything from <Code>gamma--</Code> to <Code>gamma++</Code>. A number with decimals, like <Code>10.3</Code>, is compared with <Code>dan.value</Code> exactly. Both ends are included. Needs <Code>keys</Code> set to just 4, 6 or 7.</Trans>],
               ["side", "string", <Trans key="side">Which dans <Code>danMin</Code> and <Code>danMax</Code> mean: <Code>rc</Code> (rice, the default) or <Code>ln</Code>.</Trans>],
               ["msd", "string", <Trans key="msd">MSD ranges by skillset, separated by commas: <Code>Stream:24-26,Technical:23-</Code>. Leave out either end to keep it open.</Trans>],
               ["starsMin / starsMax", "number", t`osu!'s star rating.`],
@@ -1985,7 +1987,11 @@ function ErrorsSection() {
 const API_CHANGELOG: Array<{ date: string; lines: MessageDescriptor[] }> = [
   {
     date: "2026-12-22",
-    lines: [msg`Added beatmap search and recommendations.`],
+    lines: [
+      msg`Added beatmap search and recommendations.`,
+      msg`Added \`excludeSkills\` and \`excludePatterns\` to beatmap search.`,
+      msg`Fixed a beatmap search dan with decimals, like \`10.3\`, matching the whole step it falls in instead of \`dan.value\` exactly.`,
+    ],
   },
   {
     date: "2026-12-03",

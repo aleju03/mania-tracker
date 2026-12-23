@@ -3750,8 +3750,12 @@ msgid "A customizable picture for your osu! profile that keeps itself updated."
 msgstr "一张可以自定义的图片，放在你的 osu! 个人资料里，还会自己更新。"
 
 #: src/routes/developers.tsx
-msgid "A dan as the site writes it, like <0>7</0>, <1>gamma</1> or <2>gamma-</2>, or a <3>value</3> from this API, like <4>8.71</4>. Both ends are included, and <5>gamma</5> covers everything from <6>gamma--</6> to <7>gamma++</7>. Needs <8>keys</8> set to just 4, 6 or 7."
-msgstr "网站所用写法的段位，例如 <0>7</0>、<1>gamma</1> 或 <2>gamma-</2>，也可以是本 API 返回的 <3>value</3>，例如 <4>8.71</4>。两端都包含在内，<5>gamma</5> 涵盖从 <6>gamma--</6> 到 <7>gamma++</7> 的全部范围。需要将 <8>keys</8> 设为 4、6 或 7 中的一个。"
+#~ msgid "A dan as the site writes it, like <0>7</0>, <1>gamma</1> or <2>gamma-</2>, or a <3>value</3> from this API, like <4>8.71</4>. Both ends are included, and <5>gamma</5> covers everything from <6>gamma--</6> to <7>gamma++</7>. Needs <8>keys</8> set to just 4, 6 or 7."
+#~ msgstr "网站所用写法的段位，例如 <0>7</0>、<1>gamma</1> 或 <2>gamma-</2>，也可以是本 API 返回的 <3>value</3>，例如 <4>8.71</4>。两端都包含在内，<5>gamma</5> 涵盖从 <6>gamma--</6> 到 <7>gamma++</7> 的全部范围。需要将 <8>keys</8> 设为 4、6 或 7 中的一个。"
+
+#: src/routes/developers.tsx
+msgid "A dan as the site writes it, like <0>7</0>, <1>gamma</1> or <2>gamma-</2>, where <3>gamma</3> covers everything from <4>gamma--</4> to <5>gamma++</5>. A number with decimals, like <6>10.3</6>, is compared with <7>dan.value</7> exactly. Both ends are included. Needs <8>keys</8> set to just 4, 6 or 7."
+msgstr "网站所用写法的段位，例如 <0>7</0>、<1>gamma</1> 或 <2>gamma-</2>，其中 <3>gamma</3> 涵盖从 <4>gamma--</4> 到 <5>gamma++</5> 的全部范围。带小数的数字（例如 <6>10.3</6>）会与 <7>dan.value</7> 精确比较。两端都包含在内。需要将 <8>keys</8> 设为 4、6 或 7 中的一个。"
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "A dan course is a fixed set of charts, played back to back in one sitting, with an accuracy bar you have to finish above. Clearing the course awards you that level. Each keymode has its own community ladder, run by different people: 4K regular uses DDMythical's Reform courses, 4K LN uses the _Underjoy courses, 7K uses the JinJin courses, and 6K has two of its own, Arkman's ladder on the regular side and sunnyxxy's on the LN side."
@@ -4670,6 +4674,10 @@ msgstr "添加了 {0}"
 #: src/routes/developers.tsx
 msgid "Added `analysis`, `secondaryDan`, `lnChart`, `stars`, `sunnyStars`, `noteBpm`, `playCount`, `rankedDate`, `lnCount`, `lnShare`, `primaryPattern` and `patternStrengths` to beatmaps."
 msgstr "谱面新增 `analysis`、`secondaryDan`、`lnChart`、`stars`、`sunnyStars`、`noteBpm`、`playCount`、`rankedDate`、`lnCount`、`lnShare`、`primaryPattern` 和 `patternStrengths`。"
+
+#: src/routes/developers.tsx
+msgid "Added `excludeSkills` and `excludePatterns` to beatmap search."
+msgstr "谱面搜索新增 `excludeSkills` 和 `excludePatterns`。"
 
 #: src/routes/developers.tsx
 msgid "Added `rates` to beatmaps, which gives the dan and MSD at up to {MAX_RATES} speeds."
@@ -12563,6 +12571,10 @@ msgstr "已修复"
 #: src/components/layout/ChangelogModal.tsx
 msgid "Fixed"
 msgstr "修复"
+
+#: src/routes/developers.tsx
+msgid "Fixed a beatmap search dan with decimals, like `10.3`, matching the whole step it falls in instead of `dan.value` exactly."
+msgstr "修复谱面搜索中带小数的段位（例如 `10.3`）匹配其所在的整个档位，而不是与 `dan.value` 精确比较的问题。"
 
 #: src/components/supporter/loadout.ts
 msgid "Flames"
@@ -22158,6 +22170,10 @@ msgstr "按 id 列出的键型评分。"
 msgid "Patterns"
 msgstr "键型"
 
+#: src/routes/developers.tsx
+msgid "Patterns to leave out, from the same list as <0>patterns</0>. A main pattern drops every chart where it shows strongly, not only the ones it leads."
+msgstr "要排除的谱型，可选值与 <0>patterns</0> 相同。主要谱型会排除所有明显带有该谱型的谱面，而不只是以它为主的谱面。"
+
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "pause"
 msgstr "暂停"
@@ -28128,6 +28144,10 @@ msgstr "技能雷达"
 #: src/routes/news_.prism.tsx
 msgid "Skillsets"
 msgstr "技能组"
+
+#: src/routes/developers.tsx
+msgid "Skillsets to leave out, from the same list as <0>skills</0>. A chart filed under any of them is dropped."
+msgstr "要排除的技能组，可选值与 <0>skills</0> 相同。属于其中任意一个的谱面都会被排除。"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/routes/skins_.$id.tsx

@@ -3738,8 +3738,12 @@ msgid "A customizable picture for your osu! profile that keeps itself updated."
 msgstr "Una imagen personalizable para tu perfil de osu! que se actualiza sola."
 
 #: src/routes/developers.tsx
-msgid "A dan as the site writes it, like <0>7</0>, <1>gamma</1> or <2>gamma-</2>, or a <3>value</3> from this API, like <4>8.71</4>. Both ends are included, and <5>gamma</5> covers everything from <6>gamma--</6> to <7>gamma++</7>. Needs <8>keys</8> set to just 4, 6 or 7."
-msgstr "Un dan como lo escribe el sitio, por ejemplo <0>7</0>, <1>gamma</1> o <2>gamma-</2>, o un <3>value</3> de esta API, como <4>8.71</4>. Los dos extremos están incluidos, y <5>gamma</5> cubre todo desde <6>gamma--</6> hasta <7>gamma++</7>. Necesita <8>keys</8> con solo 4, 6 o 7."
+#~ msgid "A dan as the site writes it, like <0>7</0>, <1>gamma</1> or <2>gamma-</2>, or a <3>value</3> from this API, like <4>8.71</4>. Both ends are included, and <5>gamma</5> covers everything from <6>gamma--</6> to <7>gamma++</7>. Needs <8>keys</8> set to just 4, 6 or 7."
+#~ msgstr "Un dan como lo escribe el sitio, por ejemplo <0>7</0>, <1>gamma</1> o <2>gamma-</2>, o un <3>value</3> de esta API, como <4>8.71</4>. Los dos extremos están incluidos, y <5>gamma</5> cubre todo desde <6>gamma--</6> hasta <7>gamma++</7>. Necesita <8>keys</8> con solo 4, 6 o 7."
+
+#: src/routes/developers.tsx
+msgid "A dan as the site writes it, like <0>7</0>, <1>gamma</1> or <2>gamma-</2>, where <3>gamma</3> covers everything from <4>gamma--</4> to <5>gamma++</5>. A number with decimals, like <6>10.3</6>, is compared with <7>dan.value</7> exactly. Both ends are included. Needs <8>keys</8> set to just 4, 6 or 7."
+msgstr "Un dan como lo escribe la página, por ejemplo <0>7</0>, <1>gamma</1> o <2>gamma-</2>, donde <3>gamma</3> cubre todo desde <4>gamma--</4> hasta <5>gamma++</5>. Un número con decimales, como <6>10.3</6>, se compara exacto con <7>dan.value</7>. Los dos extremos están incluidos. Necesita <8>keys</8> con solo 4, 6 o 7."
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "A dan course is a fixed set of charts, played back to back in one sitting, with an accuracy bar you have to finish above. Clearing the course awards you that level. Each keymode has its own community ladder, run by different people: 4K regular uses DDMythical's Reform courses, 4K LN uses the _Underjoy courses, 7K uses the JinJin courses, and 6K has two of its own, Arkman's ladder on the regular side and sunnyxxy's on the LN side."
@@ -4658,6 +4662,10 @@ msgstr "Agregaste {0}"
 #: src/routes/developers.tsx
 msgid "Added `analysis`, `secondaryDan`, `lnChart`, `stars`, `sunnyStars`, `noteBpm`, `playCount`, `rankedDate`, `lnCount`, `lnShare`, `primaryPattern` and `patternStrengths` to beatmaps."
 msgstr "Se agregaron `analysis`, `secondaryDan`, `lnChart`, `stars`, `sunnyStars`, `noteBpm`, `playCount`, `rankedDate`, `lnCount`, `lnShare`, `primaryPattern` y `patternStrengths` a beatmaps."
+
+#: src/routes/developers.tsx
+msgid "Added `excludeSkills` and `excludePatterns` to beatmap search."
+msgstr "Se agregaron `excludeSkills` y `excludePatterns` a la búsqueda de beatmaps."
 
 #: src/routes/developers.tsx
 msgid "Added `rates` to beatmaps, which gives the dan and MSD at up to {MAX_RATES} speeds."
@@ -12551,6 +12559,10 @@ msgstr "arreglado"
 #: src/components/layout/ChangelogModal.tsx
 msgid "Fixed"
 msgstr "Arreglos"
+
+#: src/routes/developers.tsx
+msgid "Fixed a beatmap search dan with decimals, like `10.3`, matching the whole step it falls in instead of `dan.value` exactly."
+msgstr "Se arregló que un dan con decimales en la búsqueda de beatmaps, como `10.3`, coincidiera con todo el escalón en que cae en vez de compararse exacto con `dan.value`."
 
 #: src/components/supporter/loadout.ts
 msgid "Flames"
@@ -22146,6 +22158,10 @@ msgstr "Ratings de patrones por id."
 msgid "Patterns"
 msgstr "Patrones"
 
+#: src/routes/developers.tsx
+msgid "Patterns to leave out, from the same list as <0>patterns</0>. A main pattern drops every chart where it shows strongly, not only the ones it leads."
+msgstr "Patrones que quieres dejar fuera, de la misma lista que <0>patterns</0>. Un patrón principal quita todos los charts donde se nota fuerte, no solo los que encabeza."
+
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "pause"
 msgstr "pausar"
@@ -28116,6 +28132,10 @@ msgstr "Radar de skillsets"
 #: src/routes/news_.prism.tsx
 msgid "Skillsets"
 msgstr "Skillsets"
+
+#: src/routes/developers.tsx
+msgid "Skillsets to leave out, from the same list as <0>skills</0>. A chart filed under any of them is dropped."
+msgstr "Skillsets que quieres dejar fuera, de la misma lista que <0>skills</0>. Se quita cualquier chart que entre en alguno de ellos."
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/routes/skins_.$id.tsx
