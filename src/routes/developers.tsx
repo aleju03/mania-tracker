@@ -70,6 +70,9 @@ const BEATMAP_SEARCH_PATH = "/api/public/v1/beatmaps/search";
 const SEARCH_PAGE_SIZE = 24;
 const SEARCH_MAX_PAGE_SIZE = 48;
 const RECOMMENDATIONS_PATH = "/api/public/v1/players/{user}/recommendations";
+const RECENT_PATH = "/api/public/v1/players/{user}/recent";
+const SKILL_PLAYS_PATH = "/api/public/v1/players/{user}/skill-plays";
+const SKILL_HISTORY_PATH = "/api/public/v1/players/{user}/skill-history";
 const BEATMAP_SCORES_PATH = "/api/public/v1/beatmaps/{beatmap}/scores";
 const SKILL_RANKINGS_PATH = "/api/public/v1/rankings/skills";
 const DAN_RANKINGS_PATH = "/api/public/v1/rankings/dan";
@@ -428,12 +431,46 @@ const EXAMPLE_RESPONSE = `{
         "rc": {
           "label": "8+",
           "value": 8.71,
-          "beyondTable": false
+          "beyondTable": false,
+          "clearWindow": { "have": 40, "need": 40, "skills": null }
         },
         "ln": null
       }
     }
   }
+}`;
+
+const PLAYS_RESPONSE = `{
+  "userId": 12345,
+  "keyCount": 4,
+  "axis": "Stream",
+  "sort": "rating",
+  "total": 200,
+  "limit": 20,
+  "offset": 0,
+  "plays": [
+    {
+      "scoreId": 4823019912,
+      "beatmapId": 2345678,
+      "beatmapsetId": 1123456,
+      "title": "Song Title",
+      "artist": "Artist",
+      "version": "[4K] Insane",
+      "keyCount": 4,
+      "beatmapStatus": "ranked",
+      "rate": 1.1,
+      "accuracy": 0.9712,
+      "mods": ["DT"],
+      "pp": 412.37,
+      "ssr": 25.84,
+      "overall": 24.9,
+      "ssrs": { "Overall": 24.9, "Stream": 25.84, "Jumpstream": 23.1, "jack": 21.4 },
+      "chartDan": { "label": "8+", "family": "rc", "value": 8.62 },
+      "excluded": null,
+      "imported": false,
+      "playedAt": "2026-12-20T18:02:40Z"
+    }
+  ]
 }`;
 
 const BATCH_RESPONSE = `{
@@ -491,6 +528,15 @@ function searchSamples(base: string): Record<string, string> {
   };
 }
 
+function playsSamples(base: string): Record<string, string> {
+  const url = `${base}/api/public/v1/players/12345/skill-plays?keys=4&axis=Stream&limit=20`;
+  return {
+    cURL: `curl "${url}" \\\n  -H "Authorization: Bearer $MANIA_TRACKER_KEY"`,
+    Node: `const res = await fetch(\n  "${url}",\n  { headers: { Authorization: \`Bearer \${process.env.MANIA_TRACKER_KEY}\` } },\n);\nconst { plays } = await res.json();`,
+    Python: `import os, requests\n\nres = requests.get(\n    "${base}/api/public/v1/players/12345/skill-plays",\n    params={"keys": 4, "axis": "Stream", "limit": 20},\n    headers={"Authorization": f"Bearer {os.environ['MANIA_TRACKER_KEY']}"},\n)\nplays = res.json()["plays"]`,
+  };
+}
+
 function recommendationsSamples(base: string): Record<string, string> {
   const url = `${base}/api/public/v1/players/12345/recommendations?view=skills&keys=4&skill=Stream`;
   return {
@@ -536,7 +582,7 @@ function snipesSamples(base: string): Record<string, string> {
   };
 }
 
-const SECTIONS = ["keys", "webhooks", "auth", "skills", "batch", "recommendations", "beatmaps", "search", "scores", "rankings", "top-plays", "snipes", "limits", "errors", "changelog"] as const;
+const SECTIONS = ["keys", "webhooks", "auth", "skills", "batch", "plays", "recommendations", "beatmaps", "search", "scores", "rankings", "top-plays", "snipes", "limits", "errors", "changelog"] as const;
 type SectionId = (typeof SECTIONS)[number];
 
 function DevelopersPage() {
@@ -550,6 +596,7 @@ function DevelopersPage() {
     [t`Reference`, [
       ["skills", t`Player skills`],
       ["batch", t`Several players`],
+      ["plays", t`Player plays`],
       ["recommendations", t`Recommendations`],
       ["beatmaps", t`Beatmaps`],
       ["search", t`Beatmap search`],
@@ -596,6 +643,7 @@ function DevelopersPage() {
             <AuthSection />
             <SkillsSection apiBase={apiBase} />
             <BatchSection apiBase={apiBase} />
+            <PlaysSection apiBase={apiBase} />
             <RecommendationsSection apiBase={apiBase} />
             <BeatmapsSection apiBase={apiBase} />
             <SearchSection apiBase={apiBase} />
@@ -608,7 +656,7 @@ function DevelopersPage() {
               <p className="max-w-2xl text-sm leading-6">
                 <Trans>
                   {DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap.
-                  Responses can be cached for 10 minutes, rankings and recommendations for 5, and beatmap search, top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with
+                  Responses can be cached for 10 minutes, rankings, recommendations, skill plays and skill history for 5, beatmap search, top plays, snipes and beatmap scores for 1, and recent plays for 30 seconds. Over the limit you get a 429 with
                   a{" "}
                   <Code>Retry-After</Code> header.
                 </Trans>
@@ -1495,7 +1543,7 @@ function SkillsSection({ apiBase }: { apiBase: string }) {
     ["keymodes.*.overall", "number | null", <Trans key="overall">The headline MSD the profile shows. Read this rather than picking one from <Code>msd</Code>.</Trans>],
     ["keymodes.*.msd", "object", t`MinaCalc skillsets by Etterna name.`],
     ["keymodes.*.patterns", "object", t`Pattern ratings by id.`],
-    ["keymodes.*.dan.rc / .ln", "object | null", <Trans key="dan">The dan as the site shows it (<Code>label</Code>), its position on the ladder (<Code>value</Code>), and whether the player is past the last level (<Code>beyondTable</Code>).</Trans>],
+    ["keymodes.*.dan.rc / .ln", "object | null", <Trans key="dan">The dan as the site shows it (<Code>label</Code>), its position on the ladder (<Code>value</Code>), and whether the player is past the last level (<Code>beyondTable</Code>). <Code>clearWindow</Code> is how many clears the estimate has (<Code>have</Code>) of the ones it averages (<Code>need</Code>), and on a side split by skillset how many skills have all of theirs (<Code>skills</Code>). It's null when the dan comes from a course pass.</Trans>],
   ];
   return (
     <section className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_440px]">
@@ -1684,6 +1732,77 @@ function SearchSection({ apiBase }: { apiBase: string }) {
       <div className="min-w-0 space-y-4 xl:sticky xl:top-20 xl:self-start">
         <CodeWindow tabs={searchSamples(apiBase)} />
         <CodeWindow response={SEARCH_RESPONSE} status="200 OK" />
+      </div>
+    </section>
+  );
+}
+
+function PlaysSection({ apiBase }: { apiBase: string }) {
+  const { t } = useLingui();
+  return (
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_440px]">
+      <div className="min-w-0 space-y-6">
+        <div>
+          <H2 id="plays"><Trans>Player plays</Trans></H2>
+          <div className="mt-3 space-y-2">
+            <Endpoint path={RECENT_PATH} />
+            <Endpoint path={SKILL_PLAYS_PATH} />
+            <Endpoint path={SKILL_HISTORY_PATH} />
+          </div>
+          <p className="mt-3 text-sm leading-6">
+            <Trans>A player's recent plays, the plays behind each skill rating, and how their ratings changed, the same as on their profile. <Code>user</Code> is an id or <Code>@username</Code>.</Trans>
+          </p>
+        </div>
+        <div>
+          <SubHeading><Trans>Recent</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["limit", "integer", t`How many, 50 if left out, up to 100.`],
+              ["plays.*.rate", "number", <Trans key="recentRate">The speed it was played at: 1, 1.5 for <Code>DT</Code>, 0.75 for <Code>HT</Code>, or a lazer custom rate.</Trans>],
+              ["plays.*.passed / rank", "boolean / string", <Trans key="recentPassed">Whether it was passed, and the grade, <Code>F</Code> on a fail.</Trans>],
+              ["plays.*.statistics", "object", t`Judgement counts as osu! names them.`],
+            ]}
+          />
+          <p className="mt-3 text-[13px]">
+            <Trans>The plays the site has stored for the player, newest first. It doesn't ask osu! for newer ones.</Trans>
+          </p>
+        </div>
+        <div>
+          <SubHeading><Trans>Skill plays</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["keys", "integer", t`The key count. Required.`],
+              ["axis", "string", <Trans key="playsAxis">A skill as player skills names it, like <Code>Stream</Code>, <Code>Jackspeed</Code>, <Code>jack</Code> or <Code>LN</Code>. <Code>Overall</Code> if left out.</Trans>],
+              ["sort", "string", <Trans key="playsSort"><Code>rating</Code> (the default) or <Code>recent</Code>.</Trans>],
+              ["limit / offset", "integer", t`50 if left out, up to 200. The list holds a player's best 200 on that skill.`],
+              ["hideRanked", "boolean", t`Leave out plays on ranked charts.`],
+              ["plays.*.ssr / overall / ssrs", "number / number / object", t`The play's rating on the skill asked for, its Overall, and every skill it has a rating on.`],
+              ["plays.*.chartDan", "object | null", t`The chart's dan at the speed of the play, when the site has rated it at that speed.`],
+              ["plays.*.excluded", "string | null", t`Why the play doesn't count toward the rating, when it doesn't.`],
+              ["plays.*.imported", "boolean", t`The play was sent from an app rather than set on osu!.`],
+            ]}
+          />
+        </div>
+        <div>
+          <SubHeading><Trans>Skill history</Trans></SubHeading>
+          <FieldList
+            rows={[
+              ["keys", "integer", t`The key count. Required.`],
+              ["days", "integer", <Trans key="historyDays">The last this many days, up to <Code>to</Code> if given.</Trans>],
+              ["from / to", "string", <Trans key="historyRange">Dates (<Code>2026-12-01</Code>) or times. A date in <Code>to</Code> includes that day. Leave all three out for the whole history.</Trans>],
+              ["points.*.overall", "number | null", <Trans key="historyOverall">The headline Overall, like <Code>overall</Code> in player skills.</Trans>],
+              ["points.*.ratings", "object", t`Every rating recorded at that point.`],
+              ["points.*.dan", "object", <Trans key="historyDan">The dan at that point, rice (<Code>rc</Code>) and LN (<Code>ln</Code>).</Trans>],
+            ]}
+          />
+          <p className="mt-3 text-[13px]">
+            <Trans>Oldest first. A point is recorded each time the ratings change.</Trans>
+          </p>
+        </div>
+      </div>
+      <div className="min-w-0 space-y-4 xl:sticky xl:top-20 xl:self-start">
+        <CodeWindow tabs={playsSamples(apiBase)} />
+        <CodeWindow response={PLAYS_RESPONSE} status="200 OK" />
       </div>
     </section>
   );
@@ -1956,6 +2075,7 @@ function ErrorsSection() {
     ["400", "invalid_{parameter}", <Trans key="searchChoice">Beatmap search only, like <Code>invalid_skills</Code>. Not one of that parameter's choices. The response lists them.</Trans>],
     ["400", "dan_needs_keys / invalid_dan", <Trans key="dan"><Code>danMin</Code> or <Code>danMax</Code> without one key count of 4, 6 or 7, or a dan that ladder doesn't have.</Trans>],
     ["400", "invalid_number", <Trans key="number">Not a number that parameter takes. <Code>parameter</Code> says which.</Trans>],
+    ["400", "invalid_date / invalid_days / days_or_from", <Trans key="historyErrors">Skill history only. A date it can't read, <Code>days</Code> outside 1 to 3650, or <Code>days</Code> together with <Code>from</Code>.</Trans>],
     ["400", "invalid_view / invalid_skill", t`Not one of the recommendation choices. The response lists them.`],
     ["400", "skill_needs_keys / skill_needs_skills_view", <Trans key="skill"><Code>skill</Code> without <Code>keys</Code>, or on another view.</Trans>],
     ["401", "invalid_api_key", t`The key is missing, wrong or revoked, or your access is paused.`],
@@ -1985,6 +2105,13 @@ function ErrorsSection() {
 /* Every change to the API, newest first. Add a line in the same commit as the
    change. Names in backticks render as code. */
 const API_CHANGELOG: Array<{ date: string; lines: MessageDescriptor[] }> = [
+  {
+    date: "2026-12-23",
+    lines: [
+      msg`Added recent plays, skill plays and skill history.`,
+      msg`Added \`clearWindow\` to player dans.`,
+    ],
+  },
   {
     date: "2026-12-22",
     lines: [

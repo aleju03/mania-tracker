@@ -1634,12 +1634,16 @@ msgstr "从此处 {DEFAULT_EXPORT_CLIP_SECONDS}s"
 #~ msgstr "每个密钥每分钟可发送 {DEFAULT_RATE} 次请求，批量请求中的每位玩家或每张谱面各算一次请求。响应可缓存 10 分钟，排行榜为 5 分钟。超出限制会收到 429，并附带 <0>Retry-After</0> 响应头。"
 
 #: src/routes/developers.tsx
-msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings and recommendations for 5, and beatmap search, top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
-msgstr "每个 key 每分钟 {DEFAULT_RATE} 次请求。批量请求中的每位玩家或每张谱面算一次，为单张谱面请求的每个倍速也算一次。响应可以缓存 10 分钟，排行榜和推荐为 5 分钟，谱面搜索、最佳成绩、狙击和谱面成绩为 1 分钟。超出限制会收到 429 和 <0>Retry-After</0> 响应头。"
+#~ msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings and recommendations for 5, and beatmap search, top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
+#~ msgstr "每个 key 每分钟 {DEFAULT_RATE} 次请求。批量请求中的每位玩家或每张谱面算一次，为单张谱面请求的每个倍速也算一次。响应可以缓存 10 分钟，排行榜和推荐为 5 分钟，谱面搜索、最佳成绩、狙击和谱面成绩为 1 分钟。超出限制会收到 429 和 <0>Retry-After</0> 响应头。"
 
 #: src/routes/developers.tsx
 #~ msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings for 5, and top plays, snipes and beatmap scores for 1. Over the limit you get a 429 with a <0>Retry-After</0> header."
 #~ msgstr "每个密钥每分钟 {DEFAULT_RATE} 次请求。批量请求中的每位玩家或每张谱面都算一次请求，单张谱面请求的每个倍速也各算一次。响应可缓存 10 分钟，排行榜 5 分钟，最佳成绩、狙击和谱面成绩 1 分钟。超出限制会收到 429，并带有 <0>Retry-After</0> 头。"
+
+#: src/routes/developers.tsx
+msgid "{DEFAULT_RATE} requests a minute per key. Each player or beatmap in a batch counts as one request, and so does each rate asked for one beatmap. Responses can be cached for 10 minutes, rankings, recommendations, skill plays and skill history for 5, beatmap search, top plays, snipes and beatmap scores for 1, and recent plays for 30 seconds. Over the limit you get a 429 with a <0>Retry-After</0> header."
+msgstr "每个 key 每分钟 {DEFAULT_RATE} 次请求。批量请求中的每位玩家或每张谱面算一次，为单张谱面请求的每个倍速也算一次。响应可以缓存 10 分钟，排行榜、推荐、技能成绩和技能历史为 5 分钟，谱面搜索、最佳成绩、狙击和谱面成绩为 1 分钟，最近成绩为 30 秒。超出限制会收到 429 和 <0>Retry-After</0> 响应头。"
 
 #: src/components/me/ImportProgressRow.tsx
 msgid "{doneText} of {totalText}"
@@ -3120,6 +3124,10 @@ msgid "<0>ranked</0>, <1>qualified</1>, <2>loved</2>, <3>graveyard</3> or <4>oth
 msgstr "<0>ranked</0>、<1>qualified</1>、<2>loved</2>、<3>graveyard</3> 或 <4>other</4>，用逗号分隔。不填则为全部。"
 
 #: src/routes/developers.tsx
+msgid "<0>rating</0> (the default) or <1>recent</1>."
+msgstr "<0>rating</0>（默认）或 <1>recent</1>。"
+
+#: src/routes/developers.tsx
 msgid "<0>ready</0>, <1>pending</1> (never rated) or <2>failed</2> (the last rating failed)."
 msgstr "<0>ready</0>、<1>pending</1>（从未评分）或 <2>failed</2>（上次评分失败）。"
 
@@ -3463,6 +3471,10 @@ msgstr "5. 段位和练习谱面"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 msgid "50"
 msgstr "50"
+
+#: src/routes/developers.tsx
+msgid "50 if left out, up to 200. The list holds a player's best 200 on that skill."
+msgstr "不填时为 50，最多 200。列表包含该玩家在这个技能上最好的 200 个成绩。"
 
 #: src/components/player/ActivityPanel.tsx
 msgid "6 AM"
@@ -4036,6 +4048,10 @@ msgid "A player's ratings by key count, the same numbers as the Skills tab on th
 msgstr "按键数列出玩家的评分，与其个人资料「技能」页的数值相同。"
 
 #: src/routes/developers.tsx
+msgid "A player's recent plays, the plays behind each skill rating, and how their ratings changed, the same as on their profile. <0>user</0> is an id or <1>@username</1>."
+msgstr "玩家的最近成绩、每项技能评分背后的成绩，以及评分的变化，与其个人资料页相同。<0>user</0> 为 id 或 <1>@username</1>。"
+
+#: src/routes/developers.tsx
 msgid "A player's skill ratings or dan move."
 msgstr "玩家的技能评分或段位发生变化。"
 
@@ -4130,6 +4146,10 @@ msgstr "一个卡组只能放玩家或只能放战队。"
 #: src/lib/pack-run.ts
 msgid "A sixth charm slot"
 msgstr "第六个护符栏位"
+
+#: src/routes/developers.tsx
+msgid "A skill as player skills names it, like <0>Stream</0>, <1>Jackspeed</1>, <2>jack</2> or <3>LN</3>. <4>Overall</4> if left out."
+msgstr "技能名称与玩家技能接口一致，例如 <0>Stream</0>、<1>Jackspeed</1>、<2>jack</2> 或 <3>LN</3>。不填时为 <4>Overall</4>。"
 
 #: src/routes/developers.tsx
 #~ msgid "A skill change is sent when a player's new plays move their Overall by 0.1 or more, or change their dan. Changes from the site recalculating everyone's ratings are not sent, and neither are players who hide their ratings."
@@ -4708,6 +4728,10 @@ msgid "Added `analysis`, `secondaryDan`, `lnChart`, `stars`, `sunnyStars`, `note
 msgstr "谱面新增 `analysis`、`secondaryDan`、`lnChart`、`stars`、`sunnyStars`、`noteBpm`、`playCount`、`rankedDate`、`lnCount`、`lnShare`、`primaryPattern` 和 `patternStrengths`。"
 
 #: src/routes/developers.tsx
+msgid "Added `clearWindow` to player dans."
+msgstr "为玩家段位新增 `clearWindow`。"
+
+#: src/routes/developers.tsx
 msgid "Added `excludeSkills` and `excludePatterns` to beatmap search."
 msgstr "谱面搜索新增 `excludeSkills` 和 `excludePatterns`。"
 
@@ -4730,6 +4754,10 @@ msgstr "新增谱面搜索和推荐。"
 #: src/routes/developers.tsx
 msgid "Added beatmaps, rankings, top plays and snipes."
 msgstr "新增谱面、排行榜、最佳成绩和狙击。"
+
+#: src/routes/developers.tsx
+msgid "Added recent plays, skill plays and skill history."
+msgstr "新增最近成绩、技能成绩和技能历史。"
 
 #: src/routes/developers.tsx
 msgid "Added webhooks for top plays, snipes and skill changes."
@@ -9933,6 +9961,10 @@ msgstr "本站使用的数据"
 msgid "Date"
 msgstr "日期"
 
+#: src/routes/developers.tsx
+msgid "Dates (<0>2026-12-01</0>) or times. A date in <1>to</1> includes that day. Leave all three out for the whole history."
+msgstr "日期（<0>2026-12-01</0>）或时间。<1>to</1> 填日期时包含当天。三个都不填则返回全部历史。"
+
 #: src/components/player/ProfileStatCards.tsx
 msgid "day"
 msgstr "天"
@@ -11581,6 +11613,10 @@ msgstr "你达到过的段位都会保留。选择一个，即可改为在个人
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "Every rate of a chart"
 msgstr "谱面的所有倍速"
+
+#: src/routes/developers.tsx
+msgid "Every rating recorded at that point."
+msgstr "该时间点记录的所有评分。"
 
 #. placeholder {0}: CHAIN_SCENE_NUMBERS.starTimesTarget
 #. placeholder {1}: CHAIN_SCENE_NUMBERS.forgottenCombo
@@ -15479,6 +15515,10 @@ msgstr "已判定"
 msgid "Judged at OD {0}, the original map's, instead of this file's OD {1}."
 msgstr "按原谱面的 OD {0} 判定，而不是这个文件的 OD {1}。"
 
+#: src/routes/developers.tsx
+msgid "Judgement counts as osu! names them."
+msgstr "各判定的数量，名称与 osu! 一致。"
+
 #: src/components/skins/SkinLayoutModal.tsx
 #: src/components/supporter/loadout.ts
 msgid "Judgement line"
@@ -16212,6 +16252,10 @@ msgstr "留空则保留当前链接"
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Leave full screen"
 msgstr "退出全屏"
+
+#: src/routes/developers.tsx
+msgid "Leave out plays on ranked charts."
+msgstr "排除 ranked 谱面上的成绩。"
 
 #: src/routes/packs.tsx
 #~ msgid "Leave the game"
@@ -20707,6 +20751,10 @@ msgstr "最早"
 msgid "Oldest first"
 msgstr "从旧到新"
 
+#: src/routes/developers.tsx
+msgid "Oldest first. A point is recorded each time the ratings change."
+msgstr "从旧到新。每次评分变化时记录一个点。"
+
 #: src/lib/streak-game.ts
 msgid "oldest top ?"
 msgstr "最早最佳成绩 ?"
@@ -22927,6 +22975,10 @@ msgid "Player Peak"
 msgstr "玩家最高排名"
 
 #: src/routes/developers.tsx
+msgid "Player plays"
+msgstr "玩家成绩"
+
+#: src/routes/developers.tsx
 msgid "Player ratings leave the chart's vibro sections out."
 msgstr "玩家评分会排除该谱面的 vibro 段落。"
 
@@ -24509,6 +24561,7 @@ msgstr "最近"
 
 #: src/components/player/AddScoreModal.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
+#: src/routes/developers.tsx
 #: src/routes/top-plays.tsx
 msgid "Recent"
 msgstr "最新"
@@ -28108,6 +28161,18 @@ msgstr "技能谱面需要 4K、6K 或 7K 的已评分成绩。"
 #~ msgid "Skill detection outside 4K is not fully tuned yet."
 #~ msgstr "4K 以外的技能识别尚未完全调校。"
 
+#: src/routes/developers.tsx
+msgid "Skill history"
+msgstr "技能历史"
+
+#: src/routes/developers.tsx
+msgid "Skill history only. A date it can't read, <0>days</0> outside 1 to 3650, or <1>days</1> together with <2>from</2>."
+msgstr "仅限技能历史。无法识别的日期、<0>days</0> 不在 1 到 3650 之间，或 <1>days</1> 与 <2>from</2> 同时使用。"
+
+#: src/routes/developers.tsx
+msgid "Skill plays"
+msgstr "技能成绩"
+
 #: src/lib/signature-shared.ts
 msgid "Skill radar"
 msgstr "技能雷达图"
@@ -30885,6 +30950,10 @@ msgid "The chart for this play could not be loaded."
 msgstr "无法加载这场游玩的谱面。"
 
 #: src/routes/developers.tsx
+msgid "The chart's dan at the speed of the play, when the site has rated it at that speed."
+msgstr "该谱面在这个成绩倍速下的段位（网站已在该倍速下评定时）。"
+
+#: src/routes/developers.tsx
 msgid "The chart's dan, on a <0>dan:</0> skill."
 msgstr "谱面的段位，仅限 <0>dan:</0> 技能。"
 
@@ -31251,8 +31320,16 @@ msgid "The customized settings are too large to store"
 msgstr "自定义设置太大，无法保存"
 
 #: src/routes/developers.tsx
-msgid "The dan as the site shows it (<0>label</0>), its position on the ladder (<1>value</1>), and whether the player is past the last level (<2>beyondTable</2>)."
-msgstr "网站显示的段位（<0>label</0>）、在段位表中的位置（<1>value</1>），以及该玩家是否已超过最高一级（<2>beyondTable</2>）。"
+#~ msgid "The dan as the site shows it (<0>label</0>), its position on the ladder (<1>value</1>), and whether the player is past the last level (<2>beyondTable</2>)."
+#~ msgstr "网站显示的段位（<0>label</0>）、在段位表中的位置（<1>value</1>），以及该玩家是否已超过最高一级（<2>beyondTable</2>）。"
+
+#: src/routes/developers.tsx
+msgid "The dan as the site shows it (<0>label</0>), its position on the ladder (<1>value</1>), and whether the player is past the last level (<2>beyondTable</2>). <3>clearWindow</3> is how many clears the estimate has (<4>have</4>) of the ones it averages (<5>need</5>), and on a side split by skillset how many skills have all of theirs (<6>skills</6>). It's null when the dan comes from a course pass."
+msgstr "网站显示的段位（<0>label</0>）、在段位表中的位置（<1>value</1>），以及该玩家是否已超过最高一级（<2>beyondTable</2>）。<3>clearWindow</3> 表示估算已有的通过数（<4>have</4>）和需要平均的通过数（<5>need</5>）；按技能拆分的一侧还会给出已凑满的技能数（<6>skills</6>）。段位来自课程通过时为 null。"
+
+#: src/routes/developers.tsx
+msgid "The dan at that point, rice (<0>rc</0>) and LN (<1>ln</1>)."
+msgstr "该时间点的段位，rice（<0>rc</0>）和 LN（<1>ln</1>）。"
 
 #: src/routes/developers.tsx
 msgid "The dan the chart is filed under at 1.0x (<0>label</0>), rice or LN (<1>family</1>: <2>rc</2> or <3>ln</3>), and its position on the ladder (<4>value</4>)."
@@ -31430,6 +31507,10 @@ msgstr "寒霜冻住了每一张卡"
 msgid "The headline MSD the profile shows. Read this rather than picking one from <0>msd</0>."
 msgstr "个人资料显示的主 MSD。请读取这个值，而不是从 <0>msd</0> 中自行挑选。"
 
+#: src/routes/developers.tsx
+msgid "The headline Overall, like <0>overall</0> in player skills."
+msgstr "主 Overall，与玩家技能中的 <0>overall</0> 相同。"
+
 #: src/components/supporter/LoadoutSlots.tsx
 msgid "The highway plays the notes of your replay skin and takes their colour. Off, it keeps its own notes and blue."
 msgstr "音符公路使用你回放皮肤的音符及其颜色。关闭时保留它自带的音符和蓝色。"
@@ -31463,6 +31544,10 @@ msgid "The judgements saved in this replay don't match its key presses, so it's 
 msgstr "此回放中保存的判定与按键不符，因此已隐藏且不计入。"
 
 #: src/routes/developers.tsx
+msgid "The key count. Required."
+msgstr "键数。必填。"
+
+#: src/routes/developers.tsx
 msgid "The key is missing, wrong or revoked, or your access is paused."
 msgstr "密钥缺失、错误或已撤销，或你的访问权限已暂停。"
 
@@ -31477,6 +31562,10 @@ msgstr "最后 3 张卡片必定连锁。"
 #: src/lib/chain-run.ts
 msgid "The last 3 cards in a row link like they share 3 traits. A card there with no real link of its own scores half its base."
 msgstr "一排最后 3 张卡按共享 3 个特征来连线。其中本来连不上的卡只得一半基础分。"
+
+#: src/routes/developers.tsx
+msgid "The last this many days, up to <0>to</0> if given."
+msgstr "最近这么多天，如果填了 <0>to</0> 则截至该时间。"
 
 #: src/components/supporter/SupporterExtras.tsx
 msgid "The light on every copy of your card in packs, and an image of your own on it."
@@ -31626,8 +31715,16 @@ msgid "The place on the board the sniper took."
 msgstr "snipe 者在排行榜上取得的名次。"
 
 #: src/routes/developers.tsx
+msgid "The play was sent from an app rather than set on osu!."
+msgstr "该成绩由应用上传，而不是在 osu! 上打出。"
+
+#: src/routes/developers.tsx
 msgid "The play's pp."
 msgstr "该成绩的 pp。"
+
+#: src/routes/developers.tsx
+msgid "The play's rating on the skill asked for, its Overall, and every skill it has a rating on."
+msgstr "该成绩在所请求技能上的评分、它的 Overall，以及它有评分的每项技能。"
 
 #: src/routes/developers.tsx
 msgid "The player is tracked, so their loved and graveyard plays count too."
@@ -31664,6 +31761,10 @@ msgstr "该玩家的各项技能及其评分。"
 #: src/routes/developers.tsx
 msgid "The players the list is built from: how many, and their pp range."
 msgstr "生成列表所依据的玩家：人数及其 pp 范围。"
+
+#: src/routes/developers.tsx
+msgid "The plays the site has stored for the player, newest first. It doesn't ask osu! for newer ones."
+msgstr "网站为该玩家存储的成绩，从新到旧。不会向 osu! 请求更新的成绩。"
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "The pool is your osu! top plays plus every play the site tracked for you, deduplicated down to your best play on each chart at each speed. That tracked half only exists if you are on your country's roster, which is its top 100 plus anyone who turned tracking on themselves, and it starts the day tracking does. Charts flagged as vibro are thrown out everywhere, because the rating engines read a mash wall as enormous density and rate it absurdly."
@@ -32017,6 +32118,10 @@ msgstr "此浏览器无法解码该音频文件。请关闭音频导出，或选
 #: src/lib/pack-run.ts
 msgid "The song's target drops {0}% after every pack that does not clear it."
 msgstr "每开一包仍未通过，该曲目的目标降低 {0}%。"
+
+#: src/routes/developers.tsx
+msgid "The speed it was played at: 1, 1.5 for <0>DT</0>, 0.75 for <1>HT</1>, or a lazer custom rate."
+msgstr "游玩时的倍速：1，<0>DT</0> 为 1.5，<1>HT</1> 为 0.75，或 lazer 自定义倍速。"
 
 #: src/routes/developers.tsx
 msgid "The speed the play ran at: 1, 1.5 or 0.75."
@@ -35300,6 +35405,10 @@ msgstr "在哪里看"
 msgid "Where to send it"
 msgstr "发到哪里"
 
+#: src/routes/developers.tsx
+msgid "Whether it was passed, and the grade, <0>F</0> on a fail."
+msgstr "是否通过，以及评级，失败时为 <0>F</0>。"
+
 #: src/components/packs/GiftSpareDialog.tsx
 msgid "Which copy"
 msgstr "送哪一份"
@@ -35421,6 +35530,10 @@ msgstr "整个卡池，新卡优先"
 #: src/routes/recommendations.tsx
 msgid "why a map shows up"
 msgstr "谱面为何出现在这里"
+
+#: src/routes/developers.tsx
+msgid "Why the play doesn't count toward the rating, when it doesn't."
+msgstr "该成绩不计入评分时的原因。"
 
 #: src/lib/supporter-name-fonts.ts
 msgid "Wide"
