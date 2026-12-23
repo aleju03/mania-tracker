@@ -368,6 +368,8 @@ msgid "{0, plural, one {map} other {maps}}"
 msgstr "{0, plural, one {mapa} other {mapas}}"
 
 #. placeholder {0}: entry.count
+#. placeholder {0}: upload.plays
+#: src/components/me/ImportUploads.tsx
 #: src/components/player/InsightModals.tsx
 msgid "{0, plural, one {play} other {plays}}"
 msgstr "{0, plural, one {play} other {plays}}"
@@ -1836,6 +1838,14 @@ msgstr "{label}: {share} de {population} mains {keyCount}K trackeados"
 #~ msgid "{lanes} lanes · {gap}ms gaps"
 #~ msgstr "{lanes} columnas · {gap}ms entre notas"
 
+#: src/components/me/ImportUploads.tsx
+msgid "{lazer} lazer"
+msgstr "{lazer} de lazer"
+
+#: src/components/me/ImportUploads.tsx
+msgid "{lazer} lazer, {stable} stable"
+msgstr "{lazer} de lazer, {stable} de stable"
+
 #: src/components/me/GoalsPanel.tsx
 msgid "{left} to go at {at}pp+"
 msgstr "quedan {left} a {at}pp o más"
@@ -2349,6 +2359,10 @@ msgstr "{skillsFull} de {skillsTotal} skills tienen sus {perSkill} clears ponder
 #: src/components/me/GoalsPanel.tsx
 msgid "{speedLabel} speed"
 msgstr "velocidad {speedLabel}"
+
+#: src/components/me/ImportUploads.tsx
+msgid "{stable} stable"
+msgstr "{stable} de stable"
 
 #: src/components/player/InsightModals.tsx
 msgid "{stacks} extra mod-uses from plays that stack mods (e.g. DT+MR). Slice sizes show share of mod-uses; percentages show share of plays."
@@ -5803,6 +5817,10 @@ msgstr "Volver"
 msgid "Back in the pool"
 msgstr "De vuelta al grupo"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "Back to all uploads"
+msgstr "Volver a todas las subidas"
+
 #: src/components/packs/CollectionPanel.tsx
 msgid "back to collection"
 msgstr "volver a la colección"
@@ -9148,6 +9166,10 @@ msgstr "No se pudieron cargar tus plays importadas. Inténtalo de nuevo en un mo
 #: src/routes/developers.tsx
 msgid "Couldn't load your keys. Refresh to try again."
 msgstr "No se pudieron cargar tus keys. Recarga para intentar de nuevo."
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Couldn't load your uploads. Try again in a moment."
+msgstr "No se pudieron cargar tus subidas. Inténtalo de nuevo en un momento."
 
 #: src/routes/developers.tsx
 msgid "Couldn't load your webhooks. Refresh to try again."
@@ -22881,8 +22903,8 @@ msgid "Player info"
 msgstr "Info del jugador"
 
 #: src/components/me/ImportedPlays.tsx
-msgid "Player name"
-msgstr "Nombre del jugador"
+#~ msgid "Player name"
+#~ msgstr "Nombre del jugador"
 
 #: src/routes/player/$username.tsx
 msgid "Player not found."
@@ -22988,6 +23010,7 @@ msgstr "Jugarlo como está escrito puntúa más, así que Prism lo califica como
 msgid "plays"
 msgstr "plays"
 
+#: src/components/me/ImportedPlays.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/ActivityPanel.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
@@ -24987,6 +25010,10 @@ msgstr "Quitar el loop"
 msgid "Remove the picked path point"
 msgstr "Quitar el punto elegido del trazado"
 
+#: src/components/me/ImportUploads.tsx
+msgid "Remove the upload from {label}"
+msgstr "Eliminar la subida: {label}"
+
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "Remove them"
 #~ msgstr "Eliminarlas"
@@ -24994,6 +25021,11 @@ msgstr "Quitar el punto elegido del trazado"
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Remove this screenshot"
 msgstr "Eliminar esta captura"
+
+#: src/components/me/ImportedPlays.tsx
+#: src/components/me/ImportUploads.tsx
+msgid "Remove upload"
+msgstr "Eliminar subida"
 
 #: src/components/packs/MissingPlayerTile.tsx
 msgid "Remove wish"
@@ -26538,6 +26570,10 @@ msgstr "Ver los {0}"
 #~ msgid "See every command"
 #~ msgstr "Ver todos los comandos"
 
+#: src/components/me/ImportUploads.tsx
+msgid "See its plays"
+msgstr "Ver sus plays"
+
 #: src/components/player/DanEvidenceModal.tsx
 msgid "See the score"
 msgstr "Ver el score"
@@ -27380,6 +27416,10 @@ msgstr "mostrar menos"
 #: src/routes/report.tsx
 msgid "Show fewer"
 msgstr "Mostrar menos"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Show imports as"
+msgstr "Mostrar las importaciones por"
 
 #: src/routes/workshop.themes.index.tsx
 msgid "Show its banner behind my rows in lists"
@@ -34248,6 +34288,10 @@ msgstr "Subiendo el archivo de la skin, {sentSize} de {totalSize}."
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Uploading..."
 msgstr "Subiendo..."
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Uploads"
+msgstr "Subidas"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx

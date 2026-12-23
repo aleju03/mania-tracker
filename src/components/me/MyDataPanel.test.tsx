@@ -8,6 +8,7 @@ import type { MyDataSkillBreakdown, MyDataSkillMode, MyDataSummary } from "../..
 
 const mocks = vi.hoisted(() => ({
   importProgress: vi.fn(async (): Promise<unknown> => null),
+  importUploads: vi.fn(async (): Promise<unknown> => []),
   viewer: { id: 123, username: "player", countryCode: "CR", avatarUrl: null } as { id: number; username: string; countryCode: string; avatarUrl: null } | null,
   noDans: false,
   summary: vi.fn(),
@@ -43,6 +44,7 @@ vi.mock("../../lib/my-data", () => ({
   fetchMyImports: mocks.imports,
   fetchMyImportProgress: mocks.importProgress,
   changeMyImport: async () => null,
+  fetchMyImportUploads: mocks.importUploads,
   removeMyImports: mocks.removeImports,
   resetMySkills: mocks.resetSkills,
   MY_DATA_PAGE_SIZE: 50,
@@ -435,6 +437,34 @@ it("has the imported plays tab for a player with none and nothing rated", async 
   expect(screen.queryByRole("button", { name: "Remove all" })).toBeNull();
 });
 
+it("lists imports by upload, opens one, and removes only that one", async () => {
+  mocks.imports.mockResolvedValue(imports);
+  const uploads = [
+    { id: "3-1-2", startedAt: "2026-12-23T02:24:21.000Z", plays: 44, lazer: 31, covers: [] },
+    { id: "2-1-2", startedAt: "2026-11-05T16:17:00.000Z", plays: 4394, lazer: 0, covers: [] },
+  ];
+  mocks.importUploads.mockResolvedValue(uploads);
+  render(panel());
+  fireEvent.click(await screen.findByRole("button", { name: "Imported plays" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Uploads" }));
+  expect(await screen.findByText("31 lazer, 13 stable")).toBeTruthy();
+  expect(screen.getByText("4,394 stable")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Remove all" })).toBeNull();
+
+  fireEvent.click(screen.getAllByTitle("See its plays")[0]);
+  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: undefined, upload: "3-1-2", query: undefined, pageOnly: false } }));
+  fireEvent.click(screen.getByRole("button", { name: "Remove upload" }));
+  expect(screen.getByRole("dialog", { name: "44 imported plays" })).toBeTruthy();
+  mocks.removeImports.mockResolvedValueOnce({ ok: true, removed: 44, remaining: 0 });
+  mocks.importUploads.mockResolvedValue(uploads.slice(1));
+  await hold("Hold to delete");
+  await waitFor(() => expect(mocks.removeImports).toHaveBeenCalledWith({ data: { upload: "3-1-2" } }));
+  // Back at the uploads that are left.
+  await waitFor(() => expect(screen.queryByText("31 lazer, 13 stable")).toBeNull());
+  expect(await screen.findByText("4,394 stable")).toBeTruthy();
+  mocks.importUploads.mockResolvedValue([]);
+});
+
 it("removes one name's imported plays in slices until none are left", async () => {
   mocks.imports.mockResolvedValue(imports);
   mocks.removeImports.mockResolvedValueOnce({ ok: true, removed: 1, remaining: 1 }).mockImplementationOnce(async () => {
@@ -444,7 +474,7 @@ it("removes one name's imported plays in slices until none are left", async () =
   render(panel());
   fireEvent.click(await screen.findByRole("button", { name: "Imported plays" }));
   fireEvent.click(await screen.findByRole("button", { name: /^player\s*2$/ }));
-  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: "player", query: undefined, pageOnly: false } }));
+  await waitFor(() => expect(mocks.imports).toHaveBeenLastCalledWith({ data: { pageIndex: 0, name: "player", upload: undefined, query: undefined, pageOnly: false } }));
   fireEvent.click(screen.getByRole("button", { name: "Remove all" }));
   expect(screen.getByRole("dialog", { name: "2 imported plays" })).toBeTruthy();
   await hold("Hold to delete");

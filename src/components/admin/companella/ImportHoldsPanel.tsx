@@ -96,8 +96,8 @@ function PlayerPlays({ player, busy, onDecide }: { player: HeldPlayer; busy: boo
             </div>
             <div className="truncate text-[12px] text-osu-f1">
               {player.names.length > 1 ? <>as {play.playerName || "no name"}, </> : null}
-              {play.counting ? "flagged, " : null}{REASONS[play.reason].toLowerCase()}
-              {play.other ? <> from {play.other.username || `#${play.other.userId}`} ({Math.round(play.other.correlation * 100)}%)</> : null}
+              {play.counting ? "flagged, " : null}{play.counting && play.reason === "copied_inputs" ? "similar key presses" : REASONS[play.reason].toLowerCase()}
+              {play.other ? <> {play.counting ? "to" : "from"} {play.other.username || `#${play.other.userId}`} ({Math.round(play.other.correlation * 100)}%)</> : null}
               {play.playedAt ? `, ${formatTimeAgo(play.playedAt)}` : null}
             </div>
           </div>

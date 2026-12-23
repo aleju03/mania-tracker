@@ -7,6 +7,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useBodyScrollLock } from "../../lib/use-body-scroll-lock";
 import { playHoldConfirmedSound, startHoldToConfirmSound } from "../../lib/ui-sounds";
 import type { MyDataTrackedPlay } from "../../lib/my-data";
+import { FALLBACK_COVER_URL } from "../player/ScoreRows";
 
 const HOLD_MS = 1200;
 
@@ -269,6 +270,9 @@ export function RemovePlaysSheet({
                   key={`${cover}-${index}`}
                   src={cover}
                   alt=""
+                  onError={(event) => {
+                    if (!event.currentTarget.src.endsWith(FALLBACK_COVER_URL)) event.currentTarget.src = FALLBACK_COVER_URL;
+                  }}
                   className={`h-12 w-12 rounded-lg object-cover ring-2 ring-osu-b5 ${index > 0 ? "-ml-6" : ""}`}
                   style={{ zIndex: covers.length - index }}
                 />

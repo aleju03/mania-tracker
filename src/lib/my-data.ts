@@ -455,15 +455,29 @@ export interface MyImportsPage extends Omit<MyDataPage<MyImportedPlay>, "total">
 /** The longest player name a replay is taken with is far under this. */
 const IMPORT_NAME_MAX = 200;
 
+/** Plays that were uploaded together. */
+export interface MyImportUpload {
+  id: string;
+  startedAt: string;
+  plays: number;
+  lazer: number;
+  covers: MyDataTrackedPlay[];
+}
+
+function readUploadId(value: unknown): string | undefined {
+  return typeof value === "string" && /^[\d-]{1,48}$/.test(value) ? value : undefined;
+}
+
 function readImportName(value: unknown): string | undefined {
   return typeof value === "string" && value.length <= IMPORT_NAME_MAX ? value : undefined;
 }
 
 /** The viewer's imported plays by the name on the replay; null when they could not be read. */
 export const fetchMyImports = createServerFn({ method: "GET" })
-  .validator((data: { pageIndex?: number; name?: string; query?: string; pageOnly?: boolean } | undefined) => ({
+  .validator((data: { pageIndex?: number; name?: string; upload?: string; query?: string; pageOnly?: boolean } | undefined) => ({
     pageIndex: readPageIndex(data?.pageIndex),
     name: readImportName(data?.name),
+    upload: readUploadId(data?.upload),
     query: readQuery(data?.query),
     pageOnly: data?.pageOnly === true,
   }))
@@ -475,6 +489,7 @@ export const fetchMyImports = createServerFn({ method: "GET" })
     try {
       const query = new URLSearchParams({ userId: String(cfg.userId), limit: String(MY_DATA_PAGE_SIZE), offset: String(data.pageIndex * MY_DATA_PAGE_SIZE) });
       if (data.name != null) query.set("name", data.name);
+      if (data.upload != null) query.set("upload", data.upload);
       if (data.query) query.set("q", data.query);
       if (data.pageOnly) query.set("pageOnly", "1");
       const response = await fetch(`${cfg.base}/api/my-data/imports?${query.toString()}`, { headers: cfg.headers });
@@ -520,10 +535,26 @@ export const changeMyImport = createServerFn({ method: "POST" })
   })
   .handler(({ data }) => importProgress(data.action));
 
-/** Removes a slice of the viewer's imports, one name's or all of them; call again while some remain. */
+/** The viewer's imports by upload, the latest first; null when they could not be read. */
+export const fetchMyImportUploads = createServerFn({ method: "GET" }).handler(async (): Promise<MyImportUpload[] | null> => {
+  const { setResponseHeader } = await import("@tanstack/react-start/server");
+  setResponseHeader("Cache-Control", "private, no-store");
+  const cfg = await myDataBackend();
+  if (!cfg) return null;
+  try {
+    const response = await fetch(`${cfg.base}/api/my-data/import-uploads?userId=${cfg.userId}`, { headers: cfg.headers });
+    return response.ok ? ((await response.json()) as { uploads: MyImportUpload[] }).uploads : null;
+  } catch {
+    return null;
+  }
+});
+
+/** Removes a slice of the viewer's imports, one name's, one upload's or all of them; call again while some remain. */
 export const removeMyImports = createServerFn({ method: "POST" })
-  .validator((data: { all: true } | { name: string }): { all: true } | { name: string } => {
+  .validator((data: { all: true } | { name: string } | { upload: string }): { all: true } | { name: string } | { upload: string } => {
     if ("all" in data && data.all === true) return { all: true };
+    const upload = readUploadId((data as { upload?: unknown }).upload);
+    if (upload != null) return { upload };
     const name = readImportName((data as { name?: unknown }).name);
     if (name == null) throw new Error("Invalid removal");
     return { name };

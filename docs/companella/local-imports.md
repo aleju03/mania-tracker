@@ -81,11 +81,16 @@ it only when it is there. Etterna plays are not taken.
   through `/api/my-data/import-progress` (bridge only: `GET` reads, `POST` takes
   `pause`, `resume` or `cancel`). The runner counts finished plays into
   `companella_import_progress`, one row a player while any of theirs wait, and
-  reads who paused every two seconds. The time left is at the player's own speed
+  reads who paused every second. The time left is at the player's own speed
   over the last minutes. Cancelling ends the waiting plays as rejected with
   `import_cancelled`, which can be reserved again, so the check reads them as
   `new`; plays already added stay, and plays still being uploaded are not
   touched.
+- **Uploads.** The Imported plays tab lists imports by upload too, and removes
+  one whole (`features/own-imports-list.ts`, `/api/my-data/import-uploads`). An
+  upload is worked out, not stored: plays from one installation with no more
+  than ten minutes between their arrivals (an hour for an admin's import). When
+  a play arrived is on its receipt, and on the play once that is folded away.
 - **Timing.** `companella_local_import_timing` in the log, every five minutes of
   a batch and at its end: plays, plays a minute, time worked and rested, the
   time in each stage (`stage-times.ts`), how many other plays were compared and
@@ -115,8 +120,9 @@ gave it away, beyond the osu! score it matched (below).
 | osu! gave the site the play for someone else: the same total within 5 minutes, with 10 or more judgements under MAX, or the same judgements, combo and total at any date with 10 or more 200s or worse | `replay_on_another_account` |
 | Same press timing as another account's import (correlation 0.8 or more), where that one arrived live, or is under its holder's own name and this one is not | `replay_on_another_account` |
 | The same, where either side could be the owner | held; the other copy too when only this replay names its sender |
-| Press timing at 0.6 to 0.8 | held |
-| Presses that look generated (independent of each other, or spread under 3 ms) | held |
+| Press timing at 0.6 to 0.8 | flagged: counts until an admin rejects it |
+| Presses dead on (spread under 3 ms) | held |
+| Presses that never drift (independent of each other) | flagged: counts until an admin rejects it |
 | A stable version more than 2 days newer than the play | held |
 | Under another name: another site player's username, over 1.3 times the player's level, or no level in that keymode | flagged: counts until an admin rejects it |
 | Under a name an admin refused | held by name |
@@ -159,6 +165,12 @@ Measured 2026-12-20:
   was the same replay twice, and no other passed 0.58. A copy with 8 ms of
   random jitter on every press stays above 0.6 in 99.7% of cases and above 0.8
   in 95%.
+- The first big import (2026-12-23): 12 of 10,737 plays never drifted, ordinary
+  plays of 92 to 100% on nine maps, about what chance gives. That test flags
+  since. Another 6 came to 0.60 to 0.71 of another player's timing, mostly on
+  vibro and jack maps, two runs of one map near the same other play, so a match
+  under 0.8 flags too. Plays either had held were let through once, flagged
+  (`press-flag-conversion.ts`).
 - Generated-press test: 0.14% of those replays, and 87% of random noise. It
   needs 1,000 hits, since under that 1.3% of genuine replays read as generated.
   What it measured is in the hold's `detail_json`.

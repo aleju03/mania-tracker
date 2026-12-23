@@ -4,9 +4,8 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 
 import { changeMyImport, fetchMyImportProgress, type MyImportProgress } from "../../lib/my-data";
-import { CompanellaMark } from "../ui/CompanellaMark";
 import { ConfirmModal } from "../ui/ConfirmModal";
-import { FALLBACK_COVER_URL } from "../player/ScoreRows";
+import { CoverStack } from "./CoverStack";
 
 const POLL_MS = 10_000;
 /** With nothing under way, how often to look for an import that started meanwhile. */
@@ -94,22 +93,7 @@ export function ImportProgressRow({ progress, covers, busy, failed, onChange }: 
           className={`absolute inset-y-0 left-0 bg-osu-pink/20 transition-[width,opacity] duration-700 ${paused ? "opacity-50" : ""}`}
           style={{ width: `${percent}%` }}
         />
-        <div className="relative h-10 w-16 shrink-0 sm:h-12 sm:w-20" aria-hidden>
-          {covers.length === 3 ? covers.map((cover, index) => (
-            <img
-              key={index}
-              src={cover}
-              alt=""
-              onError={(event) => {
-                if (!event.currentTarget.src.endsWith(FALLBACK_COVER_URL)) event.currentTarget.src = FALLBACK_COVER_URL;
-              }}
-              className="absolute rounded-md object-cover ring-2 ring-osu-b4"
-              style={{ zIndex: 3 - index, right: `${index * 17}%`, top: `${index * 9}%`, height: `${100 - index * 18}%`, width: "66%" }}
-            />
-          )) : (
-            <span className="flex h-full w-full items-center justify-center rounded-md bg-osu-b3/45"><CompanellaMark app="mania-bridge" imported className="h-6 w-6" /></span>
-          )}
-        </div>
+        <CoverStack covers={covers} />
         <div className="relative min-w-0 flex-1">
           <div className="truncate text-xs font-semibold text-white sm:text-sm">{paused ? t`Import paused` : t`Importing your plays`}</div>
           <div className="mt-0.5 truncate text-[11px] tabular-nums text-osu-l2 sm:text-[12px]">

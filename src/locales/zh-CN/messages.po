@@ -380,6 +380,8 @@ msgid "{0, plural, one {map} other {maps}}"
 msgstr "{0, plural, other {张谱面}}"
 
 #. placeholder {0}: entry.count
+#. placeholder {0}: upload.plays
+#: src/components/me/ImportUploads.tsx
 #: src/components/player/InsightModals.tsx
 msgid "{0, plural, one {play} other {plays}}"
 msgstr "{0, plural, other {次游玩}}"
@@ -1848,6 +1850,14 @@ msgstr "{label}：已追踪的 {population} 名 {keyCount}K 主玩家中占 {sha
 #~ msgid "{lanes} lanes · {gap}ms gaps"
 #~ msgstr "{lanes} 列 · 间隔 {gap}ms"
 
+#: src/components/me/ImportUploads.tsx
+msgid "{lazer} lazer"
+msgstr "{lazer} 个 lazer"
+
+#: src/components/me/ImportUploads.tsx
+msgid "{lazer} lazer, {stable} stable"
+msgstr "{lazer} 个 lazer，{stable} 个 stable"
+
 #: src/components/me/GoalsPanel.tsx
 msgid "{left} to go at {at}pp+"
 msgstr "还差 {left} 个 {at}pp+ 的成绩"
@@ -2361,6 +2371,10 @@ msgstr "{skillsTotal} 个技能中有 {skillsFull} 个达到了完整的 {perSki
 #: src/components/me/GoalsPanel.tsx
 msgid "{speedLabel} speed"
 msgstr "{speedLabel} 速度"
+
+#: src/components/me/ImportUploads.tsx
+msgid "{stable} stable"
+msgstr "{stable} 个 stable"
 
 #: src/components/player/InsightModals.tsx
 msgid "{stacks} extra mod-uses from plays that stack mods (e.g. DT+MR). Slice sizes show share of mod-uses; percentages show share of plays."
@@ -5815,6 +5829,10 @@ msgstr "返回"
 msgid "Back in the pool"
 msgstr "已放回卡池"
 
+#: src/components/me/ImportedPlays.tsx
+msgid "Back to all uploads"
+msgstr "返回全部上传"
+
 #: src/components/packs/CollectionPanel.tsx
 msgid "back to collection"
 msgstr "返回收藏册"
@@ -9160,6 +9178,10 @@ msgstr "无法加载你导入的成绩，请稍后再试。"
 #: src/routes/developers.tsx
 msgid "Couldn't load your keys. Refresh to try again."
 msgstr "无法加载你的密钥。请刷新重试。"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Couldn't load your uploads. Try again in a moment."
+msgstr "无法加载你的上传，请稍后再试。"
 
 #: src/routes/developers.tsx
 msgid "Couldn't load your webhooks. Refresh to try again."
@@ -22893,8 +22915,8 @@ msgid "Player info"
 msgstr "玩家信息"
 
 #: src/components/me/ImportedPlays.tsx
-msgid "Player name"
-msgstr "玩家名"
+#~ msgid "Player name"
+#~ msgstr "玩家名"
 
 #: src/routes/player/$username.tsx
 msgid "Player not found."
@@ -23000,6 +23022,7 @@ msgstr "按谱面正常游玩得分更高，所以 Prism 按谱面本身评分�
 msgid "plays"
 msgstr "游玩次数"
 
+#: src/components/me/ImportedPlays.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/ActivityPanel.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
@@ -24999,6 +25022,10 @@ msgstr "移除循环动画"
 msgid "Remove the picked path point"
 msgstr "删除选中的路径点"
 
+#: src/components/me/ImportUploads.tsx
+msgid "Remove the upload from {label}"
+msgstr "移除 {label} 的上传"
+
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "Remove them"
 #~ msgstr "移除"
@@ -25006,6 +25033,11 @@ msgstr "删除选中的路径点"
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Remove this screenshot"
 msgstr "移除这张截图"
+
+#: src/components/me/ImportedPlays.tsx
+#: src/components/me/ImportUploads.tsx
+msgid "Remove upload"
+msgstr "移除此次上传"
 
 #: src/components/packs/MissingPlayerTile.tsx
 msgid "Remove wish"
@@ -26550,6 +26582,10 @@ msgstr "查看全部 {0} 个"
 #~ msgid "See every command"
 #~ msgstr "查看所有命令"
 
+#: src/components/me/ImportUploads.tsx
+msgid "See its plays"
+msgstr "查看其中的成绩"
+
 #: src/components/player/DanEvidenceModal.tsx
 msgid "See the score"
 msgstr "查看这次成绩"
@@ -27392,6 +27428,10 @@ msgstr "收起"
 #: src/routes/report.tsx
 msgid "Show fewer"
 msgstr "收起"
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Show imports as"
+msgstr "导入的显示方式"
 
 #: src/routes/workshop.themes.index.tsx
 msgid "Show its banner behind my rows in lists"
@@ -34260,6 +34300,10 @@ msgstr "正在上传皮肤文件，{sentSize} / {totalSize}。"
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Uploading..."
 msgstr "上传中..."
+
+#: src/components/me/ImportedPlays.tsx
+msgid "Uploads"
+msgstr "上传"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx
