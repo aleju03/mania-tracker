@@ -268,6 +268,25 @@ describe("SkillPlaysExplorer bounded cohorts", () => {
     expect(popup.queryByText("does not count")).toBeNull();
   });
 
+  it("keeps the server's order for Dan clears that round to the same credit", async () => {
+    // The higher beatmap id is the better clear before rounding, so it comes first.
+    fetchDanEvidence.mockResolvedValue({
+      clears: [
+        { play: play(205, "Best"), chartDan: 12.5, chartDanLabel: "gamma--", creditedDan: 12.5, creditedDanLabel: "gamma--",
+          clearAccuracy: 0.955, skillsets: ["stream"], countsTowardDan: true },
+        { play: play(204, "Best"), chartDan: 12.48, chartDanLabel: "beta++", creditedDan: 12.5, creditedDanLabel: "beta++",
+          clearAccuracy: 0.9716, skillsets: ["stream"], countsTowardDan: true },
+      ],
+      rejected: [],
+    });
+    render(<I18nProvider i18n={getI18n("en")}>
+      <SkillPlaysExplorer userId={41033} username="player" modes={[mode]} view="dan" />
+    </I18nProvider>);
+    const first = await screen.findByText("Best 205");
+    const second = screen.getByText("Best 204");
+    expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("explains a rate play that is not the chart's best without labelling it vibro", async () => {
     fetchDanEvidence.mockResolvedValue({
       clears: [],

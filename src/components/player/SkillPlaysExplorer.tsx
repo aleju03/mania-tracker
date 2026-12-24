@@ -219,7 +219,12 @@ function compareDanRows(sort: "rating" | "recent", left: DanRow, right: DanRow):
       return rightAt.localeCompare(leftAt);
     }
   }
-  return (right.dan ?? -1) - (left.dan ?? -1) || left.play.beatmapId - right.play.beatmapId;
+  const byDan = (right.dan ?? -1) - (left.dan ?? -1);
+  // Best first arrives ordered on the unrounded credit. Two clears that round
+  // to the same number keep that order (the sort is stable), so one a band
+  // lower never lands above the other.
+  if (sort === "rating") return byDan;
+  return byDan || left.play.beatmapId - right.play.beatmapId;
 }
 
 function danCohortKey(userId: number, keyCount: number, side: "rc" | "ln", sort: "rating" | "recent"): string {
