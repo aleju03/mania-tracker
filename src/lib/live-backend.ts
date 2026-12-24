@@ -620,6 +620,10 @@ export interface LivePlayerProfileSection<T> {
   /** Recent only: the player's Companella imports, newest first. Kept apart
    *  from `payload` so nothing that reads osu! plays picks them up. */
   imports?: LeanTrackerScore[];
+  /** Recent only: the time from which the list holds every play. */
+  completeSince?: string;
+  /** Recent only: the timezone Activity counts the player's days in. */
+  timezone?: string;
 }
 
 export interface LivePlayerReplayScoresPage {
@@ -2601,11 +2605,14 @@ export async function fetchLivePlayerActivityDirect(
   userId: number,
   country: string,
   year: number,
+  /** `counts: true` reads how much was played each day and leaves every day's `skills` null. */
+  options: { counts?: boolean } = {},
 ): Promise<LivePlayerActivitySnapshot> {
   if (!Number.isInteger(userId) || userId <= 0) throw new Error("Invalid user ID.");
   const query = new URLSearchParams({
     country: country.trim().toUpperCase(),
     year: String(Math.floor(year)),
+    ...(options.counts ? { counts: "1" } : {}),
   });
   return fetchLiveJson(`/api/profiles/${userId}/activity?${query.toString()}`);
 }
@@ -2614,12 +2621,15 @@ export async function fetchLivePlayerActivityDayDirect(
   userId: number,
   country: string,
   date: string,
+  /** `analyze: false` leaves the day's charts unqueued for analysis, for a view that draws none of it. */
+  options: { analyze?: boolean } = {},
 ): Promise<LivePlayerActivityDay> {
   if (!Number.isInteger(userId) || userId <= 0) throw new Error("Invalid user ID.");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Invalid activity date.");
   const query = new URLSearchParams({
     country: country.trim().toUpperCase(),
     date,
+    ...(options.analyze === false ? { analyze: "0" } : {}),
   });
   return fetchLiveJson(`/api/profiles/${userId}/activity-day?${query.toString()}`);
 }

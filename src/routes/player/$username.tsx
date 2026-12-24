@@ -54,8 +54,8 @@ import {
   formatDetailedTimeAgo,
   formatDate,
 } from "../../lib/format";
-import { useHasHydrated, useNoDans, useRecentPlayRatings } from "../../store";
-import { recentPlayRatingKey, useRecentPlayRatingLookup } from "../../components/player/recent-play-ratings";
+import { useHasHydrated, useNoDans } from "../../store";
+import { useRecentPlayRatingLookup } from "../../components/player/recent-play-ratings";
 import { PresenceLine, SpectateIcon } from "../../components/player/LivePresence";
 import { usePlayerPresence, usePlayerStreaming } from "../../lib/companella-presence";
 import {
@@ -72,6 +72,9 @@ import { SelfDeletionScreen } from "../../components/me/TrackingStateScreens";
 import { Segmented, SkillPlaysExplorer, prefetchSkillPlaysExplorerView, type SkillPlaysExplorerView } from "../../components/player/SkillPlaysExplorer";
 import { SharedSkillPlay } from "../../components/player/SharedSkillPlay";
 import { SharedRecentPlay } from "../../components/player/SharedRecentPlay";
+import { RecentSessionList } from "../../components/player/RecentSessionList";
+import { RecentDateButton } from "../../components/player/RecentDateButton";
+import { useRecentSessions } from "../../components/player/use-recent-sessions";
 import { SharedScorePlay } from "../../components/player/SharedScorePlay";
 import { DisplayNameButton, DisplayNameForm, pendingRenameDate } from "../../components/player/DisplayNameEditor";
 import { ServerLinkPill, ServerLinksButton } from "../../components/player/ServerLinks";
@@ -118,7 +121,9 @@ import { buildRestrictedBestList, profileRailTotals } from "../../components/pla
 import { companellaImportsToScores, dropCompanellaOsuTwins } from "../../lib/companella-scores";
 import type { InsightScoreSnapshot, OsuCovers, OsuScore, OsuUser, UserProfileInsights } from "../../lib/types";
 import { calculateUserProfileInsights, KEY_PP_LIST_LIMIT } from "../../lib/profile-insights";
-import { buildCourseClearScore, buildTrackedPlayScore } from "../../lib/tracked-play-score";
+import { buildCourseClearScore, buildTrackedPlayScore, type TrackedPlayViewer } from "../../lib/tracked-play-score";
+import { fallbackCompleteSince } from "../../lib/play-sessions";
+import { useViewerTimeZone } from "../../lib/use-viewer-time-zone";
 import {
   playedWithinOnlineWindow,
   readPlayerRecentPlay,
@@ -159,7 +164,6 @@ import {
   getRelevantMods,
   getSortablePp,
   matchesBestKeyFilter,
-  matchesKeyFilter,
   matchesGradeFilter,
   matchesModFilter,
   matchesScoreGradeFilter,
@@ -203,10 +207,18 @@ const GUEST_AVATAR_URL = "https://osu.ppy.sh/images/layout/avatar-guest@2x.png";
 const HERO_LEFT_GUTTER = "max(16px, calc((100vw - 1200px) / 2 + 8px))";
 
 const userRequestCache = new Map<string, Promise<OsuUser>>();
-const userRecentRequestCache = new Map<number, Promise<OsuScore[]>>();
+/** The Recent tab's plays, with what cutting them into sessions needs. */
+interface UserRecent {
+  scores: OsuScore[];
+  /** The list holds every play from this time on. */
+  completeSince: number;
+  /** The player's own timezone, or null from a backend that does not send it. */
+  timeZone: string | null;
+}
+const userRecentRequestCache = new Map<number, Promise<UserRecent>>();
 const userBestWindowRequestCache = new Map<number, Promise<OsuScore[]>>();
 const userDataCache = new Map<string, { data: OsuUser; expiresAt: number }>();
-const userRecentDataCache = new Map<number, { data: OsuScore[]; expiresAt: number }>();
+const userRecentDataCache = new Map<number, { data: UserRecent; expiresAt: number }>();
 const userBestWindowDataCache = new Map<number, { data: OsuScore[]; expiresAt: number }>();
 type PlayerSnapshotData = {
   user: OsuUser;
@@ -868,7 +880,7 @@ function fetchPlayerSnapshot(cacheKey: string, username: string): Promise<Player
   return request;
 }
 
-function loadUserRecentCached(userId: number): Promise<OsuScore[]> {
+function loadUserRecentCached(userId: number): Promise<UserRecent> {
   const now = Date.now();
   const cachedData = userRecentDataCache.get(userId);
   if (cachedData && cachedData.expiresAt > now) {
@@ -883,13 +895,16 @@ function loadUserRecentCached(userId: number): Promise<OsuScore[]> {
 
   const request = withTimeout(fetchLivePlayerRecentScoresDirect(userId), PLAYER_RECENT_LIVE_TIMEOUT_MS)
     // The Companella imports ride next to the osu! plays and are cached with them.
-    .then((section) => mergeRecentScores(section.payload, companellaImportsToScores(section.imports)))
-    .then((dedupedScores) => {
-      userRecentDataCache.set(userId, {
-        data: dedupedScores,
-        expiresAt: Date.now() + USER_RECENT_CLIENT_CACHE_TTL,
-      });
-      return dedupedScores;
+    .then((section) => {
+      const imports = companellaImportsToScores(section.imports);
+      const completeSince = Date.parse(section.completeSince ?? "");
+      const data: UserRecent = {
+        scores: mergeRecentScores(section.payload, imports),
+        completeSince: Number.isFinite(completeSince) ? completeSince : fallbackCompleteSince(section.payload, imports),
+        timeZone: section.timezone ?? null,
+      };
+      userRecentDataCache.set(userId, { data, expiresAt: Date.now() + USER_RECENT_CLIENT_CACHE_TTL });
+      return data;
     })
     .finally(() => {
       userRecentRequestCache.delete(userId);
@@ -905,7 +920,7 @@ function forgetUserRecent(userId: number): void {
   userRecentRequestCache.delete(userId);
 }
 
-function readCachedUserRecent(userId: number): OsuScore[] | undefined {
+function readCachedUserRecent(userId: number): UserRecent | undefined {
   const cachedData = userRecentDataCache.get(userId);
   if (!cachedData) return undefined;
   if (cachedData.expiresAt <= Date.now()) {
@@ -1190,9 +1205,8 @@ export function PlayerProfilePage({
   // instead of the row sending everyone off to osu!.
   const [detailScore, setDetailScore] = useState<OsuScore | null>(null);
   const [recentPlayAt, setRecentPlayAt] = useState<string | null>(null);
-  const [recentHasMore, setRecentHasMore] = useState(false);
+  const [recentExtent, setRecentExtent] = useState<Omit<UserRecent, "scores">>({ completeSince: 0, timeZone: null });
   const [bestVisibleCount, setBestVisibleCount] = useState(INITIAL_SCORE_BATCH_SIZE);
-  const [recentVisibleCount, setRecentVisibleCount] = useState(INITIAL_SCORE_BATCH_SIZE);
   const tabsRailRef = useRef<HTMLDivElement | null>(null);
   const tabScrollPending = useLocation({ select: (location) => isPlayerTabScrollPending(location.state.playerTabScroll) });
   const loadedProfileKeyRef = useRef<string | null>(null);
@@ -1662,9 +1676,7 @@ export function PlayerProfilePage({
     setLoadingRecent(false);
     setLoadingOsuRecent(false);
     setLoadingAbout(false);
-    setRecentHasMore(false);
     setBestVisibleCount(INITIAL_SCORE_BATCH_SIZE);
-    setRecentVisibleCount(INITIAL_SCORE_BATCH_SIZE);
     recentOsuRequestRef.current += 1;
 
     let snapshotApplied = false;
@@ -1879,12 +1891,16 @@ export function PlayerProfilePage({
     };
   }, [user?.account_status, user?.id]);
 
+  const applyRecent = useCallback(({ scores, ...extent }: UserRecent) => {
+    setRecent(scores);
+    setRecentExtent(extent);
+  }, []);
+
   useEffect(() => {
     if (!user || tab !== "recent" || recent.length > 0) return;
     const cachedRecent = readCachedUserRecent(user.id);
     if (cachedRecent) {
-      setRecent(cachedRecent);
-      setRecentHasMore(false);
+      applyRecent(cachedRecent);
       setRecentError(null);
       setLoadingRecent(false);
       return;
@@ -1896,8 +1912,7 @@ export function PlayerProfilePage({
     loadUserRecentCached(user.id)
       .then((recentScores) => {
         if (cancelled) return;
-        setRecent(recentScores);
-        setRecentHasMore(false);
+        applyRecent(recentScores);
         setRecentError(null);
       })
       .catch(() => {
@@ -1912,7 +1927,7 @@ export function PlayerProfilePage({
     return () => {
       cancelled = true;
     };
-  }, [recent.length, tab, user]);
+  }, [applyRecent, recent.length, tab, user]);
 
   useEffect(() => {
     if (!user || tab !== "about" || aboutHtml != null || aboutOwn) return;
@@ -1956,21 +1971,11 @@ export function PlayerProfilePage({
 
   useEffect(() => {
     setBestVisibleCount(INITIAL_SCORE_BATCH_SIZE);
-    setRecentVisibleCount(INITIAL_SCORE_BATCH_SIZE);
-  }, [keyFilter]);
-
-  useEffect(() => {
-    setBestVisibleCount(INITIAL_SCORE_BATCH_SIZE);
-  }, [bestGradeFilter, bestModFilter, bestSort]);
+  }, [bestGradeFilter, bestModFilter, bestSort, keyFilter]);
 
   const handleShowMore = useCallback(() => {
-    if (tab === "best") {
-      setBestVisibleCount((count) => count + SHOW_MORE_BATCH_SIZE);
-      return;
-    }
-
-    setRecentVisibleCount((count) => count + SHOW_MORE_BATCH_SIZE);
-  }, [tab]);
+    setBestVisibleCount((count) => count + SHOW_MORE_BATCH_SIZE);
+  }, []);
 
   // A restricted account's Recent is its Companella imports alone, so the
   // refresh just reads them again: new plays come in and withdrawn ones leave.
@@ -1980,15 +1985,14 @@ export function PlayerProfilePage({
     setRefreshingImports(true);
     forgetUserRecent(user.id);
     try {
-      setRecent(await loadUserRecentCached(user.id));
-      setRecentHasMore(false);
+      applyRecent(await loadUserRecentCached(user.id));
       setRecentError(null);
     } catch {
       setRecentError(t`Couldn't load recent scores right now.`);
     } finally {
       setRefreshingImports(false);
     }
-  }, [refreshingImports, user]);
+  }, [applyRecent, refreshingImports, user]);
 
   const handleFetchOsuRecent = useCallback(async () => {
     if (!user || loadingOsuRecent) return;
@@ -2006,7 +2010,6 @@ export function PlayerProfilePage({
         ...companellaImportsToScores(section.imports),
       ];
       setRecent((current) => mergeRecentScores(current, fetched));
-      setRecentHasMore(false);
       setRecentOsuLoaded(true);
       setRecentOsuFetchedAt(section.fetchedAt);
     } catch {
@@ -2049,20 +2052,26 @@ export function PlayerProfilePage({
     return counts;
   }, [keyPpPlayCounts, shownBest, storedProfileHidden]);
 
+  const recentViewer = useMemo<TrackedPlayViewer | null>(() => (user ? {
+    id: user.id, username: user.username, avatar_url: user.avatar_url, country_code: user.country_code,
+  } : null), [user?.id, user?.username, user?.avatar_url, user?.country_code]);
+  const viewerTimeZone = useViewerTimeZone();
+  const recentSessions = useRecentSessions({
+    viewer: recentViewer,
+    scores: shownRecent,
+    completeSince: recentExtent.completeSince,
+    timeZone: recentExtent.timeZone ?? viewerTimeZone,
+    keyCount: keyFilter === "all" ? null : Number(keyFilter.replace("k", "")),
+  });
+
   /* Recent ranks its own chips by what the player has actually been playing.
      The pp counts above are the wrong order here: a keymode whose plays are
      all unranked is worth 0pp and would sit behind the overflow chip even on a
      day it is every play on the page. */
-  const recentKeyModePlayCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const score of shownRecent) {
-      const keyCount = getBeatmapKeyCount(score.beatmap);
-      if (keyCount == null) continue;
-      const key = `${keyCount}k`;
-      counts[key] = (counts[key] ?? 0) + 1;
-    }
-    return counts;
-  }, [shownRecent]);
+  const recentKeyModePlayCounts = useMemo(
+    () => Object.fromEntries([...recentSessions.keyCounts].map(([keys, count]) => [`${keys}k`, count])),
+    [recentSessions.keyCounts],
+  );
 
   /* Five keeps All plus the mains on one phone row. Past that the strip is
      wider than the screen and the chips at the end are unreachable without a
@@ -2089,7 +2098,10 @@ export function PlayerProfilePage({
   /* Recent is only what is on the page. A keymode nobody has played lately is
      not a filter here even when the profile is full of it, and an unranked
      play still counts, which is why the pp keymodes have no say. */
-  const recentAvailableKeyModes = useMemo(() => getAvailableKeyModes(shownRecent), [shownRecent]);
+  const recentAvailableKeyModes = useMemo(
+    () => [...recentSessions.keyCounts.keys()].sort((a, b) => a - b).map((keys) => `${keys}k`),
+    [recentSessions.keyCounts],
+  );
   const availableKeyModes = tab === "recent" ? recentAvailableKeyModes : bestAvailableKeyModes;
 
   /* The filter carries across tabs, so opening one with no plays in that
@@ -2161,17 +2173,12 @@ export function PlayerProfilePage({
     }
   }, []);
 
-  const currentScores = tab === "best" ? shownBest : shownRecent;
-  const currentVisibleCount = tab === "best" ? bestVisibleCount : recentVisibleCount;
-  const keyFilteredScores = currentScores.filter((score) =>
-    tab === "best" ? matchesBestKeyFilter(score, keyFilter) : matchesKeyFilter(score, keyFilter));
-  const filteredScores = tab === "best"
-    ? sortBestScores(
-      keyFilteredScores.filter((score) =>
-        matchesModFilter(score, bestModFilter) && matchesScoreGradeFilter(score, bestGradeFilter)),
-      bestSort,
-    )
-    : keyFilteredScores;
+  const keyFilteredScores = shownBest.filter((score) => matchesBestKeyFilter(score, keyFilter));
+  const filteredScores = sortBestScores(
+    keyFilteredScores.filter((score) =>
+      matchesModFilter(score, bestModFilter) && matchesScoreGradeFilter(score, bestGradeFilter)),
+    bestSort,
+  );
   /* One keymode's whole list, not the slice of it osu! had room for. Picking a
      keymode is the moment the shared 200-play window stops being the right
      answer, so the plays this site tracked below it join the rows here, in the
@@ -2211,20 +2218,16 @@ export function PlayerProfilePage({
       bestGradeFilter,
     )
     : [];
-  const visibleRows = bestListRows.slice(0, currentVisibleCount);
+  const visibleRows = bestListRows.slice(0, bestVisibleCount);
   const scoreRowLayout = getScoreRowLayout(visibleRows);
   // Navigation first renders without a user. Keep both rating hooks above
   // the loading/error returns so the resolved snapshot cannot add hooks.
-  const showRecentRatings = useRecentPlayRatings() && tab === "recent";
-  // Read for the visible rows on both lists even with the column off: one
-  // batch per page that the play card then opens with, instead of a read per
-  // card. Only the column keeps following pending plays.
-  const readRowRatings = tab === "recent" || tab === "best";
-  const recentRatings = useRecentPlayRatingLookup(
+  // One batch for the visible rows, which the play cards then open with.
+  useRecentPlayRatingLookup(
     user?.id,
-    readRowRatings ? visibleRows.flatMap((row) => (row.kind === "score" ? [row.score] : [])) : [],
-    readRowRatings,
-    { follow: showRecentRatings },
+    tab === "best" ? visibleRows.flatMap((row) => (row.kind === "score" ? [row.score] : [])) : [],
+    tab === "best",
+    { follow: false },
   );
   const livePresence = usePlayerPresence(user?.id);
   const isStreaming = usePlayerStreaming(user?.id);
@@ -2281,18 +2284,13 @@ export function PlayerProfilePage({
     });
   }
   const loadingBest = restrictedPpPending || (shownBest.length === 0 && !bestWindowLoaded && !bestError);
-  const loadingScores = tab === "best" ? loadingBest : loadingRecent;
-  const scoresError = tab === "best" ? bestError : recentError;
-  const currentHasMore = tab === "best" ? !bestWindowLoaded : recentHasMore;
   const isLoadingMoreCurrentTab = false;
-  const canShowMore = tab === "best"
-    ? bestWindowLoaded && bestListRows.length > visibleRows.length
-    : filteredScores.length > visibleRows.length || recentHasMore;
+  const canShowMore = tab === "best" && bestWindowLoaded && bestListRows.length > visibleRows.length;
   const isSettlingInitialFilteredView =
-    !loadingScores &&
-    currentVisibleCount === INITIAL_SCORE_BATCH_SIZE &&
+    !loadingBest &&
+    bestVisibleCount === INITIAL_SCORE_BATCH_SIZE &&
     bestListRows.length < INITIAL_SCORE_BATCH_SIZE &&
-    currentHasMore;
+    !bestWindowLoaded;
   /* A keymode list is the window's plays and the tracked ones together, so it
      waits for both rather than painting half of it and inserting the rest a
      frame later. Sub-200ms in practice, and the prefetch usually beats it.
@@ -2300,17 +2298,16 @@ export function PlayerProfilePage({
      scores, and ranking tracked plays against those puts rows in places they
      do not keep. */
   const isWaitingForTrackedPlays =
-    tab === "best" &&
     keyFilter !== "all" &&
     !storedProfileHidden &&
     (keyPpTailState === "idle" || keyPpTailState === "loading" || !bestWindowComplete);
-  const scoreListState = loadingScores
+  const scoreListState = loadingBest
     ? "loading"
     : isWaitingForTrackedPlays || isSettlingInitialFilteredView
       ? "settling"
       : visibleRows.length > 0
         ? "loaded"
-        : scoresError
+        : bestError
           ? "error"
           : "empty";
 
@@ -3187,6 +3184,7 @@ export function PlayerProfilePage({
             </div>
             {(tab === "recent" || (tab === "best" && availableKeyModes.length > 1)) && (
               <div className="hidden min-w-0 items-center gap-2 lg:flex">
+                {tab === "recent" && <RecentDateButton view={recentSessions} />}
                 {tab === "recent" && !user.account_status && (
                   <RecentOsuSourceButton
                     loading={loadingOsuRecent}
@@ -3244,6 +3242,7 @@ export function PlayerProfilePage({
             <div className={`mt-3 flex flex-wrap items-center gap-2 lg:hidden ${
               availableKeyModes.length > 1 ? "justify-between" : "justify-end"
             }`}>
+              <RecentDateButton view={recentSessions} />
               {user.account_status ? (
                 <RecentRefreshButton loading={refreshingImports} onRefresh={handleRefreshImports} />
               ) : (
@@ -3378,6 +3377,24 @@ export function PlayerProfilePage({
               >
                 <PlayerSkillsPanel user={user} />
               </motion.div>
+            ) : tab === "recent" ? (
+              <motion.div
+                key={loadingRecent ? "recent-loading" : "recent"}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.14 }}
+              >
+                {loadingRecent ? (
+                  <div className="space-y-1.5">
+                    {Array.from({ length: 6 }).map((_, i) => <ScoreRowSkeleton key={i} />)}
+                  </div>
+                ) : recentError && shownRecent.length === 0 ? (
+                  <div className="text-center py-8 text-osu-f1 text-sm">{recentError}</div>
+                ) : (
+                  <RecentSessionList key={user.id} view={recentSessions} userId={user.id} onOpenDetails={setDetailScore} />
+                )}
+              </motion.div>
             ) : (
               <motion.div
                 key={scoreListState}
@@ -3396,12 +3413,12 @@ export function PlayerProfilePage({
                     <PlayerScoreRowSkeleton key={`settling-${i}`} />
                   ))
                 ) : scoreListState === "error" ? (
-                  <div className="text-center py-8 text-osu-f1 text-sm">{scoresError}</div>
+                  <div className="text-center py-8 text-osu-f1 text-sm">{bestError}</div>
                 ) : scoreListState === "loaded" ? (
                   visibleRows.map((row: BestListRow, i: number) => {
                     const key = bestListRowKey(row);
                     const position = keymodeListPositions.get(key)
-                      ?? (row.kind === "score" && tab === "best" ? bestPositionByIdentity.get(key) ?? i + 1 : i + 1);
+                      ?? (row.kind === "score" ? bestPositionByIdentity.get(key) ?? i + 1 : i + 1);
                     return row.kind === "score" ? (
                       <ScoreRow
                         key={key}
@@ -3409,9 +3426,6 @@ export function PlayerProfilePage({
                         position={position}
                         layout={scoreRowLayout}
                         onOpenDetails={setDetailScore}
-                        showRating={showRecentRatings}
-                        rating={showRecentRatings ? recentRatings.get(recentPlayRatingKey(row.score)) : undefined}
-                        showAppMark={tab === "recent"}
                       />
                     ) : (
                       <TrackedScoreRow
@@ -3425,14 +3439,14 @@ export function PlayerProfilePage({
                   })
                 ) : (
                   <div className="text-center py-8 text-osu-f1 text-sm">
-                    {tab === "recent" ? t`No recent plays` : t`No scores found`}
+                    {t`No scores found`}
                   </div>
                 )}
               </motion.div>
             )}
           </AnimatePresence>
 
-          {tab !== "about" && tab !== "card" && tab !== "activity" && tab !== "firsts" && !loadingScores && !scoresError && canShowMore && (
+          {tab !== "about" && tab !== "card" && tab !== "activity" && tab !== "firsts" && !loadingBest && !bestError && canShowMore && (
             <div className="pt-3 flex justify-center">
               <button
                 type="button"

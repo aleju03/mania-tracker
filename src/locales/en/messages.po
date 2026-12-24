@@ -121,6 +121,13 @@ msgstr "(optional)"
 msgid "(uploaded by {0})"
 msgstr "(uploaded by {0})"
 
+#. placeholder {0}: facts.notes
+#. placeholder {1}: formatNumber(facts.notes, locale)
+#. placeholder {2}: formatNumber(facts.notes, locale)
+#: src/components/player/RecentSessionList.tsx
+msgid "{0, plural, one {{1} note} other {{2} notes}}"
+msgstr "{0, plural, one {{1} note} other {{2} notes}}"
+
 #. placeholder {0}: bucket.count
 #. placeholder {0}: keyMode.analyzedPlays
 #. placeholder {1}: formatNumber(bucket.count)
@@ -269,7 +276,9 @@ msgid "{0, plural, one {# play this site tracked below your top 200 counts here 
 msgstr "{0, plural, one {# play this site tracked below your top 200 counts here too, so each keymode gets its own list instead of sharing one.} other {# plays this site tracked below your top 200 count here too, so each keymode gets its own list instead of sharing one.}}"
 
 #. placeholder {0}: byHour[hovered]
+#. placeholder {0}: facts.playCount
 #: src/components/me/MyDataPanel.tsx
+#: src/components/player/RecentSessionList.tsx
 msgid "{0, plural, one {# play} other {# plays}}"
 msgstr "{0, plural, one {# play} other {# plays}}"
 
@@ -980,8 +989,10 @@ msgstr "{0} people have your card"
 #~ msgid "{0} picked"
 #~ msgstr "{0} picked"
 
+#. placeholder {0}: formatNumber(plays, locale)
 #. placeholder {0}: formatNumber(segment.playCount)
 #: src/components/player/ActivityPanel.tsx
+#: src/components/player/RecentDateButton.tsx
 msgid "{0} play"
 msgstr "{0} play"
 
@@ -1003,6 +1014,7 @@ msgstr "{0} players with a clear"
 #: src/components/me/MyStatsInsights.tsx
 #: src/components/player/ActivityPanel.tsx
 #: src/components/player/DanEvidenceModal.tsx
+#: src/components/player/RecentDateButton.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
 #: src/components/rankings/SkillLeaderboardBoard.tsx
 #: src/routes/rankings.tsx
@@ -5398,6 +5410,10 @@ msgstr "Any card"
 msgid "Any dan"
 msgstr "Any dan"
 
+#: src/components/player/RecentDateButton.tsx
+msgid "Any date"
+msgstr "Any date"
+
 #: src/routes/replay_.community.tsx
 #: src/routes/tracker.tsx
 msgid "Any grade"
@@ -5836,6 +5852,10 @@ msgstr "avatar frames"
 #: src/routes/workshop.frames.index.tsx
 msgid "Avatar frames"
 msgstr "Avatar frames"
+
+#: src/components/player/RecentSessionList.tsx
+msgid "Average"
+msgstr "Average"
 
 #: src/components/replay/LazerResultsScreen.tsx
 msgid "Average Hit Error"
@@ -6367,6 +6387,7 @@ msgid "Best Performance"
 msgstr "Best Performance"
 
 #: src/components/player/FeaturedPlays.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/routes/top-plays.tsx
 msgid "Best play"
 msgstr "Best play"
@@ -9263,6 +9284,11 @@ msgstr "Couldn't load the uploads."
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "Couldn't load them, try again"
 #~ msgstr "Couldn't load them, try again"
+
+#: src/components/player/RecentDateButton.tsx
+#: src/components/player/RecentSessionList.tsx
+msgid "Couldn't load these plays right now."
+msgstr "Couldn't load these plays right now."
 
 #: src/routes/recommendations/map/$beatmapId.tsx
 msgid "Couldn't load this beatmapset."
@@ -16517,6 +16543,7 @@ msgid "Lemon branch"
 msgstr "Lemon branch"
 
 #: src/components/maps/MapSearchSection.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/components/replay/ReplayControls.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
@@ -17235,6 +17262,7 @@ msgstr "loading..."
 #: src/components/packs/CardCollectors.tsx
 #: src/components/packs/SetsView.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/components/replay/ReplayBufferingIndicator.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/components/settings/LazySettingsPanel.tsx
@@ -19268,6 +19296,10 @@ msgstr "Next collection page"
 msgid "next free pack"
 msgstr "next free pack"
 
+#: src/components/player/RecentDateButton.tsx
+msgid "Next month"
+msgstr "Next month"
+
 #: src/components/packs/run/RunShop.tsx
 #: src/components/packs/run/RunTable.tsx
 msgid "Next pack"
@@ -19833,6 +19865,10 @@ msgstr "No plays match these filters"
 msgid "No plays match."
 msgstr "No plays match."
 
+#: src/components/player/RecentSessionList.tsx
+msgid "No plays on this day"
+msgstr "No plays on this day"
+
 #: src/components/companella/ProfileImportedPlays.tsx
 #~ msgid "No plays sent through Companella yet."
 #~ msgstr "No plays sent through Companella yet."
@@ -19911,7 +19947,7 @@ msgstr "No rating system changes yet."
 msgid "no ratings"
 msgstr "no ratings"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/RecentSessionList.tsx
 msgid "No recent plays"
 msgstr "No recent plays"
 
@@ -20626,6 +20662,7 @@ msgid "Notes"
 msgstr "Notes"
 
 #: src/components/player/ProfileStatCards.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/lib/profile-stats.ts
 msgid "Notes hit"
 msgstr "Notes hit"
@@ -22736,6 +22773,10 @@ msgstr "Pick {0}"
 msgid "Pick a colour"
 msgstr "Pick a colour"
 
+#: src/components/player/RecentDateButton.tsx
+msgid "Pick a day"
+msgstr "Pick a day"
+
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Pick a different file"
 msgstr "Pick a different file"
@@ -23350,6 +23391,7 @@ msgstr "plays"
 #: src/components/me/ImportedPlays.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/ActivityPanel.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
 #: src/components/rankings/SkillLeaderboardBoard.tsx
 #: src/routes/maps.tsx
@@ -23850,6 +23892,10 @@ msgstr "Previous collection page"
 #: src/components/supporter/SupportShowcase.tsx
 msgid "Previous frames"
 msgstr "Previous frames"
+
+#: src/components/player/RecentDateButton.tsx
+msgid "Previous month"
+msgstr "Previous month"
 
 #: src/components/packs/run/RunTable.tsx
 msgid "Previous pack"
@@ -25846,6 +25892,7 @@ msgstr "Retro script"
 #: src/components/packs/run/RunTable.tsx
 #: src/components/packs/SetsView.tsx
 #: src/components/player/AddScoreModal.tsx
+#: src/components/player/RecentDateButton.tsx
 #: src/components/player/RecentPlayRatingCells.tsx
 #: src/components/player/SharedRecentPlay.tsx
 #: src/components/player/SharedScorePlay.tsx
@@ -27767,6 +27814,11 @@ msgstr "Show all {0}"
 #~ msgid "Show all {0} clears"
 #~ msgstr "Show all {0} clears"
 
+#. placeholder {0}: formatNumber(plays, locale)
+#: src/components/player/RecentSessionList.tsx
+msgid "Show all {0} plays"
+msgstr "Show all {0} plays"
+
 #. placeholder {0}: play.title || t`score`
 #. placeholder {0}: score.beatmapset?.title || scoreFallbackLabel
 #: src/components/player/ScoreRows.tsx
@@ -27818,6 +27870,7 @@ msgstr "show more"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/player/FeaturedPlays.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/team/TeamProfilePage.tsx

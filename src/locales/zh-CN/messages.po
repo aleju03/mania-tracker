@@ -133,6 +133,13 @@ msgstr "（可选）"
 msgid "(uploaded by {0})"
 msgstr "(由 {0} 上传)"
 
+#. placeholder {0}: facts.notes
+#. placeholder {1}: formatNumber(facts.notes, locale)
+#. placeholder {2}: formatNumber(facts.notes, locale)
+#: src/components/player/RecentSessionList.tsx
+msgid "{0, plural, one {{1} note} other {{2} notes}}"
+msgstr "{0, plural, other {{2} 音符}}"
+
 #. placeholder {0}: bucket.count
 #. placeholder {0}: keyMode.analyzedPlays
 #. placeholder {1}: formatNumber(bucket.count)
@@ -281,7 +288,9 @@ msgid "{0, plural, one {# play this site tracked below your top 200 counts here 
 msgstr "{0, plural, other {本站记录的 # 个低于你前 200 名的成绩也计入其中，因此每个键数都有自己的榜单，而不是共用一个。}}"
 
 #. placeholder {0}: byHour[hovered]
+#. placeholder {0}: facts.playCount
 #: src/components/me/MyDataPanel.tsx
+#: src/components/player/RecentSessionList.tsx
 msgid "{0, plural, one {# play} other {# plays}}"
 msgstr "{0, plural, other {# 次游玩}}"
 
@@ -974,8 +983,10 @@ msgstr "有 {0} 人持有你的卡片"
 #~ msgid "{0} picked"
 #~ msgstr "已选 {0}"
 
+#. placeholder {0}: formatNumber(plays, locale)
 #. placeholder {0}: formatNumber(segment.playCount)
 #: src/components/player/ActivityPanel.tsx
+#: src/components/player/RecentDateButton.tsx
 msgid "{0} play"
 msgstr "{0} 次游玩"
 
@@ -997,6 +1008,7 @@ msgstr "{0} 名玩家已通过"
 #: src/components/me/MyStatsInsights.tsx
 #: src/components/player/ActivityPanel.tsx
 #: src/components/player/DanEvidenceModal.tsx
+#: src/components/player/RecentDateButton.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
 #: src/components/rankings/SkillLeaderboardBoard.tsx
 #: src/routes/rankings.tsx
@@ -5383,6 +5395,10 @@ msgstr "任意卡牌"
 msgid "Any dan"
 msgstr "任意段位"
 
+#: src/components/player/RecentDateButton.tsx
+msgid "Any date"
+msgstr "任意日期"
+
 #: src/routes/replay_.community.tsx
 #: src/routes/tracker.tsx
 msgid "Any grade"
@@ -5821,6 +5837,10 @@ msgstr "头像框"
 #: src/routes/workshop.frames.index.tsx
 msgid "Avatar frames"
 msgstr "头像框"
+
+#: src/components/player/RecentSessionList.tsx
+msgid "Average"
+msgstr "平均"
 
 #: src/components/replay/LazerResultsScreen.tsx
 msgid "Average Hit Error"
@@ -6352,6 +6372,7 @@ msgid "Best Performance"
 msgstr "最佳成绩"
 
 #: src/components/player/FeaturedPlays.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/routes/top-plays.tsx
 msgid "Best play"
 msgstr "最佳成绩"
@@ -9248,6 +9269,11 @@ msgstr "无法加载上传的回放。"
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "Couldn't load them, try again"
 #~ msgstr "加载失败，请重试"
+
+#: src/components/player/RecentDateButton.tsx
+#: src/components/player/RecentSessionList.tsx
+msgid "Couldn't load these plays right now."
+msgstr "暂时无法加载这些成绩。"
 
 #: src/routes/recommendations/map/$beatmapId.tsx
 msgid "Couldn't load this beatmapset."
@@ -16479,6 +16505,7 @@ msgid "Lemon branch"
 msgstr "柠檬枝"
 
 #: src/components/maps/MapSearchSection.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/components/replay/ReplayControls.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
@@ -17197,6 +17224,7 @@ msgstr "加载中…"
 #: src/components/packs/CardCollectors.tsx
 #: src/components/packs/SetsView.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/components/replay/ReplayBufferingIndicator.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/components/settings/LazySettingsPanel.tsx
@@ -19230,6 +19258,10 @@ msgstr "收藏册下一页"
 msgid "next free pack"
 msgstr "下一个免费卡包"
 
+#: src/components/player/RecentDateButton.tsx
+msgid "Next month"
+msgstr "下个月"
+
 #: src/components/packs/run/RunShop.tsx
 #: src/components/packs/run/RunTable.tsx
 msgid "Next pack"
@@ -19795,6 +19827,10 @@ msgstr "没有符合筛选条件的成绩"
 msgid "No plays match."
 msgstr "没有匹配的成绩。"
 
+#: src/components/player/RecentSessionList.tsx
+msgid "No plays on this day"
+msgstr "这一天没有成绩"
+
 #: src/components/companella/ProfileImportedPlays.tsx
 #~ msgid "No plays sent through Companella yet."
 #~ msgstr "还没有通过 Companella 提交的成绩。"
@@ -19873,7 +19909,7 @@ msgstr "评分系统暂无更新。"
 msgid "no ratings"
 msgstr "没有评分"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/RecentSessionList.tsx
 msgid "No recent plays"
 msgstr "没有最近成绩"
 
@@ -20588,6 +20624,7 @@ msgid "Notes"
 msgstr "音符"
 
 #: src/components/player/ProfileStatCards.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/lib/profile-stats.ts
 msgid "Notes hit"
 msgstr "命中音符"
@@ -22698,6 +22735,10 @@ msgstr "选择 {0}"
 msgid "Pick a colour"
 msgstr "选择颜色"
 
+#: src/components/player/RecentDateButton.tsx
+msgid "Pick a day"
+msgstr "选择日期"
+
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Pick a different file"
 msgstr "换一个文件"
@@ -23312,6 +23353,7 @@ msgstr "游玩次数"
 #: src/components/me/ImportedPlays.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/ActivityPanel.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
 #: src/components/rankings/SkillLeaderboardBoard.tsx
 #: src/routes/maps.tsx
@@ -23812,6 +23854,10 @@ msgstr "收藏册上一页"
 #: src/components/supporter/SupportShowcase.tsx
 msgid "Previous frames"
 msgstr "上一页头像框"
+
+#: src/components/player/RecentDateButton.tsx
+msgid "Previous month"
+msgstr "上个月"
 
 #: src/components/packs/run/RunTable.tsx
 msgid "Previous pack"
@@ -25808,6 +25854,7 @@ msgstr "复古手写体"
 #: src/components/packs/run/RunTable.tsx
 #: src/components/packs/SetsView.tsx
 #: src/components/player/AddScoreModal.tsx
+#: src/components/player/RecentDateButton.tsx
 #: src/components/player/RecentPlayRatingCells.tsx
 #: src/components/player/SharedRecentPlay.tsx
 #: src/components/player/SharedScorePlay.tsx
@@ -27729,6 +27776,11 @@ msgstr "显示全部 {0} 个"
 #~ msgid "Show all {0} clears"
 #~ msgstr "显示全部 {0} 次通过"
 
+#. placeholder {0}: formatNumber(plays, locale)
+#: src/components/player/RecentSessionList.tsx
+msgid "Show all {0} plays"
+msgstr "显示全部 {0} 个成绩"
+
 #. placeholder {0}: play.title || t`score`
 #. placeholder {0}: score.beatmapset?.title || scoreFallbackLabel
 #: src/components/player/ScoreRows.tsx
@@ -27780,6 +27832,7 @@ msgstr "显示更多"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/player/FeaturedPlays.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
+#: src/components/player/RecentSessionList.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/team/TeamProfilePage.tsx
