@@ -19,6 +19,7 @@ const EVENT_TEXT: Record<string, string> = {
   rapid_country_change: "Requests arrived from two countries close together, so this was flagged for a look",
   duplicate_replay_rejected: "The same play was submitted twice",
   judgements_disagree_with_inputs: "A replay's saved judgements did not match its key presses, so it is hidden and not counted",
+  speed_differs_from_lazer_copy: "A play was sent from osu!stable and osu!lazer at different speeds, so the stable copy is hidden and not counted",
   review_decision: "A reviewer made a decision",
 };
 

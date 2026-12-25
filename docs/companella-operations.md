@@ -251,6 +251,15 @@ and stays held. It runs once per done key
 (`companella_held_play_recheck_done:v1`): bump the key with the next judge
 change that should reach held plays.
 
+`stable-copy-sweep.ts` is the one-time pass for stable copies of lazer plays at
+another speed ("The key presses" in `companella/submissions.md`) among the plays stored
+before arrivals were checked: every player with a lazer play, 25 players a
+job. For each player with a copy that still counted it rebuilds the preview
+and queues the skills and merge jobs; a copy something else already held only
+gets its event. A page logs `companella_stable_copy_sweep` (`held`, of which
+`counted` still counted) and the pass ends with
+`companella_stable_copy_sweep_done` (`companella_stable_copy_sweep_done:v1`).
+
 Etterna plays have their own pass, `etterna-osu-rejudge.ts`
 (`companella_etterna_osu_rejudge_done:v3`), with the same exclusions. It reads
 every stored Etterna play by today's Etterna judging: a held one that now

@@ -222,6 +222,25 @@ in either direction: a header worse than its own inputs means the inputs were
 edited. The header's counts stay what is displayed, since they are what the
 player saw.
 
+A run can arrive twice at two speeds: a player who moves an install from lazer
+to stable and back carries the lazer plays through stable's score file, which
+has a bit for DT, a bit for HT and no speed, so a play at 1.2x comes back as
+plain DT and a Daycore play with no mod, and the app sends both records. The
+mods are part of the fingerprint, so both are stored. `stable-copies.ts` reads
+them as one run when one player has them on one chart, dated the same
+millisecond, with the same six counts. Where the speeds differ, the stable
+copy faster or slower (a 0.85x play comes back as HT, 0.75x), the lazer record
+is the run as played, and the stable copy goes to review (`quarantined`, plus
+a `speed_differs_from_lazer_copy` event naming the lazer play and both
+speeds), whichever of the two arrives second. Its waiting name and ban holds
+are removed with it, as a decision by hand does, so releasing those cannot
+count it again, and it is decided once: a copy an admin clears stays cleared.
+Two records at one speed share a rating slot and already count once. A
+damaged stable copy with no lazer record beside it reads as an ordinary play
+and is not detected; the speed check below is all that can list it. The
+input check holds part of these copies on its own, since judging the presses
+at the wrong speed's windows can move the accuracy past its threshold.
+
 The threshold came from the audit cache: 7,156 stable replays up to 10K never
 differed from their headers by more than 0.62 points (p99.9 0.40), and the
 backend path flagged none of 6,137 of them (2026-09-22, script in
