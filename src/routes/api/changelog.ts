@@ -7,7 +7,8 @@ import { getCanonicalOrigin } from "../../lib/origin";
 // Each line gets a key that survives edits to its text: its date plus its place
 // among that day's lines counted from the oldest, so fixing a typo or folding a
 // fix into an existing line never reposts it, and a new line on the same day
-// gets the next number.
+// gets the next number. A `quiet` line is counted, so the others keep their
+// keys, but left out, so the bot never posts it.
 
 const LIMIT = 30;
 
@@ -37,12 +38,13 @@ export const Route = createFileRoute("/api/changelog")({
         const perDay = new Map<string, number>();
         for (const update of UPDATES) perDay.set(update.date, (perDay.get(update.date) ?? 0) + 1);
         const seen = new Map<string, number>();
-        const entries = UPDATES.slice(0, LIMIT).map((update) => {
+        const entries = UPDATES.slice(0, LIMIT).flatMap((update) => {
           const index = (seen.get(update.date) ?? 0) + 1;
           seen.set(update.date, index);
           const ordinal = (perDay.get(update.date) ?? index) - index + 1;
+          if (update.quiet) return [];
           const to = update.to ? `${update.to}${update.search ? `?${new URLSearchParams(update.search).toString()}` : ""}` : "/";
-          return {
+          return [{
             key: `${update.date}#${ordinal}`,
             date: update.date,
             text: markdown(update),
@@ -50,7 +52,7 @@ export const Route = createFileRoute("/api/changelog")({
             image: absolute(origin, update.image?.src),
             more: (update.more ?? []).map((more) => ({ text: markdown({ text: more.text }), image: absolute(origin, more.image?.src) })),
             url: absolute(origin, to),
-          };
+          }];
         });
         return new Response(JSON.stringify({ entries }), {
           headers: { "content-type": "application/json", "cache-control": "public, max-age=300" },
