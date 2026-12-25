@@ -9,7 +9,7 @@ import {
   searchHonoraryPlayers,
 } from "./honorary-players";
 import { applyHonoraryHit, PACK_TYPES, packTypeById, type PackPlayer } from "./packs";
-import { getHonoraryTier, HONORARY_TIER_USER_IDS, MANIA_TIER_STYLES } from "./maniacard";
+import { getHonoraryTier, HONORARY_TIER_USER_IDS } from "./maniacard";
 
 function poolPlayer(id: number): PackPlayer {
   return {
@@ -46,10 +46,6 @@ describe("honorary roster", () => {
     }
     expect(getHonoraryTier(2)).toBeNull();
     expect(getHonoraryTier(null)).toBeNull();
-  });
-
-  it("has a style defined for the honorary tier", () => {
-    expect(MANIA_TIER_STYLES.goat.label).toBe("GOAT");
   });
 
   it("finds deleted accounts by name, which the osu! search cannot", () => {

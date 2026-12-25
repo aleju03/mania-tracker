@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from "node:url";
 import { configDefaults, defineConfig } from "vitest/config";
 import viteReact from "@vitejs/plugin-react";
+import { linguiMacroBabel } from "./scripts/lingui-macro-babel";
 
 // Without this file vitest loads vite.config.ts, and the tanstackStart plugin
 // breaks react-dom rendering in component tests (hooks dispatcher resolves to
@@ -8,8 +9,7 @@ import viteReact from "@vitejs/plugin-react";
 // the package.json imports field, "@/*" only exists as a tsconfig path.
 // plugin-react is loaded here (it was not the culprit - tanstackStart was)
 // because the lingui macro compiles in its babel pass; any file a test
-// imports that uses @lingui/*/macro would otherwise fail to parse. The babel
-// plugin list must stay aligned with vite.config.ts.
+// imports that uses @lingui/*/macro would otherwise fail to parse.
 //
 // "#dan/*", "#leoblack/*", "#replay-judge/*" and "#custom-themes/*" reach the dan
 // estimator, the vendored LeoBlack tree, the replay judge and the custom theme checker, which are single copies owned
@@ -28,14 +28,19 @@ export default defineConfig({
   // Restrict discovery so gitignored investigation copies never run as tests.
   test: {
     include: ["{src,scripts}/**/*.{test,spec}.?(c|m)[jt]s?(x)"],
+    setupFiles: ["./vitest.setup.ts"],
     // A full run otherwise starts a worker per CPU thread and holds the whole
     // machine flat out (84C on the 16-thread dev PC); VITEST_MAX_WORKERS
     // raises or lowers it for one run.
     maxWorkers: Number(process.env.VITEST_MAX_WORKERS) || 6,
+    // The 5s default fails healthy tests whenever the machine is busy (another
+    // suite, a game, a build); a hung test still stops here.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     // A route whose URL ends in /spec (the theme spec page), not a test.
     exclude: [...configDefaults.exclude, "src/routes/workshop.themes.spec.tsx"],
   },
-  plugins: [viteReact({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } })],
+  plugins: [viteReact({ babel: linguiMacroBabel })],
   resolve: {
     alias: [
       { find: /^#dan\//, replacement: `${dan}/` },

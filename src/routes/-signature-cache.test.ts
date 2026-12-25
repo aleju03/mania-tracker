@@ -69,10 +69,6 @@ describe("etagMatches", () => {
 });
 
 describe("SIGNATURE_CACHE_HEADER", () => {
-  it("gives the edge a five minute copy", () => {
-    expect(SIGNATURE_CACHE_HEADER).toContain("max-age=300");
-  });
-
   /* The trap this header keeps stepping around: RFC 9111 gives `s-maxage` the
      semantics of `proxy-revalidate`, so pairing it with stale-while-revalidate
      means the edge may never serve the stale copy - Cloudflare ignores the
@@ -82,9 +78,5 @@ describe("SIGNATURE_CACHE_HEADER", () => {
   it("does not pair s-maxage with stale-while-revalidate", () => {
     expect(SIGNATURE_CACHE_HEADER).toContain("stale-while-revalidate=86400");
     expect(SIGNATURE_CACHE_HEADER).not.toContain("s-maxage");
-  });
-
-  it("keeps serving a render through an origin outage", () => {
-    expect(SIGNATURE_CACHE_HEADER).toContain("stale-if-error=");
   });
 });

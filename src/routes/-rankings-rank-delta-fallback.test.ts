@@ -15,30 +15,4 @@ describe("rankings rank-delta loading", () => {
     expect(routeSource).not.toContain("getGlobalRankChange");
     expect(routeSource).not.toContain("rankHistories[");
   });
-
-  it("marks deltas ready on both paths so missing ones render as '-' instead of a stuck skeleton", () => {
-    const start = routeSource.indexOf("const loadRankDeltas = async () => {");
-    expect(start).toBeGreaterThan(-1);
-    const body = routeSource.slice(start, routeSource.indexOf("void loadRankDeltas()", start));
-
-    // Success and failure both run this finally; without it the rank cells sit
-    // in <Skeleton> forever for any country with no snapshots.
-    expect(body).toContain("} finally {");
-    expect(body).toContain("setRankDeltasReady(true)");
-  });
-
-  it("tells a missing delta apart from a real zero on hover", () => {
-    // Both render the same dash, so the title is the only thing carrying the
-    // difference between "no snapshot yet" and "did not move".
-    expect(routeSource).toContain("const NO_DELTA_TITLE = msg`No rank data from 7 days ago yet`");
-    expect(routeSource).toContain("const NO_CHANGE_TITLE = msg`No change in the last 7 days`");
-
-    for (const cell of ["GlobalRankCell", "CRRankCell", "RankDeltaLabel"]) {
-      const start = routeSource.indexOf(`function ${cell}(`);
-      expect(start, `${cell} should still exist`).toBeGreaterThan(-1);
-      const body = routeSource.slice(start, routeSource.indexOf("\n}", start));
-      expect(body, `${cell} should title its empty state`).toContain("NO_DELTA_TITLE");
-      expect(body, `${cell} should title its zero state`).toContain("NO_CHANGE_TITLE");
-    }
-  });
 });

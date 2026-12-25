@@ -235,7 +235,7 @@ describe("MapSearchSection cold-load fetch", () => {
     fireEvent.keyDown(view.getAllByLabelText("Gamma--")[0], { key: "Enter" });
     // The gauge moves first; the filter lands a frame later.
     await vi.waitFor(() => expect(onChange).toHaveBeenLastCalledWith({ danMin: 13, danMax: 13, danMinStep: null, danMaxStep: -2, page: 0 }));
-    expect(fetchMock.mock.calls.at(-1)?.[0]).toMatchObject({ danMin: 13, danMax: 13, danMinStep: null, danMaxStep: -2 });
+    await vi.waitFor(() => expect(fetchMock.mock.calls.at(-1)?.[0]).toMatchObject({ danMin: 13, danMax: 13, danMinStep: null, danMaxStep: -2 }));
 
     openPicker();
     fireEvent.keyDown(view.getAllByLabelText("Gamma--")[0], { key: "Enter" });

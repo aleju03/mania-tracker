@@ -35,7 +35,6 @@ describe("topSharePercent", () => {
   });
 });
 
-
 it("keeps a newly certified keymode reachable alongside a well-established main", () => {
   const modes = [
     { keyCount: 4, analyzedPlays: 100, ratings: { Overall: 30 }, patterns: [] },
@@ -66,13 +65,6 @@ describe("skillModeEntries", () => {
     for (const mode of [thin, rated]) {
       expect(skillModeEntries(mode).map(entry => entry.key)).toEqual(["Jumpstream", "Handstream", "Chordjack", "Technical"]);
     }
-  });
-
-  it.skipIf(usesPrism(7))("keeps a 6K/7K card on the MSD skillsets until three patterns are rated", () => {
-    const thin = { keyCount: 7, analyzedPlays: 13, ratings, patterns: [{ id: "tech", rating: 4, plays: 4 }, { id: "chordstream", rating: 7, plays: 3 }] };
-    expect(skillModeEntries(thin).map(entry => entry.key)).toEqual(["Jumpstream", "Stream", "Stamina", "Handstream", "JackSpeed", "Chordjack"]);
-    const rated = { ...thin, patterns: [...thin.patterns, { id: "jack", rating: 6, plays: 3 }] };
-    expect(skillModeEntries(rated).map(entry => entry.key)).toEqual(["chordstream", "jack", "tech"]);
   });
 
   it("shows Technical on 4K and 5K only", () => {

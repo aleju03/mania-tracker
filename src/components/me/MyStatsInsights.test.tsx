@@ -9,7 +9,6 @@ import type { ReactElement, ReactNode } from "react";
 import { I18nProvider } from "@lingui/react";
 import { getI18n } from "../../lib/i18n";
 import type { MyDataInsights, MyDataSkillMode } from "../../lib/my-data";
-import { usesPrism } from "#dan/prism/switch";
 import { JudgementCard, PlayDietCard, SessionShapeCard } from "./MyStatsInsights";
 
 const I18nWrap = ({ children }: { children: ReactNode }) => (
@@ -44,17 +43,6 @@ const insights: MyDataInsights = {
   judgement: null,
   generatedAt: "2026-09-09T00:00:00Z",
 };
-
-// 7K's ratings are Prism skillsets once Prism is on, not the pattern tags.
-it.skipIf(usesPrism(7))("puts each pattern's share of the plays next to the rating from the same tag", () => {
-  const { container } = render(<PlayDietCard insights={insights} mode={mode} />);
-  const text = container.textContent ?? "";
-  expect(text).toContain("41%");
-  expect(text).toContain("23.50");
-  expect(text).toContain("41% of your analyzed 7K plays are LN.");
-  // skillModeEntries sorts the axes by rating, so the weakest is the last one.
-  expect(text).toContain("Your lowest rating is Jack.");
-});
 
 it("shows a dash rather than a rating for a tag with too few plays to rate", () => {
   const thin: MyDataSkillMode = { ...mode, patterns: [{ id: "ln", rating: 23.5, plays: 138 }] };

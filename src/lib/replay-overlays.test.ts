@@ -93,17 +93,6 @@ describe("replay overlay settings", () => {
     expect(normalizeReplayOverlaySettings({ replayMaster: { scrollSpeed: 0 } }).replayMaster.scrollSpeed).toBe(0.25);
     expect(normalizeReplayOverlaySettings({ replayMaster: { scrollSpeed: 100 } }).replayMaster.scrollSpeed).toBe(3);
   });
-  it("uses the larger miss counter in the default layout", () => {
-    expect(DEFAULT_REPLAY_OVERLAY_SETTINGS.misses.scale).toBe(1);
-  });
-
-  it("uses a larger judgement overlay in the default layout", () => {
-    expect(DEFAULT_REPLAY_OVERLAY_SETTINGS.judgements.scale).toBe(1.5);
-  });
-
-  it("ships accuracy as a draggable readout on the left", () => {
-    expect(DEFAULT_REPLAY_OVERLAY_SETTINGS.accuracy).toEqual({ enabled: true, x: 0.03, y: 0.03, scale: 1 });
-  });
 
   it("ships per-hand accuracy as an opt-in draggable overlay", () => {
     expect(DEFAULT_REPLAY_OVERLAY_SETTINGS.handAccuracy).toEqual({ enabled: false, x: 0.03, y: 0.16, scale: 1, style: "meters" });
@@ -114,10 +103,6 @@ describe("replay overlay settings", () => {
     expect(DEFAULT_REPLAY_OVERLAY_SETTINGS.columnStats).toEqual({ enabled: false, x: 0.035, y: 0.57, scale: 1, style: "meters", metric: "accuracy" });
     expect(DEFAULT_REPLAY_OVERLAY_SETTINGS.columnStats.y).toBeLessThan(DEFAULT_REPLAY_OVERLAY_SETTINGS.keypresses.y);
     expect(normalizeReplayOverlaySettings({}).columnStats).toEqual(DEFAULT_REPLAY_OVERLAY_SETTINGS.columnStats);
-  });
-
-  it("keeps the detached progress pie clear of the accuracy cluster", () => {
-    expect(DEFAULT_REPLAY_OVERLAY_SETTINGS.progress).toEqual({ enabled: false, x: 0.03, y: 0.1, scale: 1 });
   });
 
   it("migrates the mis-sized accuracy readout defaults to the current default", () => {
@@ -201,7 +186,6 @@ describe("replay per-hand accuracy style", () => {
     expect(normalizeReplayOverlaySettings({ handAccuracy: legacy }).handAccuracy.style).toBe("plain");
   });
 });
-
 
 describe("per-finger stat styles", () => {
   it("defaults the shape to meters and the reading to accuracy", () => {

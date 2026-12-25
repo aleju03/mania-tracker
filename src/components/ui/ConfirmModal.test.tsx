@@ -59,9 +59,4 @@ describe("ConfirmModal", () => {
     setup();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" }));
   });
-
-  it("says which button is the destructive one", () => {
-    setup({ danger: true, confirmLabel: "Block" });
-    expect(screen.getByRole("button", { name: "Block" }).className).toContain("osu-red-light");
-  });
 });

@@ -70,6 +70,11 @@ it("manages sets in a bounded dialog without navigating and returns from the car
   expect(document.body.style.overflow).toBe("hidden");
 
   fireEvent.click(within(manager).getByRole("button", { name: "Edit cards" }));
+  // The buttons stay disabled until the previous change has been saved.
+  const clickWhenEnabled = async (name: string) => {
+    await waitFor(() => expect(within(manager).getByRole("button", { name }).hasAttribute("disabled")).toBe(false));
+    fireEvent.click(within(manager).getByRole("button", { name }));
+  };
   let picker = await screen.findByRole("dialog", { name: "Cards in Friends" });
   expect(picker.parentElement?.className).toContain("z-[90]");
   expect(document.activeElement).toBe(picker);
@@ -85,22 +90,24 @@ it("manages sets in a bounded dialog without navigating and returns from the car
   await waitFor(() => expect(api.mutate).toHaveBeenCalledWith({ data: { action: "set_cards", binderId: 1, cardKeys: ["1", "2"] } }));
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Cards in Friends" })).toBeNull());
 
-  fireEvent.click(within(manager).getByRole("button", { name: "Show on Showcase" }));
+  await clickWhenEnabled("Show on Showcase");
   await waitFor(() => expect(within(manager).getByRole("button", { name: "Show on Showcase" }).getAttribute("aria-pressed")).toBe("true"));
   expect(api.wall).toHaveBeenCalledWith({ page: 0, pageSize: 40, fresh: true });
 
   fireEvent.change(within(manager).getByRole("textbox", { name: "Name a new set" }), { target: { value: "New friends" } });
-  fireEvent.click(within(manager).getByRole("button", { name: "New set" }));
+  await clickWhenEnabled("New set");
   await within(manager).findByRole("region", { name: "New friends" });
-  fireEvent.click(within(manager).getByRole("button", { name: "Rename" }));
+  await clickWhenEnabled("Rename");
   const rename = within(manager).getByDisplayValue("New friends");
   fireEvent.change(rename, { target: { value: "Best friends" } });
   fireEvent.keyDown(rename, { key: "Enter" });
   await within(manager).findByRole("region", { name: "Best friends" });
-  fireEvent.click(within(manager).getByRole("button", { name: "Delete" }));
+  await clickWhenEnabled("Delete");
   fireEvent.click(within(manager).getByRole("button", { name: "Sure?" }));
   await waitFor(() => expect(within(manager).queryByRole("region", { name: "Best friends" })).toBeNull());
 
+  // Escape does nothing while the delete is still being saved.
+  await waitFor(() => expect(within(manager).getByRole("button", { name: "Close" }).hasAttribute("disabled")).toBe(false));
   fireEvent.keyDown(window, { key: "Escape" });
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(document.body.style.overflow).not.toBe("hidden");

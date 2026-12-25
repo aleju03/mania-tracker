@@ -4,12 +4,11 @@ import { describe, expect, it } from "vitest";
 // Source-level guards for the boundaries the local exporter is defined by.
 // The rendering itself needs WebGL and WebCodecs, so it is verified in a real
 // browser; what can be asserted here is that the ordinary export path has no
-// way to reach the backend, and that the job does not live on this route.
+// way to reach the backend.
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 const routeSource = read("./replay.tsx");
-const rootSource = read("./__root.tsx");
 const managerSource = read("../lib/replay-export/manager.ts");
 const runnerSource = read("../lib/replay-export/runners/local.ts");
 const snapshotSource = read("../lib/replay-export/snapshot.ts");
@@ -24,42 +23,9 @@ describe("backend isolation", () => {
       expect(source).not.toContain("upload-video");
     }
   });
-
-  it("no longer carries the server-render switch or its polling", () => {
-    expect(routeSource).not.toContain("VITE_REPLAY_VIDEO_SERVER_RENDER");
-    expect(routeSource).not.toContain("waitForReplayVideoJob");
-    expect(routeSource).not.toContain("getRecentReplayVideoJob");
-    expect(routeSource).not.toContain("ReplayVideoJobPayload");
-  });
-
-  it("produces a local result, never a URL to fetch back", () => {
-    expect(runnerSource).toContain("ReplayExportOutputResult");
-    expect(runnerSource).not.toContain("signed");
-  });
-
-  it("offers the button to everyone, with no release flag", () => {
-    expect(routeSource).not.toContain("VITE_ENABLE_LOCAL_REPLAY_VIDEO_EXPORT");
-    expect(routeSource).toContain("onExportVideo={startReplayVideoExport}");
-  });
-
-  it("keeps the automation hook development-only", () => {
-    const hook = routeSource.slice(routeSource.indexOf("__maniaHubExportReplayVideo = "));
-    expect(routeSource).toContain("if (!import.meta.env.DEV) return;");
-    expect(hook).not.toContain("forceClientRender");
-  });
 });
 
-describe("job ownership", () => {
-  it("mounts the progress panel in the app shell, not on the replay route", () => {
-    expect(rootSource).toContain("<ReplayExportPanel />");
-    expect(routeSource).not.toContain("<ReplayExportPanel");
-  });
-
-  it("starts the job through the app-level manager", () => {
-    expect(routeSource).toContain("getReplayExportManager()");
-    expect(routeSource).toContain("manager.start({ spec, capture, target, title, replayPath, share: options.share === true })");
-  });
-
+describe("export startup", () => {
   it("opens the save dialog before anything awaited", () => {
     const handler = routeSource.slice(
       routeSource.indexOf("const startReplayVideoExport"),

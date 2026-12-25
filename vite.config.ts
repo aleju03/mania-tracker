@@ -14,6 +14,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
 import { uiScalePostcss } from './scripts/ui-scale-postcss'
 import { buildSupporterNamesCss } from './scripts/supporter-names-css'
+import { linguiMacroBabel } from './scripts/lingui-macro-babel'
 
 function staticCacheHeaders(): Plugin {
   const middleware = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
@@ -186,10 +187,9 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart(),
     nitro(),
-    // The lingui macro must run wherever this babel pass runs; vitest.config.ts
-    // (which deliberately does not load this file) declares it too, so the two
-    // lists have to move together.
-    viteReact({ babel: { plugins: ["@lingui/babel-plugin-lingui-macro"] } }),
+    // vitest.config.ts (which deliberately does not load this file) uses the
+    // same linguiMacroBabel.
+    viteReact({ babel: linguiMacroBabel }),
   ],
 })
 

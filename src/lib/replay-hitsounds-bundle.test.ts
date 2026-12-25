@@ -29,7 +29,8 @@ describe("replay default hitsound bundle", () => {
     await Promise.all(sampleFiles.map(async (filename) => {
       const bundled = await zip.file(filename)?.async("nodebuffer");
       const source = fs.readFileSync(path.join(root, "public/audio/hitsounds", filename));
-      expect(bundled, filename).toEqual(source);
+      // Not toEqual: it compares 1.5 MB byte by byte and takes seconds.
+      expect(bundled?.equals(source), filename).toBe(true);
     }));
   }, 15_000);
 });

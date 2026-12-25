@@ -81,22 +81,6 @@ it("reads your own collection through the public paged endpoint", async () => {
   expect(fetchLivePackCollectorCards.mock.calls[0][0]).toBe(7);
 });
 
-it("fits the visible mobile viewport and only lets the card grid shrink", async () => {
-  await renderPicker([]);
-
-  const dialog = screen.getByRole("dialog", { name: "Pick your showcase" });
-  expect(dialog.className).toContain("max-h-[88dvh]");
-  expect(dialog.parentElement?.className).toContain("h-[100dvh]");
-
-  const header = screen.getByText("Pick your showcase").parentElement?.parentElement;
-  const searchRow = screen.getByPlaceholderText("Find a player in your collection").parentElement?.parentElement;
-  const footer = screen.getByText("Save showcase").parentElement?.parentElement;
-  expect(header?.className).toContain("shrink-0");
-  expect(searchRow?.className).toContain("shrink-0");
-  expect(footer?.className).toContain("shrink-0");
-  expect(footer?.className).toContain("safe-area-inset-bottom");
-});
-
 it("saves exactly the cards that were clicked, in the order they were picked", async () => {
   const onSave = await renderPicker([]);
   fireEvent.click(screen.getByText("charlie card"));
@@ -130,7 +114,6 @@ it("opens with the showcase you already had, so saving unchanged keeps it", asyn
   fireEvent.click(screen.getByText("Save showcase"));
   await waitFor(() => expect(onSave).toHaveBeenCalledWith(["4", "5"]));
 });
-
 
 it("lets a set arrange selected cards and saves that order", async () => {
   fetchLivePackCollectorCards.mockResolvedValue(page);

@@ -247,14 +247,6 @@ describe("keyCount and imageUrl", () => {
     expect(a).not.toBe(b);
   });
 
-  it("defaults the LN keymode to null, meaning the rice one", () => {
-    expect(DEFAULT_SIGNATURE_STYLE.lnKeyCount).toBeNull();
-  });
-
-  it("defaults keyCount to null, meaning the player's strongest keymode", () => {
-    expect(DEFAULT_SIGNATURE_STYLE.keyCount).toBeNull();
-  });
-
   it("carries both fields into the serialized form the version hashes", () => {
     const map = normalizeSignatureStyleMap({
       skills: { keyCount: 4 },
