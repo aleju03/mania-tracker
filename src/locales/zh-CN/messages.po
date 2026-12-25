@@ -5396,8 +5396,8 @@ msgid "Any dan"
 msgstr "任意段位"
 
 #: src/components/player/RecentDateButton.tsx
-msgid "Any date"
-msgstr "任意日期"
+#~ msgid "Any date"
+#~ msgstr "任意日期"
 
 #: src/routes/replay_.community.tsx
 #: src/routes/tracker.tsx
@@ -7756,6 +7756,7 @@ msgstr "清除"
 #: src/components/companella/InstallationList.tsx
 #: src/components/maps/RangePill.tsx
 #: src/components/player/BestScoresControls.tsx
+#: src/components/player/RecentDateButton.tsx
 #: src/components/replay/ReplayRecentlyViewed.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
@@ -10082,6 +10083,7 @@ msgid "Data The Site Uses"
 msgstr "本站使用的数据"
 
 #: src/components/player/BestScoresControls.tsx
+#: src/components/player/RecentDateButton.tsx
 #: src/components/player/SkillHistoryModal.tsx
 msgid "Date"
 msgstr "日期"
@@ -13997,6 +13999,10 @@ msgstr "Hashi 皮肤编辑器的长条标签页"
 #: src/routes/hashi.tsx
 msgid "Hashi's skin editor with the column and combo settings"
 msgstr "Hashi 皮肤编辑器的轨道和连击设置"
+
+#: src/components/layout/ChangelogModal.tsx
+#~ msgid "Hashi's updates couldn't load."
+#~ msgstr "无法加载 Hashi 的更新。"
 
 #: src/lib/goal-format.ts
 msgid "Have {count, plural, one {# {pp}pp+ play} other {# {pp}pp+ plays}}"
@@ -19259,8 +19265,8 @@ msgid "next free pack"
 msgstr "下一个免费卡包"
 
 #: src/components/player/RecentDateButton.tsx
-msgid "Next month"
-msgstr "下个月"
+#~ msgid "Next month"
+#~ msgstr "下个月"
 
 #: src/components/packs/run/RunShop.tsx
 #: src/components/packs/run/RunTable.tsx
@@ -23856,8 +23862,8 @@ msgid "Previous frames"
 msgstr "上一页头像框"
 
 #: src/components/player/RecentDateButton.tsx
-msgid "Previous month"
-msgstr "上个月"
+#~ msgid "Previous month"
+#~ msgstr "上个月"
 
 #: src/components/packs/run/RunTable.tsx
 msgid "Previous pack"
@@ -27736,6 +27742,10 @@ msgstr "查看 {0}K 成绩"
 #: src/components/player/BestScoresControls.tsx
 #~ msgid "Show {grade} plays"
 #~ msgstr "显示 {grade} 评级的成绩"
+
+#: src/components/layout/ChangelogModal.tsx
+#~ msgid "Show {hidden} more"
+#~ msgstr "再显示 {hidden} 条"
 
 #: src/routes/report.tsx
 msgid "Show {hiddenCount} earlier"

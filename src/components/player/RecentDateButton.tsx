@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useLingui } from "@lingui/react/macro";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { X } from "lucide-react";
 import { formatNumber, intlLocaleTag } from "../../lib/format";
 import { formatDateTime } from "../../lib/intl-formatters";
 import type { AppLocale } from "../../lib/locale";
@@ -21,11 +21,6 @@ function formatDay(day: string, locale: AppLocale, options: Intl.DateTimeFormatO
   return formatDateTime(dayDate(day), intlLocaleTag(locale), { ...options, timeZone: "UTC" });
 }
 
-function shiftMonth(month: string, by: number): string {
-  const [year, index] = month.split("-").map(Number);
-  return new Date(Date.UTC(year, index - 1 + by, 1)).toISOString().slice(0, 7);
-}
-
 function CalendarGlyph() {
   return (
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
@@ -35,25 +30,25 @@ function CalendarGlyph() {
   );
 }
 
-/** Picks the day the Recent tab lists. Days with plays are tinted by how many. */
+/** Picks the day of this month the Recent tab lists. Days with plays are tinted by how many. */
 export function RecentDateButton({ view }: { view: RecentSessionsView }) {
   const { t } = useLingui();
   const locale = useLocale();
-  const { day, dayCounts, loadYear, timeZone, years } = view;
+  const { day, dayCounts, loadYear, timeZone } = view;
   const [open, setOpen] = useState(false);
   const [month, setMonth] = useState("");
   const [place, setPlace] = useState<CSSProperties | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const openingMonth = () => (day ?? sessionDayKey(Date.now(), timeZone)).slice(0, 7);
+  const currentMonth = () => sessionDayKey(Date.now(), timeZone).slice(0, 7);
   const toggle = () => {
     if (open) return setOpen(false);
-    setMonth(openingMonth());
+    setMonth(currentMonth());
     setOpen(true);
   };
   // Read ahead of the click, so the days are usually there when it opens.
-  const readAhead = () => { if (!open) loadYear(Number(openingMonth().slice(0, 4))); };
+  const readAhead = () => { if (!open) loadYear(Number(currentMonth().slice(0, 4))); };
 
   const year = Number(month.slice(0, 4));
   const state = view.yearState(year);
@@ -106,13 +101,10 @@ export function RecentDateButton({ view }: { view: RecentSessionsView }) {
     };
   }, [open]);
 
-  const thisMonth = open ? sessionDayKey(Date.now(), timeZone).slice(0, 7) : "";
-  const firstMonth = `${years[0] ?? year}-01`;
   const lead = month ? dayDate(`${month}-01`).getUTCDay() : 0;
   const dayTotal = month ? new Date(Date.UTC(year, Number(month.slice(5, 7)), 0)).getUTCDate() : 0;
   // 2023-01-01 was a Sunday, the day Activity's weeks start on too.
   const weekdays = Array.from({ length: 7 }, (_, index) => formatDay(`2023-01-0${index + 1}`, locale, { weekday: "short" }));
-  const arrowClass = "flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-osu-l2 transition-colors hover:bg-white/[0.08] disabled:cursor-default disabled:opacity-30";
 
   return (
     <>
@@ -130,13 +122,13 @@ export function RecentDateButton({ view }: { view: RecentSessionsView }) {
           className="inline-flex h-full cursor-pointer items-center gap-1.5 px-2.5 sm:px-3"
         >
           <CalendarGlyph />
-          {day ? formatDay(day, locale, { month: "short", day: "numeric", ...(day.slice(0, 4) === String(new Date().getUTCFullYear()) ? {} : { year: "numeric" }) }) : t`Any date`}
+          {day ? formatDay(day, locale, { month: "short", day: "numeric" }) : t`Date`}
         </button>
         {day ? (
           <button
             type="button"
-            aria-label={t`Any date`}
-            title={t`Any date`}
+            aria-label={t`Clear`}
+            title={t`Clear`}
             onClick={() => { view.pickDay(null); setOpen(false); }}
             className="inline-flex h-full cursor-pointer items-center border-l border-osu-pink/25 px-2 hover:bg-osu-pink/18"
           >
@@ -146,11 +138,7 @@ export function RecentDateButton({ view }: { view: RecentSessionsView }) {
       </span>
       {open && place ? createPortal(
         <div ref={panelRef} role="dialog" aria-label={t`Pick a day`} style={place} className="z-50 rounded-xl bg-osu-b4 p-4 shadow-[0_18px_60px_rgba(0,0,0,0.55)]">
-          <div className="mb-2 flex items-center justify-between">
-            <button type="button" aria-label={t`Previous month`} disabled={month <= firstMonth} onClick={() => setMonth(shiftMonth(month, -1))} className={arrowClass}><ChevronLeft size={16} /></button>
-            <span className="text-sm font-bold text-white first-letter:uppercase">{formatDay(`${month}-01`, locale, { month: "long", year: "numeric" })}</span>
-            <button type="button" aria-label={t`Next month`} disabled={month >= thisMonth} onClick={() => setMonth(shiftMonth(month, 1))} className={arrowClass}><ChevronRight size={16} /></button>
-          </div>
+          <div className="mb-3 text-center text-sm font-bold text-white first-letter:uppercase">{formatDay(`${month}-01`, locale, { month: "long", year: "numeric" })}</div>
           <div aria-busy={state === "loading"} className="grid grid-cols-7 gap-1">
             {weekdays.map((name) => <span key={name} className="pb-1 text-center text-[11px] text-osu-f1">{name}</span>)}
             {Array.from({ length: lead }, (_, index) => <span key={`lead-${index}`} />)}

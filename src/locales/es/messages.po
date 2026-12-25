@@ -5384,8 +5384,8 @@ msgid "Any dan"
 msgstr "Cualquier dan"
 
 #: src/components/player/RecentDateButton.tsx
-msgid "Any date"
-msgstr "Cualquier fecha"
+#~ msgid "Any date"
+#~ msgstr "Cualquier fecha"
 
 #: src/routes/replay_.community.tsx
 #: src/routes/tracker.tsx
@@ -7744,6 +7744,7 @@ msgstr "limpiar"
 #: src/components/companella/InstallationList.tsx
 #: src/components/maps/RangePill.tsx
 #: src/components/player/BestScoresControls.tsx
+#: src/components/player/RecentDateButton.tsx
 #: src/components/replay/ReplayRecentlyViewed.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
@@ -10070,6 +10071,7 @@ msgid "Data The Site Uses"
 msgstr "Datos que usa el sitio"
 
 #: src/components/player/BestScoresControls.tsx
+#: src/components/player/RecentDateButton.tsx
 #: src/components/player/SkillHistoryModal.tsx
 msgid "Date"
 msgstr "Fecha"
@@ -13985,6 +13987,10 @@ msgstr "El editor de skins de Hashi en la pestaña de long notes"
 #: src/routes/hashi.tsx
 msgid "Hashi's skin editor with the column and combo settings"
 msgstr "El editor de skins de Hashi con los ajustes de columnas y combo"
+
+#: src/components/layout/ChangelogModal.tsx
+#~ msgid "Hashi's updates couldn't load."
+#~ msgstr "No se pudieron cargar las novedades de Hashi."
 
 #: src/lib/goal-format.ts
 msgid "Have {count, plural, one {# {pp}pp+ play} other {# {pp}pp+ plays}}"
@@ -19247,8 +19253,8 @@ msgid "next free pack"
 msgstr "próximo pack gratis"
 
 #: src/components/player/RecentDateButton.tsx
-msgid "Next month"
-msgstr "Mes siguiente"
+#~ msgid "Next month"
+#~ msgstr "Mes siguiente"
 
 #: src/components/packs/run/RunShop.tsx
 #: src/components/packs/run/RunTable.tsx
@@ -23844,8 +23850,8 @@ msgid "Previous frames"
 msgstr "Marcos anteriores"
 
 #: src/components/player/RecentDateButton.tsx
-msgid "Previous month"
-msgstr "Mes anterior"
+#~ msgid "Previous month"
+#~ msgstr "Mes anterior"
 
 #: src/components/packs/run/RunTable.tsx
 msgid "Previous pack"
@@ -27724,6 +27730,10 @@ msgstr "Ver jugadas de {0}K"
 #: src/components/player/BestScoresControls.tsx
 #~ msgid "Show {grade} plays"
 #~ msgstr "Mostrar plays con {grade}"
+
+#: src/components/layout/ChangelogModal.tsx
+#~ msgid "Show {hidden} more"
+#~ msgstr "Mostrar {hidden} más"
 
 #: src/routes/report.tsx
 msgid "Show {hiddenCount} earlier"

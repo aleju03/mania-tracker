@@ -13,11 +13,13 @@ const OLDER_DAY_BATCH = 5;
 const OLDER_BATCHES_PER_PRESS = 4;
 /** The country Activity asks by: the backend resolves the player's own. */
 const ACTIVITY_SCOPE = "GLOBAL";
+/** The list stops at the start of the month, but never holds fewer sessions than this while older ones exist. */
+const MIN_SESSIONS = 3;
 
 export interface RecentSessionsView {
   /** Newest first, narrowed to the picked day and keymode. */
   sessions: PlaySession[];
-  /** Plays per keymode in every session read so far, whatever the filter. */
+  /** Plays per keymode in every listed session, whatever the filter. */
   keyCounts: Map<number, number>;
   timeZone: string;
   day: string | null;
@@ -26,8 +28,6 @@ export interface RecentSessionsView {
   loadingDay: boolean;
   /** Plays per day, from the years read so far. */
   dayCounts: Map<string, number>;
-  /** The first and last year with plays, once Activity answered. */
-  years: number[];
   loadYear: (year: number) => void;
   /** Whether a year's days are known. Until then `dayCounts` only has the
    *  recent list's few days, which would read as all there is. */
@@ -41,7 +41,8 @@ export interface RecentSessionsView {
 /**
  * The Recent tab's plays as sessions. The recent list answers for as far back
  * as it is whole; days before that come from Activity, one read per day, and
- * only once somebody asks for them.
+ * only once somebody asks for them. The list ends at the start of the month,
+ * and so does the date button.
  */
 export function useRecentSessions({ viewer, scores, completeSince, timeZone: listTimeZone, keyCount }: {
   viewer: TrackedPlayViewer | null;
@@ -60,8 +61,8 @@ export function useRecentSessions({ viewer, scores, completeSince, timeZone: lis
   const [olderDone, setOlderDone] = useState(false);
   const [failed, setFailed] = useState(false);
   // Reads the async code below needs as they are now, not as they were when it started.
-  const live = useRef({ userId, snapshots, details });
-  live.current = { userId, snapshots, details };
+  const live = useRef({ userId, snapshots, details, sessionCount: 0 });
+  live.current = { ...live.current, userId, snapshots, details };
 
   const yearReads = useRef(new Map<number, Promise<LivePlayerActivitySnapshot>>());
   const dayReads = useRef(new Map<string, Promise<void>>());
@@ -87,6 +88,7 @@ export function useRecentSessions({ viewer, scores, completeSince, timeZone: lis
     [allRecent, details.size, olderDone],
   );
   const oldestRecentDay = recent.length > 0 ? sessionDayKey(recent[recent.length - 1].startMs, timeZone) : null;
+  const monthStart = `${sessionDayKey(Date.now(), timeZone).slice(0, 7)}-01`;
 
   const readYear = useCallback(async (year: number): Promise<LivePlayerActivitySnapshot> => {
     const known = live.current.snapshots.get(year);
@@ -138,26 +140,37 @@ export function useRecentSessions({ viewer, scores, completeSince, timeZone: lis
       for (let round = 0; round < OLDER_BATCHES_PER_PRESS; round += 1) {
         let year = Number((oldestRecentDay ?? sessionDayKey(Date.now(), timeZone)).slice(0, 4));
         const batch: string[] = [];
+        const sessionCounts = new Map<string, number>();
         let exhausted = false;
+        // The day the recent list hands over mostly holds sessions already counted.
+        const sessionsAfter = (days: string[]) => days.reduce(
+          (sum, date) => sum + (date === oldestRecentDay ? 0 : Math.max(1, sessionCounts.get(date) ?? 1)), live.current.sessionCount);
         for (;;) {
           const snapshot = await readYear(year);
-          batch.push(...snapshot.days
-            .filter((entry) => entry.scoreCount > 0 && (oldestRecentDay == null || entry.date <= oldestRecentDay) && !live.current.details.has(entry.date))
-            .map((entry) => entry.date)
-            .sort((left, right) => right.localeCompare(left)));
+          const unread = snapshot.days
+            .filter((entry) => entry.scoreCount > 0 && (oldestRecentDay == null || entry.date <= oldestRecentDay) && !live.current.details.has(entry.date));
+          for (const entry of unread) sessionCounts.set(entry.date, entry.sessionCount);
+          batch.push(...unread.map((entry) => entry.date).sort((left, right) => right.localeCompare(left)));
           const earlier = snapshot.availableYears.filter((value) => value < year);
           exhausted = earlier.length === 0;
-          if (exhausted || batch.length >= OLDER_DAY_BATCH) break;
+          // Earlier years only matter while the list is short of its few sessions.
+          if (exhausted || batch.length >= OLDER_DAY_BATCH || sessionsAfter(batch) >= MIN_SESSIONS) break;
           year = Math.max(...earlier);
         }
         if (live.current.userId !== userId) return;
-        const days = batch.slice(0, OLDER_DAY_BATCH);
+        // This month's days, then only as many earlier ones as the list is short of.
+        const wanted: string[] = [];
+        for (const date of batch) {
+          if (date >= monthStart || sessionsAfter(wanted) < MIN_SESSIONS) wanted.push(date);
+        }
+        const days = wanted.slice(0, OLDER_DAY_BATCH);
         await readDays(days);
         if (live.current.userId !== userId) return;
-        if (exhausted && batch.length <= OLDER_DAY_BATCH) {
+        if (exhausted && batch.length <= OLDER_DAY_BATCH && wanted.length === batch.length) {
           setOlderDone(true);
           break;
         }
+        if (days.length === 0) break;
         if (keyCount == null || days.some((key) => live.current.details.get(key)?.some((session) => session.keyCounts.has(keyCount)))) break;
       }
     } catch {
@@ -165,7 +178,7 @@ export function useRecentSessions({ viewer, scores, completeSince, timeZone: lis
     } finally {
       if (live.current.userId === userId) setLoadingOlder(false);
     }
-  }, [keyCount, loadingOlder, oldestRecentDay, readDays, readYear, timeZone, userId]);
+  }, [keyCount, loadingOlder, monthStart, oldestRecentDay, readDays, readYear, timeZone, userId]);
 
   const loadYear = useCallback((year: number) => {
     if (userId == null || live.current.snapshots.has(year) || !isLiveBackendConfigured()) return;
@@ -231,16 +244,29 @@ export function useRecentSessions({ viewer, scores, completeSince, timeZone: lis
     () => joinSessions(recent, listedDays.flatMap((date) => details.get(date) ?? [])),
     [details, listedDays, recent],
   );
-  const sessions = useMemo(() => everySession
+  live.current.sessionCount = everySession.length;
+  /* Without a day picked the list is this month's sessions. Early in a month
+     that can be next to nothing, so the newest few stay whatever their month. */
+  const listedSessions = useMemo(() => (day != null ? everySession : everySession
+    .filter((session, index) => index < MIN_SESSIONS || sessionDayKey(session.endMs, timeZone) >= monthStart)),
+  [day, everySession, monthStart, timeZone]);
+  /** Every day of this month the recent list does not hold has been read. */
+  const monthRead = useMemo(() => {
+    if (oldestRecentDay != null && oldestRecentDay < monthStart) return true;
+    const snapshot = snapshots.get(Number(monthStart.slice(0, 4)));
+    return snapshot != null && snapshot.days.every((entry) => entry.scoreCount === 0 || entry.date < monthStart
+      || (oldestRecentDay != null && entry.date > oldestRecentDay) || details.has(entry.date));
+  }, [details, monthStart, oldestRecentDay, snapshots]);
+  const sessions = useMemo(() => listedSessions
     .filter((session) => day == null || sessionIsOnDay(session, day, timeZone))
-    .flatMap((session) => sessionForKey(session, keyCount) ?? []), [day, everySession, keyCount, timeZone]);
+    .flatMap((session) => sessionForKey(session, keyCount) ?? []), [day, keyCount, listedSessions, timeZone]);
   const keyCounts = useMemo(() => {
     const counts = new Map<number, number>();
-    for (const session of everySession) {
+    for (const session of listedSessions) {
       for (const [keys, count] of session.keyCounts) if (keys != null) counts.set(keys, (counts.get(keys) ?? 0) + count);
     }
     return counts;
-  }, [everySession]);
+  }, [listedSessions]);
 
   const dayCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -254,13 +280,8 @@ export function useRecentSessions({ viewer, scores, completeSince, timeZone: lis
     return counts;
   }, [recent, snapshots, timeZone]);
 
-  const years = useMemo(
-    () => [...new Set([...snapshots.values()].flatMap((snapshot) => snapshot.availableYears))].sort((left, right) => left - right),
-    [snapshots],
-  );
-
   return {
-    sessions, keyCounts, timeZone, day, pickDay, loadingDay, dayCounts, years, loadYear, yearState,
-    canLoadOlder: day == null && !olderDone && isLiveBackendConfigured(), loadingOlder, failed, loadOlder,
+    sessions, keyCounts, timeZone, day, pickDay, loadingDay, dayCounts, loadYear, yearState,
+    canLoadOlder: day == null && !olderDone && isLiveBackendConfigured() && !(monthRead && everySession.length >= MIN_SESSIONS), loadingOlder, failed, loadOlder,
   };
 }
