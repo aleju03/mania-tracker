@@ -123,6 +123,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
   const [themeId, setThemeId] = useState<number | null>(start.themeId);
   const [loading, setLoading] = useState(start.themeId !== null || start.remix !== undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const signedIn = !!useAuth().viewer;
   const [supporter, setSupporter] = useState<boolean | null>(null);
   const [disabled, setDisabled] = useState(false);
 
@@ -539,7 +540,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
     if (mode !== "code") return;
     const onPaste = (event: ClipboardEvent) => {
       const files = [...(event.clipboardData?.files ?? [])].filter((file) => file.type.startsWith("image/"));
-      if (!files.length || uploading !== null || supporter !== true || assets.length >= CUSTOM_THEME_TEXTURES) return;
+      if (!files.length || uploading !== null || !signedIn || assets.length >= CUSTOM_THEME_TEXTURES) return;
       event.preventDefault();
       void addTextures(files);
     };
@@ -547,11 +548,11 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
     return () => window.removeEventListener("paste", onPaste);
   });
 
-  /* A picture for a layer: uploaded for a supporter (a save needs its URL),
-     only shown here for anyone else, who can try the editor but not save. */
+  /* A picture for a layer: uploaded for anyone signed in (a save needs its
+     URL), only shown here for anyone else, who can try the editor but not save. */
   const uploadLayerImage = async (file: File): Promise<string | null> => {
     if (!file.type.startsWith("image/")) return null;
-    if (supporter !== true) return URL.createObjectURL(file);
+    if (!signedIn) return URL.createObjectURL(file);
     setUploading(-1);
     setStatus(null);
     try {
@@ -611,7 +612,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
   }, [mode]);
 
   const blockers: string[] = [];
-  if (supporter === false) blockers.push(t`Only supporters can save themes. Everything here works as a preview.`);
+  if (!signedIn) blockers.push(t`Sign in to save.`);
   if (disabled) blockers.push(t`Custom themes are switched off for now, so saving is too.`);
   const nameBlocker = t`Give it a name.`;
   const rightsBlocker = t`Tick "I understand" before saving.`;
@@ -651,7 +652,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
         throw new Error(saveErrorText(result.error));
       }
       markCustomThemeGalleryChanged();
-      setStatus({ tone: "good", text: visibility === "gallery" ? t`Published, and in the gallery.` : t`Published. Use it from your themes.` });
+      setStatus({ tone: "good", text: visibility === "gallery" ? t`Published, and in the gallery.` : supporter ? t`Published. Use it from your themes.` : t`Published. Preview it from your themes.` });
       setPublished(true);
       setDraftAt(null);
       if (themeId === null) {
@@ -672,8 +673,8 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
      name included. A new theme's first draft gives it its page. */
   const saveDraft = async (): Promise<boolean> => {
     if (savingDraft || saving) return false;
-    if (supporter === false) {
-      setStatus({ tone: "bad", text: t`Only supporters can save themes. Everything here works as a preview.` });
+    if (!signedIn) {
+      setStatus({ tone: "bad", text: t`Sign in to save.` });
       return false;
     }
     setSavingDraft(true);
@@ -717,10 +718,10 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
 
   const saveErrorText = (error: string): string => {
     switch (error) {
-      case "not_supporter": return t`Your supporter time has run out.`;
       case "blocked": return t`You can't make themes anymore.`;
       case "taken_down": return t`This theme, or code or an image in it, was taken down.`;
       case "too_many_saves": return t`That's a lot of saves in a minute. Wait a moment and save again.`;
+      case "too_many_shared": return t`That's five new themes in the gallery today. Publish this one as Just me, or try again tomorrow.`;
       case "busy": return t`The checker is busy. Save again in a moment.`;
       case "too_costly": return t`This theme does too much work per pixel to run on most devices. Simplify its loops or calls.`;
       case "disabled": return t`Custom themes are switched off for now.`;
@@ -885,7 +886,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
               const files = [...event.dataTransfer.files];
               if (!files.length) return;
               event.preventDefault();
-              if (uploading === null && supporter === true) void addTextures(files);
+              if (uploading === null && signedIn) void addTextures(files);
             }}
           >
             {Array.from({ length: CUSTOM_THEME_TEXTURES }, (_, index) => {
@@ -900,7 +901,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
                   ) : index === assets.length ? (
                     <label className="grid h-full w-full cursor-pointer place-items-center text-osu-f1 hover:text-white" title={t`Add image`}>
                       {uploading === index ? "..." : <Plus size={15} />}
-                      <input type="file" accept="image/*" className="hidden" disabled={uploading !== null || supporter !== true} onChange={(event) => {
+                      <input type="file" accept="image/*" className="hidden" disabled={uploading !== null || !signedIn} onChange={(event) => {
                         const file = event.target.files?.[0];
                         event.target.value = "";
                         if (file) void addTexture(index, file);
@@ -966,7 +967,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
         <InspectorRow label={t`Who`}>
           <Choice value={visibility} onChange={setVisibility} options={[{ id: "private", label: t`Just me` }, { id: "gallery", label: t`Gallery` }]} />
         </InspectorRow>
-        <p className="mb-1 text-[11px] text-osu-f1">{visibility === "gallery" ? t`Other supporters can use it and remix it.` : t`Only you can use it.`}</p>
+        <p className="mb-1 text-[11px] text-osu-f1">{visibility === "gallery" ? t`Supporters can use it, and anyone can remix it.` : t`It stays out of the gallery.`}</p>
         <input
           value={credits}
           onChange={(event) => setCredits(event.target.value.slice(0, 300))}
@@ -1057,7 +1058,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
               onSelect={setSelectedLayer}
               onUpload={uploadLayerImage}
               uploading={uploading !== null}
-              canUpload={supporter !== null}
+              canUpload
             />
           ) : (
             <>
@@ -1218,7 +1219,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {mode === "layers" && doc && inspectorTab === "layer" ? (
-              <LayerInspector doc={doc} selected={selectedLayer} onChange={setDoc} onUpload={uploadLayerImage} uploading={uploading !== null} canUpload={supporter !== null} />
+              <LayerInspector doc={doc} selected={selectedLayer} onChange={setDoc} onUpload={uploadLayerImage} uploading={uploading !== null} canUpload />
             ) : themeSettings}
           </div>
         </aside>
@@ -1286,6 +1287,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
 
       {saveOpen ? (
         <SaveDialog
+          supporter={supporter !== false}
           name={name}
           onName={setName}
           visibility={visibility}
@@ -1565,7 +1567,8 @@ function MoreMenu({ items }: { items: ({ label: string; onClick: () => void } | 
   );
 }
 
-function SaveDialog({ name, onName, visibility, onVisibility, credits, onCredits, rights, onRights, issues, saving, onClose, onSave }: {
+function SaveDialog({ supporter, name, onName, visibility, onVisibility, credits, onCredits, rights, onRights, issues, saving, onClose, onSave }: {
+  supporter: boolean;
   name: string;
   onName: (name: string) => void;
   visibility: CustomThemeVisibility;
@@ -1594,7 +1597,7 @@ function SaveDialog({ name, onName, visibility, onVisibility, credits, onCredits
           <p className="mt-0.5 text-[12px] text-osu-f1">
             {visibility === "gallery"
               ? t`It goes into the gallery. Everyone using it gets what you publish, never your drafts.`
-              : t`It goes on your profile whenever you use it, and stays out of the gallery.`}
+              : supporter ? t`It goes on your profile whenever you use it, and stays out of the gallery.` : t`It stays out of the gallery. Using a theme on your profile is for supporters.`}
           </p>
         </div>
         <div className="grid gap-4 px-5 py-4">
@@ -1605,7 +1608,7 @@ function SaveDialog({ name, onName, visibility, onVisibility, credits, onCredits
           <div className="grid gap-1.5">
             <span className="text-[11.5px] font-semibold text-osu-l2">{t`Who can use it`}</span>
             <div className="grid grid-cols-2 gap-2">
-              {([["private", t`Just me`, t`Only on your profile`], ["gallery", t`Gallery`, t`Others can use and remix it`]] as const).map(([id, title, blurb]) => (
+              {([["private", t`Just me`, supporter ? t`Only on your profile` : t`Only you can see it`], ["gallery", t`Gallery`, t`Others can use and remix it`]] as const).map(([id, title, blurb]) => (
                 <button key={id} type="button" onClick={() => onVisibility(id)} className={`cursor-pointer rounded-lg p-2.5 text-left ring-1 transition-colors ${visibility === id ? "bg-osu-pink/[0.12] ring-osu-pink/70" : "bg-black/20 ring-white/[0.08] hover:ring-white/20"}`}>
                   <span className="block text-[12.5px] font-semibold text-white">{title}</span>
                   <span className="block text-[11px] text-osu-f1">{blurb}</span>

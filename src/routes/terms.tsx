@@ -19,7 +19,7 @@ export const Route = createFileRoute("/terms")({
 function TermsPage() {
   const { t } = useLingui();
   return (
-    <LegalDocument eyebrow={t`Terms`} title={t`Terms of Service`} updatedAt={t`November 9, 2026`}>
+    <LegalDocument eyebrow={t`Terms`} title={t`Terms of Service`} updatedAt={t`December 25, 2026`}>
       <LegalSection title={t`Unofficial Project`}>
         <LegalParagraph>
           <Trans>
@@ -87,11 +87,11 @@ function TermsPage() {
         </LegalParagraph>
       </LegalSection>
 
-      <LegalSection id="supporter-uploads" title={t`Supporter Themes And Uploads`}>
+      <LegalSection id="supporter-uploads" title={t`Themes, Frames And Uploads`}>
         <LegalParagraph>
           <Trans>
-            Supporters can upload images and make their own profile themes, including shader code
-            others can see and use. Whoever uploads or writes them is responsible for them and must
+            Players can upload images and make their own avatar frames and profile themes,
+            including shader code others can see and use. Whoever uploads or writes them is responsible for them and must
             have the right to share them. They go live without review.
           </Trans>
         </LegalParagraph>
@@ -105,9 +105,10 @@ function TermsPage() {
         </LegalParagraph>
         <LegalParagraph>
           <Trans>
-            To report a theme, use Report under the profile wearing it. A theme or image that infringes someone's rights or breaks these terms is taken
-            down, and a supporter who keeps uploading such content loses the ability to make
-            themes.
+            To report a theme, use Report in the theme gallery. To report an avatar frame, open the
+            profile picture of someone wearing it. A theme, frame or image that infringes someone's
+            rights or breaks these terms is taken down, and a player who keeps uploading such
+            content loses the ability to make themes and frames.
           </Trans>
         </LegalParagraph>
       </LegalSection>

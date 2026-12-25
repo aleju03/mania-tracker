@@ -26,13 +26,13 @@ import { fetchSupporterLookState } from "../lib/supporter-look-settings";
 import { useBodyScrollLock } from "../lib/use-body-scroll-lock";
 import { useShownNames } from "../components/ui/UsernameText";
 
-/* Themes supporters chose to share: stills in a grid, one playing live at a
+/* Themes players chose to share: stills in a grid, one playing live at a
    time when opened, to wear, remix or report. Its maker can edit or delete it
    from there too. */
 export const Route = createFileRoute("/workshop/themes/gallery")({
   head: ({ match }) => {
     const i18n = getI18n(match.context.locale);
-    return { meta: [{ title: i18n._(msg`Theme gallery`) }, { name: "description", content: i18n._(msg`Profile themes made by supporters.`) }] };
+    return { meta: [{ title: i18n._(msg`Theme gallery`) }, { name: "description", content: i18n._(msg`Profile themes made by players.`) }] };
   },
   component: ThemeGalleryPage,
 });
@@ -261,6 +261,7 @@ function GalleryThemeModal({ summary, onClose, onDeleted }: { summary: CustomThe
       ) : null}
       {reporting && theme ? (
         <ReportModal
+          title={t`Report this theme`}
           onClose={() => setReporting(false)}
           onSend={async (kind, note) => {
             await reportCustomTheme({ data: { themeId: theme.themeId, rev: theme.rev, kind, note } });

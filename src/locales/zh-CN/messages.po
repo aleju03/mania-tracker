@@ -8900,6 +8900,10 @@ msgstr "无法加载这个收藏册。"
 #~ msgid "Could not load that history."
 #~ msgstr "无法加载该历程。"
 
+#: src/routes/workshop.themes.index.tsx
+msgid "Could not load that theme."
+msgstr "无法加载该主题。"
+
 #: src/components/player/DanEvidenceModal.tsx
 msgid "Could not load the clears"
 msgstr "无法加载通过记录"
@@ -10138,6 +10142,10 @@ msgstr "卡包准备中，请稍候"
 #: src/components/settings/SettingsPanel.tsx
 msgid "Deals every card out at once instead of one at a time"
 msgstr "一次性发出所有卡片，而不是一张一张揭开"
+
+#: src/routes/terms.tsx
+msgid "December 25, 2026"
+msgstr "2026 年 12 月 25 日"
 
 #: src/routes/privacy.tsx
 msgid "December 3, 2026"
@@ -15509,6 +15517,14 @@ msgstr "内容不应出现在这里"
 #~ msgid "It sits in the tray and uses next to no CPU and about 3 MB of memory on Windows."
 #~ msgstr "它常驻在系统托盘，几乎不占 CPU，在 Windows 上大约只用 3 MB 内存。"
 
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "It stays out of the gallery."
+msgstr "不会进入画廊。"
+
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "It stays out of the gallery. Using a theme on your profile is for supporters."
+msgstr "不会进入画廊。在主页上使用主题仅限支持者。"
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "It used to be the 4th best pass across all your skills at once, and in practice that was just whatever you specialise in. Measured across 12,974 4K regular estimates, the old number sat a median of 0.14 levels above the player's single strongest skill, and 84% of players were within half a level of theirs. It was measuring your best pattern and calling that your dan. A real course does not work that way: it makes you clear a mix in one sitting. Averaging asks the same question."
 #~ msgstr "旧算法会把所有技能混在一起，取第四好的通过成绩；实际结果通常只是你最擅长的谱型。对 12,974 个 4K 单点估算进行测量后，旧数值比玩家最强的单项技能高出 0.14 级（中位数），84% 的玩家与自己的最强技能相差不到半级。它其实是在测你最强的谱型，却把结果叫作你的段位。真正的课题不会这样：它要求你一次打完多种谱型。取平均值问的是同一个问题。"
@@ -15557,6 +15573,14 @@ msgstr "已应用到你的个人资料。"
 #: src/components/me/TrackingStateScreens.tsx
 msgid "It's too late to cancel."
 msgstr "已经来不及取消了。"
+
+#: src/components/supporter/frames/FrameDialogs.tsx
+msgid "It's up in everyone's picker."
+msgstr "已进入所有人的选择器。"
+
+#: src/components/supporter/WorkshopFrames.tsx
+msgid "It's up in everyone's picker. Preview it from your frames."
+msgstr "已进入所有人的选择器。可在你的头像框中预览。"
 
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/WorkshopFrames.tsx
@@ -20812,8 +20836,8 @@ msgstr "已开启通知"
 #~ msgstr ""
 
 #: src/routes/terms.tsx
-msgid "November 9, 2026"
-msgstr "2026 年 11 月 9 日"
+#~ msgid "November 9, 2026"
+#~ msgstr "2026 年 11 月 9 日"
 
 #: src/components/player/ActivityPanel.tsx
 msgid "now"
@@ -21326,8 +21350,8 @@ msgid "Only some of it"
 msgstr "只发一部分"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
-msgid "Only supporters can save themes. Everything here works as a preview."
-msgstr "只有支持者可以保存主题。这里的一切都可以作为预览使用。"
+#~ msgid "Only supporters can save themes. Everything here works as a preview."
+#~ msgstr "只有支持者可以保存主题。这里的一切都可以作为预览使用。"
 
 #: src/components/discord/FeedPlayersModal.tsx
 msgid "Only the {added, plural, one {# picked player} other {# picked players}}."
@@ -21379,13 +21403,17 @@ msgstr "只有你能打开这些"
 #~ msgid "Only you can open this. It is not listed anywhere and has no share link."
 #~ msgstr ""
 
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "Only you can see it"
+msgstr "只有你能看到"
+
 #: src/components/supporter/ProfilePreviewBar.tsx
 msgid "Only you can see this"
 msgstr "只有你能看到"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
-msgid "Only you can use it."
-msgstr "只有你能使用。"
+#~ msgid "Only you can use it."
+#~ msgstr "只有你能使用。"
 
 #: src/routes/discord.tsx
 msgid "Only you see the bot's replies to your commands, unless you set hidden to false."
@@ -21967,8 +21995,8 @@ msgid "Other rules"
 msgstr "其他规则"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
-msgid "Other supporters can use it and remix it."
-msgstr "其他支持者可以使用和改编。"
+#~ msgid "Other supporters can use it and remix it."
+#~ msgstr "其他支持者可以使用和改编。"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Others can use and remix it"
@@ -23319,6 +23347,10 @@ msgstr "玩家"
 #~ msgid "Players at dan {label} have a median Overall of {0}"
 #~ msgstr "段位 {label} 玩家的综合中位数为 {0}"
 
+#: src/routes/terms.tsx
+msgid "Players can upload images and make their own avatar frames and profile themes, including shader code others can see and use. Whoever uploads or writes them is responsible for them and must have the right to share them. They go live without review."
+msgstr "玩家可以上传图片并制作自己的头像框和个人资料主题，包括其他人可以查看和使用的着色器代码。上传或编写者需对其负责，并且必须有权分享。它们无需审核即会上线。"
+
 #: src/components/packs/collections/CommunityStatsHeader.tsx
 msgid "players carded"
 msgstr "已制卡玩家"
@@ -23810,6 +23842,7 @@ msgstr "预览"
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/skins_.$id.tsx
+#: src/routes/workshop.themes.index.tsx
 msgid "Preview"
 msgstr "预览"
 
@@ -23819,6 +23852,7 @@ msgstr "预览"
 msgid "Preview {0} [{1}]"
 msgstr "预览 {0} [{1}]"
 
+#: src/components/supporter/frames/FrameDialogs.tsx
 #: src/routes/supporter.tsx
 msgid "Preview on my profile"
 msgstr "在我的主页预览"
@@ -24044,8 +24078,12 @@ msgid "Profile themes"
 msgstr "个人资料主题"
 
 #: src/routes/workshop.themes.gallery.tsx
-msgid "Profile themes made by supporters."
-msgstr "由支持者制作的个人资料主题。"
+msgid "Profile themes made by players."
+msgstr "由玩家制作的个人资料主题。"
+
+#: src/routes/workshop.themes.gallery.tsx
+#~ msgid "Profile themes made by supporters."
+#~ msgstr "由支持者制作的个人资料主题。"
 
 #: src/components/supporter/SupporterWelcomeOverlay.tsx
 msgid "Profile themes, avatar frames, name styles and card foils are all yours now."
@@ -24126,6 +24164,10 @@ msgstr "已发布"
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Published, and in the gallery."
 msgstr "已发布，并已进入画廊。"
+
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "Published. Preview it from your themes."
+msgstr "已发布。可在你的主题中预览。"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Published. Use it from your themes."
@@ -25661,6 +25703,10 @@ msgstr "反馈翻译问题"
 msgid "Report a wrong label"
 msgstr "报告错误标签"
 
+#: src/routes/player/$username.tsx
+msgid "Report avatar frame"
+msgstr "举报头像框"
+
 #: src/routes/communities_.$id.tsx
 #: src/routes/report.tsx
 msgid "Report sent"
@@ -25686,11 +25732,15 @@ msgstr "再反馈一个问题"
 msgid "Report this card to the admins"
 msgstr "向管理员举报这张卡牌"
 
+#: src/routes/player/$username.tsx
+msgid "Report this frame"
+msgstr "举报此头像框"
+
 #: src/routes/communities_.$id.tsx
 msgid "report this server"
 msgstr "举报这个服务器"
 
-#: src/components/supporter/CustomThemeCredit.tsx
+#: src/routes/workshop.themes.gallery.tsx
 msgid "Report this theme"
 msgstr "举报此主题"
 
@@ -30091,8 +30141,8 @@ msgid "Support on Ko-fi"
 msgstr "在 Ko-fi 上支持"
 
 #: src/components/supporter/WorkshopFrames.tsx
-msgid "Support to submit"
-msgstr "支持后即可提交"
+#~ msgid "Support to submit"
+#~ msgstr "支持后即可提交"
 
 #: src/routes/supporter.tsx
 msgid "supporter"
@@ -30151,8 +30201,8 @@ msgid "Supporter status is optional. It unlocks cosmetic extras on the site, suc
 msgstr "支持者身份是可选的。它会解锁网站上的外观类内容，例如个人资料主题、头像框、名字样式和替身，不会改变排名、成绩或评分。提供的内容可能会随时间变化。"
 
 #: src/routes/terms.tsx
-msgid "Supporter Themes And Uploads"
-msgstr "支持者主题与上传内容"
+#~ msgid "Supporter Themes And Uploads"
+#~ msgstr "支持者主题与上传内容"
 
 #: src/routes/terms.tsx
 msgid "Supporter time starts as soon as a payment goes through, so payments are final. A payment made twice or by mistake is refunded: email <0>contact@mania-tracker.com</0> with the date of the payment and the platform you paid through, and the refund goes back through that platform. Refund rights the law where you live gives you also apply."
@@ -30168,16 +30218,20 @@ msgid "Supporters"
 msgstr "支持者"
 
 #: src/routes/terms.tsx
-msgid "Supporters can upload images and make their own profile themes, including shader code others can see and use. Whoever uploads or writes them is responsible for them and must have the right to share them. They go live without review."
-msgstr "支持者可以上传图片并制作自己的个人资料主题，包括其他人可以查看和使用的着色器代码。上传或编写者需对其负责，并且必须有权分享。它们无需审核即会上线。"
+#~ msgid "Supporters can upload images and make their own profile themes, including shader code others can see and use. Whoever uploads or writes them is responsible for them and must have the right to share them. They go live without review."
+#~ msgstr "支持者可以上传图片并制作自己的个人资料主题，包括其他人可以查看和使用的着色器代码。上传或编写者需对其负责，并且必须有权分享。它们无需审核即会上线。"
+
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "Supporters can use it, and anyone can remix it."
+msgstr "支持者可以使用，任何人都可以改编。"
 
 #: src/components/supporter/frames/FrameDialogs.tsx
-msgid "Supporters submit frames to everyone's picker and wear them on their profile. You can still download it as a PNG from the menu."
-msgstr "支持者可以把头像框提交到所有人的选择器，并在主页上佩戴。你仍然可以从菜单下载 PNG。"
+#~ msgid "Supporters submit frames to everyone's picker and wear them on their profile. You can still download it as a PNG from the menu."
+#~ msgstr "支持者可以把头像框提交到所有人的选择器，并在主页上佩戴。你仍然可以从菜单下载 PNG。"
 
 #: src/components/supporter/WorkshopFrames.tsx
-msgid "Supporters submit frames to everyone's picker, with their name on them, and wear them on their profile."
-msgstr "支持者可以把头像框提交到所有人的选择器并署名，还能在主页上佩戴。"
+#~ msgid "Supporters submit frames to everyone's picker, with their name on them, and wear them on their profile."
+#~ msgstr "支持者可以把头像框提交到所有人的选择器并署名，还能在主页上佩戴。"
 
 #: src/routes/support.tsx
 msgid "Supporting keeps the servers running and new features coming. As thanks, supporters get everything on this page."
@@ -30719,6 +30773,7 @@ msgstr "谢谢！你的支持者时长已生效。"
 msgid "Thanks, noted. Tap the flag to change your answer."
 msgstr "谢谢，已记录。点击旗帜可修改你的回答。"
 
+#: src/routes/player/$username.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Thanks, the report was sent."
 msgstr "谢谢，举报已发送。"
@@ -31068,6 +31123,14 @@ msgstr "一分钟内保存次数太多了，请稍等片刻再保存。"
 #: src/components/supporter/SupportCheckout.tsx
 msgid "That's a lot of tries today; try again tomorrow."
 msgstr "今天尝试次数太多了，请明天再试。"
+
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "That's five new themes in the gallery today. Publish this one as Just me, or try again tomorrow."
+msgstr "你今天已有五个新主题进入画廊。请将这个发布为“仅自己”，或明天再试。"
+
+#: src/routes/workshop.themes.index.tsx
+msgid "That's five new themes in the gallery today. Try again tomorrow."
+msgstr "你今天已有五个新主题进入画廊。请明天再试。"
 
 #: src/components/replay/ReplayControls.tsx
 #~ msgid "That's longer than this browser can export in one go. Pick a shorter range or a lower preset."
@@ -32710,6 +32773,10 @@ msgstr "主题规范"
 msgid "Themes"
 msgstr "主题"
 
+#: src/routes/terms.tsx
+msgid "Themes, Frames And Uploads"
+msgstr "主题、头像框与上传内容"
+
 #: src/components/packs/ForgePanel.tsx
 #~ msgid "There is no card left to forge into at that rarity."
 #~ msgstr "该稀有度已没有可熔铸出的卡片。"
@@ -33563,8 +33630,12 @@ msgstr "要反馈 bug 或提出建议，请使用站内的 <0>问题与建议</0
 #~ msgstr "要反馈 bug，请使用站内的 <0>反馈 bug</0> 表单。如有隐私、删除、署名、下架或其它任何问题，请发邮件至 <1>contact@mania-tracker.com</1>，或通过页脚链接的公开 osu! 个人资料联系维护者。"
 
 #: src/routes/terms.tsx
-msgid "To report a theme, use Report under the profile wearing it. A theme or image that infringes someone's rights or breaks these terms is taken down, and a supporter who keeps uploading such content loses the ability to make themes."
-msgstr "要举报主题，请在佩戴它的主页上使用“举报”。侵犯他人权利或违反本条款的主题或图片会被下架，持续上传此类内容的支持者将失去制作主题的权限。"
+msgid "To report a theme, use Report in the theme gallery. To report an avatar frame, open the profile picture of someone wearing it. A theme, frame or image that infringes someone's rights or breaks these terms is taken down, and a player who keeps uploading such content loses the ability to make themes and frames."
+msgstr "要举报主题，请在主题画廊中使用“举报”。要举报头像框，请打开佩戴者的头像。侵犯他人权利或违反本条款的主题、头像框或图片会被下架，持续上传此类内容的玩家将失去制作主题和头像框的权限。"
+
+#: src/routes/terms.tsx
+#~ msgid "To report a theme, use Report under the profile wearing it. A theme or image that infringes someone's rights or breaks these terms is taken down, and a supporter who keeps uploading such content loses the ability to make themes."
+#~ msgstr "要举报主题，请在佩戴它的主页上使用“举报”。侵犯他人权利或违反本条款的主题或图片会被下架，持续上传此类内容的支持者将失去制作主题的权限。"
 
 #: src/routes/supporter.tsx
 msgid "to set up your avatar frame, name tag and card look."
@@ -35555,6 +35626,14 @@ msgstr "佩戴"
 msgid "Wear it"
 msgstr "佩戴"
 
+#: src/components/supporter/WorkshopFrames.tsx
+msgid "Wearing a frame is for supporters."
+msgstr "佩戴头像框仅限支持者。"
+
+#: src/components/supporter/frames/FrameDialogs.tsx
+msgid "Wearing a frame is for supporters. You can preview yours on your profile once it's up."
+msgstr "佩戴头像框仅限支持者。上线后你可以在自己的主页上预览。"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Wearing it"
 msgstr "佩戴中"
@@ -36487,6 +36566,7 @@ msgid "You can still use it in your replays"
 msgstr "你仍然可以在自己的回放中使用"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
+#: src/routes/workshop.themes.index.tsx
 msgid "You can't make themes anymore."
 msgstr "你已无法再制作主题。"
 
@@ -37346,7 +37426,6 @@ msgstr "你的支持让服务器持续运行，也让新功能不断上线。这
 msgid "Your supporter ends on {until}. You still have a week of supporter to give a friend."
 msgstr "你的支持者将于 {until} 到期。你还有一周支持者可以送给朋友。"
 
-#: src/components/supporter/themes/ThemeEditor.tsx
 #: src/routes/supporter.tsx
 msgid "Your supporter time has run out."
 msgstr "你的支持者时长已用完。"

@@ -919,13 +919,13 @@ export const checkLavaPayment = createServerFn({ method: "POST" })
   });
 
 const FRAME_ERRORS: Record<string, string> = {
-  not_supporter: "Your supporter time has run out.",
+  blocked: "You can't make frames anymore.",
   too_many_submissions: "That's five frames today; try again tomorrow.",
   invalid_frame: "That frame isn't complete; upload its picture again.",
   taken_down: "That frame was taken down and can't be submitted again.",
 };
 
-/* The viewer's own workshop frames, listed or waiting for review. */
+/* The viewer's own workshop frames, listed or not. */
 export const fetchOwnWorkshopFrames = createServerFn({ method: "GET" }).handler(
   async (): Promise<SubmittedFrame[]> => {
     const viewer = await requireViewer();
@@ -987,6 +987,24 @@ export const updateWorkshopFrame = createServerFn({ method: "POST" })
     const frame = parseSubmittedFrames(body?.frame ? [body.frame] : [])[0];
     if (!response.ok || !frame) throw new Error(response.status === 404 ? "That frame isn't yours, or it was deleted." : FRAME_ERRORS[String(body?.error)] ?? `Server ${response.status}`);
     return { frame };
+  });
+
+/* Tells the admin about a workshop frame someone is wearing. */
+export const reportWorkshopFrame = createServerFn({ method: "POST" })
+  .validator((data: { id?: unknown; kind?: unknown; note?: unknown }) => {
+    if (!isWorkshopFrameId(data?.id)) throw new Error("Pick a frame.");
+    return { id: data.id, kind: data?.kind === "rights" ? "rights" as const : "content" as const, note: typeof data?.note === "string" ? data.note.trim().slice(0, 500) : "" };
+  })
+  .handler(async ({ data }): Promise<{ ok: true }> => {
+    const viewer = await requireViewer();
+    if (!viewer) throw new Error("Sign in to report a frame.");
+    const response = await fetch(`${viewer.base}/api/supporters/self/frames/report`, {
+      method: "POST",
+      headers: bridgeAuthHeaders(true),
+      body: JSON.stringify({ userId: viewer.userId, ...data }),
+    });
+    if (!response.ok) throw new Error(response.status === 404 ? "That frame was already deleted." : `Server ${response.status}`);
+    return { ok: true };
   });
 
 /* Takes down one of the viewer's own frames, off everyone wearing it. */

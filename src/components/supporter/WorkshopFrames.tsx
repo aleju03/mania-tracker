@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useLingui } from "@lingui/react/macro";
 
 import { avatarImageSrc } from "../ui/Avatar";
@@ -8,6 +8,8 @@ import { useAuth } from "../../lib/auth-context";
 import { deleteDraft, listDraftsWithArt, type DraftSummary } from "../../lib/frame-editor/storage";
 import { removeAccountDraft } from "../../lib/frame-drafts";
 import { ConfirmModal } from "../ui/ConfirmModal";
+import { blockAdminCustomThemeAuthor, unblockAdminCustomThemeAuthor } from "../../lib/admin-custom-themes";
+import { startSupporterProfilePreview } from "../../lib/supporter-preview";
 import { deleteAdminFrame, loadAdminFrames, setAdminFrameListed, setAdminFrameReviewed } from "../../lib/admin-supporters";
 import { fetchLiveWorkshopFrames, forgetLiveSupporterLook, setSupporterFrameLocally } from "../../lib/live-backend";
 import {
@@ -24,16 +26,16 @@ import {
   saveSupporterFrameSetting,
   submitWorkshopFrame,
 } from "../../lib/supporter-look-settings";
-import { FRAME_NAME_MAX, registerSubmittedFrames, uploadFramePart as upload, type SubmittedFrame } from "../../lib/workshop-frames";
+import { FRAME_NAME_MAX, registerSubmittedFrames, uploadFramePart as upload, type AdminWorkshopFrame, type SubmittedFrame } from "../../lib/workshop-frames";
 import { useShownNames } from "../ui/UsernameText";
 
-/* The workshop's frame maker (/workshop/frames). A supporter draws on the
+/* The workshop's frame maker (/workshop/frames). A player draws on the
    template, picks the still (and, if they like, a looping WebM and a round
    version with its own loop), sees it on their own avatar at the sizes the site draws it, names
-   it and submits it. Anyone can make and preview one (the files stay in the
-   browser); submitting uploads them and is for supporters.
+   it and submits it, which uploads the files. Anyone signed in can; wearing a
+   frame is for supporters, and anyone else previews their own on their profile.
    It goes into everyone's picker at once; an admin reviews it afterwards from
-   the same page, newest unreviewed first, and can take it off the list. */
+   the same page, reported and unreviewed first, and can take it off the list. */
 
 /* The draft's art is shown under an id no saved frame can have. */
 const DRAFT_ID = "u0" as const;
@@ -107,7 +109,9 @@ export function WorkshopFrames() {
   const [worn, setWorn] = useState<SupporterAvatarFrameId | null>(null);
   const [own, setOwn] = useState<SubmittedFrame[]>([]);
   const [shared, setShared] = useState<SubmittedFrame[]>([]);
-  const [review, setReview] = useState<SubmittedFrame[] | null>(null);
+  const [review, setReview] = useState<AdminWorkshopFrame[] | null>(null);
+  const [blocking, setBlocking] = useState<{ frame: AdminWorkshopFrame; all: boolean } | null>(null);
+  const navigate = useNavigate();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -128,7 +132,8 @@ export function WorkshopFrames() {
     } else setSupporter(false);
     if (auth.isAdmin) {
       const all = await loadAdminFrames().catch(() => null);
-      setReview(all ? [...registerSubmittedFrames(all)] : null);
+      if (all) registerSubmittedFrames(all);
+      setReview(all);
     }
   };
   useEffect(() => {
@@ -190,7 +195,7 @@ export function WorkshopFrames() {
     registerSubmittedFrames([frame]);
     setOwn((prev) => [frame, ...prev]);
     setDraft(EMPTY_DRAFT);
-    setNotice(t`It's up: in your picker and everyone else's.`);
+    setNotice(supporter ? t`It's up: in your picker and everyone else's.` : t`It's up in everyone's picker. Preview it from your frames.`);
   });
   const wear = (frame: SupporterAvatarFrameId | null) => run(`wear:${frame}`, async () => {
     await saveSupporterFrameSetting({ data: { frame } });
@@ -200,6 +205,11 @@ export function WorkshopFrames() {
     }
     setWorn(frame);
   });
+  const preview = (frame: SubmittedFrame) => {
+    if (!viewer) return;
+    startSupporterProfilePreview(viewer.id, { frame: frame.id });
+    void navigate({ to: "/player/$username", params: { username: viewer.username } });
+  };
   const remove = (frame: SubmittedFrame) => run(`delete:${frame.id}`, async () => {
     await deleteOwnWorkshopFrame({ data: { id: frame.id } });
     if (worn === frame.id) setWorn(null);
@@ -209,6 +219,12 @@ export function WorkshopFrames() {
     if (action === "fine") await setAdminFrameReviewed({ data: { id: frame.id } });
     else if (action === "delete") await deleteAdminFrame({ data: { id: frame.id } });
     else await setAdminFrameListed({ data: { id: frame.id, listed: action === "list" } });
+    await load();
+  });
+
+  const setBlocked = (frame: AdminWorkshopFrame, blocked: boolean, all = false) => run(`admin:${frame.id}`, async () => {
+    if (blocked) await blockAdminCustomThemeAuthor({ data: { userId: frame.submittedBy.id, takeDownAll: all } });
+    else await unblockAdminCustomThemeAuthor({ data: { userId: frame.submittedBy.id } });
     await load();
   });
 
@@ -301,23 +317,18 @@ export function WorkshopFrames() {
                 placeholder={t`Frame name`}
                 className="h-9 min-w-0 flex-1 rounded-lg bg-osu-b6 px-3 text-[13px] text-white outline-none ring-1 ring-white/10 focus:ring-osu-pink/60"
               />
-              {supporter === false ? (
-                <Link to="/support" hash="checkout" className="inline-flex h-9 items-center rounded-full bg-osu-pink px-5 text-[13px] font-semibold text-white transition hover:brightness-110">{t`Support to submit`}</Link>
-              ) : (
-                <button
-                  type="button"
-                  disabled={!supporter || !draft.still || !draft.name.trim() || busy !== null}
-                  onClick={() => void submit()}
-                  className="h-9 cursor-pointer rounded-full bg-osu-pink px-5 text-[13px] font-semibold text-white transition hover:brightness-110 disabled:cursor-default disabled:opacity-50"
-                >
-                  {busy === "submit" ? t`Submitting...` : t`Submit`}
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={!draft.still || !draft.name.trim() || busy !== null}
+                onClick={() => void submit()}
+                className="h-9 cursor-pointer rounded-full bg-osu-pink px-5 text-[13px] font-semibold text-white transition hover:brightness-110 disabled:cursor-default disabled:opacity-50"
+              >
+                {busy === "submit" ? t`Submitting...` : t`Submit`}
+              </button>
             </div>
             <p className="mt-2 text-[11.5px] text-osu-f1">
-              {supporter === false
-                ? t`Supporters submit frames to everyone's picker, with their name on them, and wear them on their profile.`
-                : t`It goes into everyone's picker right away, with your name on it.`}
+              {t`It goes into everyone's picker right away, with your name on it.`}{" "}
+              {supporter === false ? t`Wearing a frame is for supporters.` : null}
             </p>
           </Step>
           {error ? <p className="text-[12.5px] text-osu-red-light">{error}</p> : null}
@@ -351,7 +362,7 @@ export function WorkshopFrames() {
             {own.map((frame) => card(
               frame,
               <>
-                {wearButton(frame)}
+                {supporter === false ? <button type="button" onClick={() => preview(frame)} className={BUTTON}>{t`Preview`}</button> : wearButton(frame)}
                 <Link to="/workshop/frames/editor" search={{ frame: frame.id }} className={BUTTON}>{t`Edit`}</Link>
                 <button type="button" disabled={busy !== null} onClick={() => void remove(frame)} className={BUTTON}>{t`Delete`}</button>
               </>,
@@ -381,12 +392,41 @@ export function WorkshopFrames() {
                   {!frame.reviewed ? <button type="button" disabled={busy !== null} onClick={() => void moderate(frame, "fine")} className={BUTTON}>{t`Looks fine`}</button> : null}
                   <button type="button" disabled={busy !== null} onClick={() => void moderate(frame, frame.listed ? "unlist" : "list")} className={BUTTON}>{frame.listed ? t`Unlist` : t`List`}</button>
                   <button type="button" disabled={busy !== null} onClick={() => void moderate(frame, "delete")} className={BUTTON}>{t`Delete`}</button>
+                  {frame.makerBlocked ? (
+                    <button type="button" disabled={busy !== null} onClick={() => void setBlocked(frame, false)} className={BUTTON}>Unblock maker</button>
+                  ) : (
+                    <>
+                      <button type="button" disabled={busy !== null} onClick={() => setBlocking({ frame, all: false })} className={BUTTON}>Block maker</button>
+                      <button type="button" disabled={busy !== null} onClick={() => setBlocking({ frame, all: true })} className={BUTTON}>Block and take all down</button>
+                    </>
+                  )}
+                  {frame.reports.map((report) => (
+                    <p key={`${report.reportedAt}:${report.kind}:${report.note}`} className={`w-full break-words text-[11.5px] ${frame.reviewed ? "text-osu-f1" : "text-osu-red-light"}`}>
+                      {report.kind === "rights" ? "Reported as someone's work" : "Reported for what it shows"}{report.note ? `: ${report.note}` : ""}
+                    </p>
+                  ))}
                 </>,
-                !frame.reviewed ? t`New, by ${shown(frame.submittedBy.id, frame.submittedBy.username)}` : frame.listed ? t`Reviewed, by ${shown(frame.submittedBy.id, frame.submittedBy.username)}` : t`Unlisted, by ${shown(frame.submittedBy.id, frame.submittedBy.username)}`,
+                !frame.reviewed && frame.reports.length > 0 ? `Reported, by ${shown(frame.submittedBy.id, frame.submittedBy.username)}` : !frame.reviewed ? t`New, by ${shown(frame.submittedBy.id, frame.submittedBy.username)}` : frame.listed ? t`Reviewed, by ${shown(frame.submittedBy.id, frame.submittedBy.username)}` : t`Unlisted, by ${shown(frame.submittedBy.id, frame.submittedBy.username)}`,
               ))}
             </div>
           )}
         </section>
+      ) : null}
+      {blocking ? (
+        <ConfirmModal
+          title={blocking.all ? `Block ${blocking.frame.submittedBy.username} and take everything down?` : `Block ${blocking.frame.submittedBy.username}?`}
+          body={blocking.all
+            ? "They can't make frames or themes, and every one of theirs comes off everyone for good."
+            : "They can't make frames or themes. Their frames come off the list and off whoever wears them, and their themes leave the gallery."}
+          confirmLabel={blocking.all ? "Block and take down" : "Block"}
+          danger
+          onConfirm={() => {
+            const target = blocking;
+            setBlocking(null);
+            void setBlocked(target.frame, true, target.all);
+          }}
+          onClose={() => setBlocking(null)}
+        />
       ) : null}
     </div>
   );

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
@@ -12,6 +12,7 @@ import { hideBrokenImage } from "../lib/custom-themes";
 import { getI18n } from "../lib/i18n";
 import {
   deleteOwnCustomTheme,
+  fetchOwnCustomThemeForPreview,
   fetchOwnCustomThemes,
   markCustomThemeGalleryChanged,
   setOwnCustomThemeVisibility,
@@ -19,9 +20,12 @@ import {
   type CustomThemeSummary,
   type OwnCustomThemes,
 } from "../lib/supporter-custom-themes";
+import { fetchSupporterLookState } from "../lib/supporter-look-settings";
+import { startSupporterProfilePreview } from "../lib/supporter-preview";
 
-/* A supporter's own profile themes: make one, edit, wear, share in the
-   gallery or take out of it, and delete. */
+/* A player's own profile themes: make one, edit, share in the gallery or take
+   out of it, and delete. Supporters wear them; anyone else previews them on
+   their profile. */
 export const Route = createFileRoute("/workshop/themes/")({
   head: ({ match }) => {
     const i18n = getI18n(match.context.locale);
@@ -37,11 +41,32 @@ function OwnThemesPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<CustomThemeSummary | null>(null);
+  const [supporter, setSupporter] = useState<boolean | null>(null);
+  const navigate = useNavigate();
 
   const load = () => fetchOwnCustomThemes().then(setOwn).catch((cause: unknown) => setError(cause instanceof Error ? cause.message : String(cause)));
   useEffect(() => {
-    if (auth.viewer) void load();
+    if (!auth.viewer) return;
+    void load();
+    void fetchSupporterLookState().then((state) => setSupporter(state.supporter)).catch(() => setSupporter(null));
   }, [auth.viewer?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const preview = async (themeId: number) => {
+    const viewer = auth.viewer;
+    if (!viewer) return;
+    setBusy(themeId);
+    setError(null);
+    try {
+      const theme = await fetchOwnCustomThemeForPreview({ data: { themeId } });
+      if (!theme) throw new Error(t`Could not load that theme.`);
+      startSupporterProfilePreview(viewer.id, { customTheme: theme, profileTheme: null, profileThemeOptions: {} });
+      void navigate({ to: "/player/$username", params: { username: viewer.username } });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const act = async (themeId: number, action: () => Promise<unknown>) => {
     setBusy(themeId);
@@ -51,7 +76,10 @@ function OwnThemesPage() {
       markCustomThemeGalleryChanged();
       await load();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      const message = cause instanceof Error ? cause.message : String(cause);
+      setError(message === "too_many_shared" ? t`That's five new themes in the gallery today. Try again tomorrow.`
+        : message === "blocked" ? t`You can't make themes anymore.`
+        : message);
     } finally {
       setBusy(null);
     }
@@ -139,6 +167,8 @@ function OwnThemesPage() {
                       {!taken && !unpublished && theme.state === "live" ? (
                         wearing ? (
                           <button type="button" disabled={busy !== null} onClick={() => void act(theme.id, () => wearCustomTheme({ data: { themeId: null } }))} className={BUTTON}>{t`Stop using`}</button>
+                        ) : supporter === false ? (
+                          <button type="button" disabled={busy !== null} onClick={() => void preview(theme.id)} className={BUTTON}>{t`Preview`}</button>
                         ) : (
                           <button type="button" disabled={busy !== null} onClick={() => void act(theme.id, () => wearCustomTheme({ data: { themeId: theme.id } }))} className={BUTTON}>{t`Use`}</button>
                         )

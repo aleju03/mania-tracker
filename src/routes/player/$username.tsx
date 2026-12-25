@@ -95,16 +95,16 @@ import { AddScoreModal } from "../../components/player/AddScoreModal";
 import { DanEvidenceModal } from "../../components/player/DanEvidenceModal";
 import { SkillsUntrackedNotice } from "../../components/player/SkillsUntrackedNotice";
 import { frameOverhangMargins, SupporterAvatarFrame } from "../../components/player/SupporterAvatarFrame";
-import { framedAvatarStyle, supporterFrameGeometry, type SupporterAvatarFrameId } from "../../lib/supporter-avatar-frames";
+import { framedAvatarStyle, isWorkshopFrameId, supporterFrameGeometry, type SupporterAvatarFrameId } from "../../lib/supporter-avatar-frames";
 import type { SupporterNameFontId } from "../../lib/supporter-name-fonts";
 import type { SupporterNameStyleId } from "../../lib/supporter-name-styles";
 import { SupporterStyledName } from "../../components/supporter/SupporterNameStyle";
 import { SupporterRankBadge } from "../../components/supporter/SupporterRankBadge";
 import { ProfileThemeBackdrop } from "../../components/supporter/ProfileThemeBackdrop";
-import { CustomThemeCredit } from "../../components/supporter/CustomThemeCredit";
+import { CustomThemeCredit, ReportModal } from "../../components/supporter/CustomThemeCredit";
 import { HoursCard, LnSplitCard, NotesCard, PercentileCard, ProfileStatPicker, RatioCard, SessionCard, SkillCard, SkillKeymodeChoice, StreakCard, useExtraStatPreviews } from "../../components/player/ProfileStatCards";
 import { DEFAULT_PROFILE_STATS, type ProfileStatId, type ProfileStatsData } from "../../lib/profile-stats";
-import { saveSupporterProfilePlaysSetting, saveSupporterProfileSkillKeysSetting, saveSupporterProfileStatsSetting, saveSupporterProfileThemeSetting, saveSupporterRankFireSetting } from "../../lib/supporter-look-settings";
+import { reportWorkshopFrame, saveSupporterProfilePlaysSetting, saveSupporterProfileSkillKeysSetting, saveSupporterProfileStatsSetting, saveSupporterProfileThemeSetting, saveSupporterRankFireSetting } from "../../lib/supporter-look-settings";
 import { wearCustomTheme } from "../../lib/supporter-custom-themes";
 import { ThemeReadabilityPanel } from "../../components/supporter/ThemeReadabilityPanel";
 import { profilePlayAsTrackedPlay, type ProfilePlayPick, type ProfilePlays } from "../../lib/profile-plays";
@@ -1197,6 +1197,8 @@ export function PlayerProfilePage({
   const [bestWindowComplete, setBestWindowComplete] = useState(false);
   const [waitingForSnapshotBest, setWaitingForSnapshotBest] = useState(() => loaderBestScores.length === 0);
   const [avatarOpen, setAvatarOpen] = useState(false);
+  /* A report on the workshop frame they wear, from the opened picture. */
+  const [frameReport, setFrameReport] = useState<"open" | "sent" | null>(null);
   const [modModalOpen, setModModalOpen] = useState(false);
   const [bpmModalOpen, setBpmModalOpen] = useState(false);
   const [ppModalOpen, setPpModalOpen] = useState(false);
@@ -2564,10 +2566,29 @@ export function PlayerProfilePage({
               >
                 <Trans>View osu! profile</Trans>
               </a>
+              {isWorkshopFrameId(heroFrame) && auth.viewer && auth.viewer.id !== user.id ? (
+                frameReport === "sent" ? (
+                  <span className="text-xs text-osu-f1"><Trans>Thanks, the report was sent.</Trans></span>
+                ) : (
+                  <button type="button" onClick={() => setFrameReport("open")} className="cursor-pointer text-xs text-osu-f1 hover:text-osu-l2 transition-colors">
+                    <Trans>Report avatar frame</Trans>
+                  </button>
+                )
+              ) : null}
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+      {avatarOpen && frameReport === "open" && isWorkshopFrameId(heroFrame) ? (
+        <ReportModal
+          title={t`Report this frame`}
+          onClose={() => setFrameReport((state) => (state === "open" ? null : state))}
+          onSend={async (kind, note) => {
+            await reportWorkshopFrame({ data: { id: heroFrame, kind, note } });
+            setFrameReport("sent");
+          }}
+        />
+      ) : null}
 
       {/* Mod breakdown modal */}
       <AnimatePresence>
@@ -2776,7 +2797,7 @@ export function PlayerProfilePage({
               <button
                 ref={heroAvatarRef}
                 type="button"
-                onClick={() => setAvatarOpen(true)}
+                onClick={() => { setFrameReport(null); setAvatarOpen(true); }}
                 className="block h-[84px] w-[84px] cursor-pointer overflow-hidden rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-2 ring-white/15 transition duration-150 hover:ring-osu-pink/70 sm:h-[124px] sm:w-[124px]"
                 style={framedAvatarStyle(heroFrame)}
               >

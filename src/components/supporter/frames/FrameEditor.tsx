@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, Eye, MoreHorizontal, Pause, Play, Redo2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -104,6 +104,7 @@ import { fetchOwnWorkshopFrames, fetchSupporterLookState, saveSupporterFrameSett
 import { fetchAccountDraft, fetchAccountDrafts, fetchOwnFramePicture, storeAccountDraft } from "../../../lib/frame-drafts";
 import { registerSubmittedFrames, uploadFramePart } from "../../../lib/workshop-frames";
 import type { SupporterAvatarFrameId } from "../../../lib/supporter-avatar-frames";
+import { startSupporterProfilePreview } from "../../../lib/supporter-preview";
 import { avatarImageSrc } from "../../ui/Avatar";
 import { ToolButton, ToolDivider } from "../themes/EditorChrome";
 import { Popover } from "../themes/EditorControls";
@@ -221,6 +222,7 @@ export function FrameEditor({ draftId, frameId = null, onDraftId }: { draftId: s
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [dropping, setDropping] = useState(false);
   const [supporter, setSupporter] = useState<boolean | null>(null);
+  const navigate = useNavigate();
   const [submit, setSubmit] = useState<SubmitState>({ phase: "idle", progress: 0, error: null });
   const [includeLoop, setIncludeLoop] = useState(true);
   const [submitted, setSubmitted] = useState<{ id: SupporterAvatarFrameId; worn: boolean } | null>(null);
@@ -2121,6 +2123,11 @@ export function FrameEditor({ draftId, frameId = null, onDraftId }: { draftId: s
           status={submit}
           worn={submitted?.worn ?? false}
           onWear={() => void wear()}
+          onPreview={() => {
+            if (!submitted || !viewer) return;
+            startSupporterProfilePreview(viewer.id, { frame: submitted.id });
+            void navigate({ to: "/player/$username", params: { username: viewer.username } });
+          }}
           onSubmit={() => void doSubmit()}
           canUpdate={!!state.doc.submitted}
           updating={updating}

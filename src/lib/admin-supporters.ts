@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { adminAuthHeaders } from "./live-backend-tokens";
 import { getServerLiveBackendUrl } from "./live-backend";
 import { parseSubmittedCompanion, type SubmittedCompanion } from "./supporter-companions";
-import { parseSubmittedFrames } from "./workshop-frames";
+import { parseAdminFrames } from "./workshop-frames";
 
 /* /admin/players?tab=supporters, backed by backend features/supporters.ts:
    every donation with who gave and how it was linked to an osu! account, the
@@ -186,11 +186,11 @@ export const deleteAdminCompanion = createServerFn({ method: "POST" })
   })
   .handler(({ data }) => adminRequest<{ ok: true; deleted: boolean }>("/api/admin/supporters/delete-companion", data));
 
-/* Every workshop frame, listed or waiting for review. */
+/* Every workshop frame, reported and new ones first. */
 export const loadAdminFrames = createServerFn({ method: "GET" })
   .handler(async () => {
     const { frames } = await adminRequest<{ frames: unknown[] }>("/api/admin/supporters/frames", {});
-    return parseSubmittedFrames(frames);
+    return parseAdminFrames(frames);
   });
 
 /* Puts a workshop frame on everyone's list, or takes it off (and off everyone

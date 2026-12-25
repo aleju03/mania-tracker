@@ -1,7 +1,7 @@
 import { fitPictureForUpload } from "./fit-picture-for-upload";
 import { isWorkshopFrameId, parseWorkshopFrameArt, registerWorkshopFrames, type WorkshopFrameArt, type WorkshopFrameId } from "./supporter-avatar-frames";
 
-/* A frame a supporter made in the workshop, as the backend lists it
+/* A frame a player made in the workshop, as the backend lists it
    (backend features/supporter-frames.ts): in everyone's picker from the
    moment it is submitted, reviewed by an admin afterwards. */
 export interface SubmittedFrame extends WorkshopFrameArt {
@@ -36,6 +36,30 @@ export function parseSubmittedFrame(raw: unknown): SubmittedFrame | null {
 
 export function parseSubmittedFrames(raw: unknown): SubmittedFrame[] {
   return Array.isArray(raw) ? raw.map(parseSubmittedFrame).filter((entry): entry is SubmittedFrame => entry !== null) : [];
+}
+
+/* A frame as the admin's review lists it, with what players reported about the art it has now. */
+export interface AdminWorkshopFrame extends SubmittedFrame {
+  reports: { kind: "content" | "rights"; note: string | null; reportedAt: number }[];
+  makerBlocked: boolean;
+}
+
+export function parseAdminFrames(raw: unknown): AdminWorkshopFrame[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((entry) => {
+    const frame = parseSubmittedFrame(entry);
+    if (!frame) return [];
+    const value = entry as { reports?: unknown; makerBlocked?: unknown };
+    return [{
+      ...frame,
+      reports: (Array.isArray(value.reports) ? value.reports : []).map((report: { kind?: unknown; note?: unknown; reportedAt?: unknown }) => ({
+        kind: report?.kind === "rights" ? "rights" as const : "content" as const,
+        note: typeof report?.note === "string" ? report.note : null,
+        reportedAt: Number(report?.reportedAt) || 0,
+      })),
+      makerBlocked: value.makerBlocked === true,
+    }];
+  });
 }
 
 /* Registers the art of frames that came back from a server function: those

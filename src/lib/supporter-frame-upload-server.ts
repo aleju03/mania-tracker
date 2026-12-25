@@ -1,5 +1,5 @@
 // Server handler for /api/supporter-frame: the files behind an avatar frame a
-// supporter makes in the workshop. ?kind=still takes the frame's picture, ?kind=video
+// player makes in the workshop. ?kind=still takes the frame's picture, ?kind=video
 // its optional loop, ?kind=round its optional picture drawn round a round avatar
 // (for lists). Kept out of the route file so it can be tested with plain
 // Request objects.
@@ -10,14 +10,12 @@
 // widths) and refuses art that covers the avatar itself. A video is stored as
 // sent once it reads as WebM. Both go into the public bucket under frames/,
 // content addressed; the backend only accepts a submission whose URLs have
-// that shape. Hardening as for the companion upload: signed session,
-// same-origin, per-viewer rate limit, size cap before buffering, magic-byte
-// sniffing, and an active-supporter check against the live backend.
+// that shape. Anyone signed in can upload. Hardening: signed session,
+// same-origin, per-viewer limits by the minute and the day, size cap before
+// buffering and magic-byte sniffing.
 
 import { readViewerFromRequest } from "./auth-server";
 import { sniffImageMime } from "./image-sniff";
-import { getServerLiveBackendUrl } from "./live-backend";
-import { bridgeAuthHeaders } from "./live-backend-tokens";
 import { isSameOriginRequest } from "./origin";
 import { storePublicImage } from "./public-image-store";
 import { WORKSHOP_FRAME_TEMPLATE } from "./supporter-avatar-frames";
@@ -28,24 +26,17 @@ export const SUPPORTER_FRAME_VIDEO_MAX_BYTES = 2 * 1024 * 1024;
 const FRAME_PREFIX = "frames/";
 const RATE_WINDOW_MS = 60_000;
 const UPLOAD_RATE_LIMIT_PER_WINDOW = 8;
+// a frame is four files at most and five go up a day; the rest is room for retries
+const UPLOADS_PER_DAY = 80;
 /* Art that leaves less than this share of the avatar see-through hides the player. */
 const MIN_CLEAR_AVATAR = 0.6;
 const WEBM_MAGIC = [0x1a, 0x45, 0xdf, 0xa3];
 
 const rateLimiter = createFixedWindowLimiter(RATE_WINDOW_MS);
+const dayLimiter = createFixedWindowLimiter(24 * 60 * 60 * 1000);
 
 export interface SupporterFrameUploadSeams {
   store?: typeof storePublicImage;
-  isSupporter?: (userId: number) => Promise<boolean>;
-}
-
-async function isActiveSupporter(userId: number): Promise<boolean> {
-  const base = getServerLiveBackendUrl();
-  if (!base) return false;
-  const response = await fetch(`${base}/api/supporters/self/look?userId=${userId}`, { headers: bridgeAuthHeaders() });
-  if (!response.ok) return false;
-  const body = await response.json().catch(() => null) as { supporter?: unknown } | null;
-  return body?.supporter === true;
 }
 
 export type FrameStillResult =
@@ -99,7 +90,7 @@ export async function convertFrameStill(buffer: Buffer, { round = false }: { rou
 
 export async function handleSupporterFrameUpload(
   request: Request,
-  { store = storePublicImage, isSupporter = isActiveSupporter }: SupporterFrameUploadSeams = {},
+  { store = storePublicImage }: SupporterFrameUploadSeams = {},
 ): Promise<Response> {
   if (!isSameOriginRequest(request)) return Response.json({ error: "Forbidden." }, { status: 403 });
   const kind = new URL(request.url).searchParams.get("kind");
@@ -109,14 +100,14 @@ export async function handleSupporterFrameUpload(
   if (rateLimiter.isRateLimited(`user:${viewer.id}`, UPLOAD_RATE_LIMIT_PER_WINDOW)) {
     return Response.json({ error: "Too many uploads; try again in a minute." }, { status: 429 });
   }
+  if (dayLimiter.isRateLimited(`user:${viewer.id}`, UPLOADS_PER_DAY)) {
+    return Response.json({ error: "That's a lot of uploads today; try again tomorrow." }, { status: 429 });
+  }
   const picture = kind !== "video";
   const buffer = await readCappedBody(request, picture ? SUPPORTER_FRAME_STILL_MAX_BYTES : SUPPORTER_FRAME_VIDEO_MAX_BYTES);
   if (!buffer) return Response.json({ error: picture ? "That picture is over 8 MB." : "That video is over 2 MB." }, { status: 413 });
   if (picture ? !sniffImageMime(buffer) : !WEBM_MAGIC.every((byte, i) => buffer[i] === byte)) {
     return Response.json({ error: picture ? "That is not a picture." : "The loop has to be a WebM video." }, { status: 415 });
-  }
-  if (!(await isSupporter(viewer.id).catch(() => false))) {
-    return Response.json({ error: "Only supporters can make frames." }, { status: 403 });
   }
   if (kind === "video") {
     try {

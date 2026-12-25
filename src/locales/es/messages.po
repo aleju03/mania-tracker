@@ -8888,6 +8888,10 @@ msgstr "No se pudo cargar esa colección."
 #~ msgid "Could not load that history."
 #~ msgstr "No se pudo cargar ese historial."
 
+#: src/routes/workshop.themes.index.tsx
+msgid "Could not load that theme."
+msgstr "No se pudo cargar ese tema."
+
 #: src/components/player/DanEvidenceModal.tsx
 msgid "Could not load the clears"
 msgstr "No se pudieron cargar los clears"
@@ -10126,6 +10130,10 @@ msgstr "Preparar tu sobre está tardando un poco"
 #: src/components/settings/SettingsPanel.tsx
 msgid "Deals every card out at once instead of one at a time"
 msgstr "Reparte todas las cartas de una vez en lugar de una por una"
+
+#: src/routes/terms.tsx
+msgid "December 25, 2026"
+msgstr "25 de diciembre de 2026"
 
 #: src/routes/privacy.tsx
 msgid "December 3, 2026"
@@ -15497,6 +15505,14 @@ msgstr "Muestra algo que no debería estar aquí"
 #~ msgid "It sits in the tray and uses next to no CPU and about 3 MB of memory on Windows."
 #~ msgstr "Se queda en la bandeja del sistema y casi no usa CPU, con unos 3 MB de memoria en Windows."
 
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "It stays out of the gallery."
+msgstr "No entra a la galería."
+
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "It stays out of the gallery. Using a theme on your profile is for supporters."
+msgstr "No entra a la galería. Usar un tema en tu perfil es para supporters."
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "It used to be the 4th best pass across all your skills at once, and in practice that was just whatever you specialise in. Measured across 12,974 4K regular estimates, the old number sat a median of 0.14 levels above the player's single strongest skill, and 84% of players were within half a level of theirs. It was measuring your best pattern and calling that your dan. A real course does not work that way: it makes you clear a mix in one sitting. Averaging asks the same question."
 #~ msgstr "Antes era el 4º mejor pase entre todos tus skills a la vez, y en la práctica eso era simplemente aquello en lo que te especializas. Medido sobre las 12,974 estimaciones de 4K regular, el número viejo quedaba una mediana de 0.14 niveles por encima del skill más fuerte del jugador, y el 84% de los jugadores estaba a menos de medio nivel del suyo. Medía tu mejor patrón y a eso le decía tu dan. Un dan de verdad no funciona así: te hace pasar una mezcla de una sentada. Promediar hace esa misma pregunta."
@@ -15545,6 +15561,14 @@ msgstr "Ya está en tu perfil."
 #: src/components/me/TrackingStateScreens.tsx
 msgid "It's too late to cancel."
 msgstr "Ya es tarde para cancelar."
+
+#: src/components/supporter/frames/FrameDialogs.tsx
+msgid "It's up in everyone's picker."
+msgstr "Ya está en el selector de todos."
+
+#: src/components/supporter/WorkshopFrames.tsx
+msgid "It's up in everyone's picker. Preview it from your frames."
+msgstr "Ya está en el selector de todos. Previsualízalo desde tus marcos."
 
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/WorkshopFrames.tsx
@@ -20800,8 +20824,8 @@ msgstr "Avisos activos"
 #~ msgstr ""
 
 #: src/routes/terms.tsx
-msgid "November 9, 2026"
-msgstr "9 de noviembre de 2026"
+#~ msgid "November 9, 2026"
+#~ msgstr "9 de noviembre de 2026"
 
 #: src/components/player/ActivityPanel.tsx
 msgid "now"
@@ -21314,8 +21338,8 @@ msgid "Only some of it"
 msgstr "Solo una parte"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
-msgid "Only supporters can save themes. Everything here works as a preview."
-msgstr "Solo los supporters pueden guardar temas. Todo lo de aquí funciona como vista previa."
+#~ msgid "Only supporters can save themes. Everything here works as a preview."
+#~ msgstr "Solo los supporters pueden guardar temas. Todo lo de aquí funciona como vista previa."
 
 #: src/components/discord/FeedPlayersModal.tsx
 msgid "Only the {added, plural, one {# picked player} other {# picked players}}."
@@ -21367,13 +21391,17 @@ msgstr "solo tú puedes abrirlas"
 #~ msgid "Only you can open this. It is not listed anywhere and has no share link."
 #~ msgstr ""
 
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "Only you can see it"
+msgstr "Solo tú puedes verlo"
+
 #: src/components/supporter/ProfilePreviewBar.tsx
 msgid "Only you can see this"
 msgstr "Solo tú puedes ver esto"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
-msgid "Only you can use it."
-msgstr "Solo tú puedes usarlo."
+#~ msgid "Only you can use it."
+#~ msgstr "Solo tú puedes usarlo."
 
 #: src/routes/discord.tsx
 msgid "Only you see the bot's replies to your commands, unless you set hidden to false."
@@ -21955,8 +21983,8 @@ msgid "Other rules"
 msgstr "Otras reglas"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
-msgid "Other supporters can use it and remix it."
-msgstr "Otros supporters pueden usarlo y remixearlo."
+#~ msgid "Other supporters can use it and remix it."
+#~ msgstr "Otros supporters pueden usarlo y remixearlo."
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Others can use and remix it"
@@ -23307,6 +23335,10 @@ msgstr "Jugadores"
 #~ msgid "Players at dan {label} have a median Overall of {0}"
 #~ msgstr "Los jugadores en dan {label} tienen un Overall mediano de {0}"
 
+#: src/routes/terms.tsx
+msgid "Players can upload images and make their own avatar frames and profile themes, including shader code others can see and use. Whoever uploads or writes them is responsible for them and must have the right to share them. They go live without review."
+msgstr "Los jugadores pueden subir imágenes y crear sus propios marcos de avatar y temas de perfil, incluido código de shaders que otros pueden ver y usar. Quien los sube o escribe es responsable de ellos y debe tener derecho a compartirlos. Se publican sin revisión."
+
 #: src/components/packs/collections/CommunityStatsHeader.tsx
 msgid "players carded"
 msgstr "jugadores con cartas"
@@ -23798,6 +23830,7 @@ msgstr "vista previa"
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/skins_.$id.tsx
+#: src/routes/workshop.themes.index.tsx
 msgid "Preview"
 msgstr "Vista previa"
 
@@ -23807,6 +23840,7 @@ msgstr "Vista previa"
 msgid "Preview {0} [{1}]"
 msgstr "Vista previa de {0} [{1}]"
 
+#: src/components/supporter/frames/FrameDialogs.tsx
 #: src/routes/supporter.tsx
 msgid "Preview on my profile"
 msgstr "Ver en mi perfil"
@@ -24032,8 +24066,12 @@ msgid "Profile themes"
 msgstr "Temas de perfil"
 
 #: src/routes/workshop.themes.gallery.tsx
-msgid "Profile themes made by supporters."
-msgstr "Temas de perfil hechos por supporters."
+msgid "Profile themes made by players."
+msgstr "Temas de perfil hechos por jugadores."
+
+#: src/routes/workshop.themes.gallery.tsx
+#~ msgid "Profile themes made by supporters."
+#~ msgstr "Temas de perfil hechos por supporters."
 
 #: src/components/supporter/SupporterWelcomeOverlay.tsx
 msgid "Profile themes, avatar frames, name styles and card foils are all yours now."
@@ -24114,6 +24152,10 @@ msgstr "Publicado"
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Published, and in the gallery."
 msgstr "Publicado, y en la galería."
+
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "Published. Preview it from your themes."
+msgstr "Publicado. Previsualízalo desde tus temas."
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Published. Use it from your themes."
@@ -25649,6 +25691,10 @@ msgstr "Reportar una traducción"
 msgid "Report a wrong label"
 msgstr "Reportar una etiqueta incorrecta"
 
+#: src/routes/player/$username.tsx
+msgid "Report avatar frame"
+msgstr "Reportar marco de avatar"
+
 #: src/routes/communities_.$id.tsx
 #: src/routes/report.tsx
 msgid "Report sent"
@@ -25674,11 +25720,15 @@ msgstr "Reportar otra cosa"
 msgid "Report this card to the admins"
 msgstr "Reportar esta carta a los admins"
 
+#: src/routes/player/$username.tsx
+msgid "Report this frame"
+msgstr "Reportar este marco"
+
 #: src/routes/communities_.$id.tsx
 msgid "report this server"
 msgstr "reportar este servidor"
 
-#: src/components/supporter/CustomThemeCredit.tsx
+#: src/routes/workshop.themes.gallery.tsx
 msgid "Report this theme"
 msgstr "Reportar este tema"
 
@@ -30079,8 +30129,8 @@ msgid "Support on Ko-fi"
 msgstr "Apoyar en Ko-fi"
 
 #: src/components/supporter/WorkshopFrames.tsx
-msgid "Support to submit"
-msgstr "Apoya para enviarlo"
+#~ msgid "Support to submit"
+#~ msgstr "Apoya para enviarlo"
 
 #: src/routes/supporter.tsx
 msgid "supporter"
@@ -30139,8 +30189,8 @@ msgid "Supporter status is optional. It unlocks cosmetic extras on the site, suc
 msgstr "El estado de supporter es opcional. Desbloquea extras cosméticos en el sitio, como temas de perfil, marcos de avatar, estilos de nombre y stands, y no cambia nada de rankings, scores ni ratings. Los extras que se ofrecen pueden cambiar con el tiempo."
 
 #: src/routes/terms.tsx
-msgid "Supporter Themes And Uploads"
-msgstr "Temas y archivos de supporters"
+#~ msgid "Supporter Themes And Uploads"
+#~ msgstr "Temas y archivos de supporters"
 
 #: src/routes/terms.tsx
 msgid "Supporter time starts as soon as a payment goes through, so payments are final. A payment made twice or by mistake is refunded: email <0>contact@mania-tracker.com</0> with the date of the payment and the platform you paid through, and the refund goes back through that platform. Refund rights the law where you live gives you also apply."
@@ -30156,16 +30206,20 @@ msgid "Supporters"
 msgstr "Supporters"
 
 #: src/routes/terms.tsx
-msgid "Supporters can upload images and make their own profile themes, including shader code others can see and use. Whoever uploads or writes them is responsible for them and must have the right to share them. They go live without review."
-msgstr "Los supporters pueden subir imágenes y crear sus propios temas de perfil, incluido código de shaders que otros pueden ver y usar. Quien los sube o escribe es responsable de ellos y debe tener derecho a compartirlos. Se publican sin revisión."
+#~ msgid "Supporters can upload images and make their own profile themes, including shader code others can see and use. Whoever uploads or writes them is responsible for them and must have the right to share them. They go live without review."
+#~ msgstr "Los supporters pueden subir imágenes y crear sus propios temas de perfil, incluido código de shaders que otros pueden ver y usar. Quien los sube o escribe es responsable de ellos y debe tener derecho a compartirlos. Se publican sin revisión."
+
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "Supporters can use it, and anyone can remix it."
+msgstr "Los supporters pueden usarlo y cualquiera puede remixearlo."
 
 #: src/components/supporter/frames/FrameDialogs.tsx
-msgid "Supporters submit frames to everyone's picker and wear them on their profile. You can still download it as a PNG from the menu."
-msgstr "Los supporters envían marcos al selector de todos y los usan en su perfil. Igual puedes descargarlo como PNG desde el menú."
+#~ msgid "Supporters submit frames to everyone's picker and wear them on their profile. You can still download it as a PNG from the menu."
+#~ msgstr "Los supporters envían marcos al selector de todos y los usan en su perfil. Igual puedes descargarlo como PNG desde el menú."
 
 #: src/components/supporter/WorkshopFrames.tsx
-msgid "Supporters submit frames to everyone's picker, with their name on them, and wear them on their profile."
-msgstr "Los supporters envían marcos al selector de todos, con su nombre, y los usan en su perfil."
+#~ msgid "Supporters submit frames to everyone's picker, with their name on them, and wear them on their profile."
+#~ msgstr "Los supporters envían marcos al selector de todos, con su nombre, y los usan en su perfil."
 
 #: src/routes/support.tsx
 msgid "Supporting keeps the servers running and new features coming. As thanks, supporters get everything on this page."
@@ -30707,6 +30761,7 @@ msgstr "¡Gracias! Ya tienes tu tiempo de supporter."
 msgid "Thanks, noted. Tap the flag to change your answer."
 msgstr "Gracias, anotado. Toca la bandera para cambiar tu respuesta."
 
+#: src/routes/player/$username.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Thanks, the report was sent."
 msgstr "Gracias, el reporte fue enviado."
@@ -31056,6 +31111,14 @@ msgstr "Son muchos guardados en un minuto. Espera un momento y vuelve a guardar.
 #: src/components/supporter/SupportCheckout.tsx
 msgid "That's a lot of tries today; try again tomorrow."
 msgstr "Son muchos intentos por hoy; intenta mañana."
+
+#: src/components/supporter/themes/ThemeEditor.tsx
+msgid "That's five new themes in the gallery today. Publish this one as Just me, or try again tomorrow."
+msgstr "Ya van cinco temas nuevos en la galería hoy. Publica este como Solo yo o inténtalo mañana."
+
+#: src/routes/workshop.themes.index.tsx
+msgid "That's five new themes in the gallery today. Try again tomorrow."
+msgstr "Ya van cinco temas nuevos en la galería hoy. Inténtalo mañana."
 
 #: src/components/replay/ReplayControls.tsx
 #~ msgid "That's longer than this browser can export in one go. Pick a shorter range or a lower preset."
@@ -32698,6 +32761,10 @@ msgstr "Especificación de temas"
 msgid "Themes"
 msgstr "Temas"
 
+#: src/routes/terms.tsx
+msgid "Themes, Frames And Uploads"
+msgstr "Temas, marcos y archivos"
+
 #: src/components/packs/ForgePanel.tsx
 #~ msgid "There is no card left to forge into at that rarity."
 #~ msgstr "No queda ninguna carta que forjar en esa rareza."
@@ -33551,8 +33618,12 @@ msgstr "Para informar de un error o enviar una sugerencia, usa el formulario <0>
 #~ msgstr "Para informar de un error, usa el formulario <0>Reportar un error</0> del sitio. Para asuntos de privacidad, eliminación, atribución, retirada de contenido o cualquier otra cuestión, escribe a <1>contact@mania-tracker.com</1> o contacta con el responsable a través del perfil público de osu! enlazado en el pie de página."
 
 #: src/routes/terms.tsx
-msgid "To report a theme, use Report under the profile wearing it. A theme or image that infringes someone's rights or breaks these terms is taken down, and a supporter who keeps uploading such content loses the ability to make themes."
-msgstr "Para reportar un tema, usa Reportar en el perfil que lo lleva. Un tema o imagen que infrinja los derechos de alguien o rompa estos términos se retira, y un supporter que siga subiendo ese contenido pierde la posibilidad de crear temas."
+msgid "To report a theme, use Report in the theme gallery. To report an avatar frame, open the profile picture of someone wearing it. A theme, frame or image that infringes someone's rights or breaks these terms is taken down, and a player who keeps uploading such content loses the ability to make themes and frames."
+msgstr "Para reportar un tema, usa Reportar en la galería de temas. Para reportar un marco de avatar, abre la foto de perfil de alguien que lo lleve. Un tema, marco o imagen que infrinja los derechos de alguien o rompa estos términos se retira, y un jugador que siga subiendo ese contenido pierde la posibilidad de crear temas y marcos."
+
+#: src/routes/terms.tsx
+#~ msgid "To report a theme, use Report under the profile wearing it. A theme or image that infringes someone's rights or breaks these terms is taken down, and a supporter who keeps uploading such content loses the ability to make themes."
+#~ msgstr "Para reportar un tema, usa Reportar en el perfil que lo lleva. Un tema o imagen que infrinja los derechos de alguien o rompa estos términos se retira, y un supporter que siga subiendo ese contenido pierde la posibilidad de crear temas."
 
 #: src/routes/supporter.tsx
 msgid "to set up your avatar frame, name tag and card look."
@@ -35543,6 +35614,14 @@ msgstr "Usar"
 msgid "Wear it"
 msgstr "Usarlo"
 
+#: src/components/supporter/WorkshopFrames.tsx
+msgid "Wearing a frame is for supporters."
+msgstr "Llevar un marco es para supporters."
+
+#: src/components/supporter/frames/FrameDialogs.tsx
+msgid "Wearing a frame is for supporters. You can preview yours on your profile once it's up."
+msgstr "Llevar un marco es para supporters. Puedes previsualizar el tuyo en tu perfil cuando esté publicado."
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Wearing it"
 msgstr "Lo estás usando"
@@ -36475,6 +36554,7 @@ msgid "You can still use it in your replays"
 msgstr "Igual puedes usarla en tus replays"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
+#: src/routes/workshop.themes.index.tsx
 msgid "You can't make themes anymore."
 msgstr "Ya no puedes crear temas."
 
@@ -37334,7 +37414,6 @@ msgstr "Tu apoyo ayuda a pagar los servidores y a seguir sacando cosas nuevas. E
 msgid "Your supporter ends on {until}. You still have a week of supporter to give a friend."
 msgstr "Tu supporter se acaba el {until}. Todavía tienes una semana de supporter para regalarle a un amigo."
 
-#: src/components/supporter/themes/ThemeEditor.tsx
 #: src/routes/supporter.tsx
 msgid "Your supporter time has run out."
 msgstr "Tu tiempo de supporter se acabó."

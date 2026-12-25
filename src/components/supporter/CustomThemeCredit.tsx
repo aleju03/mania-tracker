@@ -45,7 +45,8 @@ export function CustomThemeCredit({ theme }: { theme: CustomTheme }) {
   );
 }
 
-export function ReportModal({ onClose, onSend }: { onClose: () => void; onSend: (kind: CustomThemeReportKind, note: string) => Promise<void> }) {
+/* `title` names what is reported: a theme from the gallery, or the frame on an opened profile picture. */
+export function ReportModal({ title, onClose, onSend }: { title: string; onClose: () => void; onSend: (kind: CustomThemeReportKind, note: string) => Promise<void> }) {
   const { t } = useLingui();
   const [kind, setKind] = useState<CustomThemeReportKind>("content");
   const [note, setNote] = useState("");
@@ -71,7 +72,7 @@ export function ReportModal({ onClose, onSend }: { onClose: () => void; onSend: 
       className="fixed inset-0 z-[140] flex justify-center overflow-y-auto bg-black/70 py-3 pl-3 pr-[calc(0.75rem+var(--modal-scrollbar-compensation,0px))] sm:py-4 sm:pl-4 sm:pr-[calc(1rem+var(--modal-scrollbar-compensation,0px))]"
       role="dialog"
       aria-modal="true"
-      aria-label={t`Report this theme`}
+      aria-label={title}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -88,7 +89,7 @@ export function ReportModal({ onClose, onSend }: { onClose: () => void; onSend: 
             .finally(() => setSending(false));
         }}
       >
-        <h2 className="text-[14.5px] font-bold text-white">{t`Report this theme`}</h2>
+        <h2 className="text-[14.5px] font-bold text-white">{title}</h2>
         <div className="mt-3 space-y-1.5">
           {options.map((option) => (
             <label key={option.id} className="flex cursor-pointer items-center gap-2 text-[12.5px] text-osu-l2">

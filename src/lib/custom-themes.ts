@@ -1,7 +1,8 @@
+import { CUSTOM_THEME_TEXTURES } from "#custom-themes/inputs";
 import type { CSSProperties, SyntheticEvent } from "react";
 import { getLiveBackendUrl } from "./live-backend";
 
-/* A supporter's own profile theme as a profile draws it (backend
+/* A player's own profile theme as a profile draws it (backend
    features/custom-themes.ts). `compiled` is the guarded GLSL the backend made
    on save (custom-themes/source.ts): the prelude, CUSTOM_THEME_INPUTS and the
    built-ins' main wrap it the same way they wrap a built-in theme
@@ -35,7 +36,7 @@ export function parseCustomTheme(value: unknown): CustomTheme | null {
   if (!Number.isSafeInteger(themeId) || themeId <= 0 || !Number.isSafeInteger(rev) || rev <= 0) return null;
   if (!look || typeof look.hue !== "number" || typeof look.sat !== "number" || typeof look.base !== "string" || !HEX_COLOUR.test(look.base)) return null;
   if (typeof raw.stillUrl !== "string" || !ASSET_URL.test(raw.stillUrl)) return null;
-  const assets = Array.isArray(raw.assets) ? raw.assets.filter((url): url is string => typeof url === "string" && ASSET_URL.test(url)).slice(0, 4) : [];
+  const assets = Array.isArray(raw.assets) ? raw.assets.filter((url): url is string => typeof url === "string" && ASSET_URL.test(url)).slice(0, CUSTOM_THEME_TEXTURES) : [];
   return {
     themeId,
     rev,

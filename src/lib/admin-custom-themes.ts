@@ -4,7 +4,7 @@ import { adminRequest } from "./admin-supporters";
 import { parseCustomTheme, type CustomTheme } from "./custom-themes";
 
 /* The Themes tab of /admin/players, backed by backend features/custom-themes.ts:
-   every supporter's own theme, unseen changes and reported ones first, with
+   every player's own theme, unseen changes and reported ones first, with
    the moderation actions. Themes go live without review, so this is where
    they get looked at. */
 
@@ -90,7 +90,7 @@ function themeId(data: { themeId?: unknown }): number {
 
 function userId(data: { userId?: unknown }): number {
   const id = Number(data?.userId);
-  if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Pick a supporter.");
+  if (!Number.isSafeInteger(id) || id <= 0) throw new Error("Pick a player.");
   return id;
 }
 

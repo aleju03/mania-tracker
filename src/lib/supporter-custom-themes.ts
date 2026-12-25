@@ -2,11 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 
 import type { CustomThemeSourceError } from "#custom-themes/source";
 import type { LayerDoc } from "./custom-theme-layers";
+import { parseCustomTheme, type CustomTheme } from "./custom-themes";
 import { getLiveBackendUrl } from "./live-backend";
 import { bridgeAuthHeaders } from "./live-backend-tokens";
 import { requireViewer } from "./supporter-look-settings";
 
-/* The supporter's own themes behind /workshop/themes (backend
+/* The player's own themes behind /workshop/themes (backend
    features/custom-themes.ts): list, open, save, publish, delete and wear,
    through the bridge with the viewer from the login cookie. The gallery is
    public and read straight from the backend. */
@@ -120,6 +121,17 @@ export const fetchOwnCustomTheme = createServerFn({ method: "GET" })
     if (response.status === 404) return null;
     if (!response.ok) throw new Error((await readError(response)).error);
     return ((await response.json()) as { theme: CustomThemeDraft }).theme;
+  });
+
+/* The viewer's own published theme as a profile draws it, to preview on theirs. */
+export const fetchOwnCustomThemeForPreview = createServerFn({ method: "GET" })
+  .validator((data: { themeId?: unknown }) => ({ themeId: readThemeId(data?.themeId) }))
+  .handler(async ({ data }): Promise<CustomTheme | null> => {
+    const viewer = await requireViewer();
+    if (!viewer) throw new Error(SIGNED_OUT);
+    const response = await fetch(`${viewer.base}/api/supporters/self/themes/${data.themeId}?userId=${viewer.userId}`, { headers: bridgeAuthHeaders() });
+    if (!response.ok) return null;
+    return parseCustomTheme(((await response.json()) as { revision?: unknown }).revision);
   });
 
 /* Publishes: a new revision, live at once, and the draft cleared. A refusal comes back as a value, not a

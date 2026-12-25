@@ -19,13 +19,14 @@ import {
 } from "../../../lib/admin-custom-themes";
 
 /* The Themes tab of /admin/players (backend features/custom-themes.ts).
- * Supporters' own themes go live the moment they're saved, so this is where
+ * Players' own themes go live the moment they're saved, so this is where
  * they get looked at: everything new or changed since it was last marked
  * seen comes first, then themes hidden after crashes, then the gallery's.
  * Each shows its still (or plays live, one at a time), its code against the
  * revision before, who wears it and what was reported. Take down removes it
  * from every profile and remembers its code and images; Restore undoes that
- * or a crash auto-hide. Blocking an author stops their saves. The switch at
+ * or a crash auto-hide. Blocking an author stops them making themes and
+ * workshop frames. The switch at
  * the top turns every custom theme into its still at once. */
 
 const BUTTON_CLASS =
@@ -135,7 +136,7 @@ export function CustomThemesPanel() {
 
       {view?.disabled ? (
         <div className="rounded-md border border-osu-yellow/30 bg-osu-yellow/10 px-3 py-2 text-[12px] text-osu-yellow">
-          Every custom theme shows only its still, and supporters can't save themes, until you turn them back on.
+          Every custom theme shows only its still, and nobody can save themes, until you turn them back on.
         </div>
       ) : null}
       {error ? <Notice text={error} tone="error" onDismiss={() => setError(null)} /> : null}
@@ -145,7 +146,7 @@ export function CustomThemesPanel() {
         <Skeleton className="h-[120px] w-full rounded-md" />
       ) : shown.length === 0 ? (
         <div className="py-8 text-center text-[12px] text-osu-f1">
-          {filter === "new" ? "Nothing new since you last looked." : filter === "reported" ? "No theme is reported." : closed > 0 && !showClosed ? "Every theme left is taken down and deleted." : "No supporter has made a theme yet."}
+          {filter === "new" ? "Nothing new since you last looked." : filter === "reported" ? "No theme is reported." : closed > 0 && !showClosed ? "Every theme left is taken down and deleted." : "Nobody has made a theme yet."}
         </div>
       ) : (
         <div className="space-y-3">
@@ -207,10 +208,10 @@ export function CustomThemesPanel() {
         />
       ) : ask?.kind === "block" ? (
         <ConfirmModal
-          title={ask.all ? `Block ${ask.theme.author.username} and take down their themes?` : `Block ${ask.theme.author.username}?`}
+          title={ask.all ? `Block ${ask.theme.author.username} and take everything down?` : `Block ${ask.theme.author.username}?`}
           body={ask.all
-            ? "They can't save or publish themes, and every theme of theirs comes off every profile and out of the gallery. Their other supporter perks stay."
-            : "They can't save or publish themes, and theirs leave the gallery. Whoever wears one keeps it, and their other supporter perks stay."}
+            ? "They can't make themes or workshop frames, and every one of theirs comes off everyone for good."
+            : "They can't make themes or workshop frames. Their themes leave the gallery, though whoever wears one keeps it, and their frames come off the list and off whoever wears them."}
           confirmLabel={ask.all ? "Block and take down" : "Block"}
           danger
           onConfirm={() => {
@@ -218,7 +219,7 @@ export function CustomThemesPanel() {
             setAsk(null);
             void run(async () => {
               await blockAdminCustomThemeAuthor({ data: { userId: target.theme.author.id, takeDownAll: target.all } });
-              return `Blocked ${target.theme.author.username}${target.all ? " and took down their themes" : ""}.`;
+              return `Blocked ${target.theme.author.username}${target.all ? " and took everything down" : ""}.`;
             });
           }}
           onClose={() => setAsk(null)}
@@ -227,8 +228,8 @@ export function CustomThemesPanel() {
         <ConfirmModal
           title={ask.disabled ? "Turn every custom theme off?" : "Turn custom themes back on?"}
           body={ask.disabled
-            ? "Every profile wearing one shows its still instead, and supporters can't save themes until you turn them back on."
-            : "Custom themes play again on every profile wearing one, and supporters can save again."}
+            ? "Every profile wearing one shows its still instead, and nobody can save themes until you turn them back on."
+            : "Custom themes play again on every profile wearing one, and players can save again."}
           confirmLabel={ask.disabled ? "Turn off" : "Turn on"}
           danger={ask.disabled}
           onConfirm={() => {

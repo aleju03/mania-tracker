@@ -164,7 +164,7 @@ export interface SubmitState {
   error: string | null;
 }
 
-export function SubmitDialog({ name, onName, still, round, issues, supporter, animated, canLoop, includeLoop, onIncludeLoop, status, worn, onWear, onSubmit, onClose, updating, onUpdating, canUpdate }: {
+export function SubmitDialog({ name, onName, still, round, issues, supporter, animated, canLoop, includeLoop, onIncludeLoop, status, worn, onWear, onPreview, onSubmit, onClose, updating, onUpdating, canUpdate }: {
   /* the draft was submitted before: replace that frame, or add a new one */
   canUpdate: boolean;
   updating: boolean;
@@ -182,6 +182,8 @@ export function SubmitDialog({ name, onName, still, round, issues, supporter, an
   status: SubmitState;
   worn: boolean;
   onWear: () => void;
+  /* For someone who can't wear it: their own profile with it on, for them only. */
+  onPreview: () => void;
   onSubmit: () => void;
   onClose: () => void;
 }) {
@@ -193,18 +195,22 @@ export function SubmitDialog({ name, onName, still, round, issues, supporter, an
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, status.phase]);
   const busy = status.phase === "recording" || status.phase === "uploading";
-  const ready = name.trim() && rights && issues.length === 0 && supporter === true && !busy;
+  const ready = name.trim() && rights && issues.length === 0 && !busy;
 
   if (status.phase === "done") {
     return (
       <EditorModal label={t`Submitted`} onClose={onClose}>
         <div className="flex flex-col items-center gap-3 px-6 py-6 text-center">
           {still ? <img src={still} alt="" className="h-28 w-28" /> : null}
-          <h2 className="text-[15px] font-bold text-white">{t`It's up: in your picker and everyone else's.`}</h2>
+          <h2 className="text-[15px] font-bold text-white">{supporter === false ? t`It's up in everyone's picker.` : t`It's up: in your picker and everyone else's.`}</h2>
           <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" disabled={worn || busy} onClick={onWear} className="h-9 cursor-pointer rounded-lg bg-osu-pink px-4 text-[12.5px] font-semibold text-white transition hover:brightness-110 disabled:cursor-default disabled:opacity-60">
-              {worn ? t`Wearing it` : t`Wear it`}
-            </button>
+            {supporter === false ? (
+              <button type="button" onClick={onPreview} className="h-9 cursor-pointer rounded-lg bg-osu-pink px-4 text-[12.5px] font-semibold text-white transition hover:brightness-110">{t`Preview on my profile`}</button>
+            ) : (
+              <button type="button" disabled={worn || busy} onClick={onWear} className="h-9 cursor-pointer rounded-lg bg-osu-pink px-4 text-[12.5px] font-semibold text-white transition hover:brightness-110 disabled:cursor-default disabled:opacity-60">
+                {worn ? t`Wearing it` : t`Wear it`}
+              </button>
+            )}
             <Link to="/workshop/frames" hash="yours" className="inline-flex h-9 items-center rounded-lg px-3.5 text-[12.5px] font-semibold text-osu-l2 ring-1 ring-inset ring-white/[0.12] hover:bg-white/[0.06] hover:text-white">{t`Your frames`}</Link>
             <button type="button" onClick={onClose} className="h-9 cursor-pointer rounded-lg px-3.5 text-[12.5px] font-semibold text-osu-l2 hover:bg-white/[0.06] hover:text-white">{t`Keep editing`}</button>
           </div>
@@ -255,7 +261,7 @@ export function SubmitDialog({ name, onName, still, round, issues, supporter, an
         </div>
         {supporter === false ? (
           <p className="rounded-lg bg-white/[0.04] px-3 py-2 text-[12px] text-osu-l2">
-            {t`Supporters submit frames to everyone's picker and wear them on their profile. You can still download it as a PNG from the menu.`}{" "}
+            {t`Wearing a frame is for supporters. You can preview yours on your profile once it's up.`}{" "}
             <Link to="/support" hash="checkout" className="font-semibold text-osu-pink-light hover:underline">{t`Support`}</Link>
           </p>
         ) : null}
