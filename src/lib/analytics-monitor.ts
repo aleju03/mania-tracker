@@ -178,6 +178,7 @@ const ANALYTICS_EVENT_LABELS: Record<string, string> = {
   add_score_submitted: "Score added",
   bridge_download: "Hashi downloaded",
   bridge_source_click: "Hashi source code opened",
+  changelog_backlog_open: "Changelog backlog opened",
   changelog_open: "Changelog opened",
   community_join: "Server invite opened",
   community_post_connect: "Discord connect clicked",

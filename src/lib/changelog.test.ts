@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { changelogKind, changelogSeenMarker, formatReleaseAge, groupUpdatesByDay, hasUnseenChangelog } from "./changelog";
-import { UPDATES, WIP } from "../data/changelog";
+import { UPDATES } from "../data/changelog";
 
 const NOW = Date.parse("2026-07-29T09:00:00Z");
 /** Instant a site day (UTC-6) opens, matching the module's own boundary. */
@@ -100,13 +100,6 @@ describe("changelog content", () => {
         expect(update.to).not.toMatch(/[?#]/);
       }
       if (update.search) expect(update.to).toBeDefined();
-    }
-  });
-
-  it("keeps the wip list short: one line each at the foot of the modal", () => {
-    expect(WIP.length).toBeLessThanOrEqual(4);
-    for (const item of WIP) {
-      expect(item.length).toBeLessThanOrEqual(70);
     }
   });
 });

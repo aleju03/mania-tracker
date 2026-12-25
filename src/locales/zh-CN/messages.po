@@ -6026,6 +6026,12 @@ msgstr "背景变暗与故事板"
 msgid "Background dim:"
 msgstr "背景变暗："
 
+#: src/components/layout/ChangelogBacklog.tsx
+#: src/components/layout/ChangelogModal.tsx
+msgctxt "changelog"
+msgid "Backlog"
+msgstr "待办"
+
 #: src/lib/signature-shared.ts
 msgid "Badge"
 msgstr "徽章"
@@ -6930,6 +6936,7 @@ msgstr "暂时无法连接机器人，请稍后刷新。"
 #: src/components/companella/AuthorizePage.tsx
 #: src/components/companella/InstallationList.tsx
 #: src/components/discord/FeedPlayersModal.tsx
+#: src/components/layout/ChangelogBacklog.tsx
 #: src/components/maps/ChartLabelReport.tsx
 #: src/components/maps/UserCollectionEditor.tsx
 #: src/components/me/GoalsPanel.tsx
@@ -7337,8 +7344,8 @@ msgid "Change this stat"
 msgstr "更换此项数据"
 
 #: src/components/layout/ChangelogModal.tsx
-msgid "Changed"
-msgstr "改动"
+#~ msgid "Changed"
+#~ msgstr "改动"
 
 #: src/components/supporter/frames/FrameHistory.tsx
 msgid "Changed {name}"
@@ -9425,6 +9432,10 @@ msgstr "暂时无法保存你的名字。"
 msgid "Couldn't save your page right now."
 msgstr "暂时无法保存你的页面。"
 
+#: src/components/layout/ChangelogBacklog.tsx
+msgid "Couldn't save. The limit is 30 lines of 120 characters."
+msgstr "无法保存。最多 30 行，每行 120 个字符。"
+
 #: src/components/me/GoalsPanel.tsx
 msgid "Couldn't save. Try again."
 msgstr "保存失败，请重试。"
@@ -10736,6 +10747,7 @@ msgstr "把轨道翻倍，分成两个舞台。"
 msgid "Doubles the combo before it scores."
 msgstr "计分前将连击翻倍。"
 
+#: src/components/layout/ChangelogModal.tsx
 #: src/components/replay/ReplayExportPanel.tsx
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "Download"
@@ -11294,6 +11306,7 @@ msgstr "回声"
 #~ msgid "Edge of the world"
 #~ msgstr "世界尽头"
 
+#: src/components/layout/ChangelogBacklog.tsx
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
@@ -14001,8 +14014,8 @@ msgid "Hashi's skin editor with the column and combo settings"
 msgstr "Hashi 皮肤编辑器的轨道和连击设置"
 
 #: src/components/layout/ChangelogModal.tsx
-#~ msgid "Hashi's updates couldn't load."
-#~ msgstr "无法加载 Hashi 的更新。"
+msgid "Hashi's updates couldn't load."
+msgstr "无法加载 Hashi 的更新。"
 
 #: src/lib/goal-format.ts
 msgid "Have {count, plural, one {# {pp}pp+ play} other {# {pp}pp+ plays}}"
@@ -16264,9 +16277,9 @@ msgstr "更晚"
 #~ msgstr "最新"
 
 #: src/components/layout/ChangelogModal.tsx
-msgctxt "changelog"
-msgid "Latest"
-msgstr "最新"
+#~ msgctxt "changelog"
+#~ msgid "Latest"
+#~ msgstr "最新"
 
 #: src/components/discord/CommandShowcase.tsx
 #~ msgid "Latest play in full (grade, mods, judgements, pp), with the earlier ones below. Paginated with Prev and Next."
@@ -19024,9 +19037,9 @@ msgid "New"
 msgstr "新建"
 
 #: src/components/layout/ChangelogModal.tsx
-msgctxt "changelog kind"
-msgid "New"
-msgstr "新增"
+#~ msgctxt "changelog kind"
+#~ msgid "New"
+#~ msgstr "新增"
 
 #: src/components/packs/BindersView.tsx
 #~ msgid "New binder"
@@ -19181,9 +19194,9 @@ msgid "Newer"
 msgstr "更新"
 
 #: src/components/layout/ChangelogModal.tsx
-msgctxt "changelog"
-msgid "Newer"
-msgstr "较新"
+#~ msgctxt "changelog"
+#~ msgid "Newer"
+#~ msgstr "较新"
 
 #: src/routes/communities.tsx
 #: src/routes/skins.tsx
@@ -20974,9 +20987,9 @@ msgid "Older"
 msgstr "更早"
 
 #: src/components/layout/ChangelogModal.tsx
-msgctxt "changelog"
-msgid "Older"
-msgstr "较早"
+#~ msgctxt "changelog"
+#~ msgid "Older"
+#~ msgstr "较早"
 
 #: src/routes/skins.tsx
 msgid "oldest"
@@ -21186,6 +21199,10 @@ msgstr "每次商店免费刷新一次"
 #: src/components/supporter/SupportPlans.tsx
 msgid "One gem up for every month in a row. If it lapses, it starts again at Amber."
 msgstr "每连续一个月升一级宝石。一旦中断，会从 Amber 重新开始。"
+
+#: src/components/layout/ChangelogBacklog.tsx
+msgid "One item per line"
+msgstr "每行一项"
 
 #: src/lib/pack-run.ts
 msgid "One more charm slot until this stage ends, when any charm past your slots is sold."
@@ -25182,8 +25199,8 @@ msgstr "放手"
 #~ msgstr "同时松键"
 
 #: src/components/layout/ChangelogModal.tsx
-msgid "Release days"
-msgstr "更新日期"
+#~ msgid "Release days"
+#~ msgstr "更新日期"
 
 #: src/components/prism/PrismUpdates.tsx
 msgid "Releases with nothing around them count for less"
@@ -26320,6 +26337,7 @@ msgstr "周六"
 #: src/components/communities/CommunityEditModal.tsx
 #: src/components/companella/InstallationList.tsx
 #: src/components/discord/FeedPlayersModal.tsx
+#: src/components/layout/ChangelogBacklog.tsx
 #: src/components/me/GoalsPanel.tsx
 #: src/components/player/DisplayNameEditor.tsx
 #: src/components/player/ServerLinks.tsx
@@ -27744,8 +27762,8 @@ msgstr "查看 {0}K 成绩"
 #~ msgstr "显示 {grade} 评级的成绩"
 
 #: src/components/layout/ChangelogModal.tsx
-#~ msgid "Show {hidden} more"
-#~ msgstr "再显示 {hidden} 条"
+msgid "Show {hidden} more"
+msgstr "再显示 {hidden} 条"
 
 #: src/routes/report.tsx
 msgid "Show {hiddenCount} earlier"
@@ -31190,6 +31208,10 @@ msgstr "按 Etterna 评定玩家的方式取最好的 {best} 个技能组的平�
 msgid "the average of your skills"
 msgstr "各技能的平均"
 
+#: src/components/layout/ChangelogBacklog.tsx
+msgid "The backlog couldn't load."
+msgstr "无法加载待办。"
+
 #: src/routes/developers.tsx
 msgid "The beatmap as osu! names it."
 msgstr "osu! 上的谱面名称。"
@@ -33989,6 +34011,8 @@ msgid "Try a wider range or check back later."
 msgstr "试试更大的范围，或稍后再来。"
 
 #: src/components/BackendOfflineScreen.tsx
+#: src/components/layout/ChangelogBacklog.tsx
+#: src/components/layout/ChangelogModal.tsx
 #: src/components/packs/GiftSpareDialog.tsx
 #: src/components/packs/run/chain/tutorial/ChainTutorial.tsx
 #: src/components/player/DanEvidenceModal.tsx
@@ -35721,8 +35745,8 @@ msgid "What your packs are printed on, every pack type alike. The pack's name an
 msgstr "你的卡包印在什么上面，所有卡包类型都一样。卡包名称和说明依然保留。"
 
 #: src/components/layout/ChangelogModal.tsx
-msgid "What's new"
-msgstr "更新内容"
+#~ msgid "What's new"
+#~ msgstr "更新内容"
 
 #: src/components/supporter/CustomThemeCredit.tsx
 msgid "What's wrong with it? (optional)"
@@ -36113,8 +36137,8 @@ msgstr "以分数取胜，而非 pp"
 #~ msgstr "木版画之雨"
 
 #: src/components/layout/ChangelogModal.tsx
-msgid "working on next"
-msgstr "接下来在做的"
+#~ msgid "working on next"
+#~ msgstr "接下来在做的"
 
 #: src/components/supporter/frames/FrameTools.tsx
 msgid "Works on paint layers. The brush's symmetry applies."

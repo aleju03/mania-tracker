@@ -112,6 +112,7 @@ describe("describeAnalyticsEvent", () => {
       subject: "the changelog",
       detail: null,
     });
+    expect(describeAnalyticsEvent(row({ event: "changelog_backlog_open", path: "/skins" }))?.subject).toBe("the changelog's backlog");
   });
 
   it("names a visit to the API page", () => {

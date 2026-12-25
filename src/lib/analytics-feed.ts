@@ -590,6 +590,8 @@ function describeNamedAnalyticsEvent(
   switch (row.event) {
     case "changelog_open":
       return { kind: "visit", verb: "opened", subject: "the changelog", detail: null };
+    case "changelog_backlog_open":
+      return { kind: "visit", verb: "opened", subject: "the changelog's backlog", detail: null };
     /* The support page and the supporter page: who looks at them and how far
        they get. Every event here has its own name, so the backend needs no
        property for it. */

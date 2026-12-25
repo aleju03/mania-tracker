@@ -1,66 +1,126 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, startTransition, type ReactNode } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion, stagger, useAnimate, useReducedMotion } from "framer-motion";
-import { Bell, BellRing, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { Bell, BellRing, ChevronRight, Search, X } from "lucide-react";
 
-import { CELEBRATIONS, UPDATES, WIP, type ChangelogUpdate } from "#/data/changelog";
-import {
-  changelogKind,
-  formatReleaseAge,
-  groupUpdatesByDay,
-  markChangelogSeen,
-  type ChangelogKind,
-} from "#/lib/changelog";
+import { ChangelogBacklog, useBacklog } from "#/components/layout/ChangelogBacklog";
+import { Skeleton } from "#/components/ui/LoadingSkeleton";
+import { CELEBRATIONS, UPDATES, type ChangelogUpdate } from "#/data/changelog";
+import { track } from "#/lib/analytics";
+import { useAuth } from "#/lib/auth-context";
+import { changelogKind, formatReleaseAge, groupUpdatesByDay, markChangelogSeen, type ChangelogKind } from "#/lib/changelog";
+import { canEditBacklog } from "#/lib/changelog-backlog";
 import { formatDate, intlLocaleTag } from "#/lib/format";
+import type { HashiRelease } from "#/lib/hashi-changelog";
+import { fetchHashiChangelog } from "#/lib/hashi-changelog-server";
 import { formatDateTime } from "#/lib/intl-formatters";
 import { useLocale } from "#/lib/locale-context";
 import type { AppLocale } from "#/lib/locale";
+import { useMediaQuery } from "#/lib/use-media-query";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useAppStore, useChangelogNotify } from "#/store";
 
 const ChangelogCelebration = lazy(() => import("./ChangelogCelebration"));
 
-const DAYS = groupUpdatesByDay(UPDATES);
-const NEWEST_DATE = DAYS[0]?.date ?? "";
+type App = "site" | "hashi";
+
+// Product names, the same in every language.
+const APPS: { id: App; name: string; icon: string }[] = [
+  { id: "site", name: "Mania Tracker", icon: "/images/favicon-256.png" },
+  { id: "hashi", name: "Hashi", icon: "/images/hashi-icon.png" },
+];
+
+/** One day of the site's updates, or one Hashi release. */
+interface Release {
+  id: string;
+  date: string;
+  /** Hashi's version. Site days have none. */
+  version?: string;
+  updates: ChangelogUpdate[];
+}
+
 const KINDS: ChangelogKind[] = ["new", "change", "fix"];
-const KIND_DOT: Record<ChangelogKind, string> = {
-  new: "bg-osu-pink",
-  change: "bg-osu-blue",
-  fix: "bg-osu-green-light",
-};
 
-/** Oldest first, so the strip reads left to right like time does. */
-const STRIP = [...DAYS].reverse();
-/** A bar counts every line a day printed, an update's extra lines included,
-    so one big release reads as big as it is. */
-const lineCount = (update: (typeof DAYS)[number]["updates"][number]) => 1 + (update.more?.length ?? 0);
-const BIGGEST_DAY = Math.max(1, ...DAYS.map((day) => day.updates.reduce((sum, update) => sum + lineCount(update), 0)));
-const KIND_COUNTS = new Map(
-  DAYS.map((day) => [
-    day.date,
-    KINDS.map((kind) => day.updates.reduce((sum, update) => sum + (changelogKind(update) === kind ? lineCount(update) : 0), 0)),
-  ]),
-);
+/** New things first, fixes last. */
+const byKind = (updates: ChangelogUpdate[]) => KINDS.flatMap((kind) => updates.filter((update) => changelogKind(update) === kind));
 
-/** "Oct 5", with the year only once the history reaches into another one. */
-function formatShortDay(date: string, locale: AppLocale): string {
+const SITE_RELEASES: Release[] = groupUpdatesByDay(UPDATES).map((day) => ({ id: day.date, date: day.date, updates: byKind(day.updates) }));
+const NEWEST_DATE = SITE_RELEASES[0]?.date ?? "";
+
+/** A release longer than this opens with its first lines and a button for the rest. */
+const LONG_RELEASE = 9;
+const LONG_RELEASE_SHOWN = 5;
+
+/** Releases drawn as the modal opens. The rest follow, so the opening isn't held up by the whole history. */
+const FIRST_DRAWN = 4;
+
+// Kept for the visit, so reopening the changelog doesn't ask again.
+let hashiCache: Release[] | null = null;
+
+const toRelease = (release: HashiRelease): Release => ({ id: release.version, ...release, updates: byKind(release.updates) });
+
+/** Hashi's releases once `wanted`: null while loading, "failed" when they could not be read. */
+function useHashiReleases(wanted: boolean): { releases: Release[] | null | "failed"; retry: () => void } {
+  const [releases, setReleases] = useState<Release[] | null | "failed">(hashiCache);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!wanted || hashiCache) return;
+    let live = true;
+    setReleases(null);
+    fetchHashiChangelog()
+      .then((list) => {
+        hashiCache = list?.map(toRelease) ?? null;
+        if (live) setReleases(hashiCache ?? "failed");
+      })
+      .catch(() => {
+        if (live) setReleases("failed");
+      });
+    return () => {
+      live = false;
+    };
+  }, [wanted, attempt]);
+  return { releases, retry: useCallback(() => setAttempt((value) => value + 1), []) };
+}
+
+/** The releases with a line that has the text, holding only those lines. */
+function searchReleases(releases: Release[], needle: string): Release[] {
+  if (!needle) return releases;
+  const has = (text: string) => text.toLowerCase().includes(needle);
+  return releases.flatMap((release) => {
+    if (release.version?.startsWith(needle)) return [release];
+    const updates = release.updates.filter((update) => has(update.text) || update.more?.some((part) => has(part.text)));
+    return updates.length > 0 ? [{ ...release, updates }] : [];
+  });
+}
+
+/** What the list says about a release: its headline features when it has several, or its first line. */
+function releaseSummary(release: Release): string {
+  const names = release.updates.flatMap((update) => (update.bold ? [update.bold] : []));
+  if (names.length < 2) return release.updates[0]?.text ?? "";
+  return names.map((name) => name.charAt(0).toUpperCase() + name.slice(1)).join(", ");
+}
+
+/** The month a site day is in, or the "1.3" a Hashi release belongs to. */
+const jumpKey = (release: Release) => (release.version ? release.version.split(".").slice(0, 2).join(".") : release.date.slice(0, 7));
+
+/** "Oct 5" or "Oct", with the year only once the history reaches into another one. */
+function formatShortDate(date: string, locale: AppLocale, part: "day" | "month"): string {
   const sameYear = date.slice(0, 4) === NEWEST_DATE.slice(0, 4);
   return formatDateTime(new Date(`${date}T00:00:00Z`), intlLocaleTag(locale), {
     month: "short",
-    day: "numeric",
+    ...(part === "day" ? { day: "numeric" } : {}),
     ...(sameYear ? {} : { year: "numeric" }),
     timeZone: "UTC",
   });
 }
 
-function UpdateText({ update }: { update: ChangelogUpdate }) {
+/** A word whose letters wave gently. */
+function WavingWord({ word }: { word: string }) {
   const reduceMotion = useReducedMotion();
   const [scope, animate] = useAnimate<HTMLSpanElement>();
-  const { text, emphasis } = update;
-  const start = emphasis ? text.indexOf(emphasis) : -1;
 
-  // Start the loop explicitly: the day's AnimatePresence disables initial
+  // Start the loop explicitly: the modal's AnimatePresence disables initial
   // animations, which would also suppress a declarative loop on these letters.
   useEffect(() => {
     if (!scope.current) return;
@@ -75,71 +135,48 @@ function UpdateText({ update }: { update: ChangelogUpdate }) {
       ease: "easeInOut",
     });
     return () => animation.stop();
-  }, [animate, emphasis, reduceMotion, scope, start]);
-
-  const renderBold = (value: string) => {
-    const bold = update.bold;
-    const boldStart = bold ? value.indexOf(bold) : -1;
-    if (!bold || boldStart === -1) return value;
-    return (
-      <>
-        {value.slice(0, boldStart)}
-        <strong className="font-bold">{bold}</strong>
-        {value.slice(boldStart + bold.length)}
-      </>
-    );
-  };
-
-  const renderLabel = (value: string) => {
-    const label = update.label;
-    const labelStart = label ? value.indexOf(label) : -1;
-    if (!label || labelStart === -1) return renderBold(value);
-    return (
-      <>
-        {renderBold(value.slice(0, labelStart))}
-        <em>{label}</em>
-        {renderBold(value.slice(labelStart + label.length))}
-      </>
-    );
-  };
-
-  const renderText = (value: string) => {
-    const reference = update.reference;
-    const referenceStart = reference ? value.indexOf(reference.text) : -1;
-    if (!reference || referenceStart === -1) return renderLabel(value);
-    return (
-      <>
-        {renderLabel(value.slice(0, referenceStart))}
-        <a href={reference.href} target="_blank" rel="noopener noreferrer" className="text-osu-pink underline underline-offset-2 hover:text-osu-pink-light">
-          {reference.text}
-        </a>
-        {renderLabel(value.slice(referenceStart + reference.text.length))}
-      </>
-    );
-  };
-
-  if (!emphasis || start === -1) return <>{renderText(text)}</>;
+  }, [animate, reduceMotion, scope, word]);
 
   return (
-    <>
-      {renderText(text.slice(0, start))}
-      <strong className="inline-block whitespace-nowrap font-bold tracking-[0.04em] text-osu-c1">
-        <span className="sr-only">{emphasis}</span>
-        <span ref={scope} aria-hidden="true">
-          {Array.from(emphasis).map((letter, index) => (
-            <span key={index} className="inline-block">
-              {letter}
-            </span>
-          ))}
-        </span>
-      </strong>
-      {renderText(text.slice(start + emphasis.length))}
-    </>
+    <strong className="inline-block whitespace-nowrap font-bold tracking-[0.04em] text-osu-c1">
+      <span className="sr-only">{word}</span>
+      <span ref={scope} aria-hidden="true">
+        {Array.from(word).map((letter, index) => (
+          <span key={index} className="inline-block">
+            {letter}
+          </span>
+        ))}
+      </span>
+    </strong>
   );
 }
 
+function UpdateText({ update }: { update: ChangelogUpdate }) {
+  const wrap = (value: string, word: string | undefined, render: (word: string) => ReactNode, rest: (value: string) => ReactNode): ReactNode => {
+    const start = word ? value.indexOf(word) : -1;
+    if (!word || start === -1) return rest(value);
+    return (
+      <>
+        {rest(value.slice(0, start))}
+        {render(word)}
+        {rest(value.slice(start + word.length))}
+      </>
+    );
+  };
+  const renderBold = (value: string) =>
+    wrap(value, update.bold, (word) => <strong className="font-bold text-white">{word}</strong>, (rest) => rest);
+  const renderLabel = (value: string) => wrap(value, update.label, (word) => <em>{word}</em>, renderBold);
+  const renderReference = (value: string) =>
+    wrap(value, update.reference?.text, (word) => (
+      <a href={update.reference?.href} target="_blank" rel="noopener noreferrer" className="text-osu-pink underline underline-offset-2 hover:text-osu-pink-light">
+        {word}
+      </a>
+    ), renderLabel);
+  return <>{wrap(update.text, update.emphasis, (word) => <WavingWord word={word} />, renderReference)}</>;
+}
+
 /** Pink floods out from the bell when it turns on, and the bell swings once. */
-function NotifyToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+function NotifyToggle({ on, onChange, compact }: { on: boolean; onChange: (on: boolean) => void; /** Only the bell, for phones. */ compact: boolean }) {
   const { t } = useLingui();
   const reduceMotion = useReducedMotion();
   const [bell, animateBell] = useAnimate<HTMLSpanElement>();
@@ -161,7 +198,7 @@ function NotifyToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) =
       aria-label={t`Notify me`}
       title={t`Shows a dot on the changelog link when there are new updates`}
       onClick={toggle}
-      className={`relative ml-auto inline-flex h-7 cursor-pointer items-center gap-1.5 overflow-hidden rounded-full bg-osu-b3/70 pl-2.5 pr-3 text-[11px] font-semibold transition-[color,filter] duration-200 hover:brightness-110 ${
+      className={`relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-full bg-osu-b3/70 pl-2.5 ${compact ? "pr-2.5" : "pr-3"} text-[11px] font-semibold transition-[color,filter] duration-200 hover:brightness-110 ${
         on ? "text-white" : "text-osu-f1 hover:text-white"
       }`}
     >
@@ -177,7 +214,7 @@ function NotifyToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) =
         {on ? <BellRing className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
       </span>
       {/* Both labels share one cell so the pill keeps its width while they roll past each other. */}
-      <span aria-hidden="true" className="relative grid overflow-hidden">
+      <span aria-hidden="true" className={compact ? "hidden" : "relative grid overflow-hidden"}>
         <motion.span
           className="[grid-area:1/1]"
           initial={false}
@@ -199,13 +236,146 @@ function NotifyToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) =
   );
 }
 
-function KindDot({ kind }: { kind: ChangelogKind }) {
-  return <span aria-hidden="true" className={`inline-block size-1.5 shrink-0 rounded-full ${KIND_DOT[kind]}`} />;
+const ICON_BUTTON = "cursor-pointer rounded-md p-1.5 text-osu-f1 transition-colors hover:bg-osu-b3/60 hover:text-white";
+
+function SearchField({ query, onChange, onClose, className }: { query: string; onChange: (query: string) => void; /** Leaves the search, where it opens over something else. */ onClose?: () => void; className: string }) {
+  const { t } = useLingui();
+  return (
+    <label className={`flex items-center gap-2 rounded-lg bg-osu-b6/60 px-3 text-osu-f1 focus-within:text-white ${className}`}>
+      <Search className="h-3.5 w-3.5 shrink-0" />
+      <input
+        type="search"
+        autoFocus={onClose !== undefined}
+        value={query}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={t`Search updates`}
+        // 16px on phones: iOS zooms the page into anything smaller.
+        className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-osu-f1 max-md:text-[16px] [&::-webkit-search-cancel-button]:hidden"
+      />
+      {query || onClose ? (
+        <button
+          type="button"
+          onClick={() => {
+            onChange("");
+            onClose?.();
+          }}
+          aria-label={t`Clear search`}
+          className="cursor-pointer text-osu-f1 hover:text-white"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      ) : null}
+    </label>
+  );
 }
 
-/** Bar height in px: a square-root-ish curve, so one huge release day does not flatten the rest. */
-function barHeight(count: number): number {
-  return Math.round(6 + Math.pow(count / BIGGEST_DAY, 0.7) * 38);
+function Picture({ image }: { image: NonNullable<ChangelogUpdate["image"]> }) {
+  return (
+    <img
+      src={image.src}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading="lazy"
+      decoding="async"
+      className="mb-3 mt-1.5 h-auto max-w-full rounded-lg"
+    />
+  );
+}
+
+function UpdateRow({ update, onClose }: { update: ChangelogUpdate; onClose: () => void }) {
+  return (
+    <div>
+      {update.to && !update.reference ? (
+        <Link
+          to={update.to}
+          search={update.search}
+          onClick={onClose}
+          className="group -mx-2 flex items-baseline gap-2 rounded-md px-2 py-1.5 transition-colors hover:bg-white/[0.04] hover:text-white"
+        >
+          <span className="min-w-0 flex-1"><UpdateText update={update} /></span>
+          <ChevronRight className="relative top-[3px] h-3.5 w-3.5 shrink-0 self-start text-osu-f1 opacity-0 transition-opacity group-hover:opacity-100" />
+        </Link>
+      ) : (
+        <p className="py-1.5"><UpdateText update={update} /></p>
+      )}
+      {update.image ? <Picture image={update.image} /> : null}
+      {update.more?.map((part) => (
+        <div key={part.text}>
+          <p className="py-1.5">{part.text}</p>
+          {part.image ? <Picture image={part.image} /> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One release in the reader. Memoized: scrolling moves the highlight in the list, not these. */
+const ReleaseSection = memo(function ReleaseSection({ release, latest, searching, wide, onClose }: {
+  release: Release;
+  latest: boolean;
+  /** Search results are never folded, so a match can't hide behind the button. */
+  searching: boolean;
+  wide: boolean;
+  onClose: () => void;
+}) {
+  const locale = useLocale();
+  const [expanded, setExpanded] = useState(false);
+  const { updates, version, date } = release;
+  const folded = updates.length > LONG_RELEASE && !expanded && !searching;
+  const shown = folded ? updates.slice(0, LONG_RELEASE_SHOWN) : updates;
+  const hidden = updates.length - shown.length;
+  const celebration = version || searching ? undefined : CELEBRATIONS[date];
+  // The site's fixes say "Fixed" themselves. Hashi's notes often leave that to their heading.
+  const fixes = version ? updates.filter((update) => changelogKind(update) === "fix") : [];
+  const headedFix = fixes.some((update) => !/^Fixed\b/.test(update.text)) ? fixes[0] : undefined;
+  const day = wide ? formatDate(date, "UTC", locale) : formatShortDate(date, locale, "day");
+
+  return (
+    <section data-release={release.id} data-jump={jumpKey(release)} className="border-b border-white/[0.07] px-4 py-5 last:min-h-full last:border-b-0 md:px-8 md:py-7">
+      <div className="flex items-baseline gap-2.5">
+        <h2 className="text-[21px] font-bold leading-tight tabular-nums text-white md:text-[26px]">{version ?? day}</h2>
+        <span className="text-[12px] text-osu-f1 md:text-[13px]" suppressHydrationWarning>
+          {version ? day : formatReleaseAge(date, Date.now(), locale)}
+        </span>
+        {version && latest ? (
+          <Link to="/hashi" onClick={onClose} className="ml-auto self-center rounded-full bg-osu-pink px-3.5 py-1.5 text-[12px] font-bold text-white transition-[filter] hover:brightness-110">
+            <Trans>Download</Trans>
+          </Link>
+        ) : null}
+      </div>
+      {celebration ? (
+        <Suspense fallback={<div className="mb-6 mt-5 h-24 sm:h-32" />}>
+          <div className="mt-5"><ChangelogCelebration celebration={celebration} /></div>
+        </Suspense>
+      ) : null}
+      <div className="mt-2 text-[14.5px] leading-relaxed text-osu-c2/90 md:text-[15px]">
+        {shown.map((update, index) => (
+          <div key={update.text}>
+            {update === headedFix ? (
+              <h3 className={`text-[12px] font-semibold text-osu-green-light ${index > 0 ? "mt-3" : "mt-1"}`}><Trans>Fixed</Trans></h3>
+            ) : null}
+            <UpdateRow update={update} onClose={onClose} />
+          </div>
+        ))}
+        {hidden > 0 ? (
+          <button type="button" onClick={() => setExpanded(true)} className="mt-1 cursor-pointer text-[13px] font-semibold text-osu-pink transition-colors hover:text-osu-pink-light">
+            <Trans>Show {hidden} more</Trans>
+          </button>
+        ) : null}
+      </div>
+    </section>
+  );
+});
+
+/** Scrolls a list just enough to show one of its items, leaving everything around the list still. */
+function keepInView(list: HTMLElement, item: HTMLElement) {
+  const box = list.getBoundingClientRect();
+  const at = item.getBoundingClientRect();
+  if (at.top < box.top) list.scrollTop += at.top - box.top;
+  else if (at.bottom > box.bottom) list.scrollTop += at.bottom - box.bottom;
+  if (at.left < box.left) list.scrollLeft += at.left - box.left;
+  else if (at.right > box.right) list.scrollLeft += at.right - box.right;
 }
 
 export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -253,52 +423,99 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
     pendingNotify.current = next;
   };
 
-  const [selected, setSelected] = useState(NEWEST_DATE);
+  const wide = useMediaQuery("(min-width: 768px)") ?? true;
+  const [app, setApp] = useState<App>("site");
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
-  const detailRef = useRef<HTMLDivElement>(null);
-  const stripRef = useRef<HTMLDivElement>(null);
-  const barRefs = useRef(new Map<string, HTMLButtonElement>());
+  /** The release at the top of the reader. Empty means the newest. */
+  const [at, setAt] = useState("");
+  /** Whether the backlog covers the reader. */
+  const [backlog, setBacklog] = useState(false);
+  const { items: backlogItems, setItems: setBacklogItems, retry: retryBacklog } = useBacklog(open);
+  const canEdit = canEditBacklog(useAuth());
+  const readerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  // Where the last click on the list put the reader, so the scroll it causes can't move the highlight off the clicked row.
+  const jumpedTo = useRef<number | null>(null);
+  const { releases: hashi, retry } = useHashiReleases(open && app === "hashi");
 
-  // Each visit starts from the newest day with no search: a search left over
+  // Each visit starts from the site's newest day with no search: a search left over
   // from last time would hide the update the reader came for.
   useEffect(() => {
     if (open) {
-      setSelected(NEWEST_DATE);
+      setApp("site");
+      setAt("");
+      setBacklog(false);
       setQuery("");
       setSearching(false);
     } else setShowNotifyHint(false);
   }, [open]);
 
-  // The newest bar sits at the right edge, which a narrow strip has scrolled out of view.
+  const [drawAll, setDrawAll] = useState(false);
   useEffect(() => {
-    if (!open) return;
-    const frame = requestAnimationFrame(() => {
-      if (stripRef.current) stripRef.current.scrollLeft = stripRef.current.scrollWidth;
-    });
-    return () => cancelAnimationFrame(frame);
+    if (!open) {
+      setDrawAll(false);
+      return;
+    }
+    // After the opening animation, and interruptible.
+    const timer = window.setTimeout(() => startTransition(() => setDrawAll(true)), 200);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
   const needle = query.trim().toLowerCase();
-  const matches = useMemo(() => {
-    const result = new Map<string, ChangelogUpdate[]>();
-    for (const day of DAYS) {
-      const shown = needle ? day.updates.filter((update) => [update.text, ...(update.more ?? []).map((part) => part.text)].some((text) => text.toLowerCase().includes(needle))) : day.updates;
-      if (shown.length > 0) result.set(day.date, shown);
-    }
-    return result;
-  }, [needle]);
-  const reachable = DAYS.filter((day) => matches.has(day.date));
-  const current = matches.has(selected) ? DAYS.find((day) => day.date === selected) : reachable[0];
-  const position = current ? reachable.indexOf(current) : -1;
-  const newer = reachable[position - 1];
-  const older = reachable[position + 1];
+  const all = app === "site" ? SITE_RELEASES : Array.isArray(hashi) ? hashi : null;
+  const releases = useMemo(() => (all ? searchReleases(all, needle) : []), [all, needle]);
+  const position = Math.max(0, releases.findIndex((release) => release.id === at));
+  const current = releases[position];
 
-  const select = (date: string) => {
-    setSelected(date);
-    detailRef.current?.scrollTo({ top: 0 });
-    barRefs.current.get(date)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // A new list starts at its top.
+  useLayoutEffect(() => {
+    setAt("");
+    setBacklog(false);
+    jumpedTo.current = null;
+    readerRef.current?.scrollTo({ top: 0 });
+    listRef.current?.scrollTo({ top: 0, left: 0 });
+  }, [app, needle]);
+
+  // The list follows the reader.
+  const currentRow = current && !backlog ? (wide ? current.id : jumpKey(current)) : undefined;
+  useEffect(() => {
+    const list = listRef.current;
+    const row = currentRow === undefined ? null : list?.querySelector<HTMLElement>(`[data-row="${currentRow}"]`);
+    if (list && row) keepInView(list, row);
+  }, [currentRow, wide]);
+
+  const goTo = (release: Release | undefined) => {
+    const reader = readerRef.current;
+    // A click that beats the rest of the history being drawn draws it first.
+    if (release && !drawAll) flushSync(() => setDrawAll(true));
+    const section = release ? reader?.querySelector<HTMLElement>(`[data-release="${release.id}"]`) : null;
+    if (!release || !reader || !section) return;
+    setBacklog(false);
+    setAt(release.id);
+    reader.scrollTop += section.getBoundingClientRect().top - reader.getBoundingClientRect().top;
+    jumpedTo.current = reader.scrollTop;
   };
+
+  const onReaderScroll = () => {
+    const reader = readerRef.current;
+    if (!reader) return;
+    if (jumpedTo.current !== null && Math.abs(reader.scrollTop - jumpedTo.current) < 2) return;
+    jumpedTo.current = null;
+    // A release takes the highlight once its heading reaches the top of the reader.
+    const line = reader.getBoundingClientRect().top + 24;
+    let top = "";
+    for (const section of reader.querySelectorAll<HTMLElement>("[data-release]")) {
+      if (top && section.getBoundingClientRect().top > line) break;
+      top = section.dataset.release ?? "";
+    }
+    setAt(top);
+  };
+
+  // Stable, so a scroll doesn't re-render every release.
+  const latestOnClose = useRef(onClose);
+  latestOnClose.current = onClose;
+  const close = useCallback(() => latestOnClose.current(), []);
 
   useEffect(() => {
     if (!open) return;
@@ -307,14 +524,17 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
         if (event.key === "Escape") {
           setQuery("");
           setSearching(false);
+          event.target.blur();
         }
         return;
       }
+      // Typing in the backlog editor.
+      if (event.target instanceof HTMLTextAreaElement) return;
       if (event.key === "Escape") onClose();
-      const target = event.key === "ArrowLeft" ? older : event.key === "ArrowRight" ? newer : undefined;
-      if (target) {
+      const step = event.key === "ArrowLeft" ? 1 : event.key === "ArrowRight" ? -1 : 0;
+      if (step !== 0 && releases[position + step]) {
         event.preventDefault();
-        select(target.date);
+        goTo(releases[position + step]);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -323,6 +543,8 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
 
   useEffect(() => {
     if (!open) return;
+    // Lets the arrow and page keys scroll the updates right away.
+    readerRef.current?.focus({ preventScroll: true });
     const previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
@@ -332,17 +554,142 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
 
   if (typeof document === "undefined") return null;
 
-  const kindLabel: Record<ChangelogKind, string> = {
-    new: t({ message: "New", context: "changelog kind" }),
-    change: t`Changed`,
-    fix: t`Fixed`,
+  const notifyToggle = <NotifyToggle on={notify} onChange={setNotify} compact={!wide} />;
+  const closeButton = (
+    <button type="button" onClick={onClose} aria-label={t`Close`} className={ICON_BUTTON}>
+      <X className="h-4 w-4" />
+    </button>
+  );
+
+  const openBacklog = () => {
+    if (!backlog) track("changelog_backlog_open");
+    setBacklog(true);
   };
-  const shown = current ? matches.get(current.date) ?? [] : [];
+  // Shown once it is known to hold something. The owner always has it, to add to it.
+  const hasBacklog = app === "site" && (canEdit || (Array.isArray(backlogItems) && backlogItems.length > 0));
+
+  const sidebar = (
+    <div className="flex w-[330px] shrink-0 flex-col bg-osu-b5/60 max-lg:w-[270px]">
+      <div className="flex gap-1 p-3 pb-2" role="group">
+        {APPS.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            aria-pressed={app === entry.id}
+            onClick={() => setApp(entry.id)}
+            className={`flex h-10 min-w-0 flex-auto cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg text-[13.5px] font-bold transition-colors ${app === entry.id ? "bg-osu-b3 text-white" : "text-osu-f1 hover:text-white"}`}
+          >
+            <img src={entry.icon} alt="" width={20} height={20} className={`h-5 w-5 rounded-[5px] ${app === entry.id ? "" : "opacity-60"}`} />
+            {entry.name}
+          </button>
+        ))}
+      </div>
+      <SearchField query={query} onChange={setQuery} className="mx-3 mb-2 h-9 shrink-0" />
+      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 pl-3 pr-1.5 scroll-slim [scrollbar-gutter:stable]">
+        {releases.map((release) => (
+          <button
+            key={release.id}
+            type="button"
+            data-row={release.id}
+            aria-current={release.id === currentRow ? "true" : undefined}
+            onClick={() => goTo(release)}
+            className={`block w-full cursor-pointer rounded-lg px-3 py-2.5 text-left ${release.id === currentRow ? "bg-osu-pink/15" : "hover:bg-white/[0.04]"}`}
+          >
+            <span className="flex items-baseline gap-2">
+              <span className="text-[14.5px] font-bold tabular-nums text-white">{release.version ?? formatShortDate(release.date, locale, "day")}</span>
+              <span className="ml-auto text-[12px] tabular-nums text-osu-f1">{release.version ? formatShortDate(release.date, locale, "day") : release.updates.length}</span>
+            </span>
+            <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-osu-f1">{releaseSummary(release)}</span>
+          </button>
+        ))}
+      </div>
+      {hasBacklog ? (
+        <div className="shrink-0 border-t border-white/[0.07] px-3 py-2">
+          <button
+            type="button"
+            aria-current={backlog ? "true" : undefined}
+            onClick={openBacklog}
+            className={`block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-[13px] font-semibold transition-colors ${backlog ? "bg-osu-pink/15 text-white" : "text-osu-f1 hover:bg-white/[0.04] hover:text-white"}`}
+          >
+            <Trans context="changelog">Backlog</Trans>
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+
+  const phoneHeader = (
+    <>
+      <div className="flex h-[54px] shrink-0 items-center px-2" role="group">
+        {APPS.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            aria-pressed={app === entry.id}
+            onClick={() => setApp(entry.id)}
+            className={`relative flex h-full cursor-pointer items-center gap-2 whitespace-nowrap px-2 text-[14px] font-bold transition-colors ${app === entry.id ? "text-white" : "text-osu-f1"}`}
+          >
+            <img src={entry.icon} alt="" width={20} height={20} className={`h-5 w-5 rounded-[5px] max-[359px]:hidden ${app === entry.id ? "" : "opacity-60"}`} />
+            {entry.name}
+            {app === entry.id ? <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-osu-h1" /> : null}
+          </button>
+        ))}
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            aria-label={t`Search updates`}
+            aria-pressed={searching}
+            onClick={() => {
+              setSearching(!searching);
+              setQuery("");
+            }}
+            className={ICON_BUTTON}
+          >
+            <Search className="h-4 w-4" />
+          </button>
+          {notifyToggle}
+          {closeButton}
+        </div>
+      </div>
+      <div className="flex h-11 shrink-0 items-center border-y border-white/[0.07] bg-osu-b5/40">
+        {searching ? (
+          <SearchField query={query} onChange={setQuery} onClose={() => setSearching(false)} className="mx-3 h-8 flex-1" />
+        ) : (
+          <div ref={listRef} className="flex min-w-0 flex-1 gap-1 overflow-x-auto px-2 scrollbar-hide">
+            {releases.map((release, index) =>
+              index > 0 && jumpKey(releases[index - 1]) === jumpKey(release) ? null : (
+                <button
+                  key={jumpKey(release)}
+                  type="button"
+                  data-row={jumpKey(release)}
+                  aria-current={jumpKey(release) === currentRow ? "true" : undefined}
+                  onClick={() => goTo(release)}
+                  className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums ${jumpKey(release) === currentRow ? "bg-white/10 text-white" : "text-osu-f1"}`}
+                >
+                  {release.version ? jumpKey(release) : formatShortDate(release.date, locale, "month")}
+                </button>
+              ),
+            )}
+          </div>
+        )}
+        {hasBacklog && !searching ? (
+          <button
+            type="button"
+            aria-current={backlog ? "true" : undefined}
+            onClick={openBacklog}
+            className={`mx-2 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-semibold ${backlog ? "bg-white/10 text-white" : "text-osu-f1"}`}
+          >
+            <Trans context="changelog">Backlog</Trans>
+          </button>
+        ) : null}
+      </div>
+    </>
+  );
 
   return createPortal(
     <AnimatePresence>
       {open ? (
-        <div className="fixed inset-0 z-[140] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[140] flex items-center justify-center md:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -359,272 +706,66 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.99 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="modal-card-mobile-safe relative z-10 flex h-[min(720px,calc(100dvh-2rem))] w-[min(720px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-osu-b2/70 bg-osu-b4 shadow-2xl"
+            className="modal-card-mobile-safe relative z-10 flex h-dvh w-full flex-col overflow-hidden bg-osu-b4 shadow-2xl md:h-[min(760px,calc(100dvh-2rem))] md:w-[min(1080px,calc(100vw-2rem))] md:flex-row md:rounded-xl md:border md:border-osu-b2/70"
           >
-            <div className="flex h-[52px] shrink-0 items-center gap-2 px-4">
-              {searching ? (
-                <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg bg-osu-b6/70 px-2.5 text-osu-f1 focus-within:text-white">
-                  <Search className="h-3.5 w-3.5 shrink-0" />
-                  <input
-                    type="search"
-                    autoFocus
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={t`Search updates`}
-                    className="min-w-0 flex-1 bg-transparent text-[13px] text-white outline-none placeholder:text-osu-f1 [&::-webkit-search-cancel-button]:hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("");
-                      setSearching(false);
-                    }}
-                    aria-label={t`Clear search`}
-                    className="cursor-pointer text-osu-f1 hover:text-white"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </label>
-              ) : (
-                <>
-                  <div className="text-sm font-bold text-white">{t`What's new`}</div>
-                  <button
-                    type="button"
-                    onClick={() => setSearching(true)}
-                    aria-label={t`Search updates`}
-                    className="cursor-pointer rounded-md p-1 text-osu-f1 transition-colors hover:bg-osu-b3/60 hover:text-white"
-                  >
-                    <Search className="h-3.5 w-3.5" />
-                  </button>
-                </>
-              )}
-              <NotifyToggle on={notify} onChange={setNotify} />
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t`Close`}
-                className="cursor-pointer rounded-md p-1 text-osu-f1 transition-colors hover:bg-osu-b3/60 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            {wide ? sidebar : phoneHeader}
+            <div key="reader" className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {wide ? (
+                <div className="flex h-[54px] shrink-0 items-center justify-end gap-1 border-b border-white/[0.07] pr-4">
+                  {notifyToggle}
+                  {closeButton}
+                </div>
+              ) : null}
 
-            {/* Only faded, never grown: animating its height reflowed the strip below on every frame. */}
-            <AnimatePresence initial={false}>
-              {showNotifyHint ? (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, transition: { duration: 0 } }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="shrink-0 border-t border-white/[0.07]"
-                >
-                  <p className="px-4 py-2.5 text-[12px] leading-snug text-osu-c2/85">
+              <AnimatePresence initial={false}>
+                {showNotifyHint ? (
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0 } }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="shrink-0 border-b border-white/[0.07] px-4 py-2.5 text-[12px] leading-snug text-osu-c2/85 md:px-8"
+                  >
                     <Trans>
                       A <span className="mx-0.5 inline-block h-1.5 w-1.5 rounded-full bg-osu-pink align-middle"><span className="sr-only">dot</span></span> shows next to <em>changelog</em> at the bottom of the page when there are new updates.
                     </Trans>
-                  </p>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
+                  </motion.p>
+                ) : null}
+              </AnimatePresence>
 
-            {/* One bar per release day, oldest on the left, height by how much shipped, split by kind. */}
-            <div
-              ref={stripRef}
-              className="shrink-0 overflow-x-auto overflow-y-hidden border-t border-white/[0.07] bg-osu-b5/40 pb-2 pt-7 [scrollbar-width:none]"
-            >
-              {/* The side padding lives on the row, not the scroller: Chrome leaves a scroller's
-                  end padding out of the scroll width, so the newest bar would touch the edge. */}
-              <div className="flex w-max min-w-full gap-[3px] px-4" role="listbox" aria-label={t`Release days`}>
-                {STRIP.map((day, stripIndex) => {
-                  const active = day.date === current?.date;
-                  const available = matches.has(day.date);
-                  const counts = KIND_COUNTS.get(day.date) ?? [0, 0, 0];
-                  const total = counts.reduce((sum, value) => sum + value, 0);
-                  const previous = STRIP[stripIndex - 1];
-                  const newMonth = !previous || previous.date.slice(0, 7) !== day.date.slice(0, 7);
-                  const edge = stripIndex < 3 ? "left-0" : stripIndex > STRIP.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2";
-                  return (
-                    <button
-                      key={day.date}
-                      ref={(node) => {
-                        if (node) barRefs.current.set(day.date, node);
-                        else barRefs.current.delete(day.date);
-                      }}
-                      type="button"
-                      role="option"
-                      aria-selected={active}
-                      aria-label={`${formatDate(day.date, "UTC", locale)}, ${total}`}
-                      disabled={!available}
-                      onClick={() => select(day.date)}
-                      className="group relative flex h-[60px] min-w-[5px] flex-1 cursor-pointer flex-col justify-end disabled:cursor-default"
-                    >
-                      <span
-                        className={`flex w-full flex-col-reverse overflow-hidden rounded-[2px] transition-opacity ${
-                          active ? "opacity-100" : available ? "opacity-50 group-hover:opacity-85" : "opacity-10"
-                        }`}
-                        style={{ height: barHeight(total) }}
-                      >
-                        {KINDS.map((kind, kindIndex) =>
-                          counts[kindIndex] > 0 ? (
-                            <span key={kind} className={KIND_DOT[kind]} style={{ flexGrow: counts[kindIndex] }} />
-                          ) : null,
-                        )}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={`mt-1.5 h-0.5 w-full rounded-full ${active ? "bg-white" : "bg-transparent"}`}
-                      />
-                      <span
-                        aria-hidden="true"
-                        className={`absolute top-[60px] mt-1 whitespace-nowrap text-[11px] leading-none text-osu-f1 ${newMonth ? (stripIndex > STRIP.length - 4 ? "right-0" : "left-0") : "hidden"}`}
-                      >
-                        {newMonth
-                          ? formatDateTime(new Date(`${day.date}T00:00:00Z`), intlLocaleTag(locale), { month: "short", timeZone: "UTC" })
-                          : null}
-                      </span>
-                      {available ? (
-                        <span
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute -top-6 hidden whitespace-nowrap rounded bg-osu-b6 px-1.5 py-0.5 text-[11px] font-semibold text-white group-hover:block ${edge}`}
-                        >
-                          {formatShortDay(day.date, locale)}
-                        </span>
-                      ) : null}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="h-4" />
-            </div>
-
-            <div ref={detailRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-white/[0.07] px-5 pb-8 pt-5 md:px-8 md:pt-6">
-              {current ? (
-                <>
-                  {CELEBRATIONS[current.date] && !needle ? (
-                    <Suspense fallback={<div className="mb-6 h-24 sm:h-32" />}>
-                      <ChangelogCelebration celebration={CELEBRATIONS[current.date]} />
-                    </Suspense>
+              <div className="relative flex min-h-0 flex-1 flex-col">
+                <div ref={readerRef} tabIndex={0} inert={backlog} onScroll={onReaderScroll} className="scroll-slim min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none">
+                  {(drawAll ? releases : releases.slice(0, FIRST_DRAWN)).map((release) => (
+                    <ReleaseSection
+                      key={`${app}-${release.id}`}
+                      release={release}
+                      latest={release === all?.[0]}
+                      searching={needle !== ""}
+                      wide={wide}
+                      onClose={close}
+                    />
+                  ))}
+                  {all && releases.length === 0 ? (
+                    <p className="py-10 text-center text-[13px] text-osu-f1"><Trans>No updates match.</Trans></p>
                   ) : null}
-                  <div className="flex items-baseline gap-2 text-[12px] text-osu-f1">
-                    <span suppressHydrationWarning>{formatReleaseAge(current.date, Date.now(), locale)}</span>
-                    {current.date === NEWEST_DATE ? (
-                      <span className="font-semibold text-osu-pink">
-                        <Trans context="changelog">Latest</Trans>
-                      </span>
-                    ) : null}
-                  </div>
-                  <h2 className="mt-0.5 text-2xl font-bold text-white">{formatDate(current.date, "UTC", locale)}</h2>
-
-                  {KINDS.map((kind) => {
-                    const lines = shown.filter((update) => changelogKind(update) === kind);
-                    if (lines.length === 0) return null;
-                    return (
-                      <section key={kind} className="mt-6">
-                        <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-osu-f1">
-                          <KindDot kind={kind} />
-                          {kindLabel[kind]}
-                          <span className="tabular-nums text-osu-f1/70">{lines.length}</span>
-                        </div>
-                        <div className="mt-1.5">
-                          {lines.map((update) => {
-                            const row = "group flex items-baseline gap-2 py-1.5 text-[14.5px] leading-relaxed text-osu-c2/90";
-                            const picture = (src: NonNullable<ChangelogUpdate["image"]>) => (
-                              <img
-                                src={src.src}
-                                alt={src.alt}
-                                width={src.width}
-                                height={src.height}
-                                loading="lazy"
-                                decoding="async"
-                                className="mb-3 mt-1.5 h-auto max-w-full rounded-lg"
-                              />
-                            );
-                            const image = update.image || update.more ? (
-                              <>
-                                {update.image ? picture(update.image) : null}
-                                {update.more?.map((part) => (
-                                  <div key={part.text}>
-                                    <p className="py-1.5 text-[14.5px] leading-relaxed text-osu-c2/90">{part.text}</p>
-                                    {part.image ? picture(part.image) : null}
-                                  </div>
-                                ))}
-                              </>
-                            ) : null;
-                            if (!update.to || update.reference) {
-                              return (
-                                <div key={update.text}>
-                                  <div className={row}>
-                                    <span className="min-w-0 flex-1"><UpdateText update={update} /></span>
-                                  </div>
-                                  {image}
-                                </div>
-                              );
-                            }
-                            return (
-                              <div key={update.text}>
-                                <Link
-                                  to={update.to}
-                                  search={update.search}
-                                  onClick={onClose}
-                                  className={`${row} -mx-2 rounded-md px-2 transition-colors hover:bg-white/[0.04] hover:text-white`}
-                                >
-                                  <span className="min-w-0 flex-1"><UpdateText update={update} /></span>
-                                  <ChevronRight className="relative top-[3px] h-3.5 w-3.5 shrink-0 self-start text-osu-f1 opacity-0 transition-opacity group-hover:opacity-100" />
-                                </Link>
-                                {image}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </section>
-                    );
-                  })}
-                </>
-              ) : (
-                <p className="py-10 text-center text-[13px] text-osu-f1">
-                  <Trans>No updates match.</Trans>
-                </p>
-              )}
-
-              {WIP.length > 0 ? (
-                <div className="mt-8 border-t border-white/[0.07] pt-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-osu-f1">
-                    <Trans>working on next</Trans>
-                  </div>
-                  <div className="mt-1 text-[13px] leading-relaxed text-osu-c2/80">
-                    {WIP.map((item) => (
-                      <div key={item}>{item}</div>
-                    ))}
-                  </div>
+                  {app === "hashi" && hashi === null ? (
+                    <div className="space-y-3 px-4 py-6 md:px-8 md:py-8" aria-hidden="true">
+                      <Skeleton className="h-6 w-20" />
+                      <Skeleton className="h-4 w-3/4" />
+                      <Skeleton className="h-4 w-1/2" />
+                    </div>
+                  ) : null}
+                  {app === "hashi" && hashi === "failed" ? (
+                    <div className="py-10 text-center text-[13px] text-osu-f1">
+                      <p><Trans>Hashi's updates couldn't load.</Trans></p>
+                      <button type="button" onClick={retry} className="mt-2 cursor-pointer font-semibold text-osu-pink hover:text-osu-pink-light"><Trans>Try again</Trans></button>
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
-
-            {current ? (
-              <div className="flex shrink-0 items-center gap-3 border-t border-white/[0.07] px-4 py-2.5">
-                <button
-                  type="button"
-                  disabled={!older}
-                  onClick={() => older && select(older.date)}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-osu-b3/60 pl-2 pr-3 text-[12px] font-semibold text-osu-c2 transition-[filter] hover:brightness-110 disabled:cursor-default disabled:opacity-40 disabled:hover:brightness-100"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                  <Trans context="changelog">Older</Trans>
-                  {older ? <span className="font-normal text-osu-f1">{formatShortDay(older.date, locale)}</span> : null}
-                </button>
-                <button
-                  type="button"
-                  disabled={!newer}
-                  onClick={() => newer && select(newer.date)}
-                  className="ml-auto inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-osu-b3/60 pl-3 pr-2 text-[12px] font-semibold text-osu-c2 transition-[filter] hover:brightness-110 disabled:cursor-default disabled:opacity-40 disabled:hover:brightness-100"
-                >
-                  {newer ? <span className="font-normal text-osu-f1">{formatShortDay(newer.date, locale)}</span> : null}
-                  <Trans context="changelog">Newer</Trans>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+                {/* Over the updates rather than in their place, so they keep their scroll and don't draw again. */}
+                {backlog ? <ChangelogBacklog items={backlogItems} onSaved={setBacklogItems} onRetry={retryBacklog} canEdit={canEdit} /> : null}
               </div>
-            ) : null}
+            </div>
           </motion.div>
         </div>
       ) : null}

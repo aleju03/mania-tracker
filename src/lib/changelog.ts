@@ -24,6 +24,11 @@ function siteDayStart(date: string): number {
   return Number.isFinite(parsed) ? parsed - SITE_UTC_OFFSET_MS : Number.NaN;
 }
 
+/** The site day an instant falls on, as YYYY-MM-DD. */
+export function siteDay(at: number): string {
+  return new Date(at + SITE_UTC_OFFSET_MS).toISOString().slice(0, 10);
+}
+
 /**
  * Coarse age label for a release day: "today", "yesterday", "4 days ago",
  * "3 weeks ago", "2 months ago".

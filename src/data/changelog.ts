@@ -41,10 +41,6 @@ export interface ChangelogUpdate {
   search?: Record<string, string>;
 }
 
-/** Short list of what is being worked on now. Keep it to three or four.
-    Leave it empty to hide the section entirely. */
-export const WIP: string[] = [];
-
 /** A heading over one release day's updates, for the milestone the update
     celebrates, with a spinning mascot on each side. */
 export interface ChangelogCelebration {
@@ -64,11 +60,29 @@ export const CELEBRATIONS: Record<string, ChangelogCelebration> = {
 };
 
 export const UPDATES: ChangelogUpdate[] = [
+  { date: "2026-12-23", text: "Recent plays are now grouped into sessions, and you can pick a date.", kind: "new" },
+  { date: "2026-12-23", text: "Added a player's plays and skill history to the API.", to: "/developers" },
+  { date: "2026-12-22", text: "Added an Imported plays tab on the My Stats page.", to: "/my-stats" },
+  { date: "2026-12-22", text: "Skin pages now show the lazer HUD, and the skin upload window was redesigned.", kind: "new", to: "/skins" },
+  { date: "2026-12-22", text: "Added beatmap search and recommendations to the API.", to: "/developers" },
+  { date: "2026-12-20", text: "The Download button on skins now has a layout editor.", kind: "new", to: "/skins" },
+  { date: "2026-12-20", text: "Added an Updated sort to skins.", to: "/skins" },
+  { date: "2026-12-19", text: "Added a \"Fresh start\" button on the My Stats page that lets you reset your dans, your ratings or everything.", to: "/my-stats" },
+  { date: "2026-12-19", text: "The Clears board now shows every dan a player has cleared.", to: "/rankings", search: { tab: "clears" } },
+  { date: "2026-12-18", text: "Added a Sent tab to gifts, and gifted cards can keep the look they were sent with.", to: "/packs" },
+  { date: "2026-12-18", text: "The score screen now shows on exported videos." },
+  { date: "2026-12-18", text: "Fixed long notes in stable replays not matching the game." },
+  { date: "2026-12-15", text: "Added a Dan sort to map search.", to: "/maps" },
+  { date: "2026-12-15", text: "Score cards now show skill ratings outside the Skills tab too." },
+  { date: "2026-12-15", text: "Fixed the skill history chart and Skills tab with UI Scaling, and blurry text in settings." },
+  { date: "2026-12-13", text: "6K, 7K and 8K map cards now use Prism's skillset names.", to: "/maps" },
   { date: "2026-12-08", text: "Added plays sent through Hashi and Companella to My Stats, where they can be removed.", to: "/my-stats" },
   { date: "2026-12-08", text: "Added a link on the Clears tab of rankings to submit a video of a dan course clear that isn't on the board.", to: "/rankings", search: { tab: "clears" } },
   { date: "2026-12-08", text: "Added Etterna to the profiles you can link with the + next to osu! profile." },
   { date: "2026-12-08", text: "Added an option to show your name from a linked private server instead of your osu! name (press the + next to osu! profile on your profile)." },
   { date: "2026-12-08", text: "Fixed restricted players who keep submitting plays showing #101 as their country rank, and long Etterna plays sent through Hashi failing to send." },
+  { date: "2026-12-08", text: "The Share button on profile score cards now copies a Mania Tracker link." },
+  { date: "2026-12-08", text: "Plays sent through Hashi on copies of a map now show on that map's Scores board." },
   { date: "2026-12-06", text: "Added a First Places tab to profiles." },
   { date: "2026-11-23", text: "Added sorting by dan, LN dan and MSD to the Discord bot's /top, which now shows its plays as an image.", to: "/discord", more: [{ text: "Names on /rankings are in each player's avatar color like on the website." }] },
   { date: "2026-11-23", text: "Added a New skins feed to the Discord bot.", bold: "New skins", to: "/discord", image: { src: "/images/changelog/2026-11-23-discord-new-skins-feed.webp", alt: "A New skins post from the bot: the skin's name, its uploader, the preview with three screenshots, its keymodes and description", width: 448, height: 581 } },

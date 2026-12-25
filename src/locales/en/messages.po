@@ -6041,6 +6041,12 @@ msgstr "Background dim and storyboard"
 msgid "Background dim:"
 msgstr "Background dim:"
 
+#: src/components/layout/ChangelogBacklog.tsx
+#: src/components/layout/ChangelogModal.tsx
+msgctxt "changelog"
+msgid "Backlog"
+msgstr "Backlog"
+
 #: src/lib/signature-shared.ts
 msgid "Badge"
 msgstr "Badge"
@@ -6945,6 +6951,7 @@ msgstr "Can't reach the bot right now. Refresh in a moment."
 #: src/components/companella/AuthorizePage.tsx
 #: src/components/companella/InstallationList.tsx
 #: src/components/discord/FeedPlayersModal.tsx
+#: src/components/layout/ChangelogBacklog.tsx
 #: src/components/maps/ChartLabelReport.tsx
 #: src/components/maps/UserCollectionEditor.tsx
 #: src/components/me/GoalsPanel.tsx
@@ -7352,8 +7359,8 @@ msgid "Change this stat"
 msgstr "Change this stat"
 
 #: src/components/layout/ChangelogModal.tsx
-msgid "Changed"
-msgstr "Changed"
+#~ msgid "Changed"
+#~ msgstr "Changed"
 
 #: src/components/supporter/frames/FrameHistory.tsx
 msgid "Changed {name}"
@@ -9440,6 +9447,10 @@ msgstr "Couldn't save your name right now."
 msgid "Couldn't save your page right now."
 msgstr "Couldn't save your page right now."
 
+#: src/components/layout/ChangelogBacklog.tsx
+msgid "Couldn't save. The limit is 30 lines of 120 characters."
+msgstr "Couldn't save. The limit is 30 lines of 120 characters."
+
 #: src/components/me/GoalsPanel.tsx
 msgid "Couldn't save. Try again."
 msgstr "Couldn't save. Try again."
@@ -10751,6 +10762,7 @@ msgstr "Doubles the columns into two stages."
 msgid "Doubles the combo before it scores."
 msgstr "Doubles the combo before it scores."
 
+#: src/components/layout/ChangelogModal.tsx
 #: src/components/replay/ReplayExportPanel.tsx
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "Download"
@@ -11309,6 +11321,7 @@ msgstr "Echo"
 #~ msgid "Edge of the world"
 #~ msgstr "Edge of the world"
 
+#: src/components/layout/ChangelogBacklog.tsx
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
@@ -14027,8 +14040,8 @@ msgid "Hashi's skin editor with the column and combo settings"
 msgstr "Hashi's skin editor with the column and combo settings"
 
 #: src/components/layout/ChangelogModal.tsx
-#~ msgid "Hashi's updates couldn't load."
-#~ msgstr "Hashi's updates couldn't load."
+msgid "Hashi's updates couldn't load."
+msgstr "Hashi's updates couldn't load."
 
 #: src/lib/goal-format.ts
 msgid "Have {count, plural, one {# {pp}pp+ play} other {# {pp}pp+ plays}}"
@@ -16302,9 +16315,9 @@ msgstr "Later"
 #~ msgstr "Latest"
 
 #: src/components/layout/ChangelogModal.tsx
-msgctxt "changelog"
-msgid "Latest"
-msgstr "Latest"
+#~ msgctxt "changelog"
+#~ msgid "Latest"
+#~ msgstr "Latest"
 
 #: src/components/discord/CommandShowcase.tsx
 #~ msgid "Latest play in full (grade, mods, judgements, pp), with the earlier ones below. Paginated with Prev and Next."
@@ -19062,9 +19075,9 @@ msgid "New"
 msgstr "New"
 
 #: src/components/layout/ChangelogModal.tsx
-msgctxt "changelog kind"
-msgid "New"
-msgstr "New"
+#~ msgctxt "changelog kind"
+#~ msgid "New"
+#~ msgstr "New"
 
 #: src/components/packs/BindersView.tsx
 #~ msgid "New binder"
@@ -19219,9 +19232,9 @@ msgid "Newer"
 msgstr "Newer"
 
 #: src/components/layout/ChangelogModal.tsx
-msgctxt "changelog"
-msgid "Newer"
-msgstr "Newer"
+#~ msgctxt "changelog"
+#~ msgid "Newer"
+#~ msgstr "Newer"
 
 #: src/routes/communities.tsx
 #: src/routes/skins.tsx
@@ -21012,9 +21025,9 @@ msgid "Older"
 msgstr "Older"
 
 #: src/components/layout/ChangelogModal.tsx
-msgctxt "changelog"
-msgid "Older"
-msgstr "Older"
+#~ msgctxt "changelog"
+#~ msgid "Older"
+#~ msgstr "Older"
 
 #: src/routes/skins.tsx
 msgid "oldest"
@@ -21224,6 +21237,10 @@ msgstr "One free reroll per shop"
 #: src/components/supporter/SupportPlans.tsx
 msgid "One gem up for every month in a row. If it lapses, it starts again at Amber."
 msgstr "One gem up for every month in a row. If it lapses, it starts again at Amber."
+
+#: src/components/layout/ChangelogBacklog.tsx
+msgid "One item per line"
+msgstr "One item per line"
 
 #: src/lib/pack-run.ts
 msgid "One more charm slot until this stage ends, when any charm past your slots is sold."
@@ -25220,8 +25237,8 @@ msgstr "Release"
 #~ msgstr "Release Chords"
 
 #: src/components/layout/ChangelogModal.tsx
-msgid "Release days"
-msgstr "Release days"
+#~ msgid "Release days"
+#~ msgstr "Release days"
 
 #: src/components/prism/PrismUpdates.tsx
 msgid "Releases with nothing around them count for less"
@@ -26358,6 +26375,7 @@ msgstr "Saturdays"
 #: src/components/communities/CommunityEditModal.tsx
 #: src/components/companella/InstallationList.tsx
 #: src/components/discord/FeedPlayersModal.tsx
+#: src/components/layout/ChangelogBacklog.tsx
 #: src/components/me/GoalsPanel.tsx
 #: src/components/player/DisplayNameEditor.tsx
 #: src/components/player/ServerLinks.tsx
@@ -27782,8 +27800,8 @@ msgstr "Show {0}K plays"
 #~ msgstr "Show {grade} plays"
 
 #: src/components/layout/ChangelogModal.tsx
-#~ msgid "Show {hidden} more"
-#~ msgstr "Show {hidden} more"
+msgid "Show {hidden} more"
+msgstr "Show {hidden} more"
 
 #: src/routes/report.tsx
 msgid "Show {hiddenCount} earlier"
@@ -31236,6 +31254,10 @@ msgstr "The average of the best {best} skillsets as Etterna rates players, with 
 msgid "the average of your skills"
 msgstr "the average of your skills"
 
+#: src/components/layout/ChangelogBacklog.tsx
+msgid "The backlog couldn't load."
+msgstr "The backlog couldn't load."
+
 #: src/routes/developers.tsx
 msgid "The beatmap as osu! names it."
 msgstr "The beatmap as osu! names it."
@@ -34055,6 +34077,8 @@ msgid "Try a wider range or check back later."
 msgstr "Try a wider range or check back later."
 
 #: src/components/BackendOfflineScreen.tsx
+#: src/components/layout/ChangelogBacklog.tsx
+#: src/components/layout/ChangelogModal.tsx
 #: src/components/packs/GiftSpareDialog.tsx
 #: src/components/packs/run/chain/tutorial/ChainTutorial.tsx
 #: src/components/player/DanEvidenceModal.tsx
@@ -35787,8 +35811,8 @@ msgid "What your packs are printed on, every pack type alike. The pack's name an
 msgstr "What your packs are printed on, every pack type alike. The pack's name and terms stay on it."
 
 #: src/components/layout/ChangelogModal.tsx
-msgid "What's new"
-msgstr "What's new"
+#~ msgid "What's new"
+#~ msgstr "What's new"
 
 #: src/components/supporter/CustomThemeCredit.tsx
 msgid "What's wrong with it? (optional)"
@@ -36179,8 +36203,8 @@ msgstr "Won on score, not pp"
 #~ msgstr "Woodblock rain"
 
 #: src/components/layout/ChangelogModal.tsx
-msgid "working on next"
-msgstr "working on next"
+#~ msgid "working on next"
+#~ msgstr "working on next"
 
 #: src/components/supporter/frames/FrameTools.tsx
 msgid "Works on paint layers. The brush's symmetry applies."
