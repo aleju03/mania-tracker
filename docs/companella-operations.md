@@ -163,7 +163,14 @@ assume it does.
 
 - One worker lane (`companella`, `claimLimit: 1`) runs both submission
   processing and the maintenance sweep, so housekeeping can never overlap an
-  import on that process.
+  import on that process. After a submission the lane claims the next job at
+  once; the 2 s wait follows every other job and an empty claim.
+- A live play is accepted before its owner's preview is rebuilt. The rebuild
+  is its own job on the same lane (`companella_preview`, one per player,
+  priority 1 under a submission's 2), so the preview and the public profile
+  totals it feeds can trail the newest plays while others are waiting. A play
+  accepted while a rebuild runs reserves the next preview generation, and the
+  overtaken rebuild stores nothing and queues another.
 - The maintenance job self-chains every 15 minutes for the life of the
   process. Each link's dedupe key is `companella_maintenance:<due epoch ms>`;
   at most one link waits at a time, and the boot seed is skipped when one is
