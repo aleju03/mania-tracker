@@ -3,6 +3,8 @@ import { MSD_SKILLSET_META, skillAxisMeta } from "./skill-axes";
 
 export interface SharedSkillPlaySearch {
   score?: number;
+  /** An import's link names it by its import id, since it has no osu! score id. */
+  importId?: string;
   keys?: number;
   map?: number;
   rating?: string;
@@ -37,8 +39,19 @@ function validRating(rating: string): boolean {
   return rating === "dan:rc" || rating === "dan:ln" || skillAxisMeta(rating) != null;
 }
 
-/** Reads `?play=4k-<scoreId>[-<rating>]`, and the older `?score=&keys=&map=&rating=` links. */
+const IMPORT_ID = /^[A-Za-z0-9_-]{16,64}$/;
+
+/** Reads `?play=4k-<scoreId>[-<rating>]`, an import's `?import=<id>&play=4k[-<rating>]`, and the older `?score=&keys=&map=&rating=` links. */
 export function parseSharedSkillPlaySearch(search: Record<string, unknown>): SharedSkillPlaySearch {
+  if (search.import != null) {
+    const importId = String(search.import);
+    const match = /^(\d{1,2})k(?:-([a-z-]+))?$/.exec(String(search.play ?? "").toLowerCase());
+    if (!IMPORT_ID.test(importId) || !match) return {};
+    const keys = Number(match[1]);
+    const rating = ratingFromSlug(match[2]);
+    if (keys < 1 || keys > 18 || !rating) return {};
+    return { importId, keys, rating };
+  }
   if (search.play != null) {
     const match = /^(\d{1,2})k-(\d+)(?:-([a-z-]+))?$/.exec(String(search.play).toLowerCase());
     if (!match) return {};
@@ -64,8 +77,16 @@ export function skillPlaySharePath(username: string, scoreId: number | null | un
   return `/player/${encodeURIComponent(username)}/skills?play=${keyCount}k-${scoreId}${slug ? `-${slug}` : ""}`;
 }
 
-// An import has no osu! score id; its link opens the play on the Recent tab.
+/** An import's link on the skills page: by its import id, since it has no osu! score id. */
+export function skillImportSharePath(username: string, importId: string, keyCount: number, rating: string): string | null {
+  if (!IMPORT_ID.test(importId) || !Number.isInteger(keyCount) || keyCount < 1 || keyCount > 18 || !validRating(rating)) return null;
+  const slug = ratingSlug(rating);
+  return `/player/${encodeURIComponent(username)}/skills?import=${encodeURIComponent(importId)}&play=${keyCount}k${slug ? `-${slug}` : ""}`;
+}
+
+// An import opens on the skills page with the same rating; one it cannot
+// place there opens on the Recent tab.
 export function skillPlayShareLink(username: string, play: { scoreId: number | null; importId?: string; keyCount: number }, rating: string): string | null {
   return skillPlaySharePath(username, play.scoreId, play.keyCount, rating)
-    ?? (play.importId ? sharedImportPath(username, play.importId) : null);
+    ?? (play.importId ? skillImportSharePath(username, play.importId, play.keyCount, rating) ?? sharedImportPath(username, play.importId) : null);
 }

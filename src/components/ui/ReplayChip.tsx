@@ -10,17 +10,22 @@ import { PlayGlyph } from "./PlayGlyph";
  */
 export function ReplayChip({
   scoreId,
+  importId,
   beatmapsetId,
   className = "",
 }: {
-  scoreId: number;
-  beatmapsetId: number | null | undefined;
+  /** An osu! play's score id, or an import's id when it has none. */
+  scoreId?: number;
+  importId?: string;
+  beatmapsetId?: number | null;
   className?: string;
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const search = { scoreId, beatmapsetId: beatmapsetId ?? undefined };
-  const href = `/replay?scoreId=${scoreId}${beatmapsetId != null ? `&beatmapsetId=${beatmapsetId}` : ""}`;
+  const search = importId != null ? { importId } : { scoreId, beatmapsetId: beatmapsetId ?? undefined };
+  const href = importId != null
+    ? `/replay?importId=${encodeURIComponent(importId)}`
+    : `/replay?scoreId=${scoreId}${beatmapsetId != null ? `&beatmapsetId=${beatmapsetId}` : ""}`;
   const open = (event: MouseEvent | KeyboardEvent, newTab: boolean) => {
     event.stopPropagation();
     event.preventDefault();

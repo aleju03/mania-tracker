@@ -60,6 +60,7 @@ import { MapDetailModal, accuracyCurrencyLabel, type MapDetailPlayContext } from
 import { DanMark } from "./DanMark";
 import { danPlayClear } from "../../lib/dan-images";
 import { ReplayChip } from "#/components/ui/ReplayChip";
+import { skillPlayImportSource, skillPlayReplayTarget } from "./skill-play-import";
 import {
   SKILL_PLAYS_RATE_CAPS,
   readSkillPlaysPrefs,
@@ -905,6 +906,7 @@ export function SkillPlaysExplorer({ userId, username, modes, view, views, onVie
             scoreId: detail.play.scoreId,
             userId,
             importId: detail.play.importId,
+            ...skillPlayImportSource(i18n, detail.play),
             sharePath: skillPlayShareLink(username, detail.play, view === "unrated" ? "Overall" : detail.dan ? `dan:${detail.dan.family ?? side}` : axis),
             score: detail.play.score,
             skillRatings: detail.play.skillRatings,
@@ -1937,6 +1939,7 @@ function PlayRow({
 }) {
   const { t, i18n } = useLingui();
   const locale = useLocale();
+  const replay = skillPlayReplayTarget(play);
   // osu!'s own status colors, from the same table the maps grid draws, so a
   // green chip means the same thing on both surfaces.
   const status = play.beatmapStatus ? beatmapStatusPill(play.beatmapStatus) : null;
@@ -1986,7 +1989,7 @@ function PlayRow({
             <span className={`rounded px-1 py-0.5 font-bold ${status.className}`}>{i18n._(status.label)}</span>
           ) : null}
           <PlayModBadges play={play} />
-          {playHasReplay(play) ? <ReplayChip scoreId={play.scoreId!} beatmapsetId={play.beatmapsetId} /> : null}
+          {replay ? <ReplayChip {...replay} beatmapsetId={play.beatmapsetId} /> : null}
           {play.playedAt ? (
             <span className="hidden sm:inline" title={formatTimeAgoTooltip(play.playedAt, locale)}>
               {formatTimeAgo(play.playedAt, locale)}
@@ -2020,10 +2023,6 @@ function PlayRow({
     {footer}
     </div>
   );
-}
-
-function playHasReplay(play: LivePlayerSkillPlay): boolean {
-  return play.scoreId != null && play.score?.hasReplay === true;
 }
 
 function ListShell({

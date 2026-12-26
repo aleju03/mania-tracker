@@ -23291,6 +23291,7 @@ msgid "Played on {playedOn}"
 msgstr "Played on {playedOn}"
 
 #: src/components/player/ScorePlayDetailModal.tsx
+#: src/components/player/skill-play-import.ts
 msgid "played on Etterna"
 msgstr "played on Etterna"
 
@@ -23299,6 +23300,7 @@ msgid "Played on Etterna"
 msgstr "Played on Etterna"
 
 #: src/components/player/ScorePlayDetailModal.tsx
+#: src/components/player/skill-play-import.ts
 msgid "played on Lazer"
 msgstr "played on Lazer"
 
@@ -23311,6 +23313,7 @@ msgstr "played on Lazer"
 #~ msgstr "Played on osu!lazer"
 
 #: src/components/player/ScorePlayDetailModal.tsx
+#: src/components/player/skill-play-import.ts
 msgid "played on Stable"
 msgstr "played on Stable"
 

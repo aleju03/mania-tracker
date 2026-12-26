@@ -175,6 +175,8 @@ export interface MapDetailPlayContext {
   /** Whose play it is, and its import id when an app sent it: what the admin Remove names. */
   userId?: number;
   importId?: string;
+  /** An import whose replay can be watched: Watch replay opens it by this id, since it has no osu! score id. */
+  replayImportId?: string;
 }
 
 /** The DA badge's tail: "OD 9" rather than "OD 9.0" when the value is whole. */
@@ -1518,10 +1520,12 @@ export function MapDetailModal({
                       </a>
                     </>
                   ) : null}
-                  {play?.scoreId != null && play.score?.hasReplay === true ? (
+                  {play?.replayImportId != null || (play?.scoreId != null && play.score?.hasReplay === true) ? (
                     <Link
                       to="/replay"
-                      search={{ scoreId: play.scoreId, beatmapsetId: setKnown ? entry.beatmapsetId : undefined }}
+                      search={play.replayImportId != null
+                        ? { importId: play.replayImportId }
+                        : { scoreId: play.scoreId!, beatmapsetId: setKnown ? entry.beatmapsetId : undefined }}
                       className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-osu-b3/70 px-3 py-2 text-[12px] font-semibold text-osu-l2 hover:bg-osu-b3 hover:text-white transition-colors sm:justify-start sm:px-3"
                     >
                       <PlayGlyph className="h-[10px] w-[8.5px]" />

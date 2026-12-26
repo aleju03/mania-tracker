@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { parseSharedSkillPlaySearch, skillPlaySharePath } from "./skill-play-share";
+import { parseSharedSkillPlaySearch, skillPlayShareLink, skillPlaySharePath } from "./skill-play-share";
 
 it("round-trips score identity, keymode and dan/MSD context", () => {
   for (const rating of ["dan:rc", "dan:ln", "Overall", "Technical", "JackSpeed", "pattern:ln", "pattern:stream", "Stream"]) {
@@ -27,4 +27,18 @@ it("does not share an anonymous play or accept arbitrary ratings from a link", (
   expect(parseSharedSkillPlaySearch({ score: "Infinity", keys: 4, map: 101 })).toEqual({});
   expect(parseSharedSkillPlaySearch({ play: "4k-123-fake" })).toEqual({});
   expect(parseSharedSkillPlaySearch({ play: "4k-Infinity" })).toEqual({});
+});
+
+it("opens an import on the skills page with its rating", () => {
+  const importId = "Ab3dK9x-Qw_7sLmPq4wZA0";
+  for (const rating of ["dan:ln", "Overall", "pattern:ln", "Technical"]) {
+    const path = skillPlayShareLink("a player", { scoreId: null, importId, keyCount: 4 }, rating)!;
+    const url = new URL(path, "https://mania-tracker.com");
+    expect(url.pathname).toBe("/player/a%20player/skills");
+    expect(parseSharedSkillPlaySearch(Object.fromEntries(url.searchParams))).toEqual({ importId, keys: 4, rating });
+  }
+  expect(skillPlayShareLink("Player", { scoreId: null, importId, keyCount: 4 }, "pattern:ln"))
+    .toBe(`/player/Player/skills?import=${importId}&play=4k-ln`);
+  expect(parseSharedSkillPlaySearch({ import: "short", play: "4k" })).toEqual({});
+  expect(parseSharedSkillPlaySearch({ import: importId, play: "4k-fake" })).toEqual({});
 });

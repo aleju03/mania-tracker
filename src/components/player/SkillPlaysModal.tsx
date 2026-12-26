@@ -18,6 +18,7 @@ import { Skeleton } from "../ui/LoadingSkeleton";
 import { EDITED_OD_COLOR, ModBadge } from "../ui/ModBadge";
 import { MapDetailModal } from "../maps/MapDetailModal";
 import { ReplayChip } from "../ui/ReplayChip";
+import { skillPlayImportSource, skillPlayReplayTarget } from "./skill-play-import";
 import { useBodyScrollLock } from "../../lib/use-body-scroll-lock";
 import { useLocale } from "../../lib/locale-context";
 import { SongTitle } from "../../lib/original-titles";
@@ -149,7 +150,7 @@ export function SkillPlaysModal({
 }: SkillPlaysModalProps) {
   // The name the player shows; links and lookups keep the osu! name.
   const username = useShownNames()(userId, osuName);
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [items, setItems] = useState<LivePlayerSkillPlay[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -396,6 +397,7 @@ export function SkillPlaysModal({
             scoreId: detail.play.scoreId,
             userId,
             importId: detail.play.importId,
+            ...skillPlayImportSource(i18n, detail.play),
             sharePath: skillPlayShareLink(osuName, detail.play, axis),
             score: detail.play.score,
             skillRatings: detail.play.skillRatings,
@@ -430,6 +432,7 @@ function SkillPlayRow({
 }) {
   const { t, i18n } = useLingui();
   const locale = useLocale();
+  const replay = skillPlayReplayTarget(play);
   // The list ranks by one skillset component of every play, so a dense LN
   // chart can lead "top Chordjack plays" purely by riding a big overall. When
   // a different skillset actually drove the play, its chip says so; only on
@@ -452,7 +455,7 @@ function SkillPlayRow({
       ),
     });
   }
-  meta.push({ key: "source", node: play.source === "top" ? t`profile top play` : t`tracked history` });
+  meta.push({ key: "source", node: skillPlayImportSource(i18n, play).sourceLabel ?? (play.source === "top" ? t`profile top play` : t`tracked history`) });
   if (play.playedAt) {
     meta.push({
       key: "played",
@@ -488,9 +491,7 @@ function SkillPlayRow({
             <span className="ml-1.5 text-[11px] font-normal text-osu-f1">[{play.version}]</span>
           </span>
           <span className="flex shrink-0 items-center"><PlayModBadges play={play} size={0.75} /></span>
-          {play.scoreId != null && play.score?.hasReplay === true ? (
-            <ReplayChip scoreId={play.scoreId} beatmapsetId={play.beatmapsetId} className="shrink-0 text-[10px]" />
-          ) : null}
+          {replay ? <ReplayChip {...replay} beatmapsetId={play.beatmapsetId} className="shrink-0 text-[10px]" /> : null}
         </div>
         <div className="mt-1 flex min-w-0 items-center text-[11px] text-osu-f1">
           {meta.map((item, index) => (

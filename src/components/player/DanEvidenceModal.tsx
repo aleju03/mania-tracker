@@ -1,4 +1,5 @@
 import { skillPlayShareLink } from "../../lib/skill-play-share";
+import { skillPlayImportSource } from "./skill-play-import";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -790,6 +791,7 @@ export function DanEvidenceModal({ userId, username: osuName, keyCount, side, on
             scoreId: detail.play.scoreId,
             userId,
             importId: detail.play.importId,
+            ...skillPlayImportSource(i18n, detail.play),
             sharePath: skillPlayShareLink(osuName, detail.play, `dan:${side}`),
             score: detail.play.score,
             skillRatings: detail.play.skillRatings,

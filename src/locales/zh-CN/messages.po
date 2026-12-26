@@ -23253,6 +23253,7 @@ msgid "Played on {playedOn}"
 msgstr "游玩于 {playedOn}"
 
 #: src/components/player/ScorePlayDetailModal.tsx
+#: src/components/player/skill-play-import.ts
 msgid "played on Etterna"
 msgstr "在 Etterna 上游玩"
 
@@ -23261,6 +23262,7 @@ msgid "Played on Etterna"
 msgstr "在 Etterna 上游玩"
 
 #: src/components/player/ScorePlayDetailModal.tsx
+#: src/components/player/skill-play-import.ts
 msgid "played on Lazer"
 msgstr "在 Lazer 上游玩"
 
@@ -23273,6 +23275,7 @@ msgstr "在 Lazer 上游玩"
 #~ msgstr "在 osu!lazer 上游玩"
 
 #: src/components/player/ScorePlayDetailModal.tsx
+#: src/components/player/skill-play-import.ts
 msgid "played on Stable"
 msgstr "在 Stable 上游玩"
 

@@ -9,6 +9,7 @@ import {
 } from "../../lib/live-backend";
 import { OVERALL_AXIS_META } from "../../lib/skill-axes";
 import { skillPlayShareLink } from "../../lib/skill-play-share";
+import { skillPlayImportSource } from "../player/skill-play-import";
 import type { UnratedPlayEntry, UnratedPlaysSort } from "../../lib/unrated-plays";
 import { MapDetailModal } from "../maps/MapDetailModal";
 import { DanRejectionExplanation, unratedRejection } from "../player/SkillPlaysExplorer";
@@ -110,6 +111,7 @@ export function UnratedPlayDetail({ entry, sort, onClose }: { entry: UnratedPlay
         username,
         mods: playModAcronyms(play),
         rateMod: rateModFor(play.rate, play.rateMod),
+        ...skillPlayImportSource(i18n, play),
         sharePath: skillPlayShareLink(username, play, "Overall"),
         ratingLabel: i18n._(OVERALL_AXIS_META.labelMsg),
         ratingColor: OVERALL_AXIS_META.color,

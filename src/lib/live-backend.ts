@@ -89,6 +89,9 @@ export interface LivePlayerSkillPlay {
   scoreId: number | null;
   /** The Companella import id when the play is an import (its identity is `companella:<id>`). */
   importId?: string;
+  /** What the import's own card shows: whether its replay can be watched, the app that sent it and the client it was played on.
+   *  Absent on an osu! play, and on an import no longer listed. */
+  companella?: { importId: string; replay: boolean; app?: string; imported?: boolean; client?: "stable" | "lazer" | "etterna" };
   // The play's highest non-Overall MSD skillset; a skillset list ranks by one
   // component of every play, so this names what actually drove the play.
   // Optional: older backend payloads predate it.
@@ -2286,6 +2289,8 @@ export async function fetchLivePlayerSkillPlaysDirect(
     limit?: number;
     offset?: number;
     scoreId?: number;
+    /** A shared import's play, which has no osu! score id. */
+    importId?: string;
     signal?: AbortSignal;
     /** "recent" reorders the same set by when each play was set. */
     sort?: "rating" | "recent";
@@ -2310,6 +2315,7 @@ export async function fetchLivePlayerSkillPlaysDirect(
   // Filters and order stay off the query string at their defaults, so an
   // unfiltered read keeps the URL (and the backend's cache key) it always had.
   if (options.scoreId != null) query.set("scoreId", String(options.scoreId));
+  if (options.importId) query.set("importId", options.importId);
   if (options.sort === "recent") query.set("sort", "recent");
   if (options.hideRanked) query.set("hideRanked", "1");
   if (Number.isFinite(options.maxPerChart) && Number(options.maxPerChart) > 0) {
@@ -2569,6 +2575,7 @@ export async function fetchLivePlayerDanEvidenceDirect(
   side: "rc" | "ln",
   options: {
     scoreId?: number;
+    importId?: string;
     signal?: AbortSignal;
     limit?: number;
     offset?: number;
@@ -2591,6 +2598,7 @@ export async function fetchLivePlayerDanEvidenceDirect(
     }
   }
   if (options.scoreId != null) query.set("scoreId", String(options.scoreId));
+  if (options.importId) query.set("importId", options.importId);
   if (options.sort === "recent") query.set("sort", "recent");
   // Pages the "all clears" list past the default window (server-clamped).
   if (Number.isInteger(options.limit) && options.limit! > 0) query.set("limit", String(options.limit));

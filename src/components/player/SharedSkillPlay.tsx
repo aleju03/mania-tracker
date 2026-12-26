@@ -2,17 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useLocation } from "@tanstack/react-router";
 import { fetchLivePlayerDanEvidenceDirect, fetchLivePlayerSkillPlaysDirect, fetchLivePlayerUnratedPlaysDirect, loadLiveMapSearchEntry, type LiveMapSearchEntry } from "../../lib/live-backend";
-import { parseSharedSkillPlaySearch, skillPlaySharePath } from "../../lib/skill-play-share";
+import { parseSharedSkillPlaySearch, skillPlayShareLink } from "../../lib/skill-play-share";
 import { skillAxisMeta, OVERALL_AXIS_META } from "../../lib/skill-axes";
 import { MapDetailModal, type MapDetailPlayContext } from "../maps/MapDetailModal";
 import { DanRejectionExplanation, unratedRejection } from "./SkillPlaysExplorer";
 import { rateModFor, stubEntry } from "./SkillPlaysModal";
+import { SharedRecentPlay } from "./SharedRecentPlay";
+import { skillPlayImportSource } from "./skill-play-import";
 
 /** Resolve a link against this player's retained evidence, never URL-supplied ratings. */
 export function SharedSkillPlay({ userId, username }: { userId: number; username: string }) {
   const { t, i18n } = useLingui();
   const searchStr = useLocation({ select: (location) => location.searchStr });
-  const { score: scoreId, keys, map, rating } = parseSharedSkillPlaySearch(Object.fromEntries(new URLSearchParams(searchStr)));
+  const { score: scoreId, importId, keys, map, rating } = parseSharedSkillPlaySearch(Object.fromEntries(new URLSearchParams(searchStr)));
   const [result, setResult] = useState<{ entry: LiveMapSearchEntry; play: MapDetailPlayContext; missingMap: boolean } | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "missing" | "error" | "closed">("loading");
   const requestRef = useRef<AbortController | null>(null);
@@ -20,22 +22,26 @@ export function SharedSkillPlay({ userId, username }: { userId: number; username
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    if (!scoreId || !keys || !rating) return;
+    if ((!scoreId && !importId) || !keys || !rating) return;
+    // An osu! play by its score id, an import by its import id.
+    const named = (play: { scoreId: number | null; importId?: string; beatmapId: number }) =>
+      (importId ? play.importId === importId : play.scoreId === scoreId) && (!map || play.beatmapId === map);
+    const lookup = importId ? { importId } : { scoreId };
     const controller = new AbortController();
     requestRef.current = controller;
     setResult(null);
     setState("loading");
     const load = async () => {
       const side = rating === "dan:rc" ? "rc" : rating === "dan:ln" ? "ln" : null;
-      const evidence = side ? await fetchLivePlayerDanEvidenceDirect(userId, keys, side, { scoreId, includeRejected: true, signal: controller.signal }) : null;
-      const clear = evidence?.clears.find((item) => item.play.scoreId === scoreId && (!map || item.play.beatmapId === map));
-      const rejected = evidence?.rejected?.find((item) => item.play.scoreId === scoreId && (!map || item.play.beatmapId === map));
-      const pooled = side ? clear?.play ?? rejected?.play : await fetchLivePlayerSkillPlaysDirect(userId, keys, rating, { scoreId, includeRejected: true, signal: controller.signal })
-        .then((page) => [...page.items, ...(page.rejected ?? [])].find((item) => item.scoreId === scoreId && (!map || item.beatmapId === map)));
+      const evidence = side ? await fetchLivePlayerDanEvidenceDirect(userId, keys, side, { ...lookup, includeRejected: true, signal: controller.signal }) : null;
+      const clear = evidence?.clears.find((item) => named(item.play));
+      const rejected = evidence?.rejected?.find((item) => named(item.play));
+      const pooled = side ? clear?.play ?? rejected?.play : await fetchLivePlayerSkillPlaysDirect(userId, keys, rating, { ...lookup, includeRejected: true, signal: controller.signal })
+        .then((page) => [...page.items, ...(page.rejected ?? [])].find(named));
       // Plays the pool turned away (vibro, charts that cannot be rated) live
       // only on the Unrated plays list, which shares them as Overall.
       const unrated = pooled || side ? undefined : await fetchLivePlayerUnratedPlaysDirect(userId, keys, { sort: "recent", signal: controller.signal })
-        .then((page) => page.items.find((item) => item.play.scoreId === scoreId && (!map || item.play.beatmapId === map)));
+        .then((page) => page.items.find((item) => named(item.play)));
       const play = pooled ?? unrated?.play;
       if (!play) {
         if (!controller.signal.aborted) setState("missing");
@@ -52,7 +58,8 @@ export function SharedSkillPlay({ userId, username }: { userId: number; username
           userId,
           username,
           score: play.score,
-          sharePath: skillPlaySharePath(username, scoreId, keys, rating),
+          ...skillPlayImportSource(i18n, play),
+          sharePath: skillPlayShareLink(username, play, rating),
           rateMod: rateModFor(play.rate, play.rateMod),
           ratingLabel: i18n._(axis.labelMsg),
           ratingColor: axis.color,
@@ -75,9 +82,11 @@ export function SharedSkillPlay({ userId, username }: { userId: number; username
     };
     void load().catch(() => { if (!controller.signal.aborted) setState("error"); });
     return () => controller.abort();
-  }, [userId, username, scoreId, keys, map, rating, retry, i18n]);
+  }, [userId, username, scoreId, importId, keys, map, rating, retry, i18n]);
 
-  if (!scoreId || state === "closed" || state === "loading") return null;
+  if ((!scoreId && !importId) || state === "closed" || state === "loading") return null;
+  // An import no skill list holds any more still opens as its own card.
+  if (importId && state === "missing") return <SharedRecentPlay userId={userId} username={username} />;
   if (state === "ready" && result) return <MapDetailModal entry={result.entry} play={result.play} status={result.missingMap ? "missing" : "ready"} onClose={dismiss} />;
   return (
     <div role="status" className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-osu-b4 p-4 text-sm text-osu-l2">
