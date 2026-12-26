@@ -11,6 +11,7 @@
 
 import type { ReactNode } from "react";
 import satori, { type SatoriOptions } from "satori";
+import type { CreateRaw, Sharp } from "sharp";
 
 type OgFont = SatoriOptions["fonts"][number];
 
@@ -134,7 +135,7 @@ function loadAdditionalAsset(code: string, text: string): Promise<string | OgFon
   return promise;
 }
 
-export async function renderOgPng(element: ReactNode, options: OgImageOptions): Promise<Buffer> {
+async function rasterize(element: ReactNode, options: OgImageOptions) {
   const svg = await satori(element, {
     width: options.width,
     height: options.height,
@@ -144,11 +145,44 @@ export async function renderOgPng(element: ReactNode, options: OgImageOptions): 
   // satori turns every glyph into a path, so resvg needs no fonts of its own;
   // scanning the system's would cost ~70ms a render.
   const { renderAsync } = await import("@resvg/resvg-js");
-  const image = await renderAsync(svg, {
+  return renderAsync(svg, {
     fitTo: { mode: "width", value: Math.round(options.width * (options.scale ?? 1)) },
     font: { loadSystemFonts: false },
   });
-  return image.asPng();
+}
+
+export async function renderOgPng(element: ReactNode, options: OgImageOptions): Promise<Buffer> {
+  return (await rasterize(element, options)).asPng();
+}
+
+/**
+ * The same drawing as a sharp layer of raw pixels, for a picture sharp puts
+ * together: packing it as a PNG only for sharp to unpack costs more than
+ * drawing it, and holds the event loop meanwhile. resvg's pixels have their
+ * alpha multiplied in, and sharp has to be told.
+ */
+export async function renderOgLayer(element: ReactNode, options: OgImageOptions): Promise<{ input: Buffer; raw: CreateRaw }> {
+  const image = await rasterize(element, options);
+  return { input: image.pixels, raw: { width: image.width, height: image.height, channels: 4, premultiplied: true } };
+}
+
+// The Discord bot's pictures are laid out in one set of pixels and drawn at
+// this many times as many, all saved the same way.
+export const OG_CARD_SCALE = 2;
+
+/** A sharp picture as raw pixels, to be laid on another without a PNG between. */
+export async function rawLayer(picture: Sharp): Promise<{ input: Buffer; raw: CreateRaw }> {
+  const { data, info } = await picture.raw().toBuffer({ resolveWithObject: true });
+  return { input: data, raw: { width: info.width, height: info.height, channels: info.channels } };
+}
+
+/**
+ * The finished picture as its JPEG. Full colour detail: coloured text smears
+ * at 4:2:0. Not mozjpeg: the bot's reply waits on this, and it took most of
+ * the profile card's drawing for a file a sixth smaller.
+ */
+export function cardJpeg(picture: Sharp): Promise<Buffer> {
+  return picture.jpeg({ quality: 92, chromaSubsampling: "4:4:4" }).toBuffer();
 }
 
 export class ImageResponse extends Response {

@@ -10,10 +10,11 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createElement as h, type ReactNode } from "react";
+import type { OverlayOptions } from "sharp";
 
 import { extractBeatmapArchiveFileByRange } from "./beatmap-archive";
 import { drawFramedAvatar } from "./og-avatar-frame";
-import { renderOgPng } from "./og-image-response";
+import { cardJpeg, OG_CARD_SCALE as SCALE, rawLayer, renderOgLayer } from "./og-image-response";
 import { drawNameTag, type OgNameTag } from "./og-name-tag";
 import { ogFontList } from "./og-render";
 import { lookLayer, readOgSupporterLook, type OgLookSources, type OgSupporterLook } from "./og-supporter-look";
@@ -344,11 +345,15 @@ function danBody(parts: PlayCardParts) {
   ];
 }
 
-async function textOverlay(parts: PlayCardParts, height: number, withEmblem: boolean): Promise<Buffer> {
+// The shade behind a play's badge, no larger than it shows: a radial gradient
+// over the whole card took most of the drawing.
+const CORNER_SHADE = 407;
+
+function textOverlay(parts: PlayCardParts, height: number, withEmblem: boolean) {
   const fontList = ogFontList(...parts.fonts);
   const isDan = parts.data.kind === "dan";
   const fill: Style = { display: "flex", position: "absolute", top: "0px", left: "0px", width: `${PLAY_CARD_WIDTH}px`, height: `${height}px` };
-  return renderOgPng(
+  return renderOgLayer(
     h("div", { style: { display: "flex", position: "relative", width: `${PLAY_CARD_WIDTH}px`, height: `${height}px`, fontFamily: fontList[0].name } },
       // Solid under the text, thinning over the art so the picture stays a picture.
       h("div", {
@@ -360,7 +365,19 @@ async function textOverlay(parts: PlayCardParts, height: number, withEmblem: boo
       }),
       // A play's badge sits in the corner on whatever the art has there.
       withEmblem && !isDan
-        ? h("div", { key: "corner", style: { ...fill, backgroundImage: `radial-gradient(circle at 100% 100%, rgba(${BACKGROUND_RGB},0.85) 0%, rgba(${BACKGROUND_RGB},0.55) 16%, rgba(${BACKGROUND_RGB},0) 34%)` } })
+        ? h("div", {
+          key: "corner",
+          style: {
+            display: "flex",
+            position: "absolute",
+            top: `${height - CORNER_SHADE}px`,
+            left: `${PLAY_CARD_WIDTH - CORNER_SHADE}px`,
+            width: `${CORNER_SHADE}px`,
+            height: `${CORNER_SHADE}px`,
+            // The stops are shares of the box's diagonal: the shade ends at its sides.
+            backgroundImage: `radial-gradient(circle at 100% 100%, rgba(${BACKGROUND_RGB},0.85) 0%, rgba(${BACKGROUND_RGB},0.55) 33.3%, rgba(${BACKGROUND_RGB},0) 70.7%)`,
+          },
+        })
         : null,
       h("div", {
         key: "body",
@@ -377,7 +394,7 @@ async function textOverlay(parts: PlayCardParts, height: number, withEmblem: boo
         },
       }, ...(isDan ? danBody(parts) : playBody(parts))),
     ),
-    { width: PLAY_CARD_WIDTH, height, fonts: fontList },
+    { width: PLAY_CARD_WIDTH, height, fonts: fontList, scale: SCALE },
   );
 }
 
@@ -389,40 +406,48 @@ export async function drawPlayCard(parts: PlayCardParts): Promise<Buffer> {
   const { default: sharp } = await import("sharp");
   const isDan = parts.data.kind === "dan";
   const height = isDan ? DAN_HEIGHT : PLAY_HEIGHT;
-  const artWidth = Math.round(PLAY_CARD_WIDTH * ART_SHARE);
-  const layers: Array<{ input: Buffer; left: number; top: number }> = [];
+  // Everything sharp lays on is placed in drawn pixels, SCALE to a layout one.
+  const width = PLAY_CARD_WIDTH * SCALE;
+  const drawnHeight = height * SCALE;
+  const avatarSize = AVATAR_SIZE * SCALE;
+  const artWidth = Math.round(width * ART_SHARE);
+  const layers: OverlayOptions[] = [];
 
-  if (parts.art) {
+  // Read while the text is drawn, and laid under it.
+  const artLayer = async (): Promise<OverlayOptions | null> => {
+    if (!parts.art) return null;
     try {
-      let art = sharp(parts.art).resize(artWidth, height, { fit: "cover", position: "centre" }).removeAlpha();
+      let art = sharp(parts.art).resize(artWidth, drawnHeight, { fit: "cover", position: "centre" }).removeAlpha();
       // A dan clear's badge is the picture; the art goes behind it.
       if (isDan) art = art.modulate({ brightness: 0.5, saturation: 0.85 });
-      layers.push({ input: await art.png({ compressionLevel: 0 }).toBuffer(), left: PLAY_CARD_WIDTH - artWidth, top: 0 });
+      return { ...await rawLayer(art), left: width - artWidth, top: 0 };
     } catch {
       // A file sharp cannot read leaves the card flat.
+      return null;
     }
-  }
+  };
+  const pendingArt = artLayer();
 
   // A supporter's frame goes round their avatar, their name in its style and font.
   const sources = parts.lookSources;
   const look = parts.data.look;
   const framed = sources && look?.frame && parts.avatar
-    ? await drawFramedAvatar({ avatar: parts.avatar, frame: look.frame, size: AVATAR_SIZE, round: true, room: { left: PAD_X - 6, top: PAD_TOP - 6, bottom: 24 }, loadArt: sources.loadArt })
+    ? await drawFramedAvatar({ avatar: parts.avatar, frame: look.frame, size: avatarSize, round: true, room: { left: (PAD_X - 6) * SCALE, top: (PAD_TOP - 6) * SCALE, bottom: 24 * SCALE }, loadArt: sources.loadArt })
     : null;
-  // The gap after the avatar, wider when the frame's art reaches past it.
+  // The gap after the avatar in layout pixels, wider when the frame's art reaches past it.
   const avatarGap = framed
-    ? Math.max(18, Math.round(framed.width - framed.avatar.x - framed.avatar.size - (AVATAR_SIZE - framed.avatar.size) / 2) + 8)
+    ? Math.max(18, Math.round((framed.width - framed.avatar.x - framed.avatar.size - (avatarSize - framed.avatar.size) / 2) / SCALE) + 8)
     : 18;
   const nameTag: OgNameTag | null = sources && look?.name
-    ? await drawNameTag({ name: parts.data.username, look: look.name, fontSize: NAME_SIZE, color: SOFT, maxWidth: NAME_WIDTH - (avatarGap - 18), fonts: sources.fonts })
+    ? await drawNameTag({ name: parts.data.username, look: look.name, fontSize: NAME_SIZE * SCALE, color: SOFT, maxWidth: (NAME_WIDTH - (avatarGap - 18)) * SCALE, fonts: sources.fonts })
     : null;
 
   let avatar: Buffer | null = null;
   if (parts.avatar && !framed) {
-    const mask = Buffer.from(`<svg width="${AVATAR_SIZE}" height="${AVATAR_SIZE}"><circle cx="${AVATAR_SIZE / 2}" cy="${AVATAR_SIZE / 2}" r="${AVATAR_SIZE / 2}"/></svg>`);
+    const mask = Buffer.from(`<svg width="${avatarSize}" height="${avatarSize}"><circle cx="${avatarSize / 2}" cy="${avatarSize / 2}" r="${avatarSize / 2}"/></svg>`);
     try {
       avatar = await sharp(parts.avatar)
-        .resize(AVATAR_SIZE, AVATAR_SIZE, { fit: "cover" })
+        .resize(avatarSize, avatarSize, { fit: "cover" })
         .composite([{ input: mask, blend: "dest-in" }])
         .png()
         .toBuffer();
@@ -433,7 +458,7 @@ export async function drawPlayCard(parts: PlayCardParts): Promise<Buffer> {
 
   let emblem: Buffer | null = null;
   if (parts.emblem) {
-    const size = isDan ? DAN_EMBLEM : PLAY_EMBLEM;
+    const size = (isDan ? DAN_EMBLEM : PLAY_EMBLEM) * SCALE;
     try {
       emblem = await sharp(parts.emblem.source, parts.emblem.isSvg ? { density: isDan ? 300 : 150 } : undefined)
         .resize({ width: size, height: size, fit: "inside" })
@@ -445,31 +470,30 @@ export async function drawPlayCard(parts: PlayCardParts): Promise<Buffer> {
   }
 
   const hasAvatar = Boolean(avatar || framed);
-  layers.push({ input: await textOverlay({ ...parts, avatar: hasAvatar ? parts.avatar : null, drawn: { avatarGap, styledName: Boolean(nameTag) } }, height, Boolean(emblem)), left: 0, top: 0 });
-  if (avatar) layers.push({ input: avatar, left: PAD_X, top: PAD_TOP });
+  layers.push({ ...await textOverlay({ ...parts, avatar: hasAvatar ? parts.avatar : null, drawn: { avatarGap, styledName: Boolean(nameTag) } }, height, Boolean(emblem)), left: 0, top: 0 });
+  if (avatar) layers.push({ input: avatar, left: PAD_X * SCALE, top: PAD_TOP * SCALE });
   if (framed) {
     // Centred where the bare avatar sits.
-    const inset = (AVATAR_SIZE - framed.avatar.size) / 2;
-    const layer = await lookLayer(framed.png, Math.round(PAD_X + inset - framed.avatar.x), Math.round(PAD_TOP + inset - framed.avatar.y), PLAY_CARD_WIDTH, height);
+    const inset = (avatarSize - framed.avatar.size) / 2;
+    const layer = await lookLayer(framed.png, Math.round(PAD_X * SCALE + inset - framed.avatar.x), Math.round(PAD_TOP * SCALE + inset - framed.avatar.y), width, drawnHeight);
     if (layer) layers.push(layer);
   }
   if (nameTag) {
-    const left = PAD_X + (hasAvatar ? AVATAR_SIZE + avatarGap : 0);
-    const top = PAD_TOP + (AVATAR_SIZE - nameTag.line.height) / 2;
-    const layer = await lookLayer(nameTag.png, Math.round(left - nameTag.line.x), Math.round(top - nameTag.line.y), PLAY_CARD_WIDTH, height);
+    const left = (PAD_X + (hasAvatar ? AVATAR_SIZE + avatarGap : 0)) * SCALE;
+    const top = PAD_TOP * SCALE + (avatarSize - nameTag.line.height) / 2;
+    const layer = await lookLayer(nameTag.png, Math.round(left - nameTag.line.x), Math.round(top - nameTag.line.y), width, drawnHeight);
     if (layer) layers.push(layer);
   }
   if (emblem) {
-    const { width = 0, height: emblemHeight = 0 } = await sharp(emblem).metadata();
+    const { width: emblemWidth = 0, height: emblemHeight = 0 } = await sharp(emblem).metadata();
     layers.push(isDan
-      ? { input: emblem, left: PLAY_CARD_WIDTH - 64 - width, top: Math.round((height - emblemHeight) / 2) }
-      : { input: emblem, left: PLAY_CARD_WIDTH - 22 - width, top: height - 14 - emblemHeight });
+      ? { input: emblem, left: width - 64 * SCALE - emblemWidth, top: Math.round((drawnHeight - emblemHeight) / 2) }
+      : { input: emblem, left: width - 22 * SCALE - emblemWidth, top: drawnHeight - 14 * SCALE - emblemHeight });
   }
 
-  return sharp({ create: { width: PLAY_CARD_WIDTH, height, channels: 3, background: BACKGROUND } })
-    .composite(layers)
-    .jpeg({ quality: 88 })
-    .toBuffer();
+  const art = await pendingArt;
+  if (art) layers.unshift(art);
+  return cardJpeg(sharp({ create: { width, height: drawnHeight, channels: 3, background: BACKGROUND } }).composite(layers));
 }
 
 const FETCH_TIMEOUT_MS = 5_000;

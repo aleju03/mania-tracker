@@ -10,10 +10,11 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createElement as h, type ReactNode } from "react";
+import type { OverlayOptions } from "sharp";
 
 import { getCountryFlagLargeUrl, UNKNOWN_FLAG_URL } from "./country";
 import { drawFramedAvatar, type OgFramedAvatar } from "./og-avatar-frame";
-import { renderOgPng } from "./og-image-response";
+import { cardJpeg, OG_CARD_SCALE as SCALE, rawLayer, renderOgLayer } from "./og-image-response";
 import { drawNameTag, type OgNameTag } from "./og-name-tag";
 import { ogFontList } from "./og-render";
 import { lookLayer, readOgSupporterLook, type OgLookSources, type OgSupporterLook } from "./og-supporter-look";
@@ -40,8 +41,6 @@ const STAND_HEIGHT = 84;
 const STAND_MAX_WIDTH = 100;
 const STAND_GAP = 24;
 
-// The card is laid out in these pixels and drawn at SCALE times as many.
-const SCALE = 2;
 const BACKGROUND = { r: 28, g: 23, b: 25 };
 const BAND_RGB = "40,33,36";
 const MUTED = "#b9acb1";
@@ -443,28 +442,31 @@ export async function drawProfileCard(parts: ProfileCardParts): Promise<Buffer> 
   const { default: sharp } = await import("sharp");
   const { data } = parts;
   const height = profileCardHeight(data);
-  const layers: Array<{ input: Buffer; left: number; top: number }> = [];
+  const layers: OverlayOptions[] = [];
+
+  // Read while the text is drawn, and laid under it.
+  const pendingCovers = Promise.all(parts.covers.slice(0, data.plays.length).map(async (cover, index): Promise<OverlayOptions | null> => {
+    if (!cover) return null;
+    try {
+      const art = await rawLayer(sharp(cover).resize(ART_WIDTH * SCALE, BAND * SCALE, { fit: "cover", position: "centre" }).removeAlpha());
+      return { ...art, left: (PROFILE_CARD_WIDTH - ART_WIDTH) * SCALE, top: index * (BAND + BAND_GAP) * SCALE };
+    } catch {
+      // A file sharp cannot read leaves the band flat.
+      return null;
+    }
+  }));
 
   // The theme fills the card, dimmed so the text keeps its contrast.
-  let theme: Buffer | null = null;
+  let themed = false;
   if (parts.theme) {
     try {
       const width = PROFILE_CARD_WIDTH * SCALE;
       const dim = Buffer.from(`<svg width="${width}" height="${height * SCALE}"><rect width="100%" height="100%" fill="rgb(10,8,10)" fill-opacity="0.5"/></svg>`);
-      theme = await sharp(parts.theme).resize(width, height * SCALE, { fit: "cover", position: "centre" }).removeAlpha().composite([{ input: dim }]).png({ compressionLevel: 0 }).toBuffer();
-      layers.push({ input: theme, left: 0, top: 0 });
+      const theme = await rawLayer(sharp(parts.theme).resize(width, height * SCALE, { fit: "cover", position: "centre" }).removeAlpha().composite([{ input: dim }]));
+      layers.push({ ...theme, left: 0, top: 0 });
+      themed = true;
     } catch {
       // A still sharp cannot read leaves the card flat.
-    }
-  }
-
-  for (const [index, cover] of parts.covers.slice(0, data.plays.length).entries()) {
-    if (!cover) continue;
-    try {
-      const art = await sharp(cover).resize(ART_WIDTH * SCALE, BAND * SCALE, { fit: "cover", position: "centre" }).removeAlpha().png({ compressionLevel: 0 }).toBuffer();
-      layers.push({ input: art, left: (PROFILE_CARD_WIDTH - ART_WIDTH) * SCALE, top: index * (BAND + BAND_GAP) * SCALE });
-    } catch {
-      // A file sharp cannot read leaves the band flat.
     }
   }
 
@@ -540,10 +542,10 @@ export async function drawProfileCard(parts: ProfileCardParts): Promise<Buffer> 
 
   const lines = modeLines(data.modes.map((mode, index) => ({ mode, emblems: emblems[index] })));
   const fontList = ogFontList(...parts.fonts);
-  const overlay = await renderOgPng(
+  const overlay = await renderOgLayer(
     box({ position: "relative", width: `${PROFILE_CARD_WIDTH}px`, height: `${height}px`, fontFamily: fontList[0].name },
       playerColumn(data, avatar, flag, look, Boolean(parts.avatar)),
-      ...data.plays.map((play, index) => playBand(play, index, parts.gradeIcons[index] ?? null, parts.modIcons[index] ?? [], Boolean(theme))),
+      ...data.plays.map((play, index) => playBand(play, index, parts.gradeIcons[index] ?? null, parts.modIcons[index] ?? [], themed)),
       lines.length && stand
         // The stand takes the card's side margins: three keymodes and the stand need the width.
         ? row({ ...at(standingHeight(data), 0, PROFILE_CARD_WIDTH, height - standingHeight(data)), justifyContent: "center", alignItems: "center" },
@@ -560,7 +562,7 @@ export async function drawProfileCard(parts: ProfileCardParts): Promise<Buffer> 
     ),
     { width: PROFILE_CARD_WIDTH, height, fonts: fontList, scale: SCALE },
   );
-  layers.push({ input: overlay, left: 0, top: 0 });
+  layers.push(...(await pendingCovers).filter((cover) => cover != null), { ...overlay, left: 0, top: 0 });
   if (framedAvatar) {
     // Centred where the bare avatar sits, its art over whatever is beside it.
     const inset = (AVATAR * SCALE - framedAvatar.avatar.size) / 2;
@@ -575,11 +577,7 @@ export async function drawProfileCard(parts: ProfileCardParts): Promise<Buffer> 
     if (layer) layers.push(layer);
   }
 
-  return sharp({ create: { width: PROFILE_CARD_WIDTH * SCALE, height: height * SCALE, channels: 3, background: BACKGROUND } })
-    .composite(layers)
-    // Full colour detail: the pink and orange text smears at 4:2:0.
-    .jpeg({ quality: 92, chromaSubsampling: "4:4:4", mozjpeg: true })
-    .toBuffer();
+  return cardJpeg(sharp({ create: { width: PROFILE_CARD_WIDTH * SCALE, height: height * SCALE, channels: 3, background: BACKGROUND } }).composite(layers));
 }
 
 const FETCH_TIMEOUT_MS = 5_000;

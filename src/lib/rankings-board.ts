@@ -11,9 +11,10 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createElement as h } from "react";
+import type { OverlayOptions } from "sharp";
 
 import { drawFramedAvatar } from "./og-avatar-frame";
-import { renderOgPng } from "./og-image-response";
+import { cardJpeg, OG_CARD_SCALE as SCALE, renderOgLayer } from "./og-image-response";
 import { drawNameTag, type OgNameTag } from "./og-name-tag";
 import { ogFontList } from "./og-render";
 import { lookLayer, readOgSupporterLook, type OgLookSources, type OgSupporterLook } from "./og-supporter-look";
@@ -151,7 +152,7 @@ function rowElement(row: RankingsBoardRow, index: number, withEmblems: boolean, 
 
 export type RankingsBoardEmblemArt = { source: Buffer; isSvg: boolean } | null;
 
-/** Buffers in, PNG out. A missing avatar or badge leaves its spot empty. */
+/** Buffers in, JPEG out. A missing avatar or badge leaves its spot empty. */
 export async function drawRankingsBoard(
   rows: RankingsBoardRow[],
   avatars: Array<Buffer | null>,
@@ -165,39 +166,43 @@ export async function drawRankingsBoard(
   const { default: sharp } = await import("sharp");
   // Supporters' names in their style and font, drawn apart and laid over their rows.
   const nameTags: Array<OgNameTag | null> = await Promise.all(rows.map((row) => lookSources && row.look?.name
-    ? drawNameTag({ name: row.name, look: row.look.name, fontSize: NAME_SIZE, color: row.accent ?? "#fff", maxWidth: nameWidth(withEmblems) - 16, fonts: lookSources.fonts })
+    ? drawNameTag({ name: row.name, look: row.look.name, fontSize: NAME_SIZE * SCALE, color: row.accent ?? "#fff", maxWidth: (nameWidth(withEmblems) - 16) * SCALE, fonts: lookSources.fonts })
     : null));
   const height = rows.length * ROW_HEIGHT + PAD_Y * 2;
   const fontList = ogFontList(...fonts);
-  const text = await renderOgPng(
+  const text = await renderOgLayer(
     h(
       "div",
       { style: { display: "flex", flexDirection: "column", width: `${RANKINGS_BOARD_WIDTH}px`, height: `${height}px`, paddingTop: `${PAD_Y}px`, fontFamily: fontList[0].name } },
       rows.map((row, index) => rowElement(row, index, withEmblems, Boolean(flags[index]), Boolean(nameTags[index]))),
     ),
-    { width: RANKINGS_BOARD_WIDTH, height, fonts: fontList },
+    { width: RANKINGS_BOARD_WIDTH, height, fonts: fontList, scale: SCALE },
   );
-  const mask = Buffer.from(`<svg width="${AVATAR_SIZE}" height="${AVATAR_SIZE}"><circle cx="${AVATAR_SIZE / 2}" cy="${AVATAR_SIZE / 2}" r="${AVATAR_SIZE / 2}"/></svg>`);
-  const layers: Array<{ input: Buffer; left: number; top: number }> = [{ input: text, left: 0, top: 0 }];
+  // Everything sharp lays on is placed in drawn pixels, SCALE to a layout one.
+  const width = RANKINGS_BOARD_WIDTH * SCALE;
+  const drawnHeight = height * SCALE;
+  const avatarSize = AVATAR_SIZE * SCALE;
+  const mask = Buffer.from(`<svg width="${avatarSize}" height="${avatarSize}"><circle cx="${avatarSize / 2}" cy="${avatarSize / 2}" r="${avatarSize / 2}"/></svg>`);
+  const layers: OverlayOptions[] = [{ ...text, left: 0, top: 0 }];
   // A frame's art is laid on after every bare avatar, so a neighbour's avatar never covers it.
-  const framed: Array<{ input: Buffer; left: number; top: number }> = [];
+  const framed: OverlayOptions[] = [];
   for (const [index, source] of avatars.entries()) {
     if (!source || index >= rows.length) continue;
-    const left = PAD_X + RANK_WIDTH;
-    const top = PAD_Y + index * ROW_HEIGHT + Math.round((ROW_HEIGHT - AVATAR_SIZE) / 2);
+    const left = (PAD_X + RANK_WIDTH) * SCALE;
+    const top = (PAD_Y + index * ROW_HEIGHT + Math.round((ROW_HEIGHT - AVATAR_SIZE) / 2)) * SCALE;
     const frame = lookSources ? rows[index]!.look?.frame : null;
     if (frame && lookSources) {
       // The rows are close: the art keeps to its own row where it can.
-      const drawn = await drawFramedAvatar({ avatar: source, frame, size: AVATAR_SIZE, round: true, room: { left: 12, top: 12, right: AVATAR_GAP - 4, bottom: 12 }, minScale: 0.7, loadArt: lookSources.loadArt });
+      const drawn = await drawFramedAvatar({ avatar: source, frame, size: avatarSize, round: true, room: { left: 12 * SCALE, top: 12 * SCALE, right: (AVATAR_GAP - 4) * SCALE, bottom: 12 * SCALE }, minScale: 0.7, loadArt: lookSources.loadArt });
       if (drawn) {
-        const inset = (AVATAR_SIZE - drawn.avatar.size) / 2;
-        const layer = await lookLayer(drawn.png, Math.round(left + inset - drawn.avatar.x), Math.round(top + inset - drawn.avatar.y), RANKINGS_BOARD_WIDTH, height);
+        const inset = (avatarSize - drawn.avatar.size) / 2;
+        const layer = await lookLayer(drawn.png, Math.round(left + inset - drawn.avatar.x), Math.round(top + inset - drawn.avatar.y), width, drawnHeight);
         if (layer) framed.push(layer);
         continue;
       }
     }
     try {
-      const avatar = await sharp(source).resize(AVATAR_SIZE, AVATAR_SIZE, { fit: "cover" }).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+      const avatar = await sharp(source).resize(avatarSize, avatarSize, { fit: "cover" }).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
       layers.push({ input: avatar, left, top });
     } catch {
       // Left empty.
@@ -206,42 +211,42 @@ export async function drawRankingsBoard(
   layers.push(...framed);
   for (const [index, tag] of nameTags.entries()) {
     if (!tag) continue;
-    const left = PAD_X + RANK_WIDTH + AVATAR_SIZE + AVATAR_GAP;
-    const top = PAD_Y + index * ROW_HEIGHT + (ROW_HEIGHT - tag.line.height) / 2;
-    const layer = await lookLayer(tag.png, Math.round(left - tag.line.x), Math.round(top - tag.line.y), RANKINGS_BOARD_WIDTH, height);
+    const left = (PAD_X + RANK_WIDTH + AVATAR_SIZE + AVATAR_GAP) * SCALE;
+    const top = (PAD_Y + index * ROW_HEIGHT) * SCALE + (ROW_HEIGHT * SCALE - tag.line.height) / 2;
+    const layer = await lookLayer(tag.png, Math.round(left - tag.line.x), Math.round(top - tag.line.y), width, drawnHeight);
     if (layer) layers.push(layer);
   }
   for (const [index, art] of emblems.entries()) {
     if (!art || index >= rows.length) continue;
     try {
       const emblem = await sharp(art.source, art.isSvg ? { density: 300 } : undefined)
-        .resize(EMBLEM_SIZE, EMBLEM_SIZE, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .resize(EMBLEM_SIZE * SCALE, EMBLEM_SIZE * SCALE, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
         .png()
         .toBuffer();
       layers.push({
         input: emblem,
-        left: RANKINGS_BOARD_WIDTH - PAD_X - PLACE_WIDTH - EMBLEM_SLOT + (EMBLEM_SLOT - EMBLEM_SIZE),
-        top: PAD_Y + index * ROW_HEIGHT + Math.round((ROW_HEIGHT - EMBLEM_SIZE) / 2),
+        left: (RANKINGS_BOARD_WIDTH - PAD_X - PLACE_WIDTH - EMBLEM_SLOT + (EMBLEM_SLOT - EMBLEM_SIZE)) * SCALE,
+        top: (PAD_Y + index * ROW_HEIGHT + Math.round((ROW_HEIGHT - EMBLEM_SIZE) / 2)) * SCALE,
       });
     } catch {
       // Left empty.
     }
   }
-  const flagMask = Buffer.from(`<svg width="${FLAG_WIDTH}" height="${FLAG_HEIGHT}"><rect width="${FLAG_WIDTH}" height="${FLAG_HEIGHT}" rx="3" ry="3"/></svg>`);
+  const flagMask = Buffer.from(`<svg width="${FLAG_WIDTH * SCALE}" height="${FLAG_HEIGHT * SCALE}"><rect width="${FLAG_WIDTH * SCALE}" height="${FLAG_HEIGHT * SCALE}" rx="${3 * SCALE}" ry="${3 * SCALE}"/></svg>`);
   for (const [index, source] of flags.entries()) {
     if (!source || index >= rows.length) continue;
     try {
-      const flag = await sharp(source).resize(FLAG_WIDTH, FLAG_HEIGHT, { fit: "cover" }).composite([{ input: flagMask, blend: "dest-in" }]).png().toBuffer();
+      const flag = await sharp(source).resize(FLAG_WIDTH * SCALE, FLAG_HEIGHT * SCALE, { fit: "cover" }).composite([{ input: flagMask, blend: "dest-in" }]).png().toBuffer();
       layers.push({
         input: flag,
-        left: RANKINGS_BOARD_WIDTH - PAD_X - FLAG_WIDTH,
-        top: PAD_Y + index * ROW_HEIGHT + Math.round((ROW_HEIGHT - FLAG_HEIGHT) / 2),
+        left: (RANKINGS_BOARD_WIDTH - PAD_X - FLAG_WIDTH) * SCALE,
+        top: (PAD_Y + index * ROW_HEIGHT + Math.round((ROW_HEIGHT - FLAG_HEIGHT) / 2)) * SCALE,
       });
     } catch {
       // Left empty.
     }
   }
-  return sharp({ create: { width: RANKINGS_BOARD_WIDTH, height, channels: 3, background: BACKGROUND } }).composite(layers).png().toBuffer();
+  return cardJpeg(sharp({ create: { width, height: drawnHeight, channels: 3, background: BACKGROUND } }).composite(layers));
 }
 
 async function fetchImage(url: string): Promise<Buffer | null> {

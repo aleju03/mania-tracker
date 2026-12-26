@@ -7,9 +7,10 @@
 // near 30ms; a full satori card with two embedded photos is several times that.
 
 import { createElement as h } from "react";
+import type { OverlayOptions } from "sharp";
 
 import { drawFramedAvatar } from "./og-avatar-frame";
-import { renderOgPng } from "./og-image-response";
+import { cardJpeg, OG_CARD_SCALE as SCALE, rawLayer, renderOgLayer } from "./og-image-response";
 import { drawNameTag } from "./og-name-tag";
 import { ogFontList } from "./og-render";
 import { lookLayer, type OgLookSources, type OgSupporterLook } from "./og-supporter-look";
@@ -125,10 +126,10 @@ const NAME_WIDTH = 520;
 
 // `drawn` is a supporter's look, laid over the strip afterwards: a framed
 // avatar has no ring under it, and a styled name is left out of the text.
-async function nameOverlay(username: string, withAvatar: boolean, stats: PlayBannerStats | null, withEmblem: boolean, fonts: [ArrayBuffer, ArrayBuffer], drawn: { framed: boolean; styledName: boolean; nameShift: number } = { framed: false, styledName: false, nameShift: 0 }): Promise<Buffer> {
+function nameOverlay(username: string, withAvatar: boolean, stats: PlayBannerStats | null, withEmblem: boolean, fonts: [ArrayBuffer, ArrayBuffer], drawn: { framed: boolean; styledName: boolean; nameShift: number } = { framed: false, styledName: false, nameShift: 0 }) {
   const ringSize = AVATAR_SIZE + AVATAR_RING * 2;
   const fontList = ogFontList(...fonts);
-  return renderOgPng(
+  return renderOgLayer(
     h(
       "div",
       {
@@ -170,39 +171,41 @@ async function nameOverlay(username: string, withAvatar: boolean, stats: PlayBan
       stats || withEmblem ? h("div", { key: "gap", style: { display: "flex", flexGrow: 1 } }) : null,
       stats ? statsColumn(stats) : withEmblem ? emblemShade() : null,
     ),
-    { width: PLAY_BANNER_WIDTH, height: PLAY_BANNER_HEIGHT, fonts: fontList },
+    { width: PLAY_BANNER_WIDTH, height: PLAY_BANNER_HEIGHT, fonts: fontList, scale: SCALE },
   );
 }
 
 /** Buffers in, JPEG out. A missing cover draws a flat strip, a missing player draws the cover alone. */
 export async function drawPlayBanner(parts: PlayBannerParts): Promise<Buffer> {
   const { default: sharp } = await import("sharp");
-  const fullHeight = Math.max(PLAY_BANNER_HEIGHT, Math.round(PLAY_BANNER_WIDTH * COVER_ASPECT));
-  let base: Buffer | null = null;
-  if (parts.cover) {
+  // Everything here is placed in drawn pixels, SCALE to a layout one.
+  const bannerWidth = PLAY_BANNER_WIDTH * SCALE;
+  const bannerHeight = PLAY_BANNER_HEIGHT * SCALE;
+  const avatarSize = AVATAR_SIZE * SCALE;
+  const fullHeight = Math.max(bannerHeight, Math.round(bannerWidth * COVER_ASPECT));
+  const layers: OverlayOptions[] = [];
+  // Read while the text is drawn, and laid under it.
+  const coverLayer = async (): Promise<OverlayOptions | null> => {
+    if (!parts.cover) return null;
     try {
-      base = await sharp(parts.cover)
-        .resize(PLAY_BANNER_WIDTH, fullHeight, { fit: "cover" })
-        .extract({ left: 0, top: Math.round((fullHeight - PLAY_BANNER_HEIGHT) * COVER_SLICE_AT), width: PLAY_BANNER_WIDTH, height: PLAY_BANNER_HEIGHT })
-        .removeAlpha()
-        .png({ compressionLevel: 0 })
-        .toBuffer();
+      const cover = await rawLayer(sharp(parts.cover)
+        .resize(bannerWidth, fullHeight, { fit: "cover" })
+        .extract({ left: 0, top: Math.round((fullHeight - bannerHeight) * COVER_SLICE_AT), width: bannerWidth, height: bannerHeight })
+        .removeAlpha());
+      return { ...cover, left: 0, top: 0 };
     } catch {
-      base = null;
+      // A file sharp cannot read leaves the strip flat.
+      return null;
     }
-  }
-  const canvas = base
-    ? sharp(base)
-    : sharp({ create: { width: PLAY_BANNER_WIDTH, height: PLAY_BANNER_HEIGHT, channels: 3, background: FALLBACK_BACKGROUND } });
-
-  const layers: Array<{ input: Buffer; left: number; top: number }> = [];
+  };
+  const pendingCover = coverLayer();
   if (parts.username) {
     let avatar: Buffer | null = null;
     if (parts.avatar) {
-      const mask = Buffer.from(`<svg width="${AVATAR_SIZE}" height="${AVATAR_SIZE}"><circle cx="${AVATAR_SIZE / 2}" cy="${AVATAR_SIZE / 2}" r="${AVATAR_SIZE / 2}"/></svg>`);
+      const mask = Buffer.from(`<svg width="${avatarSize}" height="${avatarSize}"><circle cx="${avatarSize / 2}" cy="${avatarSize / 2}" r="${avatarSize / 2}"/></svg>`);
       try {
         avatar = await sharp(parts.avatar)
-          .resize(AVATAR_SIZE, AVATAR_SIZE, { fit: "cover" })
+          .resize(avatarSize, avatarSize, { fit: "cover" })
           .composite([{ input: mask, blend: "dest-in" }])
           .png()
           .toBuffer();
@@ -214,7 +217,7 @@ export async function drawPlayBanner(parts: PlayBannerParts): Promise<Buffer> {
     if (parts.emblem) {
       try {
         emblem = await sharp(parts.emblem.source, parts.emblem.isSvg ? { density: 300 } : undefined)
-          .resize({ height: EMBLEM_HEIGHT, width: 260, fit: "inside" })
+          .resize({ height: EMBLEM_HEIGHT * SCALE, width: 260 * SCALE, fit: "inside" })
           .png()
           .toBuffer();
       } catch {
@@ -223,36 +226,38 @@ export async function drawPlayBanner(parts: PlayBannerParts): Promise<Buffer> {
     }
     // A supporter's frame goes round their avatar, their name in its style and font.
     const sources = parts.lookSources;
-    const avatarTop = Math.round((PLAY_BANNER_HEIGHT - AVATAR_SIZE) / 2);
+    const avatarTop = Math.round((bannerHeight - avatarSize) / 2);
     const framed = sources && parts.look?.frame && parts.avatar
-      ? await drawFramedAvatar({ avatar: parts.avatar, frame: parts.look.frame, size: AVATAR_SIZE, round: true, room: { left: AVATAR_LEFT - 4, top: avatarTop - 2, bottom: avatarTop - 2, right: NAME_GAP }, minScale: 0.75, loadArt: sources.loadArt })
+      ? await drawFramedAvatar({ avatar: parts.avatar, frame: parts.look.frame, size: avatarSize, round: true, room: { left: (AVATAR_LEFT - 4) * SCALE, top: avatarTop - 2 * SCALE, bottom: avatarTop - 2 * SCALE, right: NAME_GAP * SCALE }, minScale: 0.75, loadArt: sources.loadArt })
       : null;
     const nameTag = sources && parts.look?.name
-      ? await drawNameTag({ name: parts.username, look: parts.look.name, fontSize: NAME_SIZE, color: "#fff", maxWidth: NAME_WIDTH, fonts: sources.fonts })
+      ? await drawNameTag({ name: parts.username, look: parts.look.name, fontSize: NAME_SIZE * SCALE, color: "#fff", maxWidth: NAME_WIDTH * SCALE, fonts: sources.fonts })
       : null;
     // Wide art (a pair of wings) moves right until it is on the strip, and the name starts past it.
-    const slotEnd = AVATAR_LEFT + AVATAR_SIZE + AVATAR_RING + NAME_GAP;
-    const inset = framed ? (AVATAR_SIZE - framed.avatar.size) / 2 : 0;
-    const framedLeft = framed ? Math.max(4, Math.round(AVATAR_LEFT + inset - framed.avatar.x)) : 0;
-    const nameLeft = framed ? Math.max(slotEnd, framedLeft + framed.width + 10) : avatar ? slotEnd : AVATAR_LEFT;
-    layers.push({ input: await nameOverlay(parts.username, Boolean(avatar || framed), parts.stats ?? null, Boolean(emblem), parts.fonts, { framed: Boolean(framed), styledName: Boolean(nameTag), nameShift: framed ? nameLeft - slotEnd : 0 }), left: 0, top: 0 });
+    const slotEnd = (AVATAR_LEFT + AVATAR_SIZE + AVATAR_RING + NAME_GAP) * SCALE;
+    const inset = framed ? (avatarSize - framed.avatar.size) / 2 : 0;
+    const framedLeft = framed ? Math.max(4 * SCALE, Math.round(AVATAR_LEFT * SCALE + inset - framed.avatar.x)) : 0;
+    const nameLeft = framed ? Math.max(slotEnd, framedLeft + framed.width + 10 * SCALE) : avatar ? slotEnd : AVATAR_LEFT * SCALE;
+    layers.push({ ...await nameOverlay(parts.username, Boolean(avatar || framed), parts.stats ?? null, Boolean(emblem), parts.fonts, { framed: Boolean(framed), styledName: Boolean(nameTag), nameShift: framed ? (nameLeft - slotEnd) / SCALE : 0 }), left: 0, top: 0 });
     if (framed) {
       const left = framedLeft;
-      const layer = await lookLayer(framed.png, left, Math.round(avatarTop + inset - framed.avatar.y), PLAY_BANNER_WIDTH, PLAY_BANNER_HEIGHT);
+      const layer = await lookLayer(framed.png, left, Math.round(avatarTop + inset - framed.avatar.y), bannerWidth, bannerHeight);
       if (layer) layers.push(layer);
     } else if (avatar) {
-      layers.push({ input: avatar, left: AVATAR_LEFT, top: avatarTop });
+      layers.push({ input: avatar, left: AVATAR_LEFT * SCALE, top: avatarTop });
     }
     if (nameTag) {
-      const layer = await lookLayer(nameTag.png, Math.round(nameLeft - nameTag.line.x), Math.round((PLAY_BANNER_HEIGHT - nameTag.line.height) / 2 - nameTag.line.y), PLAY_BANNER_WIDTH, PLAY_BANNER_HEIGHT);
+      const layer = await lookLayer(nameTag.png, Math.round(nameLeft - nameTag.line.x), Math.round((bannerHeight - nameTag.line.height) / 2 - nameTag.line.y), bannerWidth, bannerHeight);
       if (layer) layers.push(layer);
     }
     if (emblem) {
       const { width = 0, height = 0 } = await sharp(emblem).metadata();
-      layers.push({ input: emblem, left: PLAY_BANNER_WIDTH - EMBLEM_RIGHT - width, top: Math.round((PLAY_BANNER_HEIGHT - height) / 2) });
+      layers.push({ input: emblem, left: bannerWidth - EMBLEM_RIGHT * SCALE - width, top: Math.round((bannerHeight - height) / 2) });
     }
   }
-  return canvas.composite(layers).jpeg({ quality: 88 }).toBuffer();
+  const cover = await pendingCover;
+  if (cover) layers.unshift(cover);
+  return cardJpeg(sharp({ create: { width: bannerWidth, height: bannerHeight, channels: 3, background: FALLBACK_BACKGROUND } }).composite(layers));
 }
 
 async function fetchImage(url: string): Promise<Buffer | null> {

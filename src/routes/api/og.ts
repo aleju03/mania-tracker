@@ -2069,7 +2069,7 @@ async function renderRankingsBoardOg(request: Request, key: string, rows: Rankin
     });
     inFlightRankingsBoards.set(key, pending);
   }
-  return imageResponse(await pending, "image/png", OG_CACHE_HEADER);
+  return imageResponse(await pending, "image/jpeg", OG_CACHE_HEADER);
 }
 
 /* Polaroid card primitive used by both home and rankings OGs. Renders an

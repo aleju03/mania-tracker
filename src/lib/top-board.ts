@@ -10,10 +10,11 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createElement as h, type ReactNode } from "react";
+import type { OverlayOptions } from "sharp";
 
 import { starBadgeText, starRatingColor } from "#/components/ui/StarRating";
 
-import { renderOgPng } from "./og-image-response";
+import { cardJpeg, OG_CARD_SCALE as SCALE, rawLayer, renderOgLayer } from "./og-image-response";
 import { ogFontList } from "./og-render";
 
 export const TOP_BOARD_WIDTH = 1040;
@@ -225,13 +226,13 @@ export async function drawTopBoard(parts: TopBoardParts): Promise<Buffer> {
   const { default: sharp } = await import("sharp");
   const { data } = parts;
   const height = topBoardHeight(data);
-  const layers: Array<{ input: Buffer; left: number; top: number }> = [];
+  const layers: OverlayOptions[] = [];
 
   for (const [index, cover] of parts.covers.slice(0, data.rows.length).entries()) {
     if (!cover) continue;
     try {
-      const art = await sharp(cover).resize(ART_WIDTH, BAND, { fit: "cover", position: "centre" }).removeAlpha().png({ compressionLevel: 0 }).toBuffer();
-      layers.push({ input: art, left: TOP_BOARD_WIDTH - ART_WIDTH, top: index * (BAND + BAND_GAP) });
+      const art = await rawLayer(sharp(cover).resize(ART_WIDTH * SCALE, BAND * SCALE, { fit: "cover", position: "centre" }).removeAlpha());
+      layers.push({ ...art, left: (TOP_BOARD_WIDTH - ART_WIDTH) * SCALE, top: index * (BAND + BAND_GAP) * SCALE });
     } catch {
       // A file sharp cannot read leaves the band flat.
     }
@@ -250,18 +251,15 @@ export async function drawTopBoard(parts: TopBoardParts): Promise<Buffer> {
   }));
 
   const fontList = ogFontList(...parts.fonts);
-  const overlay = await renderOgPng(
+  const overlay = await renderOgLayer(
     box({ position: "relative", width: `${TOP_BOARD_WIDTH}px`, height: `${height}px`, fontFamily: fontList[0].name },
       ...data.rows.map((item, index) => band(data.sort, item, index, emblems[index] ?? null, parts.gradeIcons[index] ?? null, parts.modIcons[index] ?? [])),
     ),
-    { width: TOP_BOARD_WIDTH, height, fonts: fontList },
+    { width: TOP_BOARD_WIDTH, height, fonts: fontList, scale: SCALE },
   );
-  layers.push({ input: overlay, left: 0, top: 0 });
+  layers.push({ ...overlay, left: 0, top: 0 });
 
-  return sharp({ create: { width: TOP_BOARD_WIDTH, height, channels: 3, background: BACKGROUND } })
-    .composite(layers)
-    .jpeg({ quality: 88 })
-    .toBuffer();
+  return cardJpeg(sharp({ create: { width: TOP_BOARD_WIDTH * SCALE, height: height * SCALE, channels: 3, background: BACKGROUND } }).composite(layers));
 }
 
 const FETCH_TIMEOUT_MS = 5_000;
