@@ -14,9 +14,9 @@ shows only when it is in this environment, not deleted, from the native client,
 with a `clear` review, `consistent_with_completed_play`, and its submission
 `accepted`, while the mode is on and the beta admits the account, and while the
 owner is active (or has no `users` row) or gone on osu! per `accountGoneOnOsu`.
-An admin deactivation or wipe hides them. An import whose `online_score_id`
-equals one of the same user's `score_events` score ids is skipped, so a play
-osu! also sent is listed once. The row is a lean tracker score with a stable
+An admin deactivation or wipe hides them. An import that is a run osu! also
+delivered (`companella_plays.osu_twin`, see "Runs sent both ways" in
+`architecture.md`) is skipped, so that run is listed once. The row is a lean tracker score with a stable
 negative id derived from the import id and a `companella: { importId, replay, app }`
 mark, where `app` is the sending installation's client id so the row shows that
 app's icon (Companella or Hashi). It uses the official beatmap and set when the import's chart is the exact
@@ -39,11 +39,12 @@ score retention window (14 days), new ones go out live as their own
 `companella_score` SSE event, and profile recent sections carry them in
 `imports`. A reconnecting browser's replay of those events runs the same
 listing rules again, so a play or owner hidden since is not sent. A play osu!
-also delivered is listed once, as the osu! row: matched by online score id
-when the replay has one, else by player, official map and total score within
-5 minutes (a stable replay saved locally carries no id; a lazer one carries
-lazer's own id in its score details). The tracker applies
-the same match to rows arriving live in either order. Nothing is written to `score_events`, a `live_event_log` score ref,
+also delivered is listed once, as the osu! row, by the pairing kept on the
+play (see "Runs sent both ways" in `architecture.md`): the osu! play its
+replay names, else the nearest passed osu! play of the same official map
+within 5 minutes (a stable replay saved locally carries no id; a lazer one
+carries lazer's own id in its score details). The tracker applies
+its own match to rows arriving live in either order. Nothing is written to `score_events`, a `live_event_log` score ref,
 `users`, rosters or any official projection. A listed play whose chart is
 exactly an official file has `replay: true` and a Watch button, since the
 replay page charts it with osu!'s copy of the map; a rate edit or a chart
@@ -182,13 +183,10 @@ written to `player_activity_score_refs`, `player_activity_days` or
 else the official map it is a copy of, else its own chart (counted, never
 listed, like on restricted profiles), and always as a passed play.
 
-A run sent both ways counts once, as osu!'s play. An import whose replay
-names an osu! score is paired with that score; each other import on an
-official map is paired with the nearest unpaired passed osu! play of that map
-dated within 5 minutes, one to one, so two quick runs of a short map stay two plays
-and the app's copy drops out once osu!'s arrives (after the poll hold, for a
-Hashi session). A day's detail reads the neighbouring days for this, so a run
-across midnight is still paired. A map played only through the app is listed
+A run sent both ways counts once, as osu!'s play: the calendar leaves out
+every import paired with an osu! play (see "Runs sent both ways" in
+`architecture.md`), as every other list does, so the app's copy drops out
+once osu!'s arrives (after the poll hold, for a Hashi session). A map played only through the app is listed
 in the day's maps from its best import (pp, then accuracy) and the map's own
 metadata. A player tracked in no country takes their profile's country, so
 someone who only plays through the app still has a calendar, and a year with

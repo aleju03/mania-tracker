@@ -6,7 +6,7 @@ A signed-in player's personal dashboard at `/my-data`. The skill rating card on 
 
 `backend/src/features/my-data.ts` adds no table of its own. Endpoints: `/api/my-data/{summary,dashboard,feed,top-plays,skills,insights,imports}`.
 
-- `getMyDataSummary`: stats an osu! profile does not show (personal records, a play-rhythm clock bucketed in the country's timezone, a mods fingerprint, key/card/goal counts), on a 30s per-user cache.
+- `getMyDataSummary`: stats an osu! profile does not show (personal records, a play-rhythm clock bucketed in the country's timezone, a mods fingerprint, key/card/goal counts), on a 30s per-user cache. Its plays, passes, active days, sessions, first and last day, biggest day, longest streak and rhythm clock count the app-sent plays osu! never got (`readCompanellaFeedPlayTimes`: every listed import by the day it was played, the ones osu! also delivered left out by the pairing kept on the play; read from the listed index, on the profiles read thread), the same plays the Tracked tab adds. Top plays, pp gained and the mods fingerprint stay osu! plays only.
 - `getUserTrackedFeed`: the player's tracker feed over `player_activity_score_refs` joined to `score_events`. Unfiltered and in play order (how the page opens), the count and the order come from the refs in memory and only the page's plays are joined; a filter or another sort joins the whole history in SQL.
 - `getUserTopPlaysFeed`: the player's durable `top_play_events`.
 

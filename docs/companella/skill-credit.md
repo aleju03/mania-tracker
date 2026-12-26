@@ -178,6 +178,8 @@ credited under the listed upload; a cut or edited re-upload does not.
 app-passed courses in. A clear opens as its import on the score card.
 
 Nothing official is written. `player_skill_ratings`, pp, score ingest, snipes,
-goals and packs (card snapshots included) keep reading osu! plays only; skill
+pp and rank goals, and packs (card snapshots included) keep reading osu! plays only; dan and
+rating goals read the merged rating and per-map goals count a listed import on the map, both
+settling after each merge job; skill
 history records the merged rating (see "Skill credit for regular players"). Their imported replays follow the rules under "Privacy".
 Restricted accounts retain their existing separate profile/pp window (see "Simulated pp for restricted players").

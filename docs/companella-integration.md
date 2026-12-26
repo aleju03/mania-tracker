@@ -13,7 +13,12 @@ run (see "Timing for official plays"). Checked imports also count toward
 every player's skill ratings (MSD, patterns and Dan) through a saved merge
 (see "Skill credit for regular players"), rank on a
 map's Scores board beside osu! plays (see "Map Scores boards"), and count on
-the profile's Activity tab (see "Activity"). Simulated pp remains limited to accounts
+the profile's Activity tab (see "Activity"). Two things of the player's own follow
+from those: dan and rating goals read the merged rating the profile shows,
+per-map goals count a listed import on the map's file or a copy of it, and
+the My Stats play counts, days and streak count the listed imports (see
+`features/profiles-rankings.md` and `features/my-data.md`); pp and rank
+goals stay on osu! plays. Simulated pp remains limited to accounts
 osu! turned away (see "Simulated pp for restricted players"); a public row
 may show the play's own pp beside it. See
 `companella-operations.md` for the rollout switch and

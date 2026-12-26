@@ -96,6 +96,7 @@ Backend, all under `backend/src/integrations/companella/`:
 | `map-board.ts` | The imports on one map's own file for its Scores board, and the map a chart md5 is the current file of. |
 | `poll-hold.ts` | Holds a player's recent-score polls while Hashi's presence is live, and polls once when it ends. |
 | `official-timing.ts` | Stores an import's timing for the official play osu! delivers for the same run, and pairs and clamps it for the skill compute. |
+| `osu-twins.ts`, `osu-twins-backfill.ts` | Which imports are a run osu! also delivered, kept on the play, and the one-time pass that paired the plays stored before that (see "Runs sent both ways"). |
 | `local-import.ts`, `local-import-limits.ts` | Local imports: plays the game had already saved on the player's computer, sent from the app. The check before sending, a chart named by md5 alone, the batch's rating pass, and their own limits (see "Local imports"). |
 | `local-import-runner.ts` | Works through waiting local imports: every other turn to the smallest, the rest around every player. |
 | `local-import-thread.ts` | The thread it runs on, with its own database connection. |
@@ -204,6 +205,46 @@ signed by the key the token is bound to, on the same nonce terms. A valid
 nonce replaces the `iat` window as the freshness bound, so used proof ids are
 kept for the longer of that window and the nonce lifetime.
 
+## Runs sent both ways
+
+A run the app sent and osu! also delivered is one play. Which imports those
+are is decided once and kept on the import: `companella_plays.osu_twin` holds
+the osu! score id of the play it stands behind (0 when osu!'s row has none),
+null on a play only the app sent (`osu-twins.ts`). The feeds, the Tracked tab
+and My Stats counts, the profile's Recent and Activity tabs, and a removal of
+osu!'s copy all read that column; none of them looks the osu! row up. The
+views do not carry it (another build recreating them would drop it), so a read
+through a view takes it off the play's row by id.
+
+The rule is the one the Activity tab always paired by, against the player's
+activity refs, which are never pruned: the osu! play the replay names; else,
+for an import on an official map's own file, the nearest passed osu! play of
+that map dated within 5 minutes, one to one, so two quick runs of a short map
+stay two plays. Totals are not compared. Only a play listable by its own row
+pairs.
+
+- `pairNewImport` runs when a play is stored and again when it is priced
+  (which names its official map), against the unpacked refs.
+- `pairNewOsuPlay` runs when ingest files a passed play, against the player's
+  listed imports shown within the window (one probe of the listed index for a
+  player with none).
+- `repairOsuTwins` works one player's whole history out again, keeping every
+  pair that still stands. It runs with each merge job (after an accepted
+  import, a moderation, a skills compute), which covers a replay the player
+  already had, a play let through review and osu! plays filed late.
+- Removing an osu! play clears the pairing (`clearOsuTwin`); removing a
+  player's whole activity clears all of theirs.
+- `ensureOsuTwinsBackfilled` paired every stored play once at boot
+  (`companella_osu_twins_backfill:v1`; 689 players and 57,969 pairs in 23 s on
+  a copy of production). Until it finishes after the deploy that adds it, a
+  run sent both ways is listed twice.
+
+Before this the feeds matched an import against `score_events` on every read,
+which is pruned after two weeks, so of 110,895 listed imports they found 5,507
+twins where the activity refs hold 57,968, and the Tracked tab listed the rest
+twice. The map Scores boards and the skill merge keep their own handling of a
+run sent both ways (one row per player; one play per slot).
+
 ## How a play is stored
 
 A play is one row of `companella_plays` (`play-tables.ts`). A new osu! play takes
@@ -219,6 +260,13 @@ the receipt and the replay's registry row, took about 4,080.
   `has_replay`), because the view's text form has no index.
 - **Writing.** Always `companella_plays`, through `plays.ts`. A view takes no
   write.
+- **A player's listed plays.** `idx_companella_plays_listed` holds each play
+  that is listable by its own row (`playIsListable`: not deleted, not held, a
+  completed run, sent by the app itself) under its owner and the time a feed
+  shows it (`playDisplayMs`), with `osu_twin`, `folded` and `environment`. A
+  pass over all of one player's plays (My Stats) is answered from it alone, 1.5 ms
+  for 8,500 plays against 110 ms through the view; only a play whose receipt is
+  not folded yet needs its row. The index is about 24 bytes a play.
 - **Nulls.** A null column holds the usual value (`PLAY_DEFAULTS`) or one the row
   gives: accuracies from the counts, the rating OD, the cache key. The view
   fills it in. A play entered without counts stores the accuracy it was given.

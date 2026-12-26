@@ -63,6 +63,7 @@ export const CELEBRATIONS: Record<string, ChangelogCelebration> = {
 };
 
 export const UPDATES: ChangelogUpdate[] = [
+  { date: "2026-12-25", text: "Fixed plays sent through Hashi and Companella not counting toward goals or the My Stats totals, and some of them showing twice on My Stats.", quiet: true },
   { date: "2026-12-25", text: "Anyone can make frames and themes in the Workshop now.", kind: "new", to: "/workshop", quiet: true },
   { date: "2026-12-23", text: "Recent plays are now grouped into sessions, and you can pick a date.", kind: "new", quiet: true },
   { date: "2026-12-23", text: "Added a player's plays and skill history to the API.", to: "/developers", quiet: true },
