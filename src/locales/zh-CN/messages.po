@@ -7344,8 +7344,8 @@ msgid "Change this stat"
 msgstr "更换此项数据"
 
 #: src/components/layout/ChangelogModal.tsx
-#~ msgid "Changed"
-#~ msgstr "改动"
+msgid "Changed"
+msgstr "改动"
 
 #: src/components/supporter/frames/FrameHistory.tsx
 msgid "Changed {name}"
@@ -19061,9 +19061,9 @@ msgid "New"
 msgstr "新建"
 
 #: src/components/layout/ChangelogModal.tsx
-#~ msgctxt "changelog kind"
-#~ msgid "New"
-#~ msgstr "新增"
+msgctxt "changelog kind"
+msgid "New"
+msgstr "新增"
 
 #: src/components/packs/BindersView.tsx
 #~ msgid "New binder"
@@ -25243,6 +25243,10 @@ msgstr "放手"
 #: src/components/layout/ChangelogModal.tsx
 #~ msgid "Release days"
 #~ msgstr "更新日期"
+
+#: src/components/layout/ChangelogGraph.tsx
+msgid "Releases"
+msgstr "更新"
 
 #: src/components/prism/PrismUpdates.tsx
 msgid "Releases with nothing around them count for less"

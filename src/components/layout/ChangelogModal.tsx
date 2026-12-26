@@ -5,6 +5,7 @@ import { AnimatePresence, motion, stagger, useAnimate, useReducedMotion } from "
 import { Bell, BellRing, ChevronRight, Search, X } from "lucide-react";
 
 import { ChangelogBacklog, useBacklog } from "#/components/layout/ChangelogBacklog";
+import { ChangelogGraph, KIND_TEXT, KINDS, kindCounts, type GraphBar } from "#/components/layout/ChangelogGraph";
 import { Skeleton } from "#/components/ui/LoadingSkeleton";
 import { CELEBRATIONS, UPDATES, type ChangelogUpdate } from "#/data/changelog";
 import { track } from "#/lib/analytics";
@@ -39,8 +40,6 @@ interface Release {
   version?: string;
   updates: ChangelogUpdate[];
 }
-
-const KINDS: ChangelogKind[] = ["new", "change", "fix"];
 
 /** New things first, fixes last. */
 const byKind = (updates: ChangelogUpdate[]) => KINDS.flatMap((kind) => updates.filter((update) => changelogKind(update) === kind));
@@ -319,20 +318,23 @@ const ReleaseSection = memo(function ReleaseSection({ release, latest, searching
   wide: boolean;
   onClose: () => void;
 }) {
+  const { t } = useLingui();
   const locale = useLocale();
   const [expanded, setExpanded] = useState(false);
+  const kindLabel: Record<ChangelogKind, string> = {
+    new: t({ message: "New", context: "changelog kind" }),
+    change: t`Changed`,
+    fix: t`Fixed`,
+  };
   const { updates, version, date } = release;
   const folded = updates.length > LONG_RELEASE && !expanded && !searching;
   const shown = folded ? updates.slice(0, LONG_RELEASE_SHOWN) : updates;
   const hidden = updates.length - shown.length;
   const celebration = version || searching ? undefined : CELEBRATIONS[date];
-  // The site's fixes say "Fixed" themselves. Hashi's notes often leave that to their heading.
-  const fixes = version ? updates.filter((update) => changelogKind(update) === "fix") : [];
-  const headedFix = fixes.some((update) => !/^Fixed\b/.test(update.text)) ? fixes[0] : undefined;
   const day = wide ? formatDate(date, "UTC", locale) : formatShortDate(date, locale, "day");
 
   return (
-    <section data-release={release.id} data-jump={jumpKey(release)} className="border-b border-white/[0.07] px-4 py-5 last:min-h-full last:border-b-0 md:px-8 md:py-7">
+    <section data-release={release.id} className="border-b border-white/[0.07] px-4 py-5 last:min-h-full last:border-b-0 md:px-8 md:py-7">
       <div className="flex items-baseline gap-2.5">
         <h2 className="text-[21px] font-bold leading-tight tabular-nums text-white md:text-[26px]">{version ?? day}</h2>
         <span className="text-[12px] text-osu-f1 md:text-[13px]" suppressHydrationWarning>
@@ -350,14 +352,16 @@ const ReleaseSection = memo(function ReleaseSection({ release, latest, searching
         </Suspense>
       ) : null}
       <div className="mt-2 text-[14.5px] leading-relaxed text-osu-c2/90 md:text-[15px]">
-        {shown.map((update, index) => (
-          <div key={update.text}>
-            {update === headedFix ? (
-              <h3 className={`text-[12px] font-semibold text-osu-green-light ${index > 0 ? "mt-3" : "mt-1"}`}><Trans>Fixed</Trans></h3>
-            ) : null}
-            <UpdateRow update={update} onClose={onClose} />
-          </div>
-        ))}
+        {shown.map((update, index) => {
+          const kind = changelogKind(update);
+          const opens = index === 0 || changelogKind(shown[index - 1]) !== kind;
+          return (
+            <div key={update.text}>
+              {opens ? <h3 className={`text-[14px] font-bold ${KIND_TEXT[kind]} ${index > 0 ? "mt-4" : "mt-3"}`}>{kindLabel[kind]}</h3> : null}
+              <UpdateRow update={update} onClose={onClose} />
+            </div>
+          );
+        })}
         {hidden > 0 ? (
           <button type="button" onClick={() => setExpanded(true)} className="mt-1 cursor-pointer text-[13px] font-semibold text-osu-pink transition-colors hover:text-osu-pink-light">
             <Trans>Show {hidden} more</Trans>
@@ -374,8 +378,6 @@ function keepInView(list: HTMLElement, item: HTMLElement) {
   const at = item.getBoundingClientRect();
   if (at.top < box.top) list.scrollTop += at.top - box.top;
   else if (at.bottom > box.bottom) list.scrollTop += at.bottom - box.bottom;
-  if (at.left < box.left) list.scrollLeft += at.left - box.left;
-  else if (at.right > box.right) list.scrollLeft += at.right - box.right;
 }
 
 export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -465,6 +467,16 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
   const needle = query.trim().toLowerCase();
   const all = app === "site" ? SITE_RELEASES : Array.isArray(hashi) ? hashi : null;
   const releases = useMemo(() => (all ? searchReleases(all, needle) : []), [all, needle]);
+  const bars = useMemo<GraphBar[]>(() => {
+    const list = [...(all ?? [])].reverse();
+    return list.map((release, index) => ({
+      id: release.id,
+      counts: kindCounts(release.updates),
+      label: release.version ?? formatShortDate(release.date, locale, "day"),
+      group: index > 0 && jumpKey(list[index - 1]) === jumpKey(release) ? undefined : release.version ? jumpKey(release) : formatShortDate(release.date, locale, "month"),
+    }));
+  }, [all, locale]);
+  const reachable = useMemo(() => (needle ? new Set(releases.map((release) => release.id)) : null), [releases, needle]);
   const position = Math.max(0, releases.findIndex((release) => release.id === at));
   const current = releases[position];
 
@@ -474,16 +486,16 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
     setBacklog(false);
     jumpedTo.current = null;
     readerRef.current?.scrollTo({ top: 0 });
-    listRef.current?.scrollTo({ top: 0, left: 0 });
+    listRef.current?.scrollTo({ top: 0 });
   }, [app, needle]);
 
   // The list follows the reader.
-  const currentRow = current && !backlog ? (wide ? current.id : jumpKey(current)) : undefined;
+  const currentRow = current && !backlog ? current.id : undefined;
   useEffect(() => {
     const list = listRef.current;
     const row = currentRow === undefined ? null : list?.querySelector<HTMLElement>(`[data-row="${currentRow}"]`);
     if (list && row) keepInView(list, row);
-  }, [currentRow, wide]);
+  }, [currentRow]);
 
   const goTo = (release: Release | undefined) => {
     const reader = readerRef.current;
@@ -496,6 +508,10 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
     reader.scrollTop += section.getBoundingClientRect().top - reader.getBoundingClientRect().top;
     jumpedTo.current = reader.scrollTop;
   };
+
+  const latestPick = useRef<(id: string) => void>(() => {});
+  latestPick.current = (id) => goTo(releases.find((release) => release.id === id));
+  const pickBar = useCallback((id: string) => latestPick.current(id), []);
 
   const onReaderScroll = () => {
     const reader = readerRef.current;
@@ -567,6 +583,8 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
   };
   // Shown once it is known to hold something. The owner always has it, to add to it.
   const hasBacklog = app === "site" && (canEdit || (Array.isArray(backlogItems) && backlogItems.length > 0));
+
+  const graph = <ChangelogGraph bars={bars} current={currentRow} reachable={reachable} onPick={pickBar} className="min-w-0 flex-1" />;
 
   const sidebar = (
     <div className="flex w-[330px] shrink-0 flex-col bg-osu-b5/60 max-lg:w-[270px]">
@@ -651,26 +669,11 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
           {closeButton}
         </div>
       </div>
-      <div className="flex h-11 shrink-0 items-center border-y border-white/[0.07] bg-osu-b5/40">
+      <div className={`flex ${searching ? "h-11" : "h-[100px]"} shrink-0 items-center border-y border-white/[0.07] bg-osu-b5/40`}>
         {searching ? (
           <SearchField query={query} onChange={setQuery} onClose={() => setSearching(false)} className="mx-3 h-8 flex-1" />
         ) : (
-          <div ref={listRef} className="flex min-w-0 flex-1 gap-1 overflow-x-auto px-2 scrollbar-hide">
-            {releases.map((release, index) =>
-              index > 0 && jumpKey(releases[index - 1]) === jumpKey(release) ? null : (
-                <button
-                  key={jumpKey(release)}
-                  type="button"
-                  data-row={jumpKey(release)}
-                  aria-current={jumpKey(release) === currentRow ? "true" : undefined}
-                  onClick={() => goTo(release)}
-                  className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums ${jumpKey(release) === currentRow ? "bg-white/10 text-white" : "text-osu-f1"}`}
-                >
-                  {release.version ? jumpKey(release) : formatShortDate(release.date, locale, "month")}
-                </button>
-              ),
-            )}
-          </div>
+          <div className="flex min-w-0 flex-1 px-3">{graph}</div>
         )}
         {hasBacklog && !searching ? (
           <button
@@ -706,64 +709,68 @@ export function ChangelogModal({ open, onClose }: { open: boolean; onClose: () =
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.99 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="modal-card-mobile-safe relative z-10 flex h-dvh w-full flex-col overflow-hidden bg-osu-b4 shadow-2xl md:h-[min(760px,calc(100dvh-2rem))] md:w-[min(1080px,calc(100vw-2rem))] md:flex-row md:rounded-xl md:border md:border-osu-b2/70"
+            className="modal-card-mobile-safe relative z-10 flex h-dvh w-full flex-col overflow-hidden bg-osu-b4 shadow-2xl md:h-[min(760px,calc(100dvh-2rem))] md:w-[min(1080px,calc(100vw-2rem))] md:rounded-xl md:border md:border-osu-b2/70"
           >
-            {wide ? sidebar : phoneHeader}
-            <div key="reader" className="flex min-h-0 min-w-0 flex-1 flex-col">
-              {wide ? (
-                <div className="flex h-[54px] shrink-0 items-center justify-end gap-1 border-b border-white/[0.07] pr-4">
+            {wide ? (
+              <div className="flex shrink-0 items-start gap-5 border-b border-white/[0.07] bg-osu-b5/60 pl-6 pr-4 pt-2">
+                {graph}
+                <div className="flex h-9 shrink-0 items-center gap-1">
                   {notifyToggle}
                   {closeButton}
                 </div>
-              ) : null}
+              </div>
+            ) : phoneHeader}
+            <div key="body" className="flex min-h-0 flex-1">
+              {wide ? sidebar : null}
+              <div key="reader" className="flex min-h-0 min-w-0 flex-1 flex-col">
+                <AnimatePresence initial={false}>
+                  {showNotifyHint ? (
+                    <motion.p
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0, transition: { duration: 0 } }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
+                      className="shrink-0 border-b border-white/[0.07] px-4 py-2.5 text-[12px] leading-snug text-osu-c2/85 md:px-8"
+                    >
+                      <Trans>
+                        A <span className="mx-0.5 inline-block h-1.5 w-1.5 rounded-full bg-osu-pink align-middle"><span className="sr-only">dot</span></span> shows next to <em>changelog</em> at the bottom of the page when there are new updates.
+                      </Trans>
+                    </motion.p>
+                  ) : null}
+                </AnimatePresence>
 
-              <AnimatePresence initial={false}>
-                {showNotifyHint ? (
-                  <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, transition: { duration: 0 } }}
-                    transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="shrink-0 border-b border-white/[0.07] px-4 py-2.5 text-[12px] leading-snug text-osu-c2/85 md:px-8"
-                  >
-                    <Trans>
-                      A <span className="mx-0.5 inline-block h-1.5 w-1.5 rounded-full bg-osu-pink align-middle"><span className="sr-only">dot</span></span> shows next to <em>changelog</em> at the bottom of the page when there are new updates.
-                    </Trans>
-                  </motion.p>
-                ) : null}
-              </AnimatePresence>
-
-              <div className="relative flex min-h-0 flex-1 flex-col">
-                <div ref={readerRef} tabIndex={0} inert={backlog} onScroll={onReaderScroll} className="scroll-slim min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none">
-                  {(drawAll ? releases : releases.slice(0, FIRST_DRAWN)).map((release) => (
-                    <ReleaseSection
-                      key={`${app}-${release.id}`}
-                      release={release}
-                      latest={release === all?.[0]}
-                      searching={needle !== ""}
-                      wide={wide}
-                      onClose={close}
-                    />
-                  ))}
-                  {all && releases.length === 0 ? (
-                    <p className="py-10 text-center text-[13px] text-osu-f1"><Trans>No updates match.</Trans></p>
-                  ) : null}
-                  {app === "hashi" && hashi === null ? (
-                    <div className="space-y-3 px-4 py-6 md:px-8 md:py-8" aria-hidden="true">
-                      <Skeleton className="h-6 w-20" />
-                      <Skeleton className="h-4 w-3/4" />
-                      <Skeleton className="h-4 w-1/2" />
-                    </div>
-                  ) : null}
-                  {app === "hashi" && hashi === "failed" ? (
-                    <div className="py-10 text-center text-[13px] text-osu-f1">
-                      <p><Trans>Hashi's updates couldn't load.</Trans></p>
-                      <button type="button" onClick={retry} className="mt-2 cursor-pointer font-semibold text-osu-pink hover:text-osu-pink-light"><Trans>Try again</Trans></button>
-                    </div>
-                  ) : null}
+                <div className="relative flex min-h-0 flex-1 flex-col">
+                  <div ref={readerRef} tabIndex={0} inert={backlog} onScroll={onReaderScroll} className="scroll-slim min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none">
+                    {(drawAll ? releases : releases.slice(0, FIRST_DRAWN)).map((release) => (
+                      <ReleaseSection
+                        key={`${app}-${release.id}`}
+                        release={release}
+                        latest={release === all?.[0]}
+                        searching={needle !== ""}
+                        wide={wide}
+                        onClose={close}
+                      />
+                    ))}
+                    {all && releases.length === 0 ? (
+                      <p className="py-10 text-center text-[13px] text-osu-f1"><Trans>No updates match.</Trans></p>
+                    ) : null}
+                    {app === "hashi" && hashi === null ? (
+                      <div className="space-y-3 px-4 py-6 md:px-8 md:py-8" aria-hidden="true">
+                        <Skeleton className="h-6 w-20" />
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-4 w-1/2" />
+                      </div>
+                    ) : null}
+                    {app === "hashi" && hashi === "failed" ? (
+                      <div className="py-10 text-center text-[13px] text-osu-f1">
+                        <p><Trans>Hashi's updates couldn't load.</Trans></p>
+                        <button type="button" onClick={retry} className="mt-2 cursor-pointer font-semibold text-osu-pink hover:text-osu-pink-light"><Trans>Try again</Trans></button>
+                      </div>
+                    ) : null}
+                  </div>
+                  {/* Over the updates rather than in their place, so they keep their scroll and don't draw again. */}
+                  {backlog ? <ChangelogBacklog items={backlogItems} onSaved={setBacklogItems} onRetry={retryBacklog} canEdit={canEdit} /> : null}
                 </div>
-                {/* Over the updates rather than in their place, so they keep their scroll and don't draw again. */}
-                {backlog ? <ChangelogBacklog items={backlogItems} onSaved={setBacklogItems} onRetry={retryBacklog} canEdit={canEdit} /> : null}
               </div>
             </div>
           </motion.div>
