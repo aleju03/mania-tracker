@@ -70,7 +70,7 @@ Saved About pages show with no review first, so the About pages tab of `/admin/p
 
 ## Banhammer
 
-`/admin/banhammer` (`src/components/admin/banhammer/`, backend `features/banhammer.ts`, table `banhammer_flags`) lists players with plays far above what they have shown, the furthest above first. A row opens that player on their own (`?case=`), with the three decisions and arrows to the next one. A flagged play keeps counting until a decision. The admin menu badge counts the waiting cases; a case is one player's flagged plays on one keymode, side and source.
+`/admin/banhammer` (`src/components/admin/banhammer/`, backend `features/banhammer.ts`, table `banhammer_flags`) lists players with plays far above what they have shown, the furthest above first. A row opens that player on their own (`?case=`), with the three decisions and arrows to the next one. A flagged play keeps counting until a decision. A case is one player's flagged plays on one keymode, side and source. The admin menu shows no count for it: the page is checked by hand.
 
 There are two rules, one for imports (the dan a play credits against the player's level on that keymode and side) and one for osu! plays (a play's rating against the best one before it). Their thresholds and how the level is worked out are in the backend file only.
 

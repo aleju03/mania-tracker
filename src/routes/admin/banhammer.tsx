@@ -10,7 +10,6 @@ import { PageTabs } from "../../components/layout/PageTabs";
 import { Skeleton } from "../../components/ui/LoadingSkeleton";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
 import { decideBanhammerCase, listBanhammerCases, type BanhammerAction, type BanhammerCase } from "../../lib/banhammer";
-import { publishBanhammerAlert } from "../../lib/banhammer-alert";
 
 /* Plays far above their player's level: a list to skim, and one player at a
  * time once a row is opened (backend features/banhammer.ts). A flagged play
@@ -51,7 +50,6 @@ function BanhammerPage() {
       const next = await listBanhammerCases();
       setCases(next);
       setError(null);
-      publishBanhammerAlert(next.length);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
@@ -76,7 +74,6 @@ function BanhammerPage() {
       // On to the next one; the list again when that was the last.
       const next = left.find((entry) => cases.indexOf(entry) > cases.indexOf(current)) ?? left[left.length - 1];
       setCases(left);
-      publishBanhammerAlert(left.length);
       open(next, true);
       showAdminToast(action === "fine" ? `${username} is fine.`
         : action === "remove" ? `Removed ${removed} ${removed === 1 ? "play" : "plays"} from ${username}.`

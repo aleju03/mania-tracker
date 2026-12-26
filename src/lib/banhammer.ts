@@ -106,12 +106,6 @@ export const listBanhammerCases = createServerFn({ method: "GET" }).handler(asyn
   return (await read<{ cases: BanhammerCase[] }>(await adminFetch(""))).cases;
 });
 
-export const getBanhammerCount = createServerFn({ method: "GET" }).handler(async (): Promise<number> => {
-  const { requireAdminAccess } = await import("./auth");
-  await requireAdminAccess("Read the Banhammer count");
-  return Number((await read<{ waiting: number }>(await adminFetch("/count"))).waiting) || 0;
-});
-
 export const getBanhammerCase = createServerFn({ method: "GET" })
   .validator(validateKey)
   .handler(async ({ data }): Promise<BanhammerDetail> => {

@@ -13,7 +13,6 @@ import { preloadSettingsPanel } from "../settings/LazySettingsPanel";
 import { ThemePicker } from "./ThemePicker";
 import { useAuth } from "../../lib/auth-context";
 import { useBugReportAlert } from "../../lib/bug-report-alert";
-import { useBanhammerAlert } from "../../lib/banhammer-alert";
 import { useReplyAlert } from "../../lib/reply-alert";
 import { useViewerIsSupporter } from "../../lib/viewer-supporter";
 import { searchPlayers, searchPlayersOnOsu } from "../../lib/player-search";
@@ -395,12 +394,8 @@ export function Nav() {
   // Reporters answering a thread are the one admin surface that goes stale
   // silently, so the button says so before it is opened.
   const bugReportAlert = useBugReportAlert(adminMode);
-  const banhammerCount = useBanhammerAlert(adminMode);
-  const adminAlertCount = bugReportAlert.count + banhammerCount;
-  const adminAlertTitle = [
-    bugReportAlert.count ? `${bugReportAlert.count} unread bug report${bugReportAlert.count === 1 ? "" : "s"}` : "",
-    banhammerCount ? `${banhammerCount} to review in Banhammer` : "",
-  ].filter(Boolean).join(", ");
+  const adminAlertCount = bugReportAlert.count;
+  const adminAlertTitle = bugReportAlert.count ? `${bugReportAlert.count} unread bug report${bugReportAlert.count === 1 ? "" : "s"}` : "";
   // The other direction: an answer the owner chose to notify the viewer about.
   // It rides their own avatar, and /report is what clears it.
   const replyAlert = useReplyAlert(Boolean(auth.viewer));
@@ -1090,9 +1085,6 @@ export function Nav() {
                             {tool.to === "/admin/bug-reports" && bugReportAlert.count ? (
                               <UnreadBadge count={bugReportAlert.count} className="right-2 top-1/2 -translate-y-1/2" />
                             ) : null}
-                            {tool.to === "/admin/banhammer" && banhammerCount ? (
-                              <UnreadBadge count={banhammerCount} className="right-2 top-1/2 -translate-y-1/2" />
-                            ) : null}
                           </Link>
                         ))}
                       </div>
@@ -1635,9 +1627,6 @@ export function Nav() {
                             {tool.label}
                             {tool.to === "/admin/bug-reports" && bugReportAlert.count ? (
                               <UnreadBadge count={bugReportAlert.count} className="right-1.5 top-1.5" />
-                            ) : null}
-                            {tool.to === "/admin/banhammer" && banhammerCount ? (
-                              <UnreadBadge count={banhammerCount} className="right-1.5 top-1.5" />
                             ) : null}
                           </Link>
                         ))}
