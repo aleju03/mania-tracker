@@ -9,7 +9,7 @@ const TETO = builtInCompanion("plush-teto");
 export default function ChangelogCelebration({ celebration }: { celebration: Celebration }) {
   const mascot = (spin: number) =>
     TETO ? (
-      <div className="relative h-24 w-16 shrink-0 sm:h-32 sm:w-24">
+      <div className="relative h-[72px] w-12 shrink-0 sm:h-32 sm:w-24">
         <CompanionFigure companion={{ builtIn: TETO }} spin={spin} />
       </div>
     ) : null;
@@ -19,7 +19,8 @@ export default function ChangelogCelebration({ celebration }: { celebration: Cel
     <div className="mb-6 flex items-center justify-center gap-1 sm:gap-4">
       {mascot(1.4)}
       <div className="min-w-0 text-center">
-        <p className="text-[20px] font-extrabold leading-tight tracking-[0.02em] text-white sm:text-[28px]">
+        {/* One line at every width, sized to the screen on phones: the aside hangs off a word and lands on the text above once the title wraps. */}
+        <p className="whitespace-nowrap text-[min(20px,4.5vw)] font-extrabold leading-tight tracking-[0.02em] text-white sm:text-[28px]">
           {celebration.title.slice(0, at < 0 ? cut : at)}
           {/* Raised over the number's top right like an exponent, taking no
               room in the line. */}
@@ -32,7 +33,7 @@ export default function ChangelogCelebration({ celebration }: { celebration: Cel
           </span>
           {celebration.title.slice(cut)}
         </p>
-        <p className="mt-1.5 text-[14.5px] text-osu-c2/90">{celebration.line}</p>
+        <p className="mt-1.5 text-balance text-[14.5px] text-osu-c2/90">{celebration.line}</p>
       </div>
       {mascot(1.4)}
     </div>
