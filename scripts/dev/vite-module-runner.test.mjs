@@ -143,4 +143,42 @@ describe("Vite SSR hot reload", () => {
     expect((await shared).value).toBe("ready");
     expect((await older).value).toBe("ready");
   });
+
+  it("fills a re-exported module for every importer when a finished module imports late", async () => {
+    // TanStack Start's shape: the handler imports the server functions per request,
+    // and they import the package that re-exports the handler.
+    let reloading;
+    const runner = createRunner({
+      "/entry": async ({ load, exports }) => {
+        const server = await load("/server");
+        exports.handle = () => server.handle();
+      },
+      "/server": async ({ load, exportAll }) => exportAll(await load("/handler")),
+      "/handler": async ({ load, exports }) => {
+        reloading?.started.resolve();
+        await reloading?.release.promise;
+        exports.getRequest = () => "request";
+        exports.handle = () => load("/functions");
+      },
+      "/functions": async ({ load, exports }) => {
+        const [a, b] = await Promise.all([load("/a"), load("/b")]);
+        exports.results = [a.result, b.result];
+      },
+      "/a": async ({ load, exports }) => {
+        exports.result = (await load("/server")).getRequest();
+      },
+      "/b": async ({ load, exports }) => {
+        await reloading?.started.promise; // /a is already loading /server again.
+        const server = load("/server");
+        if (reloading) setTimeout(reloading.release.resolve, 5);
+        exports.result = (await server).getRequest();
+      },
+    });
+    const entry = await runner.import("/entry");
+    expect((await entry.handle()).results).toEqual(["request", "request"]);
+    invalidate(runner, "/server", "/handler", "/functions", "/a", "/b");
+    reloading = { started: deferred(), release: deferred() };
+    // The entry is not reloaded, so this goes through the old handler.
+    expect((await entry.handle()).results).toEqual(["request", "request"]);
+  });
 });
