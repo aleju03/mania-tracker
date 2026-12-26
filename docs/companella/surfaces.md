@@ -131,7 +131,14 @@ written to `player_activity_maps` or any other table: excluding, holding or
 deleting an import takes it off on the next read (the endpoint is cached for
 a minute).
 
-The native API reads the same board. `GET charts/{md5}/leaderboard`
+The Mania Tracker API reads the same board with the same access
+(`companellaBoardAccess`): `GET /api/public/v1/beatmaps/{id}/scores` lists
+imports under the rules above, so one the site's board leaves off is left
+off there too. An import's row has `imported: true` and a null `scoreId`
+(the feed's negative id is no osu! score); the import id, replay and app
+mark stay off the API.
+
+The native API reads the same board too. `GET charts/{md5}/leaderboard`
 (`companella:installation:read`, 60 reads per account per minute) resolves
 the md5 with `resolveMapByMd5`: the cached current file first, else, for a
 chart sent through an app, the map the upload names or the chart matcher tied

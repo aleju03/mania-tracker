@@ -3764,8 +3764,12 @@ msgid "A chart where mashing carries most of its hardest parts shows as Unrateab
 msgstr "如果一张谱面最难的部分大多能靠乱拍蒙过，它会显示为无法评分，其成绩不计入技能评分和段位。"
 
 #: src/routes/developers.tsx
-msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy."
-msgstr "谱面「成绩」标签页中的排行榜，每页 {RANKING_PAGE_SIZE} 条：每位被追踪玩家在 osu! 上的最佳成绩，按准确率排序。"
+#~ msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy."
+#~ msgstr "谱面「成绩」标签页中的排行榜，每页 {RANKING_PAGE_SIZE} 条：每位被追踪玩家在 osu! 上的最佳成绩，按准确率排序。"
+
+#: src/routes/developers.tsx
+msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best play, ranked by accuracy."
+msgstr "谱面「成绩」标签页中的排行榜，每页 {RANKING_PAGE_SIZE} 条：每位被追踪玩家的最佳成绩，按准确率排序。"
 
 #: src/components/prism/PrismClip.tsx
 #~ msgid "A chart's releases in v25 and v26"
@@ -4779,6 +4783,10 @@ msgstr "新增谱面搜索和推荐。"
 #: src/routes/developers.tsx
 msgid "Added beatmaps, rankings, top plays and snipes."
 msgstr "新增谱面、排行榜、最佳成绩和狙击。"
+
+#: src/routes/developers.tsx
+msgid "Added plays sent from an app to beatmap scores, with `imported` set and a null `scoreId`."
+msgstr "谱面成绩新增由应用上传的成绩，其 `imported` 为 true，`scoreId` 为 null。"
 
 #: src/routes/developers.tsx
 msgid "Added recent plays, skill plays and skill history."
@@ -32143,6 +32151,10 @@ msgstr "关闭的键数仍保留在文件中，但不会显示在页面上。"
 #: src/components/packs/collections/CardMarks.tsx
 msgid "The only one ever pulled"
 msgstr "唯一一张被抽到的"
+
+#: src/routes/developers.tsx
+msgid "The osu! score id. Null on a play sent from an app."
+msgstr "osu! 的成绩 id。由应用上传的成绩为 null。"
 
 #: src/routes/hashi.tsx
 msgid "The overlay turns the window into a small card that stays above the game. It shows the rating and dan of the map you have selected, the play you just finished with its rank, or the map's leaderboard."

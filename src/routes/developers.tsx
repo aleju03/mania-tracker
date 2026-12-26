@@ -371,6 +371,7 @@ const BEATMAP_SCORES_RESPONSE = `{
       "pp": 512.35,
       "rate": 1,
       "lazer": true,
+      "imported": false,
       "playedAt": "2026-11-24T17:42:10Z"
     }
   ],
@@ -1884,7 +1885,7 @@ function BeatmapScoresSection({ apiBase }: { apiBase: string }) {
           <H2 id="scores"><Trans>Beatmap scores</Trans></H2>
           <div className="mt-3"><Endpoint path={BEATMAP_SCORES_PATH} /></div>
           <p className="mt-3 text-sm leading-6">
-            <Trans>A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy.</Trans>
+            <Trans>A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best play, ranked by accuracy.</Trans>
           </p>
         </div>
         <div>
@@ -1905,6 +1906,8 @@ function BeatmapScoresSection({ apiBase }: { apiBase: string }) {
               ["scores.*.accuracy", "number", t`0 to 1, the same accuracy for stable and lazer plays.`],
               ["scores.*.rate", "number", t`The speed the play ran at: 1, 1.5 or 0.75.`],
               ["scores.*.lazer", "boolean", t`Set on lazer.`],
+              ["scores.*.imported", "boolean", t`The play was sent from an app rather than set on osu!.`],
+              ["scores.*.scoreId", "integer | null", t`The osu! score id. Null on a play sent from an app.`],
               ["user", "object | null", <Trans key="user">The asked player's best, when it isn't on the page. Shaped like a score.</Trans>],
             ]}
           />
@@ -2105,6 +2108,12 @@ function ErrorsSection() {
 /* Every change to the API, newest first. Add a line in the same commit as the
    change. Names in backticks render as code. */
 const API_CHANGELOG: Array<{ date: string; lines: MessageDescriptor[] }> = [
+  {
+    date: "2026-12-26",
+    lines: [
+      msg`Added plays sent from an app to beatmap scores, with \`imported\` set and a null \`scoreId\`.`,
+    ],
+  },
   {
     date: "2026-12-23",
     lines: [

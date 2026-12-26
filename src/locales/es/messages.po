@@ -3752,8 +3752,12 @@ msgid "A chart where mashing carries most of its hardest parts shows as Unrateab
 msgstr "Un chart donde el mash cubre la mayor parte de sus partes más difíciles se muestra como No calificable, y sus plays no cuentan para las calificaciones de skillset ni de dan."
 
 #: src/routes/developers.tsx
-msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy."
-msgstr "El leaderboard de un chart, como en su pestaña Scores, {RANKING_PAGE_SIZE} jugadas por página: la mejor jugada de osu! de cada jugador trackeado, ordenada por precisión."
+#~ msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy."
+#~ msgstr "El leaderboard de un chart, como en su pestaña Scores, {RANKING_PAGE_SIZE} jugadas por página: la mejor jugada de osu! de cada jugador trackeado, ordenada por precisión."
+
+#: src/routes/developers.tsx
+msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best play, ranked by accuracy."
+msgstr "El leaderboard de un chart, como en su pestaña Scores, {RANKING_PAGE_SIZE} jugadas por página: la mejor jugada de cada jugador trackeado, ordenada por precisión."
 
 #: src/components/prism/PrismClip.tsx
 #~ msgid "A chart's releases in v25 and v26"
@@ -4767,6 +4771,10 @@ msgstr "Se agregaron la búsqueda de beatmaps y las recomendaciones."
 #: src/routes/developers.tsx
 msgid "Added beatmaps, rankings, top plays and snipes."
 msgstr "Se agregaron beatmaps, rankings, mejores jugadas y snipes."
+
+#: src/routes/developers.tsx
+msgid "Added plays sent from an app to beatmap scores, with `imported` set and a null `scoreId`."
+msgstr "Se agregaron los plays mandados desde una app a los scores de beatmaps, con `imported` puesto y `scoreId` en null."
 
 #: src/routes/developers.tsx
 msgid "Added recent plays, skill plays and skill history."
@@ -32131,6 +32139,10 @@ msgstr "Los que desactives siguen en el archivo pero no salen en la página."
 #: src/components/packs/collections/CardMarks.tsx
 msgid "The only one ever pulled"
 msgstr "La única que se ha sacado"
+
+#: src/routes/developers.tsx
+msgid "The osu! score id. Null on a play sent from an app."
+msgstr "El id del score en osu!. Null en un play mandado desde una app."
 
 #: src/routes/hashi.tsx
 msgid "The overlay turns the window into a small card that stays above the game. It shows the rating and dan of the map you have selected, the play you just finished with its rank, or the map's leaderboard."

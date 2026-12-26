@@ -3775,8 +3775,12 @@ msgid "A chart where mashing carries most of its hardest parts shows as Unrateab
 msgstr "A chart where mashing carries most of its hardest parts shows as Unrateable, and plays on it don't count toward skill or dan ratings."
 
 #: src/routes/developers.tsx
-msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy."
-msgstr "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy."
+#~ msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy."
+#~ msgstr "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best osu! play, ranked by accuracy."
+
+#: src/routes/developers.tsx
+msgid "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best play, ranked by accuracy."
+msgstr "A chart's leaderboard from its Scores tab, {RANKING_PAGE_SIZE} plays a page: every tracked player's best play, ranked by accuracy."
 
 #: src/components/prism/PrismClip.tsx
 #~ msgid "A chart's releases in v25 and v26"
@@ -4794,6 +4798,10 @@ msgstr "Added beatmap search and recommendations."
 #: src/routes/developers.tsx
 msgid "Added beatmaps, rankings, top plays and snipes."
 msgstr "Added beatmaps, rankings, top plays and snipes."
+
+#: src/routes/developers.tsx
+msgid "Added plays sent from an app to beatmap scores, with `imported` set and a null `scoreId`."
+msgstr "Added plays sent from an app to beatmap scores, with `imported` set and a null `scoreId`."
 
 #: src/routes/developers.tsx
 msgid "Added recent plays, skill plays and skill history."
@@ -32205,6 +32213,10 @@ msgstr "The ones you turn off stay in the file but don't show on the page."
 #: src/components/packs/collections/CardMarks.tsx
 msgid "The only one ever pulled"
 msgstr "The only one ever pulled"
+
+#: src/routes/developers.tsx
+msgid "The osu! score id. Null on a play sent from an app."
+msgstr "The osu! score id. Null on a play sent from an app."
 
 #: src/routes/hashi.tsx
 msgid "The overlay turns the window into a small card that stays above the game. It shows the rating and dan of the map you have selected, the play you just finished with its rank, or the map's leaderboard."
