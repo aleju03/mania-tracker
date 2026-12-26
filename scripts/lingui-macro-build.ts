@@ -13,15 +13,18 @@ interface Reply extends Partial<Compiled> {
   error?: string;
 }
 
-/* The Lingui macro for `vite build`. Babel is the slowest thing left on the
-   build's main thread, so it runs on worker threads here, and the client and
-   server builds share each file's result: the macro's output only depends on
-   the source. The dev server and vitest use linguiMacroBabel instead. */
+/* The Lingui macro for `vite build` and the dev server. Babel is the slowest
+   thing on Vite's main thread, so it runs on worker threads here, and the
+   client and server share each file's result: the macro's output only depends
+   on the source. Vitest uses linguiMacroBabel instead. */
 export function linguiMacroBuild(): Plugin {
-  const compiled = new Map<string, Promise<Compiled>>();
+  // By file, holding the source it was compiled from: the dev server compiles
+  // a file again on every edit and only the newest result is worth keeping.
+  const compiled = new Map<string, { code: string; result: Promise<Compiled> }>();
   const waiting = new Map<number, { resolve: (result: Compiled) => void; reject: (error: Error) => void }>();
   let workers: Worker[] = [];
   let root = process.cwd();
+  let serving = false;
   let sent = 0;
 
   function startWorkers() {
@@ -39,32 +42,32 @@ export function linguiMacroBuild(): Plugin {
         for (const job of waiting.values()) job.reject(error instanceof Error ? error : new Error(String(error)));
         waiting.clear();
       });
+      // The dev server has no end to stop them at.
+      if (serving) worker.unref();
       return worker;
     });
   }
 
   function compile(code: string, id: string): Promise<Compiled> {
-    const cacheKey = `${id}\0${code}`;
-    let result = compiled.get(cacheKey);
-    if (!result) {
-      if (!workers.length) startWorkers();
-      const key = sent++;
-      result = new Promise((resolve, reject) => {
-        waiting.set(key, { resolve, reject });
-        workers[key % workers.length].postMessage({ key, code, id });
-      });
-      compiled.set(cacheKey, result);
-    }
+    const known = compiled.get(id);
+    if (known?.code === code) return known.result;
+    if (!workers.length) startWorkers();
+    const key = sent++;
+    const result = new Promise<Compiled>((resolve, reject) => {
+      waiting.set(key, { resolve, reject });
+      workers[key % workers.length].postMessage({ key, code, id });
+    });
+    compiled.set(id, { code, result });
     return result;
   }
 
   return {
     name: "lingui-macro-build",
-    apply: "build",
     enforce: "pre",
     sharedDuringBuild: true,
     configResolved(config) {
       root = config.root;
+      serving = config.command === "serve";
     },
     transform: {
       filter: { id: { include: /\.[tj]sx?(?:$|\?)/, exclude: /\/node_modules\// }, code: LINGUI_MACRO_IMPORT },

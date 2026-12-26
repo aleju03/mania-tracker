@@ -55,9 +55,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
 
-      - run: npm ci --prefer-offline --no-audit --no-fund
+      # node_modules itself, not npm's download cache: with the lock file
+      # unchanged there is nothing to install, which was 10s of every deploy.
+      # The postinstall scripts patch files in node_modules, so they are part
+      # of the key. A changed lock file installs from the registry.
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('package-lock.json', 'scripts/prune-onnxruntime-web.mjs', 'scripts/patch-vite-module-runner.mjs', 'scripts/patch-build-memory-leaks.mjs') }}
+
+      - name: Install packages
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+
+      # What the route code splitter made of each route file on earlier deploys
+      # (scripts/route-splitter-cache.ts): an unchanged route file skips it,
+      # which takes the build from about 52s to 27s when none changed. An entry
+      # is only used when the file, the lock file and vite.config.ts all match.
+      - name: Restore route splitter cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/route-splitter
+          key: route-splitter-${{ hashFiles('src/routes/**', 'package-lock.json', 'vite.config.ts', 'scripts/route-splitter-cache.ts') }}
+          restore-keys: route-splitter-
 
       - name: Authorise SSH
         run: |
@@ -65,6 +88,11 @@ jobs:
           printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # One connection, opened here and left in the background, that every
+          # later ssh and rsync rides instead of opening its own (1-2s each,
+          # eight of them). If it drops, they connect by themselves as before.
+          printf 'Host *\n  ControlMaster auto\n  ControlPath ~/.ssh/cm-%%C\n  ServerAliveInterval 15\n' >> ~/.ssh/config
+          ssh -fN "$VPS_USER@$VPS_HOST"
 
       # Reserve the next number without consuming it on a failed build/deploy.
       # The workflow concurrency group serializes access to this VPS counter.
@@ -95,6 +123,7 @@ jobs:
       - name: Build
         env:
           NODE_OPTIONS: --max-old-space-size=8192 --max-semi-space-size=128
+          ROUTE_SPLITTER_CACHE_DIR: ${{ runner.temp }}/route-splitter
         run: |
           if [ -x /usr/bin/time ]; then
             /usr/bin/time -v npm run build

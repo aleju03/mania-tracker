@@ -10,7 +10,11 @@ Vite is pinned to an exact version because its SSR module runner keeps breaking 
 
 ## Production build
 
-Vite 8 bundles with Rolldown, so what is left of the build time is mostly Babel on Node's main thread: TanStack's route splitter and the Lingui macro. The macro runs on worker threads in builds (`scripts/lingui-macro-build.ts`), and the client and server builds share its output; the dev server and vitest run it through plugin-react (`scripts/lingui-macro-babel.ts`).
+Vite 8 bundles with Rolldown, so what was left of the build time, and of the dev server's first page, was mostly Babel on Node's main thread: TanStack's route splitter and the Lingui macro. The macro runs on worker threads in builds and in the dev server (`scripts/lingui-macro-build.ts`), and the client and server share its output; vitest runs it through plugin-react (`scripts/lingui-macro-babel.ts`).
+
+The route splitter's output is kept on disk, one entry per route module (`scripts/route-splitter-cache.ts`; `node_modules/.cache/route-splitter`, or `ROUTE_SPLITTER_CACHE_DIR`), so an unchanged route file skips it in builds and in the dev server. An entry is used only when the file's source, `package-lock.json`, `vite.config.ts` and the cache script itself all match. The deploy workflows carry the folder from one run to the next, and cache `node_modules` on the lock file and the postinstall scripts.
+
+The TanStack devtools Vite plugin is off unless `TANSTACK_DEVTOOLS=1` is set. The app mounts no devtools panel, and the plugin ran Babel over every module in dev. Set, it pipes browser console lines to the terminal and adds source links to `console.log`.
 
 The client build marks `src/components/` as free of side effects (`environments.client` in `vite.config.ts`). Without it, everything the player route imports lands in the entry chunk every page loads. A component file that must run just by being imported (`import "#/components/x"`) would be dropped, so put that kind of module elsewhere.
 

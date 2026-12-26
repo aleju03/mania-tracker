@@ -13,8 +13,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
 import { uiScalePostcss } from './scripts/ui-scale-postcss'
 import { buildSupporterNamesCss } from './scripts/supporter-names-css'
-import { linguiMacroBabel } from './scripts/lingui-macro-babel'
 import { linguiMacroBuild } from './scripts/lingui-macro-build'
+import { routeSplitterCache } from './scripts/route-splitter-cache'
 
 function staticCacheHeaders(): Plugin {
   const middleware = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
@@ -116,7 +116,7 @@ function devServerOptions(): ServerOptions {
 
 const NATIVE_IMAGE_PACKAGES = ['@resvg/resvg-js', 'sharp']
 
-const config = defineConfig(({ command }) => ({
+const config = defineConfig(() => ({
   resolve: { tsconfigPaths: true },
   server: devServerOptions(),
   css: {
@@ -195,14 +195,20 @@ const config = defineConfig(({ command }) => ({
     staticCacheHeaders(),
     supporterNamesCss(),
     localReplayVideoExport(),
-    devtools(),
+    // Off unless asked for: the app mounts no TanStack devtools panel, and the
+    // plugin parses every module with Babel up to three times looking for one
+    // (a quarter of the dev server's first page). TANSTACK_DEVTOOLS=1 brings
+    // back what it did without the panel: browser console lines in this
+    // terminal and source links on console.log.
+    ...(process.env.TANSTACK_DEVTOOLS ? [devtools()] : []),
     tailwindcss(),
     tanstackStart(),
+    routeSplitterCache(),
     nitro(),
-    // vitest.config.ts (which deliberately does not load this file) uses the
-    // same linguiMacroBabel as the dev server.
+    // vitest.config.ts (which deliberately does not load this file) runs the
+    // macro through plugin-react's Babel instead (linguiMacroBabel).
     linguiMacroBuild(),
-    viteReact({ babel: command === 'build' ? undefined : linguiMacroBabel }),
+    viteReact(),
   ],
 }))
 

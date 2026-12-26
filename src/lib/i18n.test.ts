@@ -3,8 +3,9 @@ import { msg } from "@lingui/core/macro";
 import { getI18n } from "./i18n";
 
 // This file doubles as the macro canary for plain .ts (no JSX): the `msg`
-// macro below only works if the babel pass in vitest.config.ts (and by the
-// same plugin-react include filter, vite.config.ts) transforms .ts files.
+// macro below only works if the babel pass in vitest.config.ts transforms
+// .ts files. (vite.config.ts runs the macro through
+// scripts/lingui-macro-build.ts, whose filter takes .ts as well.)
 // If this file fails to parse or `descriptor.id` is undefined, the macro
 // wiring broke.
 const descriptor = msg`i18n canary message`;
