@@ -197,18 +197,20 @@ function formatCacheControl(cfg: DocumentCacheConfig): string {
 
 const documentCacheMiddleware = createMiddleware().server(
   async ({ next, request }) => {
+    const isServerFnRequest = new URL(request.url).pathname.includes("/_serverFn/");
     let result;
     try {
       result = await next();
     } catch (err) {
-      // @tanstack/start-server-core's handleServerAction reads
-      // `action.method` without guarding against an unknown server-fn id.
-      // Stale browser tabs from a previous dev build trigger this after
-      // HMR. Surface it as a 404 instead of a 500 TypeError.
+      // @tanstack/start-server-core throws on a server-fn id it doesn't know:
+      // a TypeError reading `action.method` in dev (stale tabs after HMR), a
+      // "Server function info not found" error in a build (crawlers replaying
+      // made-up or long-gone ids). Answer 404 instead of a logged 500.
       if (
-        err instanceof TypeError &&
-        /reading 'method'/.test(err.message) &&
-        new URL(request.url).pathname.includes("/_serverFn/")
+        isServerFnRequest &&
+        err instanceof Error &&
+        ((err instanceof TypeError && /reading 'method'/.test(err.message)) ||
+          /^Server function info not found/.test(err.message))
       ) {
         return new Response("Unknown server function", { status: 404 });
       }
@@ -216,6 +218,13 @@ const documentCacheMiddleware = createMiddleware().server(
     }
 
     const response = (result as { response?: Response } | undefined)?.response;
+    // A server-fn URL fetched without the client's `x-tsr-serverFn` header
+    // (crawlers; the app always sends it) gets the function's raw return
+    // value, which is no Response, and the framework then throws a 500 once
+    // the middleware chain ends without one.
+    if (!response && isServerFnRequest) {
+      return new Response("Bad request", { status: 400 });
+    }
     if (!response || typeof response.headers?.set !== "function") {
       return result;
     }
