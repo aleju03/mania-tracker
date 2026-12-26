@@ -6,7 +6,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getI18n, loadLocaleCatalog } from "../lib/i18n";
 import type { LivePlayerProfileSnapshot } from "../lib/live-backend";
 import { fetchLivePlayerProfileSnapshotDirect } from "../lib/live-backend";
-import { buildPlayerLoaderData, PlayerProfilePage, resetPlayerSnapshotCachesForTests } from "./player/$username";
+import { PlayerProfilePage } from "../components/player/PlayerProfilePage";
+import { resetPlayerSnapshotCachesForTests } from "../lib/player-profile-data";
+import { buildPlayerLoaderData } from "../lib/player-route";
 
 vi.mock("../lib/live-backend", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/live-backend")>(),

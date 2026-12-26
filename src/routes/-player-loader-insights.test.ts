@@ -4,7 +4,7 @@ import type { LivePlayerProfileSnapshot } from "../lib/live-backend";
 import { computeManiaSkills } from "../lib/maniacard";
 import { calculateUserProfileInsights } from "../lib/profile-insights";
 import type { OsuScore } from "../lib/types";
-import { buildPlayerLoaderData } from "./player/$username";
+import { buildPlayerLoaderData } from "../lib/player-route";
 
 function createBestScore(index: number): OsuScore {
   const id = index + 1;

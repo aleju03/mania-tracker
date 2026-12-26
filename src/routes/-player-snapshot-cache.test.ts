@@ -23,7 +23,7 @@ vi.mock("../lib/live-backend", async () => {
 
 const { LiveBackendRequestError } = await import("../lib/live-backend");
 const { loadPlayerSnapshotCached, loadPlayerSnapshotIfRefreshed, resetPlayerSnapshotCachesForTests } = await import(
-  "./player/$username"
+  "../lib/player-profile-data"
 );
 
 const MINUTE = 60_000;

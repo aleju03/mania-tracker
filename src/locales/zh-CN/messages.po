@@ -147,7 +147,7 @@ msgstr "{0, plural, other {{2} 音符}}"
 #. placeholder {2}: formatNumber(bucket.count)
 #. placeholder {2}: formatNumber(keyMode.analyzedPlays)
 #: src/components/player/ActivityPanel.tsx
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{0, plural, one {{1} play} other {{2} plays}}"
 msgstr "{0, plural, other {{2} 次游玩}}"
 
@@ -184,7 +184,7 @@ msgid "{0, plural, one {# connection} other {# connections}}"
 msgstr "{0, plural, other {# 个连接}}"
 
 #. placeholder {0}: profileInsights.keyPpConverts
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{0, plural, one {# convert is left out, as osu! leaves converts out of its own keymode totals.} other {# converts are left out, as osu! leaves converts out of its own keymode totals.}}"
 msgstr "{0, plural, other {有 # 个转谱成绩未计入，osu! 自己的键数统计同样不计入转谱。}}"
 
@@ -283,7 +283,7 @@ msgid "{0, plural, one {# play is} other {# plays are}} still waiting and won't 
 msgstr "还有 {0, plural, other {# 个成绩}}在等待，将不会导入。已经导入的会保留。其余的可以从 Hashi 重新发送。"
 
 #. placeholder {0}: profileInsights.keyPpTracked
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{0, plural, one {# play this site tracked below your top 200 counts here too, so each keymode gets its own list instead of sharing one.} other {# plays this site tracked below your top 200 count here too, so each keymode gets its own list instead of sharing one.}}"
 msgstr "{0, plural, other {本站记录的 # 个低于你前 200 名的成绩也计入其中，因此每个键数都有自己的榜单，而不是共用一个。}}"
 
@@ -703,7 +703,7 @@ msgid "{0} is yours"
 msgstr "{0} 归你所有"
 
 #. placeholder {0}: shown(user.id, user.username)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{0} keeps their skill ratings private."
 msgstr "{0} 未公开其技能评分。"
 
@@ -1139,8 +1139,8 @@ msgstr "{0} 个子类型"
 #. placeholder {0}: Math.round(profileInsights.bpmRange.min)
 #. placeholder {1}: Math.round(insights.bpmRange.max)
 #. placeholder {1}: Math.round(profileInsights.bpmRange.max)
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "{0} to {1}"
 msgstr "{0} 到 {1}"
 
@@ -1334,8 +1334,8 @@ msgstr "{0} 天"
 #. placeholder {0}: formatNumber(Math.floor(entry.play_time / 3600))
 #. placeholder {0}: formatNumber(Math.floor(railTotals.playTime / 3600))
 #. placeholder {0}: formatNumber(Math.floor(statistics.play_time / 3600))
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/teams.tsx
 msgid "{0}h"
 msgstr "{0} 小时"
@@ -1358,8 +1358,8 @@ msgstr "{0}K 技能评分"
 
 #. placeholder {0}: Math.round(insights.ppRange.top - insights.ppRange.bottom)
 #. placeholder {0}: Math.round(profileInsights.ppRange.top - profileInsights.ppRange.bottom)
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "{0}pp spread"
 msgstr "相差 {0}pp"
 
@@ -1902,11 +1902,11 @@ msgstr "{listed, plural, other {# 名玩家}}"
 msgid "{listed, plural, one {+# player} other {+# players}}"
 msgstr "{listed, plural, other {+# 名玩家}}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "{liveHostName} failed!"
 msgstr "{liveHostName} 失败了。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "{liveHostName} is paused."
 msgstr "{liveHostName} 已暂停。"
 
@@ -2409,7 +2409,7 @@ msgstr "{stars}★ · 谱师 {0}"
 #~ msgid "{target} packs opened"
 #~ msgstr "已开启 {target} 个卡包"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{top} to {bottom}"
 msgstr "{top} 至 {bottom}"
 
@@ -2643,7 +2643,7 @@ msgid "#{0} all time"
 msgstr "总榜第 {0}"
 
 #. placeholder {0}: formatNumber(variant.country_rank)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "#{0} country"
 msgstr "国内 #{0}"
 
@@ -2653,7 +2653,7 @@ msgstr "国内 #{0}"
 #: src/components/me/MyDataPanel.tsx
 #: src/components/packs/album/AlbumView.tsx
 #: src/components/packs/CardSpotlight.tsx
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/routes/pull/$ownerId/$cardId.tsx
 msgid "#{0} global"
 msgstr "全球第 {0} 名"
@@ -3698,7 +3698,7 @@ msgid "A {T}px square with the avatar in the middle. Draw on a transparent backg
 msgstr "一个 {T}px 的正方形，头像在正中间。请在透明背景上绘制；图案可以延伸到画布边缘，头像区域需要基本保持空白。"
 
 #. placeholder {0}: formatNumber(Math.round(profileInsights.keyPpCutoff))
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "A + reads as \"at least\": osu! serves no more than your top 200 plays, so a keymode with plays under {0}pp is only counted as far as they go."
 msgstr "+ 表示「至少」：osu! 最多只给出前 200 个最佳成绩，低于 {0}pp 的成绩拿不到，该键数只统计到能看到的部分。"
 
@@ -4333,6 +4333,7 @@ msgstr "准确率"
 #: src/components/me/MyStatsInsights.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/FeaturedPlays.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/prism/MashOdExplorer.tsx
 #: src/components/replay/LazerResultsScreen.tsx
@@ -4342,7 +4343,6 @@ msgstr "准确率"
 #: src/lib/replay-overlays.ts
 #: src/routes/dan-estimates.tsx
 #: src/routes/discord.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/rankings.tsx
 #: src/routes/teams.tsx
 msgid "Accuracy"
@@ -4417,7 +4417,7 @@ msgid "Accuracy:"
 msgstr "准确率："
 
 #. placeholder {0}: formatDate(peakRankDate, "UTC", locale)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "achieved {0}"
 msgstr "达成于 {0}"
 
@@ -4552,7 +4552,7 @@ msgid "Add a message (optional)"
 msgstr "添加留言（可选）"
 
 #: src/components/player/AddScoreModal.tsx
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Add a missing score"
 msgstr "添加缺失的成绩"
 
@@ -4629,7 +4629,7 @@ msgstr "添加颜色"
 msgid "Add every difficulty of this mapset"
 msgstr "添加这个谱面集的所有难度"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Add failed or otherwise missed plays from osu!'s latest recent history."
 msgstr "从 osu! 最近成绩里补上失败或漏掉的记录。"
 
@@ -4666,7 +4666,7 @@ msgstr "添加谱面"
 msgid "Add more details"
 msgstr "添加更多详情"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Add overlay"
 msgstr "添加覆盖层"
 
@@ -5028,7 +5028,7 @@ msgstr "全部音符形状"
 msgid "all of them"
 msgstr "全部"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "All overlays are shown"
 msgstr "所有覆盖层都已显示"
 
@@ -5082,7 +5082,7 @@ msgstr "零花钱"
 msgid "Almost there..."
 msgstr "快好了..."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Almost there{elapsedLabel}"
 msgstr "快好了{elapsedLabel}"
 
@@ -5930,7 +5930,7 @@ msgstr "返回收藏册"
 #~ msgid "Back to collection"
 #~ msgstr "返回收藏"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Back to menu"
 msgstr "返回菜单"
 
@@ -5951,7 +5951,7 @@ msgstr "返回卡包"
 msgid "Back to plain image"
 msgstr "改回普通图片"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Back to replay browser"
 msgstr "返回回放浏览器"
 
@@ -5959,7 +5959,7 @@ msgstr "返回回放浏览器"
 msgid "back to servers"
 msgstr "返回服务器列表"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Back to skin position"
 msgstr "回到皮肤位置"
 
@@ -6590,7 +6590,7 @@ msgstr "加粗"
 msgid "Bonus chance per eligible pack: {chance}"
 msgstr "每个符合条件的卡包的额外概率：{chance}"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Bonus pp for playcount is not counted here, so these read a little under the 4K and 7K totals on an osu! profile."
 msgstr "这里不计入游玩次数带来的奖励 pp，所以数值会比 osu! 个人主页上的 4K 和 7K 总量略低。"
 
@@ -6650,10 +6650,10 @@ msgstr "bpm"
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/player/InsightModals.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "BPM"
 msgstr "BPM"
 
@@ -6723,7 +6723,7 @@ msgstr "亮度"
 msgid "Bring forward"
 msgstr "上移一层"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Bring to front"
 msgstr "置于顶层"
 
@@ -7489,11 +7489,11 @@ msgstr "谱面在此成绩之后被修改"
 #~ msgid "Chart file"
 #~ msgstr ""
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Chart loaded. Fetching the replay."
 msgstr "谱面已加载。正在获取回放。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Chart loaded. Still fetching the replay."
 msgstr "谱面已加载。仍在获取回放。"
 
@@ -8089,6 +8089,7 @@ msgstr "钟表机芯"
 #: src/components/player/bbcode/ImageEditorModal.tsx
 #: src/components/player/InsightModals.tsx
 #: src/components/player/maniacard3d/RatingExplainerModal.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/rankings/SubmitClearModal.tsx
@@ -8108,7 +8109,6 @@ msgstr "钟表机芯"
 #: src/components/ui/ImageLightbox.tsx
 #: src/routes/discord.tsx
 #: src/routes/maps.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/skins.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Close"
@@ -8896,7 +8896,7 @@ msgstr "无法加载卡组，请重试。"
 msgid "Could not load skill history."
 msgstr "无法加载技能历史。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Could not load skill ratings. Try again in a bit."
 msgstr "无法加载技能评分，请稍后再试。"
 
@@ -9140,8 +9140,8 @@ msgstr "无法解码这张图片。"
 msgid "Couldn't delete everything right now. Try again in a moment."
 msgstr "暂时无法删除全部内容，请稍后再试。"
 
+#: src/components/replay/ReplayPage.tsx
 #: src/routes/replay_.uploads.tsx
-#: src/routes/replay.tsx
 msgid "Couldn't delete that upload; try again."
 msgstr "无法删除这个上传，请重试。"
 
@@ -9161,7 +9161,7 @@ msgstr "无法导出图片。"
 msgid "Couldn't find chart preview audio"
 msgstr "找不到谱面预览音频"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Couldn't find score details"
 msgstr "找不到成绩详情"
 
@@ -9169,7 +9169,7 @@ msgstr "找不到成绩详情"
 msgid "Couldn't find that beatmap ID."
 msgstr "找不到这个谱面 ID。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load About right now."
 msgstr "暂时无法加载关于内容。"
 
@@ -9209,11 +9209,11 @@ msgstr "无法加载谱面数据。请稍后再试。"
 msgid "Couldn't load one of the scores."
 msgstr "其中一个成绩无法加载。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load osu! recents right now."
 msgstr "暂时无法加载 osu! 最近成绩。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load profile insights right now."
 msgstr "暂时无法加载资料洞察。"
 
@@ -9221,7 +9221,7 @@ msgstr "暂时无法加载资料洞察。"
 msgid "Couldn't load recent plays right now."
 msgstr "暂时无法加载最近游玩。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load recent scores right now."
 msgstr "暂时无法加载最近成绩。"
 
@@ -9270,7 +9270,7 @@ msgstr "无法加载这一天的完整详情。"
 msgid "Couldn't load the Maniacard right now."
 msgstr "暂时无法加载 Maniacard。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Couldn't load the song audio for this replay."
 msgstr "无法加载这个回放的歌曲音频。"
 
@@ -9303,7 +9303,7 @@ msgstr "无法加载这个谱面集。"
 msgid "Couldn't load this collection."
 msgstr "无法加载这个收藏夹。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load this player right now."
 msgstr "暂时无法加载这名玩家。"
 
@@ -9323,7 +9323,7 @@ msgstr "无法加载此视图"
 msgid "Couldn't load this view"
 msgstr "无法加载此视图"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load top plays right now."
 msgstr "暂时无法加载最佳成绩。"
 
@@ -9367,7 +9367,7 @@ msgstr "无法连接服务器。"
 msgid "Couldn't reach your account; this browser still has it."
 msgstr "无法连接你的账号；这个浏览器里仍然保存着。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Couldn't read that beatmap file."
 msgstr "无法读取这个谱面文件。"
 
@@ -9440,7 +9440,7 @@ msgstr "暂时无法保存链接。"
 msgid "Couldn't save your name right now."
 msgstr "暂时无法保存你的名字。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't save your page right now."
 msgstr "暂时无法保存你的页面。"
 
@@ -9511,10 +9511,10 @@ msgstr "国内"
 #: src/components/maps/MapScoresBoard.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/lib/chain-run.ts
 #: src/routes/developers.tsx
-#: src/routes/player/$username.tsx
 msgid "Country"
 msgstr "国家/地区"
 
@@ -10325,8 +10325,8 @@ msgstr "删除这个主题？"
 msgid "Delete this upload"
 msgstr "删除这个上传"
 
+#: src/components/replay/ReplayPage.tsx
 #: src/routes/replay_.uploads.tsx
-#: src/routes/replay.tsx
 msgid "Delete this upload? Its share link stops working and the file is gone for good."
 msgstr "删除这个上传？它的分享链接会失效，文件也会被永久删除。"
 
@@ -10843,11 +10843,11 @@ msgstr "改为下载视频"
 msgid "Download with my layout"
 msgstr "按我的布局下载"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Downloading replay and beatmap{elapsedLabel}"
 msgstr "正在下载回放和谱面{elapsedLabel}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Downloading replay{elapsedLabel}"
 msgstr "正在下载回放{elapsedLabel}"
 
@@ -11173,7 +11173,7 @@ msgstr "每张卡片有 1/{0} 的概率提供 x{1} 连击。"
 #~ msgid "Each dan is the average of the best {averageWindow} clears behind it. A column under {averageWindow} is averaged from what it has, so it gets more accurate as more clears land."
 #~ msgstr "每个段位都是其背后最好 {averageWindow} 次通过的平均。不足 {averageWindow} 次的列会按现有的通过来平均，所以随着通过增多它会越来越准。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "each keymode weighted against its own plays, the way osu! totals 4K and 7K"
 msgstr "每个键数按自己的成绩加权，与 osu! 统计 4K 和 7K 的方式一致"
 
@@ -11515,7 +11515,7 @@ msgid "Enter an amount"
 msgstr "输入金额"
 
 #: src/components/replay/ReplayControls.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Enter fullscreen"
 msgstr "进入全屏"
 
@@ -11985,7 +11985,7 @@ msgid "Exclusives"
 msgstr "专属"
 
 #: src/components/replay/ReplaySideBySideView.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Exit fullscreen"
 msgstr "退出全屏"
 
@@ -12117,11 +12117,11 @@ msgstr "未通过的成绩不会获得评分。"
 #~ msgid "Failed plays do not receive an MSD rating."
 #~ msgstr "未通过的成绩不会获得 MSD 评级。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Failed to load replay"
 msgstr "回放加载失败"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Failed to load shared replay"
 msgstr "分享的回放加载失败"
 
@@ -12129,7 +12129,7 @@ msgstr "分享的回放加载失败"
 msgid "Failed to load the replays."
 msgstr "回放加载失败。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Failed to load uploaded replay"
 msgstr "上传的回放加载失败"
 
@@ -12335,11 +12335,11 @@ msgstr "推送会自动发到频道：<0>最佳成绩</0>、<1>最近游玩</1>�
 msgid "feels off for your level? mark it and your recs will adjust"
 msgstr "感觉和你的水平不符？标记一下，推荐就会随之调整"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Fetching the replay and finding its beatmap."
 msgstr "正在获取回放并查找对应谱面。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Fetching the replay and the chart file."
 msgstr "正在获取回放和谱面文件。"
 
@@ -13260,7 +13260,7 @@ msgstr "满宽"
 
 #: src/components/replay/ReplayControls.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Fullscreen"
 msgstr "全屏"
 
@@ -13522,11 +13522,11 @@ msgid "global"
 msgstr "全球"
 
 #: src/components/packs/run/chain/ChainDetails.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/routes/discord.tsx
 #: src/routes/index.tsx
-#: src/routes/player/$username.tsx
 msgid "Global"
 msgstr "全球"
 
@@ -14606,11 +14606,11 @@ msgstr "恐怖"
 msgid "Horse ears"
 msgstr "马耳"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Host failed!"
 msgstr "主机失败了。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Host is paused."
 msgstr "主机已暂停。"
 
@@ -15161,7 +15161,7 @@ msgstr "占最佳成绩的 41%"
 #~ msgid "In 4K, hold notes must first make up at least 45% of the chart. The site then checks whether those holds still demand releases at the played rate; short tails that can be played like ordinary taps can make the chart regular, but this check can never promote a chart below the 45% hold line to LN. On 7K the hold line is 37.5% instead, because its mapping culture ships hybrid charts the community reads as LN. The maps pages and your skill rating use the same verdict."
 #~ msgstr "在 4K 中，长条首先必须占谱面的至少 45%。然后本站会按实际游玩倍率检查这些长条是否仍需要控制松键；能像普通单点一样处理的短尾可能让谱面归为单点，但这项检查绝不会把长条占比低于 45% 的谱面提升为 LN。7K 的长条占比线则是 37.5%，因为其作图文化会产出社区视为 LN 的混合谱面。谱面页面和你的技术评分使用相同的判定结果。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "in 90d"
 msgstr "90 天内"
 
@@ -15699,7 +15699,7 @@ msgstr "加入于 ?"
 msgid "joined {month}"
 msgstr "加入于 {month}"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Joined <0>{joinedValue}</0>"
 msgstr "注册于 <0>{joinedValue}</0>"
 
@@ -16263,7 +16263,7 @@ msgid "last seen {0}"
 msgstr "最后活动于 {0}"
 
 #. placeholder {0}: formatDetailedTimeAgo(user.last_visit, locale)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Last seen {0}"
 msgstr "最后在线 {0}"
 
@@ -16384,7 +16384,7 @@ msgid "Layers"
 msgstr "图层"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Layout"
 msgstr "布局"
 
@@ -16514,7 +16514,7 @@ msgstr "左键按星级从高到低，右键从低到高"
 msgid "Left out {removedNames} because skins can't include programs, shortcuts or other archives."
 msgstr "已移除 {removedNames}，皮肤不能包含程序、快捷方式或其他压缩包。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Left thumb"
 msgstr "左手拇指"
 
@@ -17075,7 +17075,7 @@ msgstr "加载我的 me! 页面"
 msgid "Load older changes"
 msgstr "加载更早的变化"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Load osu! recents"
 msgstr "加载 osu! 最近成绩"
 
@@ -17275,6 +17275,7 @@ msgstr "加载中…"
 #: src/components/packs/CardCollectors.tsx
 #: src/components/packs/SetsView.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/RecentSessionList.tsx
 #: src/components/replay/ReplayBufferingIndicator.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
@@ -17282,7 +17283,6 @@ msgstr "加载中…"
 #: src/components/skins/SkinAssetExplorer.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/replay_.community.tsx
 #: src/routes/replay_.uploads.tsx
 #: src/routes/snipes.tsx
@@ -17291,6 +17291,7 @@ msgstr "加载中…"
 msgid "Loading..."
 msgstr "加载中..."
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/RecentPlayRatingCells.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
@@ -17298,7 +17299,6 @@ msgstr "加载中..."
 #: src/components/settings/DanVerifiedClearsSetting.tsx
 #: src/components/settings/SkillMainKeymodeSetting.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
-#: src/routes/player/$username.tsx
 msgid "Loading…"
 msgstr "加载中…"
 
@@ -17472,7 +17472,7 @@ msgstr "正在查找..."
 msgid "Looking up score #{scoreId}"
 msgstr "正在查找成绩 #{scoreId}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Looking up the score{elapsedLabel}"
 msgstr "正在查找成绩{elapsedLabel}"
 
@@ -17677,7 +17677,7 @@ msgstr "让一张卡变成 {name}。{0}"
 msgid "Makiba"
 msgstr "Makiba"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Making sure a replay is available."
 msgstr "正在确认回放是否可用。"
 
@@ -17917,7 +17917,7 @@ msgid "Map: {0}"
 msgstr "谱面：{0}"
 
 #: src/components/replay/LazerResultsScreen.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "mapped by"
 msgstr "谱师"
 
@@ -18105,7 +18105,7 @@ msgstr "和两边的卡所有特征都相同。"
 msgid "Matching against the replay's checksum."
 msgstr "正在与回放的校验值比对。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Matching the replay to its beatmap."
 msgstr "正在为回放匹配对应谱面。"
 
@@ -18192,10 +18192,10 @@ msgstr "中位数 {target}pp"
 msgid "median BPM"
 msgstr "BPM 中位数"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/lib/profile-stats.ts
-#: src/routes/player/$username.tsx
 msgid "Median BPM"
 msgstr "BPM 中位数"
 
@@ -18267,7 +18267,7 @@ msgstr "节拍器"
 msgid "mid"
 msgstr "中"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Middle lane thumb"
 msgstr "中间轨道拇指"
 
@@ -18683,9 +18683,9 @@ msgstr "最多不重复卡牌"
 msgid "Most used mod"
 msgstr "最常用模组"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/lib/profile-stats.ts
-#: src/routes/player/$username.tsx
 msgid "Most Used Mod"
 msgstr "最常用模组"
 
@@ -19250,8 +19250,8 @@ msgstr "最新"
 msgid "Newest first"
 msgstr "从新到旧"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "Newest Top Play"
 msgstr "最新的最佳成绩"
 
@@ -19437,7 +19437,7 @@ msgstr "还没有 {selectedKeymode}K 预览。"
 msgid "No 6K-8K charts matched that"
 msgstr "没有匹配的 6K-8K 谱面"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "No About content found."
 msgstr "没有找到关于内容。"
 
@@ -19764,8 +19764,8 @@ msgstr "没有缺少的卡牌与“{0}”匹配。"
 #~ msgid "No Mod"
 #~ msgstr "无 Mod"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "No mod preference"
 msgstr "没有偏好的模组"
 
@@ -20044,8 +20044,8 @@ msgstr "该链接下没有找到成绩。"
 msgid "No score found for #{queryScoreId}."
 msgstr "找不到 #{queryScoreId} 这个成绩。"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "No scores found"
 msgstr "没有找到成绩"
 
@@ -20533,7 +20533,7 @@ msgstr "不在你的收藏册里"
 #~ msgid "Not on lava.top"
 #~ msgstr "lava.top 不支持"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Not on osu! anymore"
 msgstr "已不在 osu! 上"
 
@@ -21049,8 +21049,8 @@ msgstr "最早最佳成绩 ?"
 msgid "oldest top {month}"
 msgstr "最早最佳成绩 {month}"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "Oldest Top Play"
 msgstr "最早的最佳成绩"
 
@@ -21283,7 +21283,7 @@ msgstr "单次"
 msgid "online"
 msgstr "在线"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Online"
 msgstr "在线"
 
@@ -21518,7 +21518,7 @@ msgstr "打开 {0} 的战队页面"
 msgid "Open {0}'s team page in a new tab"
 msgstr "在新标签页中打开 {0} 的战队页面"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Open {profileCountryName} home"
 msgstr "打开{profileCountryName}主页"
 
@@ -21573,7 +21573,7 @@ msgstr "在 osu! 客户端打开"
 msgid "Open in osu! client"
 msgstr "在 osu! 客户端中打开"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Open in the BBCode editor"
 msgstr "在 BBCode 编辑器中打开"
 
@@ -21695,7 +21695,7 @@ msgstr "API 开放，提供玩家技能评分，可按 id 或 `@username` 查询
 #~ msgid "Opening a dan badge on a player's Skills tab shows the same estimate run again over slices of the same passes. Your jack dan is the level your jack passes demonstrate, under exactly the same rules and the same count of four."
 #~ msgstr "在玩家页的技能标签里点开一个段位标记，看到的是同一套估算在同一批通过的各个分项上再跑一遍。你的叠段位就是你的叠类通过所能证明的水平，规则完全一样，同样要凑够四次。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Opening shared replay{elapsedLabel}"
 msgstr "正在打开分享的回放{elapsedLabel}"
 
@@ -21872,7 +21872,7 @@ msgid "osu! Login"
 msgstr "osu! 登录"
 
 #. placeholder {0}: user.username
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "osu! name {0}"
 msgstr "osu! 名字 {0}"
 
@@ -21880,7 +21880,7 @@ msgstr "osu! 名字 {0}"
 msgid "osu! no longer has the replay file for this score."
 msgstr "osu! 已经没有这个成绩的回放文件了。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "osu! profile"
 msgstr "osu! 主页"
 
@@ -21888,12 +21888,12 @@ msgstr "osu! 主页"
 msgid "osu! profile BBCode editor"
 msgstr "osu! 主页 BBCode 编辑器"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "osu! recents"
 msgstr "osu! 最近成绩"
 
 #. placeholder {0}: formatRecentRefreshWait(refreshWaitMs)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "osu! recents are loaded. Refresh available in {0}."
 msgstr "osu! 最近成绩已加载。{0} 后可以再次刷新。"
 
@@ -21942,7 +21942,7 @@ msgstr "{countryName} 顶尖玩家游玩的 osu!mania 谱面。"
 msgid "osu!mania rankings & live score tracker"
 msgstr "osu!mania 排行榜与实时成绩追踪"
 
-#: src/routes/replay.tsx
+#: src/lib/replay-route.ts
 msgid "osu!mania replay viewer"
 msgstr "osu!mania 回放播放器"
 
@@ -22371,7 +22371,7 @@ msgstr "回形针"
 msgid "Parameters"
 msgstr "参数"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Parsing the file and finding its beatmap."
 msgstr "正在解析文件并查找对应谱面。"
 
@@ -22649,9 +22649,9 @@ msgstr "PayPal"
 msgid "Pays"
 msgstr "奖励"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "Peak"
 msgstr "最高"
 
@@ -22752,9 +22752,9 @@ msgstr "Perfect"
 msgid "Perfect chain"
 msgstr "完美连锁"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/rankings.tsx
 #: src/routes/teams.tsx
 msgid "Performance"
@@ -23127,15 +23127,15 @@ msgstr "播放两份回放"
 msgid "Play count"
 msgstr "游玩次数"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/rankings.tsx
 #: src/routes/teams.tsx
 msgid "Play Count"
 msgstr "游玩次数"
 
 #. placeholder {0}: formatReplayStartTime(initialTime)
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Play from {0}"
 msgstr "从 {0} 开始播放"
 
@@ -23193,8 +23193,8 @@ msgstr "在你自己的回放里使用这个皮肤，所有观看的人都会看
 msgid "Play time"
 msgstr "游玩时长"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "Play Time"
 msgstr "游玩时长"
 
@@ -23301,7 +23301,7 @@ msgstr "玩家信息"
 #~ msgid "Player name"
 #~ msgstr "玩家名"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Player not found."
 msgstr "找不到该玩家。"
 
@@ -23425,7 +23425,7 @@ msgstr "游玩次数"
 msgid "Plays"
 msgstr "游玩"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgctxt "Skills view"
 msgid "Plays"
 msgstr "成绩"
@@ -23526,7 +23526,7 @@ msgstr "带有这些 Mod 的成绩无法添加。"
 msgid "Playtime"
 msgstr "游玩时长"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Please choose an .osr replay file."
 msgstr "请选择一个 .osr 回放文件。"
 
@@ -23695,11 +23695,11 @@ msgstr "pp"
 msgid "pp at"
 msgstr "pp，准确率"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "PP by keymode"
 msgstr "各键数 pp"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "PP by Keymode"
 msgstr "各键数 pp"
 
@@ -23744,9 +23744,9 @@ msgstr "获得 PP"
 msgid "PP range"
 msgstr "pp 范围"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/lib/profile-stats.ts
-#: src/routes/player/$username.tsx
 msgid "PP Range"
 msgstr "pp 区间"
 
@@ -24722,7 +24722,7 @@ msgstr "Inverse 下的评分"
 msgid "Rating your plays failed. It retries automatically, check back in a bit."
 msgstr "你的成绩评分失败。系统会自动重试，请稍后再来看。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Ratings"
 msgstr "评分"
 
@@ -24876,7 +24876,7 @@ msgstr "正在读取压缩包…"
 msgid "Reading the ballot..."
 msgstr "正在读取投票…"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Reading the replay file{elapsedLabel}"
 msgstr "正在读取回放文件{elapsedLabel}"
 
@@ -25156,12 +25156,12 @@ msgid "Reference"
 msgstr "参考"
 
 #: src/components/layout/StaleBuildNotice.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
-#: src/routes/player/$username.tsx
 msgid "Refresh"
 msgstr "刷新"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Refresh failed or otherwise missed plays from osu!'s latest recent history."
 msgstr "从 osu! 最近成绩里刷新失败或漏掉的记录。"
 
@@ -25344,7 +25344,7 @@ msgstr "将 {0} 从愿望单移除"
 msgid "Remove {0}'s streak"
 msgstr "移除 {0} 的连胜记录"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Remove {overlayMenuTargetLabel}"
 msgstr "移除 {overlayMenuTargetLabel}"
 
@@ -25636,7 +25636,7 @@ msgstr "回放链接"
 msgid "Replay loaded"
 msgstr "回放已加载"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Replay not found"
 msgstr "未找到回放"
 
@@ -25649,7 +25649,7 @@ msgstr "回放设置"
 msgid "Replay skin"
 msgstr "回放皮肤"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Replay upload not found"
 msgstr "未找到上传的回放"
 
@@ -25715,7 +25715,7 @@ msgstr "反馈翻译问题"
 msgid "Report a wrong label"
 msgstr "报告错误标签"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Report avatar frame"
 msgstr "举报头像框"
 
@@ -25744,7 +25744,7 @@ msgstr "再反馈一个问题"
 msgid "Report this card to the admins"
 msgstr "向管理员举报这张卡牌"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Report this frame"
 msgstr "举报此头像框"
 
@@ -25824,7 +25824,7 @@ msgstr "恢复默认"
 msgid "Reset orientation"
 msgstr "重置方向"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Reset size"
 msgstr "重置大小"
 
@@ -25898,7 +25898,7 @@ msgstr "已从此浏览器恢复未保存的草稿。"
 msgid "Restoring…"
 msgstr "正在恢复…"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Restricted on osu!"
 msgstr "已在 osu! 被限制"
 
@@ -25918,7 +25918,7 @@ msgstr "继续谱面预览"
 msgid "Resume the import"
 msgstr "继续导入"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Resume this map"
 msgstr "继续这张谱面"
 
@@ -26091,7 +26091,7 @@ msgstr "答对"
 msgid "Right"
 msgstr "右"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Right thumb"
 msgstr "右手拇指"
 
@@ -26099,7 +26099,7 @@ msgstr "右手拇指"
 msgid "Right-click a message or a user, then Apps:"
 msgstr "右键点击消息或用户，然后选择 Apps："
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Right-click to add media"
 msgstr "右键添加媒体"
 
@@ -27218,7 +27218,7 @@ msgstr "在本站还没有谱面文件时上传该文件"
 msgid "Send to {0}"
 msgstr "送给 {0}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Send to back"
 msgstr "置于底层"
 
@@ -27391,7 +27391,7 @@ msgstr "{span}前打出"
 #~ msgstr "23 天前设定"
 
 #. placeholder {0}: formatDetailedTimeAgo(recentPlayAt, locale)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Set a play {0}"
 msgstr "{0}打了一次"
 
@@ -27500,7 +27500,7 @@ msgstr "符合条件的谱面集数。最多统计到 5,000，翻页也以此为
 msgid "Setting the replay skin failed. Try again."
 msgstr "设置回放皮肤失败。请重试。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Setting up the viewer."
 msgstr "正在准备播放器。"
 
@@ -27815,7 +27815,7 @@ msgstr "显示 {0} 个已撤销"
 #~ msgstr "显示 {0}K"
 
 #. placeholder {0}: bucket.keyCount
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Show {0}K plays"
 msgstr "查看 {0}K 成绩"
 
@@ -27922,11 +27922,11 @@ msgstr "显示更多"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/player/FeaturedPlays.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/RecentSessionList.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/replay_.uploads.tsx
 msgid "Show more"
 msgstr "显示更多"
@@ -28120,7 +28120,7 @@ msgid "Shown keymodes"
 msgstr "显示的键数"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Shows"
 msgstr "显示"
 
@@ -28597,7 +28597,7 @@ msgstr "技能雷达图"
 
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/me/MyDataPanel.tsx
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Skill rating"
 msgstr "技能评分"
 
@@ -28610,7 +28610,7 @@ msgstr "技能评分等待重新计算"
 #~ msgid "Skill ratings and dan update in a few minutes, if the play qualifies."
 #~ msgstr "如果该成绩符合条件，技能评分和段位会在几分钟内更新。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Skill ratings are unavailable right now."
 msgstr "技能评分暂时不可用。"
 
@@ -29290,7 +29290,7 @@ msgstr "音箱墙"
 msgid "Spec"
 msgstr "规范"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Spectate"
 msgstr "观战"
 
@@ -29415,7 +29415,7 @@ msgid "Spin"
 msgstr "转动"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Split hands"
 msgstr "分开左右手"
 
@@ -29709,7 +29709,7 @@ msgstr "开始今天的对局"
 msgid "Start tracking your plays"
 msgstr "开始追踪你的成绩"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Start with sound"
 msgstr "带声音开始"
 
@@ -29829,11 +29829,11 @@ msgstr "贴纸笔记本电脑"
 msgid "Still"
 msgstr "静止"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Still fetching the replay and chart."
 msgstr "仍在获取回放和谱面。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Still loading{elapsedLabel}"
 msgstr "仍在加载{elapsedLabel}"
 
@@ -30000,7 +30000,7 @@ msgid "Strongest skill keymode"
 msgstr "最强技能的键数"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Style"
 msgstr "样式"
 
@@ -30785,7 +30785,7 @@ msgstr "谢谢！你的支持者时长已生效。"
 msgid "Thanks, noted. Tap the flag to change your answer."
 msgstr "谢谢，已记录。点击旗帜可修改你的回答。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Thanks, the report was sent."
 msgstr "谢谢，举报已发送。"
@@ -31023,7 +31023,7 @@ msgstr "该范围太短，无法导出。"
 #~ msgid "That rarity cannot be forged any higher."
 #~ msgstr "该稀有度无法再往上熔铸。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "That replay file is too large to open in the browser."
 msgstr "这个回放文件太大，浏览器打不开。"
 
@@ -31103,8 +31103,8 @@ msgstr "这笔交易已经被使用过了。"
 msgid "That transaction wasn't found. Check it's on the network you picked."
 msgstr "找不到这笔交易。请确认它在你选择的网络上。"
 
+#: src/components/replay/ReplayPage.tsx
 #: src/routes/replay_.uploads.tsx
-#: src/routes/replay.tsx
 msgid "That upload is already gone."
 msgstr "这个上传已经不存在了。"
 
@@ -31412,7 +31412,7 @@ msgstr "谱面在 osu! 上有改动，正在等待重新检查。检查完成后
 #~ msgid "The chart could not be loaded."
 #~ msgstr ""
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "The chart file isn't available, so only the replay will load."
 msgstr "谱面文件不可用，所以只会加载回放。"
 
@@ -32169,7 +32169,7 @@ msgstr "无法打开卡包，请稍后重试。"
 msgid "The page hit an unexpected error and couldn't finish rendering. Reloading usually clears it. If it keeps happening, try disabling browser extensions."
 msgstr "页面遇到意外错误，未能完成渲染。重新加载通常可以解决；如果反复出现，请尝试禁用浏览器扩展。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "The page is over osu!'s 60,000 character limit."
 msgstr "页面超过了 osu! 的 60,000 字符上限。"
 
@@ -33293,7 +33293,7 @@ msgstr "此预览暂时不可用。"
 msgid "This pull is gone"
 msgstr "这次抽卡已经不存在了"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "This replay does not include a beatmap checksum."
 msgstr "这个回放里没有谱面校验值。"
 
@@ -33353,7 +33353,7 @@ msgstr "这局打的时候还没有保存构筑。"
 msgid "This score doesn't have a downloadable replay."
 msgstr "这个成绩没有可下载的回放。"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "This score is brand new. osu! takes a moment before the replay can be downloaded."
 msgstr "这是个刚打出的成绩。osu! 需要一点时间才能下载回放。"
 
@@ -33594,8 +33594,8 @@ msgstr "标题、艺术家、难度、谱师、星级和段位。"
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/player/maniacard3d/ManiaCard3DPanel.tsx
 #: src/components/player/maniacard3d/RatingExplainerModal.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "to"
 msgstr "至"
 
@@ -34134,7 +34134,7 @@ msgstr "试戴"
 msgid "Try the share link again"
 msgstr "重试分享链接"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Try this again"
 msgstr "再试一次"
 
@@ -34240,7 +34240,7 @@ msgstr "打开 <0>{shareSetting}</0> 后，你的个人资料和排行榜会显�
 msgid "Turn on in every channel"
 msgstr "在所有频道开启"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Turn on sound"
 msgstr "打开声音"
 
@@ -34508,7 +34508,7 @@ msgstr "未知艺术家"
 
 #: src/components/replay/CommunityReplayCard.tsx
 #: src/components/replay/ReplayBrowseView.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Unknown beatmap"
 msgstr "未知谱面"
 
@@ -34775,7 +34775,7 @@ msgstr "更新于 {0}"
 msgid "updated {updatedAtLabel}"
 msgstr "更新于 {updatedAtLabel}"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Updated just now"
 msgstr "刚刚更新过"
 
@@ -35094,9 +35094,9 @@ msgid "Version"
 msgstr "版本"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/replay/ReplayViewer.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 #: src/lib/replay-overlays.ts
-#: src/routes/replay.tsx
 msgid "Vertical"
 msgstr "纵向"
 
@@ -35196,10 +35196,10 @@ msgstr "视频链接或 ID"
 msgid "Vietnamese"
 msgstr "越南语"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
-#: src/routes/player/$username.tsx
 msgid "View"
 msgstr "视图"
 
@@ -35277,7 +35277,7 @@ msgstr "在 osu! 上查看 →"
 msgid "view on osu! web"
 msgstr "在 osu! 网站查看"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "View osu! profile"
 msgstr "查看 osu! 主页"
 
@@ -35545,7 +35545,7 @@ msgstr "观看"
 msgid "Watch an ad to revive"
 msgstr "看广告复活"
 
-#: src/routes/replay.tsx
+#: src/lib/replay-route.ts
 msgid "Watch osu!mania replays in your browser."
 msgstr "在浏览器中观看 osu!mania 回放。"
 
@@ -36284,7 +36284,7 @@ msgstr "为你的 me! 页面编写并预览 osu! 主页 BBCode，支持实时预
 msgid "Write BBCode here, or paste your current me! page source..."
 msgstr "在这里编写 BBCode，或粘贴你当前 me! 页面的源码…"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Write one in the BBCode editor"
 msgstr "在 BBCode 编辑器里写一段"
 
@@ -37410,7 +37410,7 @@ msgstr "你的展示柜"
 msgid "Your skill ratings and dans show on your profile and in the rankings."
 msgstr "你的技能评分和段位会显示在个人资料和排行榜中。"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Your skill ratings are turned off. You can turn them back on in Settings."
 msgstr "你的技能评分已关闭，可以在「设置」中重新开启。"
 

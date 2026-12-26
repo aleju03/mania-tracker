@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildPlayerRouteHead, playerHeadDisplayName } from "../$username";
+import { buildPlayerRouteHead, playerHeadDisplayName } from "../../../lib/player-route";
 
 const TAB = "skills";
 

@@ -5,7 +5,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { ReplayInfo } from "../replay/ReplayInfo";
 import { SpectatorNotice } from "../replay/LivePauseOverlays";
 import { avatarImageSrc } from "../ui/Avatar";
-import { MemoReplayViewer, type ReplayLiveFeed } from "../../routes/replay";
+import { MemoReplayViewer, type ReplayLiveFeed } from "../replay/ReplayViewer";
 import { parseManiaBeatmap, type ManiaBeatmap, type ManiaNote } from "../../lib/beatmap-parser";
 import { inferRandomColumnMap } from "../../lib/live-random-columns";
 import { liveSpectateArtUrl, liveSpectateChartUrl, liveSpectateSongUrl, useLiveSpectate, type LivePlay, type LiveMap, type LiveSpectateState } from "../../lib/live-spectate";

@@ -9,6 +9,8 @@ import { describe, expect, it } from "vitest";
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
 const routeSource = read("./replay.tsx");
+const pageSource = read("../components/replay/ReplayPage.tsx");
+const viewerSource = read("../components/replay/ReplayViewer.tsx");
 const managerSource = read("../lib/replay-export/manager.ts");
 const runnerSource = read("../lib/replay-export/runners/local.ts");
 const snapshotSource = read("../lib/replay-export/snapshot.ts");
@@ -17,7 +19,7 @@ const exportModules = [managerSource, runnerSource, snapshotSource];
 
 describe("backend isolation", () => {
   it("leaves no replay-video job endpoint in the export flow", () => {
-    for (const source of [routeSource, ...exportModules]) {
+    for (const source of [routeSource, pageSource, viewerSource, ...exportModules]) {
       expect(source).not.toContain("/api/replay-video-job");
       expect(source).not.toContain("server-render");
       expect(source).not.toContain("upload-video");
@@ -27,9 +29,9 @@ describe("backend isolation", () => {
 
 describe("export startup", () => {
   it("opens the save dialog before anything awaited", () => {
-    const handler = routeSource.slice(
-      routeSource.indexOf("const startReplayVideoExport"),
-      routeSource.indexOf("useEffect(() => {\n    // Development-only automation hook."),
+    const handler = viewerSource.slice(
+      viewerSource.indexOf("const startReplayVideoExport"),
+      viewerSource.indexOf("useEffect(() => {\n    // Development-only automation hook."),
     );
     // No await before the picker: the click's transient activation has to
     // still be live when it opens.

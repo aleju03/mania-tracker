@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cycleModFilterMode, reverseCycleModFilterMode } from "./player/$username";
+import { cycleModFilterMode, reverseCycleModFilterMode } from "../lib/mod-filter";
 
 describe("player mod filter cycling", () => {
   it("cycles forward from neutral to include to exclude and back to neutral", () => {

@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  bestListRowMatchesModFilter,
-  getScoreRowLayout,
-  matchesBestKeyFilter,
-  matchesModAcronymFilter,
-  selectVisibleKeyModes,
-  sortBestListRows,
-  type BestListRow,
-} from "./player/$username";
+import { matchesBestKeyFilter, selectVisibleKeyModes } from "../components/player/BestScoresControls";
+import { getScoreRowLayout, type BestListRow } from "../components/player/ScoreRows";
+import { matchesModAcronymFilter } from "../lib/mod-filter";
+import { bestListRowMatchesModFilter, sortBestListRows } from "../lib/player-profile-data";
 import { KEY_PP_LIST_LIMIT } from "../lib/profile-insights";
 import type { LiveKeymodePpPlay } from "../lib/live-backend";
 import type { OsuScore } from "../lib/types";

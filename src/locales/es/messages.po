@@ -135,7 +135,7 @@ msgstr "{0, plural, one {{1} nota} other {{2} notas}}"
 #. placeholder {2}: formatNumber(bucket.count)
 #. placeholder {2}: formatNumber(keyMode.analyzedPlays)
 #: src/components/player/ActivityPanel.tsx
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{0, plural, one {{1} play} other {{2} plays}}"
 msgstr "{0, plural, one {{1} play} other {{2} plays}}"
 
@@ -172,7 +172,7 @@ msgid "{0, plural, one {# connection} other {# connections}}"
 msgstr "{0, plural, one {# conexión} other {# conexiones}}"
 
 #. placeholder {0}: profileInsights.keyPpConverts
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{0, plural, one {# convert is left out, as osu! leaves converts out of its own keymode totals.} other {# converts are left out, as osu! leaves converts out of its own keymode totals.}}"
 msgstr "{0, plural, one {# convertido queda fuera, igual que osu! deja los convertidos fuera de sus propios totales por modo de teclas.} other {# convertidos quedan fuera, igual que osu! deja los convertidos fuera de sus propios totales por modo de teclas.}}"
 
@@ -271,7 +271,7 @@ msgid "{0, plural, one {# play is} other {# plays are}} still waiting and won't 
 msgstr "{0, plural, one {Todavía hay # play esperando que no se va a importar} other {Todavía hay # plays esperando que no se van a importar}}. Las que ya se importaron se quedan. Puedes volver a enviar el resto desde Hashi."
 
 #. placeholder {0}: profileInsights.keyPpTracked
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{0, plural, one {# play this site tracked below your top 200 counts here too, so each keymode gets its own list instead of sharing one.} other {# plays this site tracked below your top 200 count here too, so each keymode gets its own list instead of sharing one.}}"
 msgstr "{0, plural, one {# jugada trackeada aquí por debajo de tus 200 mejores también cuenta, así que cada modo de teclas tiene su propia lista en vez de compartir una.} other {# jugadas trackeadas aquí por debajo de tus 200 mejores también cuentan, así que cada modo de teclas tiene su propia lista en vez de compartir una.}}"
 
@@ -691,7 +691,7 @@ msgid "{0} is yours"
 msgstr "{0} ya es tuya"
 
 #. placeholder {0}: shown(user.id, user.username)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{0} keeps their skill ratings private."
 msgstr "{0} mantiene privados sus ratings de skill."
 
@@ -1127,8 +1127,8 @@ msgstr "{0} subfamilias"
 #. placeholder {0}: Math.round(profileInsights.bpmRange.min)
 #. placeholder {1}: Math.round(insights.bpmRange.max)
 #. placeholder {1}: Math.round(profileInsights.bpmRange.max)
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "{0} to {1}"
 msgstr "{0} a {1}"
 
@@ -1322,8 +1322,8 @@ msgstr "{0}d"
 #. placeholder {0}: formatNumber(Math.floor(entry.play_time / 3600))
 #. placeholder {0}: formatNumber(Math.floor(railTotals.playTime / 3600))
 #. placeholder {0}: formatNumber(Math.floor(statistics.play_time / 3600))
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/teams.tsx
 msgid "{0}h"
 msgstr "{0}h"
@@ -1346,8 +1346,8 @@ msgstr "Rating de skill {0}K"
 
 #. placeholder {0}: Math.round(insights.ppRange.top - insights.ppRange.bottom)
 #. placeholder {0}: Math.round(profileInsights.ppRange.top - profileInsights.ppRange.bottom)
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "{0}pp spread"
 msgstr "{0}pp de diferencia"
 
@@ -1890,11 +1890,11 @@ msgstr "{listed, plural, one {# jugador} other {# jugadores}}"
 msgid "{listed, plural, one {+# player} other {+# players}}"
 msgstr "{listed, plural, one {+# jugador} other {+# jugadores}}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "{liveHostName} failed!"
 msgstr "{liveHostName} falló."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "{liveHostName} is paused."
 msgstr "{liveHostName} está en pausa."
 
@@ -2397,7 +2397,7 @@ msgstr "{stars}★ · mapeado por {0}"
 #~ msgid "{target} packs opened"
 #~ msgstr "{target} packs abiertos"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "{top} to {bottom}"
 msgstr "{top} a {bottom}"
 
@@ -2631,7 +2631,7 @@ msgid "#{0} all time"
 msgstr "#{0} de todos los tiempos"
 
 #. placeholder {0}: formatNumber(variant.country_rank)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "#{0} country"
 msgstr "#{0} del país"
 
@@ -2641,7 +2641,7 @@ msgstr "#{0} del país"
 #: src/components/me/MyDataPanel.tsx
 #: src/components/packs/album/AlbumView.tsx
 #: src/components/packs/CardSpotlight.tsx
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/routes/pull/$ownerId/$cardId.tsx
 msgid "#{0} global"
 msgstr "#{0} global"
@@ -3686,7 +3686,7 @@ msgid "A {T}px square with the avatar in the middle. Draw on a transparent backg
 msgstr "Un cuadrado de {T}px con el avatar en el centro. Dibuja sobre fondo transparente; el arte puede llegar hasta el borde del lienzo y el avatar tiene que quedar casi despejado."
 
 #. placeholder {0}: formatNumber(Math.round(profileInsights.keyPpCutoff))
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "A + reads as \"at least\": osu! serves no more than your top 200 plays, so a keymode with plays under {0}pp is only counted as far as they go."
 msgstr "Un + significa «al menos»: osu! no entrega más de tus 200 mejores jugadas, así que un modo de teclas con jugadas por debajo de {0}pp solo se cuenta hasta donde alcanzan."
 
@@ -4321,6 +4321,7 @@ msgstr "Acc"
 #: src/components/me/MyStatsInsights.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/player/FeaturedPlays.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/prism/MashOdExplorer.tsx
 #: src/components/replay/LazerResultsScreen.tsx
@@ -4330,7 +4331,6 @@ msgstr "Acc"
 #: src/lib/replay-overlays.ts
 #: src/routes/dan-estimates.tsx
 #: src/routes/discord.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/rankings.tsx
 #: src/routes/teams.tsx
 msgid "Accuracy"
@@ -4405,7 +4405,7 @@ msgid "Accuracy:"
 msgstr "Precisión:"
 
 #. placeholder {0}: formatDate(peakRankDate, "UTC", locale)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "achieved {0}"
 msgstr "logrado el {0}"
 
@@ -4540,7 +4540,7 @@ msgid "Add a message (optional)"
 msgstr "Añade un mensaje (opcional)"
 
 #: src/components/player/AddScoreModal.tsx
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Add a missing score"
 msgstr "Agregar un score faltante"
 
@@ -4617,7 +4617,7 @@ msgstr "Agregar color"
 msgid "Add every difficulty of this mapset"
 msgstr "Añadir todas las dificultades de este mapset"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Add failed or otherwise missed plays from osu!'s latest recent history."
 msgstr "Agrega las jugadas fallidas u otras que falten del historial reciente de osu!."
 
@@ -4654,7 +4654,7 @@ msgstr "Añadir mapas"
 msgid "Add more details"
 msgstr "Añadir más detalles"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Add overlay"
 msgstr "Agregar overlay"
 
@@ -5016,7 +5016,7 @@ msgstr "Todas las formas de nota"
 msgid "all of them"
 msgstr "todas"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "All overlays are shown"
 msgstr "Se muestran todos los overlays"
 
@@ -5070,7 +5070,7 @@ msgstr "Mesada"
 msgid "Almost there..."
 msgstr "Casi listo..."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Almost there{elapsedLabel}"
 msgstr "Casi listo{elapsedLabel}"
 
@@ -5918,7 +5918,7 @@ msgstr "volver a la colección"
 #~ msgid "Back to collection"
 #~ msgstr "Volver a la colección"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Back to menu"
 msgstr "Volver al menú"
 
@@ -5939,7 +5939,7 @@ msgstr "Volver a los packs"
 msgid "Back to plain image"
 msgstr "Volver a imagen normal"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Back to replay browser"
 msgstr "Volver al explorador de replays"
 
@@ -5947,7 +5947,7 @@ msgstr "Volver al explorador de replays"
 msgid "back to servers"
 msgstr "volver a los servidores"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Back to skin position"
 msgstr "Volver a la posición del skin"
 
@@ -6578,7 +6578,7 @@ msgstr "Negrita"
 msgid "Bonus chance per eligible pack: {chance}"
 msgstr "Probabilidad extra por pack compatible: {chance}"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Bonus pp for playcount is not counted here, so these read a little under the 4K and 7K totals on an osu! profile."
 msgstr "Aquí no se cuentan los pp de bonificación por número de jugadas, así que quedan un poco por debajo de los totales de 4K y 7K de un perfil de osu!."
 
@@ -6638,10 +6638,10 @@ msgstr "bpm"
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/player/InsightModals.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "BPM"
 msgstr "BPM"
 
@@ -6711,7 +6711,7 @@ msgstr "Brillo"
 msgid "Bring forward"
 msgstr "Traer adelante"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Bring to front"
 msgstr "Traer al frente"
 
@@ -7477,11 +7477,11 @@ msgstr "Chart editado después de este play"
 #~ msgid "Chart file"
 #~ msgstr ""
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Chart loaded. Fetching the replay."
 msgstr "Mapa cargado. Buscando el replay."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Chart loaded. Still fetching the replay."
 msgstr "Mapa cargado. Aún buscando el replay."
 
@@ -8077,6 +8077,7 @@ msgstr "Engranajes"
 #: src/components/player/bbcode/ImageEditorModal.tsx
 #: src/components/player/InsightModals.tsx
 #: src/components/player/maniacard3d/RatingExplainerModal.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/rankings/SubmitClearModal.tsx
@@ -8096,7 +8097,6 @@ msgstr "Engranajes"
 #: src/components/ui/ImageLightbox.tsx
 #: src/routes/discord.tsx
 #: src/routes/maps.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/skins.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Close"
@@ -8884,7 +8884,7 @@ msgstr "No se pudieron cargar los conjuntos. Inténtalo de nuevo."
 msgid "Could not load skill history."
 msgstr "No se pudo cargar el historial de habilidad."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Could not load skill ratings. Try again in a bit."
 msgstr "No se pudieron cargar los niveles de habilidad. Inténtalo de nuevo en un rato."
 
@@ -9128,8 +9128,8 @@ msgstr "No se pudo decodificar esa imagen."
 msgid "Couldn't delete everything right now. Try again in a moment."
 msgstr "No se pudo borrar todo en este momento. Inténtalo de nuevo en un momento."
 
+#: src/components/replay/ReplayPage.tsx
 #: src/routes/replay_.uploads.tsx
-#: src/routes/replay.tsx
 msgid "Couldn't delete that upload; try again."
 msgstr "No se pudo eliminar esa subida; inténtalo de nuevo."
 
@@ -9149,7 +9149,7 @@ msgstr "No se pudo exportar la imagen."
 msgid "Couldn't find chart preview audio"
 msgstr "No se encontró el audio de la vista previa"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Couldn't find score details"
 msgstr "No se encontraron los detalles del score"
 
@@ -9157,7 +9157,7 @@ msgstr "No se encontraron los detalles del score"
 msgid "Couldn't find that beatmap ID."
 msgstr "No se encontró ese ID de beatmap."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load About right now."
 msgstr "No se pudo cargar Acerca de en este momento."
 
@@ -9197,11 +9197,11 @@ msgstr "No se pudieron cargar los datos de mapas. Inténtalo más tarde."
 msgid "Couldn't load one of the scores."
 msgstr "No se pudo cargar uno de los scores."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load osu! recents right now."
 msgstr "No se pudieron cargar las jugadas recientes de osu! en este momento."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load profile insights right now."
 msgstr "No se pudieron cargar las estadísticas del perfil en este momento."
 
@@ -9209,7 +9209,7 @@ msgstr "No se pudieron cargar las estadísticas del perfil en este momento."
 msgid "Couldn't load recent plays right now."
 msgstr "No se pudieron cargar las plays recientes en este momento."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load recent scores right now."
 msgstr "No se pudieron cargar los scores recientes en este momento."
 
@@ -9258,7 +9258,7 @@ msgstr "No se pudo cargar el detalle completo del día."
 msgid "Couldn't load the Maniacard right now."
 msgstr "No se pudo cargar la Maniacard en este momento."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Couldn't load the song audio for this replay."
 msgstr "No se pudo cargar el audio de la canción para este replay."
 
@@ -9291,7 +9291,7 @@ msgstr "No se pudo cargar este beatmapset."
 msgid "Couldn't load this collection."
 msgstr "No se pudo cargar esta colección."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load this player right now."
 msgstr "No se pudo cargar este jugador en este momento."
 
@@ -9311,7 +9311,7 @@ msgstr "no se pudo cargar esta vista"
 msgid "Couldn't load this view"
 msgstr "No se pudo cargar esta vista"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't load top plays right now."
 msgstr "No se pudieron cargar los top plays en este momento."
 
@@ -9355,7 +9355,7 @@ msgstr "No se pudo conectar con el servidor."
 msgid "Couldn't reach your account; this browser still has it."
 msgstr "No se pudo llegar a tu cuenta; este navegador todavía lo tiene."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Couldn't read that beatmap file."
 msgstr "No se pudo leer ese archivo de beatmap."
 
@@ -9428,7 +9428,7 @@ msgstr "No se pudo guardar el enlace ahora mismo."
 msgid "Couldn't save your name right now."
 msgstr "No se pudo guardar tu nombre en este momento."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Couldn't save your page right now."
 msgstr "No se pudo guardar tu página ahora mismo."
 
@@ -9499,10 +9499,10 @@ msgstr "país"
 #: src/components/maps/MapScoresBoard.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/lib/chain-run.ts
 #: src/routes/developers.tsx
-#: src/routes/player/$username.tsx
 msgid "Country"
 msgstr "País"
 
@@ -10313,8 +10313,8 @@ msgstr "¿Borrar este tema?"
 msgid "Delete this upload"
 msgstr "Eliminar esta subida"
 
+#: src/components/replay/ReplayPage.tsx
 #: src/routes/replay_.uploads.tsx
-#: src/routes/replay.tsx
 msgid "Delete this upload? Its share link stops working and the file is gone for good."
 msgstr "¿Eliminar esta subida? Su enlace para compartir deja de funcionar y el archivo se pierde para siempre."
 
@@ -10831,11 +10831,11 @@ msgstr "Mejor descargar el video"
 msgid "Download with my layout"
 msgstr "Descargar con mi layout"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Downloading replay and beatmap{elapsedLabel}"
 msgstr "Descargando replay y beatmap{elapsedLabel}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Downloading replay{elapsedLabel}"
 msgstr "Descargando replay{elapsedLabel}"
 
@@ -11161,7 +11161,7 @@ msgstr "Cada carta tiene 1 probabilidad entre {0} de dar x{1} combo."
 #~ msgid "Each dan is the average of the best {averageWindow} clears behind it. A column under {averageWindow} is averaged from what it has, so it gets more accurate as more clears land."
 #~ msgstr "Cada dan es el promedio de los mejores {averageWindow} clears que tiene detrás. Una columna con menos de {averageWindow} se promedia con lo que tiene, así que se vuelve más precisa a medida que llegan más clears."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "each keymode weighted against its own plays, the way osu! totals 4K and 7K"
 msgstr "cada modo de teclas ponderado con sus propias jugadas, igual que osu! totaliza 4K y 7K"
 
@@ -11503,7 +11503,7 @@ msgid "Enter an amount"
 msgstr "Escribe un monto"
 
 #: src/components/replay/ReplayControls.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Enter fullscreen"
 msgstr "Pantalla completa"
 
@@ -11973,7 +11973,7 @@ msgid "Exclusives"
 msgstr "Exclusivas"
 
 #: src/components/replay/ReplaySideBySideView.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Exit fullscreen"
 msgstr "Salir de pantalla completa"
 
@@ -12105,11 +12105,11 @@ msgstr "Las jugadas fallidas no reciben rating."
 #~ msgid "Failed plays do not receive an MSD rating."
 #~ msgstr "Las jugadas fallidas no reciben una valoración MSD."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Failed to load replay"
 msgstr "No se pudo cargar el replay"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Failed to load shared replay"
 msgstr "No se pudo cargar el replay compartido"
 
@@ -12117,7 +12117,7 @@ msgstr "No se pudo cargar el replay compartido"
 msgid "Failed to load the replays."
 msgstr "No se pudieron cargar los replays."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Failed to load uploaded replay"
 msgstr "No se pudo cargar el replay subido"
 
@@ -12323,11 +12323,11 @@ msgstr "Los feeds publican solos en un canal: <0>Top plays</0>, <1>Plays recient
 msgid "feels off for your level? mark it and your recs will adjust"
 msgstr "¿se siente raro para tu nivel? márcalo y tus recs se ajustarán"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Fetching the replay and finding its beatmap."
 msgstr "Obteniendo el replay y buscando su beatmap."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Fetching the replay and the chart file."
 msgstr "Obteniendo el replay y el archivo del chart."
 
@@ -13248,7 +13248,7 @@ msgstr "Ancho completo"
 
 #: src/components/replay/ReplayControls.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Fullscreen"
 msgstr "Pantalla completa"
 
@@ -13510,11 +13510,11 @@ msgid "global"
 msgstr "global"
 
 #: src/components/packs/run/chain/ChainDetails.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/routes/discord.tsx
 #: src/routes/index.tsx
-#: src/routes/player/$username.tsx
 msgid "Global"
 msgstr "Global"
 
@@ -14594,11 +14594,11 @@ msgstr "Terror"
 msgid "Horse ears"
 msgstr "Orejas de caballo"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Host failed!"
 msgstr "El host falló."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Host is paused."
 msgstr "El host está en pausa."
 
@@ -15149,7 +15149,7 @@ msgstr "en el 41% de sus top plays"
 #~ msgid "In 4K, hold notes must first make up at least 45% of the chart. The site then checks whether those holds still demand releases at the played rate; short tails that can be played like ordinary taps can make the chart regular, but this check can never promote a chart below the 45% hold line to LN. On 7K the hold line is 37.5% instead, because its mapping culture ships hybrid charts the community reads as LN. The maps pages and your skill rating use the same verdict."
 #~ msgstr "En 4K, las notas largas primero deben representar al menos el 45% del chart. Luego, el sitio comprueba si todavía exigen soltar las teclas a la velocidad jugada; las colas cortas que se pueden tocar como notas normales pueden hacer que el chart sea regular, pero esta comprobación nunca puede convertir en LN un chart por debajo del 45% de notas largas. En 7K, el límite es 37.5%, porque su cultura de mapeo produce charts híbridos que la comunidad considera LN. Las páginas de mapas y tu rating de habilidad usan el mismo veredicto."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "in 90d"
 msgstr "en 90d"
 
@@ -15687,7 +15687,7 @@ msgstr "se unió ?"
 msgid "joined {month}"
 msgstr "se unió {month}"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Joined <0>{joinedValue}</0>"
 msgstr "Se unió <0>{joinedValue}</0>"
 
@@ -16251,7 +16251,7 @@ msgid "last seen {0}"
 msgstr "vista por última vez {0}"
 
 #. placeholder {0}: formatDetailedTimeAgo(user.last_visit, locale)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Last seen {0}"
 msgstr "Visto por última vez {0}"
 
@@ -16372,7 +16372,7 @@ msgid "Layers"
 msgstr "Capas"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Layout"
 msgstr "Diseño"
 
@@ -16502,7 +16502,7 @@ msgstr "Clic izquierdo para la SR más alta primero, clic derecho para la más b
 msgid "Left out {removedNames} because skins can't include programs, shortcuts or other archives."
 msgstr "Se dejó fuera {removedNames} porque las skins no pueden incluir programas, accesos directos ni otros archivos comprimidos."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Left thumb"
 msgstr "Pulgar izquierdo"
 
@@ -17063,7 +17063,7 @@ msgstr "Cargar mi página me!"
 msgid "Load older changes"
 msgstr "Cargar cambios anteriores"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Load osu! recents"
 msgstr "Cargar recientes de osu!"
 
@@ -17263,6 +17263,7 @@ msgstr "cargando..."
 #: src/components/packs/CardCollectors.tsx
 #: src/components/packs/SetsView.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/RecentSessionList.tsx
 #: src/components/replay/ReplayBufferingIndicator.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
@@ -17270,7 +17271,6 @@ msgstr "cargando..."
 #: src/components/skins/SkinAssetExplorer.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/replay_.community.tsx
 #: src/routes/replay_.uploads.tsx
 #: src/routes/snipes.tsx
@@ -17279,6 +17279,7 @@ msgstr "cargando..."
 msgid "Loading..."
 msgstr "Cargando..."
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/RecentPlayRatingCells.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
@@ -17286,7 +17287,6 @@ msgstr "Cargando..."
 #: src/components/settings/DanVerifiedClearsSetting.tsx
 #: src/components/settings/SkillMainKeymodeSetting.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
-#: src/routes/player/$username.tsx
 msgid "Loading…"
 msgstr "Cargando…"
 
@@ -17460,7 +17460,7 @@ msgstr "Buscándolo..."
 msgid "Looking up score #{scoreId}"
 msgstr "Buscando el score #{scoreId}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Looking up the score{elapsedLabel}"
 msgstr "Buscando el score{elapsedLabel}"
 
@@ -17665,7 +17665,7 @@ msgstr "Hace una carta {name}. {0}"
 msgid "Makiba"
 msgstr "Makiba"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Making sure a replay is available."
 msgstr "Verificando que el replay esté disponible."
 
@@ -17905,7 +17905,7 @@ msgid "Map: {0}"
 msgstr "Mapa: {0}"
 
 #: src/components/replay/LazerResultsScreen.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "mapped by"
 msgstr "mapeado por"
 
@@ -18093,7 +18093,7 @@ msgstr "Coincide con todos los rasgos de las cartas de al lado."
 msgid "Matching against the replay's checksum."
 msgstr "Comparando el checksum del replay."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Matching the replay to its beatmap."
 msgstr "Asociando el replay a su beatmap."
 
@@ -18180,10 +18180,10 @@ msgstr "mediana {target}pp"
 msgid "median BPM"
 msgstr "BPM promedio"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/lib/profile-stats.ts
-#: src/routes/player/$username.tsx
 msgid "Median BPM"
 msgstr "BPM promedio"
 
@@ -18255,7 +18255,7 @@ msgstr "Metrónomo"
 msgid "mid"
 msgstr "mid"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Middle lane thumb"
 msgstr "Pulgar de la columna central"
 
@@ -18671,9 +18671,9 @@ msgstr "más cartas únicas"
 msgid "Most used mod"
 msgstr "Mod más usado"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/lib/profile-stats.ts
-#: src/routes/player/$username.tsx
 msgid "Most Used Mod"
 msgstr "Mod más usado"
 
@@ -19238,8 +19238,8 @@ msgstr "Más recientes"
 msgid "Newest first"
 msgstr "Más recientes primero"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "Newest Top Play"
 msgstr "Top play más reciente"
 
@@ -19425,7 +19425,7 @@ msgstr "Aún no hay preview de {selectedKeymode}K."
 msgid "No 6K-8K charts matched that"
 msgstr "Ningún chart de 6K-8K coincide con eso"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "No About content found."
 msgstr "No hay contenido en «Acerca de mí»."
 
@@ -19752,8 +19752,8 @@ msgstr "Ninguna carta faltante coincide con \"{0}\"."
 #~ msgid "No Mod"
 #~ msgstr "Sin mods"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "No mod preference"
 msgstr "Sin preferencia de mods"
 
@@ -20032,8 +20032,8 @@ msgstr "No se encontró ningún score en ese enlace."
 msgid "No score found for #{queryScoreId}."
 msgstr "No se encontró el score #{queryScoreId}."
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "No scores found"
 msgstr "No se encontraron scores"
 
@@ -20521,7 +20521,7 @@ msgstr "No está en tu colección"
 #~ msgid "Not on lava.top"
 #~ msgstr "No está en lava.top"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Not on osu! anymore"
 msgstr "Ya no está en osu!"
 
@@ -21037,8 +21037,8 @@ msgstr "top más antiguo: ?"
 msgid "oldest top {month}"
 msgstr "top más antiguo: {month}"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "Oldest Top Play"
 msgstr "Top play más antiguo"
 
@@ -21271,7 +21271,7 @@ msgstr "Pago único"
 msgid "online"
 msgstr "en línea"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Online"
 msgstr "En línea"
 
@@ -21506,7 +21506,7 @@ msgstr "Abrir la página del equipo {0}"
 msgid "Open {0}'s team page in a new tab"
 msgstr "Abrir la página del equipo {0} en una pestaña nueva"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Open {profileCountryName} home"
 msgstr "Abrir el inicio de {profileCountryName}"
 
@@ -21561,7 +21561,7 @@ msgstr "abrir en el cliente de osu!"
 msgid "Open in osu! client"
 msgstr "Abrir en el cliente de osu!"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Open in the BBCode editor"
 msgstr "Abrir en el editor de BBCode"
 
@@ -21683,7 +21683,7 @@ msgstr "Se abrió la API con los skills de los jugadores, por id o `@username`, 
 #~ msgid "Opening a dan badge on a player's Skills tab shows the same estimate run again over slices of the same passes. Your jack dan is the level your jack passes demonstrate, under exactly the same rules and the same count of four."
 #~ msgstr "Abrir una insignia de dan en la pestaña Skills de un jugador muestra la misma estimación aplicada otra vez sobre porciones de esos mismos pases. Tu dan de jack es el nivel que demuestran tus pases de jack, con exactamente las mismas reglas y el mismo conteo de cuatro."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Opening shared replay{elapsedLabel}"
 msgstr "Abriendo replay compartido{elapsedLabel}"
 
@@ -21860,7 +21860,7 @@ msgid "osu! Login"
 msgstr "Inicio de sesión de osu!"
 
 #. placeholder {0}: user.username
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "osu! name {0}"
 msgstr "nombre en osu! {0}"
 
@@ -21868,7 +21868,7 @@ msgstr "nombre en osu! {0}"
 msgid "osu! no longer has the replay file for this score."
 msgstr "osu! ya no tiene el archivo del replay de este score."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "osu! profile"
 msgstr "perfil de osu!"
 
@@ -21876,12 +21876,12 @@ msgstr "perfil de osu!"
 msgid "osu! profile BBCode editor"
 msgstr "editor de BBCode del perfil de osu!"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "osu! recents"
 msgstr "recientes de osu!"
 
 #. placeholder {0}: formatRecentRefreshWait(refreshWaitMs)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "osu! recents are loaded. Refresh available in {0}."
 msgstr "Los recientes de osu! están cargados. Actualización disponible en {0}."
 
@@ -21930,7 +21930,7 @@ msgstr "Mapas de osu!mania jugados por los mejores jugadores de {countryName}."
 msgid "osu!mania rankings & live score tracker"
 msgstr "clasificación de osu!mania y tracker de scores en vivo"
 
-#: src/routes/replay.tsx
+#: src/lib/replay-route.ts
 msgid "osu!mania replay viewer"
 msgstr "Visor de replays de osu!mania"
 
@@ -22359,7 +22359,7 @@ msgstr "Clip"
 msgid "Parameters"
 msgstr "Parámetros"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Parsing the file and finding its beatmap."
 msgstr "Analizando el archivo y buscando su beatmap."
 
@@ -22637,9 +22637,9 @@ msgstr "PayPal"
 msgid "Pays"
 msgstr "Paga"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "Peak"
 msgstr "Peak"
 
@@ -22740,9 +22740,9 @@ msgstr "Perfect"
 msgid "Perfect chain"
 msgstr "Cadena perfecta"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/rankings.tsx
 #: src/routes/teams.tsx
 msgid "Performance"
@@ -23115,15 +23115,15 @@ msgstr "Reproducir ambos replays"
 msgid "Play count"
 msgstr "Plays"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/rankings.tsx
 #: src/routes/teams.tsx
 msgid "Play Count"
 msgstr "Cantidad de plays"
 
 #. placeholder {0}: formatReplayStartTime(initialTime)
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Play from {0}"
 msgstr "Reproducir desde {0}"
 
@@ -23181,8 +23181,8 @@ msgstr "Usa este skin en tus propios replays para todos los que los vean"
 msgid "Play time"
 msgstr "Tiempo de juego"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "Play Time"
 msgstr "Tiempo de juego"
 
@@ -23289,7 +23289,7 @@ msgstr "Info del jugador"
 #~ msgid "Player name"
 #~ msgstr "Nombre del jugador"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Player not found."
 msgstr "Jugador no encontrado."
 
@@ -23413,7 +23413,7 @@ msgstr "plays"
 msgid "Plays"
 msgstr "Plays"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgctxt "Skills view"
 msgid "Plays"
 msgstr "Jugadas"
@@ -23514,7 +23514,7 @@ msgstr "Las plays con esos mods no se pueden agregar."
 msgid "Playtime"
 msgstr "Tiempo de juego"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Please choose an .osr replay file."
 msgstr "Elige un archivo de replay .osr."
 
@@ -23683,11 +23683,11 @@ msgstr "PP"
 msgid "pp at"
 msgstr "pp con"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "PP by keymode"
 msgstr "PP por modo de teclas"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "PP by Keymode"
 msgstr "PP por modo de teclas"
 
@@ -23732,9 +23732,9 @@ msgstr "PP ganados"
 msgid "PP range"
 msgstr "Rango de pp"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/lib/profile-stats.ts
-#: src/routes/player/$username.tsx
 msgid "PP Range"
 msgstr "Rango de PP"
 
@@ -24710,7 +24710,7 @@ msgstr "Rating con Inverse"
 msgid "Rating your plays failed. It retries automatically, check back in a bit."
 msgstr "No se pudieron calificar tus plays. Se reintenta automáticamente, vuelve en un rato."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Ratings"
 msgstr "Ratings"
 
@@ -24864,7 +24864,7 @@ msgstr "Leyendo el archivo..."
 msgid "Reading the ballot..."
 msgstr "Leyendo la votación..."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Reading the replay file{elapsedLabel}"
 msgstr "Leyendo el archivo de replay{elapsedLabel}"
 
@@ -25144,12 +25144,12 @@ msgid "Reference"
 msgstr "Referencia"
 
 #: src/components/layout/StaleBuildNotice.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
-#: src/routes/player/$username.tsx
 msgid "Refresh"
 msgstr "Recargar"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Refresh failed or otherwise missed plays from osu!'s latest recent history."
 msgstr "Refresca los plays que fallaron o faltan del historial reciente más nuevo de osu!."
 
@@ -25332,7 +25332,7 @@ msgstr "Quitar a {0} de tu lista de deseos"
 msgid "Remove {0}'s streak"
 msgstr "Eliminar la racha de {0}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Remove {overlayMenuTargetLabel}"
 msgstr "Eliminar {overlayMenuTargetLabel}"
 
@@ -25624,7 +25624,7 @@ msgstr "Enlace del replay"
 msgid "Replay loaded"
 msgstr "Replay cargado"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Replay not found"
 msgstr "No se encontró el replay"
 
@@ -25637,7 +25637,7 @@ msgstr "Ajustes del replay"
 msgid "Replay skin"
 msgstr "Skin del replay"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Replay upload not found"
 msgstr "No se encontró el replay subido"
 
@@ -25703,7 +25703,7 @@ msgstr "Reportar una traducción"
 msgid "Report a wrong label"
 msgstr "Reportar una etiqueta incorrecta"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Report avatar frame"
 msgstr "Reportar marco de avatar"
 
@@ -25732,7 +25732,7 @@ msgstr "Reportar otra cosa"
 msgid "Report this card to the admins"
 msgstr "Reportar esta carta a los admins"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Report this frame"
 msgstr "Reportar este marco"
 
@@ -25812,7 +25812,7 @@ msgstr "Restablecer predeterminados"
 msgid "Reset orientation"
 msgstr "Restablecer orientación"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Reset size"
 msgstr "Restablecer tamaño"
 
@@ -25886,7 +25886,7 @@ msgstr "Se restauró un borrador sin guardar de este navegador."
 msgid "Restoring…"
 msgstr "Restaurando…"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Restricted on osu!"
 msgstr "Restringido en osu!"
 
@@ -25906,7 +25906,7 @@ msgstr "Reanudar la vista previa del chart"
 msgid "Resume the import"
 msgstr "Reanudar la importación"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Resume this map"
 msgstr "Reanudar este mapa"
 
@@ -26079,7 +26079,7 @@ msgstr "correcto"
 msgid "Right"
 msgstr "Derecha"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Right thumb"
 msgstr "Pulgar derecho"
 
@@ -26087,7 +26087,7 @@ msgstr "Pulgar derecho"
 msgid "Right-click a message or a user, then Apps:"
 msgstr "Clic derecho en un mensaje o un usuario, luego Apps:"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Right-click to add media"
 msgstr "Clic derecho para agregar media"
 
@@ -27206,7 +27206,7 @@ msgstr "Enviar el archivo del chart cuando el sitio todavía no lo tenga"
 msgid "Send to {0}"
 msgstr "Enviar a {0}"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Send to back"
 msgstr "Enviar atrás"
 
@@ -27379,7 +27379,7 @@ msgstr "creado hace {span}"
 #~ msgstr "Creada hace 23 días"
 
 #. placeholder {0}: formatDetailedTimeAgo(recentPlayAt, locale)
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Set a play {0}"
 msgstr "Jugó por última vez {0}"
 
@@ -27488,7 +27488,7 @@ msgstr "Sets que coinciden. Deja de contar en 5,000, y las páginas también lle
 msgid "Setting the replay skin failed. Try again."
 msgstr "No se pudo establecer la skin de replay. Inténtalo de nuevo."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Setting up the viewer."
 msgstr "Preparando el visor."
 
@@ -27803,7 +27803,7 @@ msgstr "Mostrar {0} revocadas"
 #~ msgstr "Mostrar {0}K"
 
 #. placeholder {0}: bucket.keyCount
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Show {0}K plays"
 msgstr "Ver jugadas de {0}K"
 
@@ -27910,11 +27910,11 @@ msgstr "mostrar más"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/player/FeaturedPlays.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/RecentSessionList.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 #: src/routes/replay_.uploads.tsx
 msgid "Show more"
 msgstr "Mostrar más"
@@ -28108,7 +28108,7 @@ msgid "Shown keymodes"
 msgstr "Keymodes visibles"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Shows"
 msgstr "Muestra"
 
@@ -28585,7 +28585,7 @@ msgstr "Radar de habilidades"
 
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/me/MyDataPanel.tsx
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Skill rating"
 msgstr "Nivel de habilidad"
 
@@ -28598,7 +28598,7 @@ msgstr "Recálculo de la valoración de habilidad pendiente"
 #~ msgid "Skill ratings and dan update in a few minutes, if the play qualifies."
 #~ msgstr "El nivel de habilidad y el dan se actualizan en unos minutos, si el score califica."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Skill ratings are unavailable right now."
 msgstr "Los niveles de habilidad no están disponibles por ahora."
 
@@ -29278,7 +29278,7 @@ msgstr "Pared de parlantes"
 msgid "Spec"
 msgstr "Especificación"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Spectate"
 msgstr "Espectear"
 
@@ -29403,7 +29403,7 @@ msgid "Spin"
 msgstr "Girar"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Split hands"
 msgstr "Separar manos"
 
@@ -29697,7 +29697,7 @@ msgstr "Empezar la partida de hoy"
 msgid "Start tracking your plays"
 msgstr "Empieza a seguir tus plays"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Start with sound"
 msgstr "Empezar con sonido"
 
@@ -29817,11 +29817,11 @@ msgstr "Laptop con stickers"
 msgid "Still"
 msgstr "Quieto"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Still fetching the replay and chart."
 msgstr "Todavía se está cargando el replay y el chart."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Still loading{elapsedLabel}"
 msgstr "Todavía cargando{elapsedLabel}"
 
@@ -29988,7 +29988,7 @@ msgid "Strongest skill keymode"
 msgstr "Modo de teclas de la skill más fuerte"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Style"
 msgstr "Estilo"
 
@@ -30773,7 +30773,7 @@ msgstr "¡Gracias! Ya tienes tu tiempo de supporter."
 msgid "Thanks, noted. Tap the flag to change your answer."
 msgstr "Gracias, anotado. Toca la bandera para cambiar tu respuesta."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Thanks, the report was sent."
 msgstr "Gracias, el reporte fue enviado."
@@ -31011,7 +31011,7 @@ msgstr "Ese rango es demasiado corto para exportar."
 #~ msgid "That rarity cannot be forged any higher."
 #~ msgstr "Esa rareza ya no se puede forjar más alto."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "That replay file is too large to open in the browser."
 msgstr "Ese archivo de replay es demasiado grande para abrirlo en el navegador."
 
@@ -31091,8 +31091,8 @@ msgstr "Esa transacción ya se usó."
 msgid "That transaction wasn't found. Check it's on the network you picked."
 msgstr "No se encontró esa transacción. Revisa que esté en la red que elegiste."
 
+#: src/components/replay/ReplayPage.tsx
 #: src/routes/replay_.uploads.tsx
-#: src/routes/replay.tsx
 msgid "That upload is already gone."
 msgstr "Esa subida ya no existe."
 
@@ -31400,7 +31400,7 @@ msgstr "El chart cambió en osu! y espera una nueva revisión. El play se calcul
 #~ msgid "The chart could not be loaded."
 #~ msgstr ""
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "The chart file isn't available, so only the replay will load."
 msgstr "El archivo del mapa no está disponible, así que solo cargará el replay."
 
@@ -32157,7 +32157,7 @@ msgstr "No se pudo abrir el sobre. Inténtalo de nuevo en un momento."
 msgid "The page hit an unexpected error and couldn't finish rendering. Reloading usually clears it. If it keeps happening, try disabling browser extensions."
 msgstr "La página tuvo un error inesperado y no pudo terminar de renderizarse. Recargar normalmente lo soluciona. Si sigue pasando, prueba desactivando las extensiones del navegador."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "The page is over osu!'s 60,000 character limit."
 msgstr "La página supera el límite de 60.000 caracteres de osu!."
 
@@ -33281,7 +33281,7 @@ msgstr "Esta vista previa no está disponible ahora."
 msgid "This pull is gone"
 msgstr "Este pull ya no existe"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "This replay does not include a beatmap checksum."
 msgstr "Este replay no incluye el checksum del beatmap."
 
@@ -33341,7 +33341,7 @@ msgstr "Esta partida se jugó antes de que se guardara con qué se armó."
 msgid "This score doesn't have a downloadable replay."
 msgstr "Este score no tiene un replay descargable."
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "This score is brand new. osu! takes a moment before the replay can be downloaded."
 msgstr "Este score es recién sacado. osu! tarda un momento antes de permitir descargar el replay."
 
@@ -33582,8 +33582,8 @@ msgstr "Título, artista, dificultad, mapper, rating de estrellas y dan."
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/player/maniacard3d/ManiaCard3DPanel.tsx
 #: src/components/player/maniacard3d/RatingExplainerModal.tsx
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/team/TeamProfilePage.tsx
-#: src/routes/player/$username.tsx
 msgid "to"
 msgstr "a"
 
@@ -34122,7 +34122,7 @@ msgstr "Probártelo"
 msgid "Try the share link again"
 msgstr "Intentar de nuevo"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Try this again"
 msgstr "Reintentar"
 
@@ -34228,7 +34228,7 @@ msgstr "Activa <0>{shareSetting}</0> y tu perfil y los rankings muestran lo que 
 msgid "Turn on in every channel"
 msgstr "Activar en todos los canales"
 
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayViewer.tsx
 msgid "Turn on sound"
 msgstr "Activar sonido"
 
@@ -34496,7 +34496,7 @@ msgstr "artista desconocido"
 
 #: src/components/replay/CommunityReplayCard.tsx
 #: src/components/replay/ReplayBrowseView.tsx
-#: src/routes/replay.tsx
+#: src/components/replay/ReplayPage.tsx
 msgid "Unknown beatmap"
 msgstr "Beatmap desconocido"
 
@@ -34763,7 +34763,7 @@ msgstr "actualizado {0}"
 msgid "updated {updatedAtLabel}"
 msgstr "actualizado {updatedAtLabel}"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Updated just now"
 msgstr "Actualizado hace un momento"
 
@@ -35082,9 +35082,9 @@ msgid "Version"
 msgstr "Versión"
 
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/replay/ReplayViewer.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 #: src/lib/replay-overlays.ts
-#: src/routes/replay.tsx
 msgid "Vertical"
 msgstr "Vertical"
 
@@ -35184,10 +35184,10 @@ msgstr "URL o id del video"
 msgid "Vietnamese"
 msgstr "Vietnamita"
 
+#: src/components/player/PlayerProfilePage.tsx
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
-#: src/routes/player/$username.tsx
 msgid "View"
 msgstr "Vista"
 
@@ -35265,7 +35265,7 @@ msgstr "Ver en osu! →"
 msgid "view on osu! web"
 msgstr "ver en la web de osu!"
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "View osu! profile"
 msgstr "Ver perfil de osu!"
 
@@ -35533,7 +35533,7 @@ msgstr "Ver"
 msgid "Watch an ad to revive"
 msgstr "Ver un anuncio para revivir"
 
-#: src/routes/replay.tsx
+#: src/lib/replay-route.ts
 msgid "Watch osu!mania replays in your browser."
 msgstr "Mira replays de osu!mania en tu navegador."
 
@@ -36272,7 +36272,7 @@ msgstr "Escribe y previsualiza el BBCode de perfil de osu! para tu página me!, 
 msgid "Write BBCode here, or paste your current me! page source..."
 msgstr "Escribe BBCode aquí, o pega el código de tu página me! actual..."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Write one in the BBCode editor"
 msgstr "Escribe uno en el editor de BBCode"
 
@@ -37398,7 +37398,7 @@ msgstr "tus destacados"
 msgid "Your skill ratings and dans show on your profile and in the rankings."
 msgstr "Tus ratings de skill y dans se muestran en tu perfil y en los rankings."
 
-#: src/routes/player/$username.tsx
+#: src/components/player/PlayerProfilePage.tsx
 msgid "Your skill ratings are turned off. You can turn them back on in Settings."
 msgstr "Tus ratings de skill están desactivados. Puedes volver a activarlos en Ajustes."
 
