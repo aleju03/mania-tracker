@@ -26,12 +26,13 @@ const showRating = (value: number) => value;
 
 /* One player at a time: what was flagged, against everything else they have
    played there, over the three things to do about it. */
-export function CaseView({ entry, position, total, busy, onStep, onDecide }: {
+export function CaseView({ entry, position, total, busy, onStep, onList, onDecide }: {
   entry: BanhammerCase;
   position: number;
   total: number;
   busy: boolean;
   onStep: (by: 1 | -1) => void;
+  onList: () => void;
   onDecide: (action: BanhammerAction, playKeys?: string[]) => void;
 }) {
   const [detail, setDetail] = useState<BanhammerDetail | null>(null);
@@ -74,7 +75,11 @@ export function CaseView({ entry, position, total, busy, onStep, onDecide }: {
           <img src={`https://assets.ppy.sh/beatmaps/${cover}/covers/cover@2x.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
         ) : null}
         <div className="absolute inset-x-0 -bottom-px top-0 bg-gradient-to-b from-osu-b6/40 to-osu-b5" />
-        <div className="relative mx-auto max-w-[1000px] px-4 pb-2 pt-4 sm:px-5 sm:pt-6">
+        <div className="relative mx-auto max-w-[1000px] px-4 pb-2 pt-3 sm:px-5 sm:pt-4">
+          <button type="button" onClick={onList} className="-ml-1.5 mb-2 inline-flex cursor-pointer items-center gap-0.5 py-1.5 pr-2 text-[13px] font-semibold text-osu-c2 hover:text-white">
+            <ChevronLeft size={16} />
+            All {total}
+          </button>
           <div className="flex items-center gap-3">
             {entry.avatarUrl ? <img src={entry.avatarUrl} alt="" className="h-12 w-12 rounded-full object-cover" /> : <span className="h-12 w-12 rounded-full bg-osu-b4" />}
             <div className="min-w-0 flex-1">

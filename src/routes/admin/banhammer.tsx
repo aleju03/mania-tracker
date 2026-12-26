@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
 import { AdminToasts, showAdminToast } from "../../components/admin/AdminToasts";
+import { CaseList } from "../../components/admin/banhammer/CaseList";
 import { CaseView } from "../../components/admin/banhammer/CaseView";
 import { DecisionsList } from "../../components/admin/banhammer/DecisionsList";
 import { PageHeader } from "../../components/layout/PageHeader";
@@ -11,14 +12,17 @@ import { canUseAdminFeatures } from "../../lib/auth-shared";
 import { decideBanhammerCase, listBanhammerCases, type BanhammerAction, type BanhammerCase } from "../../lib/banhammer";
 import { publishBanhammerAlert } from "../../lib/banhammer-alert";
 
-/* Plays far above their player's level, one player at a time (backend
- * features/banhammer.ts). A flagged play counts until it is decided on. */
+/* Plays far above their player's level: a list to skim, and one player at a
+ * time once a row is opened (backend features/banhammer.ts). A flagged play
+ * counts until it is decided on. */
 
 type BanhammerTab = "waiting" | "decided";
 
 export const Route = createFileRoute("/admin/banhammer")({
-  validateSearch: (search: Record<string, unknown>): { tab?: "decided" } => ({
+  validateSearch: (search: Record<string, unknown>): { tab?: "decided"; case?: string } => ({
     tab: search.tab === "decided" ? "decided" : undefined,
+    // The open player, in the address so the phone's back button returns to the list.
+    case: typeof search.case === "string" && /^\d+:(import|osu):\d+:(rc|ln|all)$/.test(search.case) ? search.case : undefined,
   }),
   head: () => ({
     meta: [
@@ -36,10 +40,9 @@ export const Route = createFileRoute("/admin/banhammer")({
 const caseId = (entry: BanhammerCase) => `${entry.userId}:${entry.source}:${entry.keyCount}:${entry.side}`;
 
 function BanhammerPage() {
-  const { tab = "waiting" } = Route.useSearch();
+  const { tab = "waiting", case: openId } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [cases, setCases] = useState<BanhammerCase[] | null>(null);
-  const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,7 +50,6 @@ function BanhammerPage() {
     try {
       const next = await listBanhammerCases();
       setCases(next);
-      setIndex(0);
       setError(null);
       publishBanhammerAlert(next.length);
     } catch (cause) {
@@ -56,7 +58,11 @@ function BanhammerPage() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const current = cases?.[Math.min(index, cases.length - 1)];
+  const current = openId ? cases?.find((entry) => caseId(entry) === openId) : undefined;
+  const open = (entry: BanhammerCase | undefined, replace = false) => {
+    void navigate({ search: { case: entry ? caseId(entry) : undefined }, replace });
+    window.scrollTo({ top: 0 });
+  };
 
   const decide = async (action: BanhammerAction, playKeys?: string[]) => {
     if (!current || !cases) return;
@@ -67,10 +73,11 @@ function BanhammerPage() {
       // A ban closes everything the player has waiting.
       const banned = action === "ban" || action === "ban_imports";
       const left = cases.filter((entry) => (banned ? entry.userId !== userId : caseId(entry) !== caseId(current)));
+      // On to the next one; the list again when that was the last.
+      const next = left.find((entry) => cases.indexOf(entry) > cases.indexOf(current)) ?? left[left.length - 1];
       setCases(left);
-      setIndex((at) => Math.min(at, Math.max(0, left.length - 1)));
       publishBanhammerAlert(left.length);
-      window.scrollTo({ top: 0 });
+      open(next, true);
       showAdminToast(action === "fine" ? `${username} is fine.`
         : action === "remove" ? `Removed ${removed} ${removed === 1 ? "play" : "plays"} from ${username}.`
         : action === "ban" ? `Banned ${username}.` : `Banned ${username}'s imports.`);
@@ -109,10 +116,11 @@ function BanhammerPage() {
           position={cases.indexOf(current) + 1}
           total={cases.length}
           busy={busy}
-          onStep={(by) => { setIndex(cases.indexOf(current) + by); window.scrollTo({ top: 0 }); }}
+          onStep={(by) => open(cases[cases.indexOf(current) + by], true)}
+          onList={() => open(undefined)}
           onDecide={(action, playKeys) => void decide(action, playKeys)}
         />
-      ) : <p className="py-16 text-center text-[14px] text-osu-f1">Nothing to review.</p>}
+      ) : <CaseList cases={cases} idOf={caseId} onOpen={(entry) => open(entry)} />}
       <AdminToasts />
     </div>
   );
