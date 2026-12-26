@@ -77,7 +77,7 @@ export const UPDATES: ChangelogUpdate[] = [
   { date: "2026-12-19", text: "The Clears board now lists all of a player's clears instead of only their best one.", to: "/rankings", search: { tab: "clears" }, quiet: true },
   { date: "2026-12-18", text: "Added a Sent tab to gifts, and gifted cards can keep the look they were sent with.", to: "/packs", quiet: true },
   { date: "2026-12-18", text: "The score screen now shows on exported videos.", quiet: true },
-  { date: "2026-12-18", text: "Fixed long notes in stable replays not matching the game.", quiet: true },
+  { date: "2026-12-18", text: "Fixed stable replays' long-note judgements (releases, regrabs, very short and ScoreV2 long notes) not matching the game, which threw off the counts in the replay viewer.", quiet: true },
   { date: "2026-12-15", text: "Added a Dan sort to map search.", to: "/maps", quiet: true },
   { date: "2026-12-15", text: "Score cards now show skill ratings outside the Skills tab too.", quiet: true },
   { date: "2026-12-15", text: "Fixed the skill history chart and Skills tab with UI Scaling, and blurry text in settings.", quiet: true },

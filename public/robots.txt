@@ -9,6 +9,18 @@
 User-agent: Twitterbot
 Allow: /
 
+# Meta's crawlers render pages, and every old replay page they open makes the
+# site download that replay from osu!, which rate-limits it. A dedicated group
+# replaces the * group for them, so it repeats its rules.
+User-agent: meta-externalagent
+User-agent: meta-webindexer
+User-agent: FacebookBot
+Disallow: /replay
+Disallow: /_serverFn/
+Allow: /api/og
+Disallow: /api/
+Disallow: /admin/
+
 User-agent: *
 Allow: /api/og
 Disallow: /api/
