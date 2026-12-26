@@ -103,6 +103,8 @@ if (lanIp) {
       ...configuredOrigins,
       `http://localhost:${frontendPort}`,
       `http://127.0.0.1:${frontendPort}`,
+      // This computer's own address for the https page.
+      ...(httpsMode ? [`https://localhost:${frontendPort}`, `https://127.0.0.1:${frontendPort}`] : []),
       frontendOrigin,
     ]),
   ].join(",");

@@ -107,6 +107,20 @@ function devServerOptions(): ServerOptions {
         // its SSE endpoints see the request they would see without the proxy.
         changeOrigin: false,
         rewrite: (path) => path.slice(proxyPrefix.length) || '/',
+        // A page reading its own origin sends no Origin on a GET, and the
+        // backend refuses its site routes without one (snapshots, the live
+        // stream). Without the proxy the same read is cross-origin and carries
+        // the page's origin, so put it back. Done here, before the request is
+        // handed on: by the proxy's own request event a GET's headers are sent.
+        bypass: (req) => {
+          // Over https the dev server speaks HTTP/2, which names the host
+          // ":authority".
+          const host = req.headers.host ?? req.headers[':authority']
+          if (!req.headers.origin && typeof host === 'string') {
+            req.headers.origin = `${options.https ? 'https' : 'http'}://${host}`
+          }
+          return undefined
+        },
       },
     }
   }
