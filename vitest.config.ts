@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from "node:url";
-import { configDefaults, defineConfig } from "vitest/config";
+import { configDefaults, defineConfig, type ViteUserConfig } from "vitest/config";
 import viteReact from "@vitejs/plugin-react";
 import { linguiMacroBabel } from "./scripts/lingui-macro-babel";
 
@@ -15,7 +15,7 @@ import { linguiMacroBabel } from "./scripts/lingui-macro-babel";
 // estimator, the vendored LeoBlack tree, the replay judge and the custom theme checker, which are single copies owned
 // by backend/ (the backend compiles with rootDir "src", so shared sources
 // cannot live outside it without moving the dist layout prod runs from). vite.config.ts picks these up through
-// vite-tsconfig-paths; this file has to spell them out because it deliberately
+// resolve.tsconfigPaths; this file has to spell them out because it deliberately
 // does not load that config.
 const src = fileURLToPath(new URL("./src", import.meta.url));
 const dan = fileURLToPath(new URL("./backend/src/dan", import.meta.url));
@@ -40,7 +40,9 @@ export default defineConfig({
     // A route whose URL ends in /spec (the theme spec page), not a test.
     exclude: [...configDefaults.exclude, "src/routes/workshop.themes.spec.tsx"],
   },
-  plugins: [viteReact({ babel: linguiMacroBabel })],
+  // vitest 3 runs on its own Vite 7, whose Plugin type differs from the app's
+  // Vite 8 one that plugin-react is typed against.
+  plugins: [viteReact({ babel: linguiMacroBabel }) as unknown as ViteUserConfig["plugins"]],
   resolve: {
     alias: [
       { find: /^#dan\//, replacement: `${dan}/` },

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-const LINGUI_MACRO_IMPORT = /["']@lingui\/(?:core|react)\/macro["']/;
+export const LINGUI_MACRO_IMPORT = /["']@lingui\/(?:core|react)\/macro["']/;
 
 // Babel options for plugin-react. Naming a Babel plugin for every file sends
 // the whole app through Babel, the generated catalogs included, once per

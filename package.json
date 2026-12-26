@@ -11,8 +11,7 @@
     "#replay-judge/*": "./backend/src/replay-judge/*"
   },
   "scripts": {
-    "postinstall": "node scripts/prune-onnxruntime-web.mjs && node scripts/patch-vite-module-runner.mjs && node scripts/patch-build-memory-leaks.mjs",
-    "predev": "node scripts/patch-vite-module-runner.mjs",
+    "postinstall": "node scripts/prune-onnxruntime-web.mjs && node scripts/patch-build-memory-leaks.mjs",
     "dev": "vite dev --port 3000",
     "dev:all": "node scripts/dev/run-dev-stack.mjs",
     "dev:all:host": "node scripts/dev/run-dev-stack.mjs --host",
@@ -105,8 +104,7 @@
     "@vitejs/plugin-react": "^5.1.4",
     "jsdom": "^28.1.0",
     "typescript": "^5.7.2",
-    "vite": "7.3.6",
-    "vite-tsconfig-paths": "^5.1.4",
+    "vite": "8.4.6",
     "vitest": "^3.0.5"
   },
   "overrides": {

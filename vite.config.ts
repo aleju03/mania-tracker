@@ -1,6 +1,5 @@
 import { defineConfig, type Plugin, type ServerOptions } from 'vite'
 import { devtools } from '@tanstack/devtools-vite'
-import tsconfigPaths from 'vite-tsconfig-paths'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
@@ -15,6 +14,7 @@ import { nitro } from 'nitro/vite'
 import { uiScalePostcss } from './scripts/ui-scale-postcss'
 import { buildSupporterNamesCss } from './scripts/supporter-names-css'
 import { linguiMacroBabel } from './scripts/lingui-macro-babel'
+import { linguiMacroBuild } from './scripts/lingui-macro-build'
 
 function staticCacheHeaders(): Plugin {
   const middleware = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
@@ -116,7 +116,8 @@ function devServerOptions(): ServerOptions {
 
 const NATIVE_IMAGE_PACKAGES = ['@resvg/resvg-js', 'sharp']
 
-const config = defineConfig({
+const config = defineConfig(({ command }) => ({
+  resolve: { tsconfigPaths: true },
   server: devServerOptions(),
   css: {
     postcss: {
@@ -138,8 +139,20 @@ const config = defineConfig({
     // Skips the gzip-size column in build logs; run a local build with this
     // removed when actual compressed sizes are needed.
     reportCompressedSize: false,
-    rollupOptions: {
+    rolldownOptions: {
       onwarn: suppressDependencyBuildWarnings,
+    },
+  },
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          // Rolldown keeps an import whose module it cannot prove harmless, which put
+          // the profile page's components in the entry every page loads. Nothing is
+          // imported from src/components only for what running it does.
+          treeshake: { moduleSideEffects: [{ test: /\/src\/components\/.*\.tsx?(?:$|\?)/, sideEffects: false }] },
+        },
+      },
     },
   },
   nitro: {
@@ -183,14 +196,14 @@ const config = defineConfig({
     supporterNamesCss(),
     localReplayVideoExport(),
     devtools(),
-    tsconfigPaths({ projects: ['./tsconfig.json'] }),
     tailwindcss(),
     tanstackStart(),
     nitro(),
     // vitest.config.ts (which deliberately does not load this file) uses the
-    // same linguiMacroBabel.
-    viteReact({ babel: linguiMacroBabel }),
+    // same linguiMacroBabel as the dev server.
+    linguiMacroBuild(),
+    viteReact({ babel: command === 'build' ? undefined : linguiMacroBabel }),
   ],
-})
+}))
 
 export default config

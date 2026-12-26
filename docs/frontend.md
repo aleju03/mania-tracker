@@ -6,9 +6,13 @@ Deep reference for the frontend: route/component map, live data flow, client sta
 
 ## Development hot reload
 
-Vite is pinned to 7.3.6 with the upstream module-runner fixes [#22369](https://github.com/vitejs/vite/pull/22369) and [#23009](https://github.com/vitejs/vite/pull/23009) backported by `scripts/patch-vite-module-runner.mjs`. The unpatched runner can mistake concurrent imports after HMR for circular dependencies and permanently cache incomplete exports. The initial error is often `getRequest is not a function`; failed root context then causes `catalog for undefined` and hydration errors. Restarting only clears the corrupted cache until the next edit.
+Vite is pinned to an exact version because its SSR module runner has broken hot reload before: up to 7.3.6 it could mistake concurrent imports after HMR for circular dependencies and permanently cache incomplete exports. The initial error is often `getRequest is not a function`; failed root context then causes `catalog for undefined` and hydration errors. Vite 8 contains the fixes ([#22369](https://github.com/vitejs/vite/pull/22369), [#23009](https://github.com/vitejs/vite/pull/23009)). Run `scripts/dev/vite-module-runner.test.mjs`, which exercises concurrent requests against the installed runner, when changing the version. Vitest 3 keeps its own Vite 7 under `node_modules/vitest`.
 
-The patch runs at `postinstall` and `predev` (including the frontend launched by `dev:all`). It checks the installed version and original file hash, and repeated runs are harmless. When upgrading Vite, verify that the new version contains both upstream fixes and passes `scripts/dev/vite-module-runner.test.mjs`, then remove the backport and its install/start hooks. These tests exercise concurrent reloads, real circular imports, and overlapping evaluations without starting a server. A process already running when the patch is first installed needs one restart to load it.
+## Production build
+
+Vite 8 bundles with Rolldown, so what is left of the build time is mostly Babel on Node's main thread: TanStack's route splitter and the Lingui macro. The macro runs on worker threads in builds (`scripts/lingui-macro-build.ts`), and the client and server builds share its output; the dev server and vitest run it through plugin-react (`scripts/lingui-macro-babel.ts`).
+
+The client build marks `src/components/` as free of side effects (`environments.client` in `vite.config.ts`). Without it, everything the player route imports lands in the entry chunk every page loads. A component file that must run just by being imported (`import "#/components/x"`) would be dropped, so put that kind of module elsewhere.
 
 ## Route and component map
 
