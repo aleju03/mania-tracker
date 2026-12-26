@@ -13114,8 +13114,8 @@ msgid "Frames"
 msgstr "头像框"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Frames, themes, name styles and card looks, for as long as it renews."
-msgstr "头像框、主题、名字样式和卡牌外观，订阅续期期间一直可用。"
+msgid "Frames, themes, name styles and card looks, and you can change them for as long as it renews."
+msgstr "头像框、主题、名字样式和卡牌外观，订阅续期期间可以随时更换。"
 
 #: src/components/packs/run/RunShop.tsx
 #: src/routes/packs.tsx
@@ -37239,9 +37239,18 @@ msgstr "你的私有皮肤在上方的架子上，你发布的皮肤会出现在
 #~ msgid "Your profile"
 #~ msgstr "我的资料"
 
+#: src/components/supporter/SupporterExtras.tsx
+#: src/routes/support.tsx
+msgid "Your profile gets a moving background, and the site's colours change to match it."
+msgstr "你的主页会有动态背景，网站的颜色也会随之改变。"
+
 #: src/components/me/TrackingStateScreens.tsx
 msgid "Your profile gets deleted on {deletesOn}"
 msgstr "你的个人资料将于 {deletesOn} 删除"
+
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Your profile gets the theme's moving background and colours."
+msgstr "你的主页会使用这个主题的动态背景和配色。"
 
 #: src/components/me/TrackingStateScreens.tsx
 msgid "Your profile is being deleted"
@@ -37476,16 +37485,16 @@ msgstr "你的用户名和头像"
 #~ msgstr "你的一周  11月3日 至 11月9日"
 
 #: src/routes/support.tsx
-msgid "Your whole profile takes on a theme, with a living backdrop behind it and the site's colours shifted to match."
-msgstr "你的整个个人资料会套用一个主题，背后有动态背景，网站配色也随之改变。"
+#~ msgid "Your whole profile takes on a theme, with a living backdrop behind it and the site's colours shifted to match."
+#~ msgstr "你的整个个人资料会套用一个主题，背后有动态背景，网站配色也随之改变。"
 
 #: src/components/supporter/SupporterExtras.tsx
-msgid "Your whole profile takes on a theme, with a living backdrop behind it."
-msgstr "整个个人资料换上主题，并带有动态背景。"
+#~ msgid "Your whole profile takes on a theme, with a living backdrop behind it."
+#~ msgstr "整个个人资料换上主题，并带有动态背景。"
 
 #: src/components/supporter/LoadoutSlots.tsx
-msgid "Your whole profile takes on the theme: its colours, and a living backdrop behind the page."
-msgstr "整个个人资料都会采用这个主题：配色，以及页面背后的动态背景。"
+#~ msgid "Your whole profile takes on the theme: its colours, and a living backdrop behind the page."
+#~ msgstr "整个个人资料都会采用这个主题：配色，以及页面背后的动态背景。"
 
 #: src/components/packs/WishlistLine.tsx
 msgid "Your wishlist"

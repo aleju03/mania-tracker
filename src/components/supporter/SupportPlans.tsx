@@ -83,7 +83,7 @@ function MonthlyPerks({ index, method }: { index: number; method: SupportMethod 
       </div>
       <ul className="px-4 py-1">
         <PerkRow art={<RankGem rank={rank} renewing className="h-7 w-7" />} title={t`Rank on fire`} body={t`Your rank badge burns for as long as you stay subscribed.`} />
-        <PerkRow art={<FrameThumb frame="autumn-maple" avatar={you.avatar} size={40} />} title={t`Every supporter look`} body={t`Frames, themes, name styles and card looks, for as long as it renews.`} />
+        <PerkRow art={<FrameThumb frame="autumn-maple" avatar={you.avatar} size={40} />} title={t`Every supporter look`} body={t`Frames, themes, name styles and card looks, and you can change them for as long as it renews.`} />
         <PerkRow art={<TicketMark />} title={t`Extra gift codes`} body={t`One for a friend every third month, on top of the one every $4 brings. Time past 3 months ahead turns into more codes instead of piling up.`} />
         <PerkRow art={<SupporterRankIcon rank={GOLD} className="h-8 w-8" />} title={t`Gold supporter`} body={t`In your rank's tooltip, at $10 a month or more.`} />
       </ul>

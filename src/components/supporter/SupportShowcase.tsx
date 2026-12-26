@@ -278,7 +278,7 @@ export function ThemesShowcase() {
           </div>
         </div>
       </ThemeStage>
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-1.5">
         {SUPPORTER_PROFILE_THEMES.map((id, i) => (
           <button
             key={id}
@@ -289,7 +289,7 @@ export function ThemesShowcase() {
             title={i18n._(SUPPORTER_PROFILE_THEME_LABELS[id])}
             className={`cursor-pointer overflow-hidden rounded-md transition ${i === index ? "ring-2 ring-white" : "opacity-70 hover:opacity-100"}`}
           >
-            <ProfileThemeSwatch theme={id} still className="block h-9 w-14" />
+            <ProfileThemeSwatch theme={id} still className="block aspect-[14/9] w-full" />
           </button>
         ))}
       </div>

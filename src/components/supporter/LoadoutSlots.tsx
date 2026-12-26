@@ -1602,7 +1602,7 @@ function ThemeDrawer({ current, disabled, avatar, username, profileName, canUplo
   };
   return (
     <div>
-      <p className="mb-3 text-[12px] text-osu-f1">{t`Your whole profile takes on the theme: its colours, and a living backdrop behind the page.`}</p>
+      <p className="mb-3 text-[12px] text-osu-f1">{t`Your profile gets the theme's moving background and colours.`}</p>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-2">
         <Item active={current.theme === null && wornOwn === null} disabled={disabled} onTry={tryOn(null)} onPick={() => (wornOwn !== null ? wearOwn(null) : onPick("theme", null))} className="items-stretch">
           <span className="grid aspect-[16/10] w-full place-items-center rounded-md bg-osu-b6">

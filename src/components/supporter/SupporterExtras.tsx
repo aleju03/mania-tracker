@@ -360,7 +360,7 @@ export function CompanionSection({ viewerId, supporter, value, onPick, saveError
 type PerkId = "theme" | "frame" | "name" | "card" | "packs" | "stats" | "plays" | "companion" | "clips" | "dms" | "gift";
 
 const PERKS: { id: PerkId; title: MessageDescriptor; body: MessageDescriptor }[] = [
-  { id: "theme", title: msg`Profile theme`, body: msg`Your whole profile takes on a theme, with a living backdrop behind it.` },
+  { id: "theme", title: msg`Profile theme`, body: msg`Your profile gets a moving background, and the site's colours change to match it.` },
   { id: "frame", title: msg`Avatar frame`, body: msg`A frame around your avatar on your profile.` },
   { id: "name", title: msg`Name style and font`, body: msg`Your name in its own style and font, on your profile and in every list it shows up in.` },
   { id: "card", title: msg`Card foil and art`, body: msg`The light on every copy of your card in packs, and an image of your own on it.` },

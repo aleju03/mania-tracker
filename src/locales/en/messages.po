@@ -13140,8 +13140,8 @@ msgid "Frames"
 msgstr "Frames"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Frames, themes, name styles and card looks, for as long as it renews."
-msgstr "Frames, themes, name styles and card looks, for as long as it renews."
+msgid "Frames, themes, name styles and card looks, and you can change them for as long as it renews."
+msgstr "Frames, themes, name styles and card looks, and you can change them for as long as it renews."
 
 #: src/components/packs/run/RunShop.tsx
 #: src/routes/packs.tsx
@@ -37305,9 +37305,18 @@ msgstr "Your private skins are on the shelf above; anything you publish lands he
 #~ msgid "Your profile"
 #~ msgstr "Your profile"
 
+#: src/components/supporter/SupporterExtras.tsx
+#: src/routes/support.tsx
+msgid "Your profile gets a moving background, and the site's colours change to match it."
+msgstr "Your profile gets a moving background, and the site's colours change to match it."
+
 #: src/components/me/TrackingStateScreens.tsx
 msgid "Your profile gets deleted on {deletesOn}"
 msgstr "Your profile gets deleted on {deletesOn}"
+
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Your profile gets the theme's moving background and colours."
+msgstr "Your profile gets the theme's moving background and colours."
 
 #: src/components/me/TrackingStateScreens.tsx
 msgid "Your profile is being deleted"
@@ -37542,16 +37551,16 @@ msgstr "Your username and avatar"
 #~ msgstr "Your week  Nov 3 to Nov 9"
 
 #: src/routes/support.tsx
-msgid "Your whole profile takes on a theme, with a living backdrop behind it and the site's colours shifted to match."
-msgstr "Your whole profile takes on a theme, with a living backdrop behind it and the site's colours shifted to match."
+#~ msgid "Your whole profile takes on a theme, with a living backdrop behind it and the site's colours shifted to match."
+#~ msgstr "Your whole profile takes on a theme, with a living backdrop behind it and the site's colours shifted to match."
 
 #: src/components/supporter/SupporterExtras.tsx
-msgid "Your whole profile takes on a theme, with a living backdrop behind it."
-msgstr "Your whole profile takes on a theme, with a living backdrop behind it."
+#~ msgid "Your whole profile takes on a theme, with a living backdrop behind it."
+#~ msgstr "Your whole profile takes on a theme, with a living backdrop behind it."
 
 #: src/components/supporter/LoadoutSlots.tsx
-msgid "Your whole profile takes on the theme: its colours, and a living backdrop behind the page."
-msgstr "Your whole profile takes on the theme: its colours, and a living backdrop behind the page."
+#~ msgid "Your whole profile takes on the theme: its colours, and a living backdrop behind the page."
+#~ msgstr "Your whole profile takes on the theme: its colours, and a living backdrop behind the page."
 
 #: src/components/packs/WishlistLine.tsx
 msgid "Your wishlist"

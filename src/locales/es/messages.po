@@ -13102,8 +13102,8 @@ msgid "Frames"
 msgstr "Marcos"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Frames, themes, name styles and card looks, for as long as it renews."
-msgstr "Marcos, temas, estilos de nombre y looks de cartas, mientras se siga renovando."
+msgid "Frames, themes, name styles and card looks, and you can change them for as long as it renews."
+msgstr "Marcos, temas, estilos de nombre y looks de cartas, y puedes cambiarlos mientras se siga renovando."
 
 #: src/components/packs/run/RunShop.tsx
 #: src/routes/packs.tsx
@@ -37227,9 +37227,18 @@ msgstr "Tus skins privadas están en el estante de arriba; todo lo que publiques
 #~ msgid "Your profile"
 #~ msgstr "Tu perfil"
 
+#: src/components/supporter/SupporterExtras.tsx
+#: src/routes/support.tsx
+msgid "Your profile gets a moving background, and the site's colours change to match it."
+msgstr "Tu perfil tiene un fondo animado, y los colores de la página cambian para combinar."
+
 #: src/components/me/TrackingStateScreens.tsx
 msgid "Your profile gets deleted on {deletesOn}"
 msgstr "Tu perfil se borra el {deletesOn}"
+
+#: src/components/supporter/LoadoutSlots.tsx
+msgid "Your profile gets the theme's moving background and colours."
+msgstr "Tu perfil toma el fondo animado y los colores del tema."
 
 #: src/components/me/TrackingStateScreens.tsx
 msgid "Your profile is being deleted"
@@ -37464,16 +37473,16 @@ msgstr "Tu nombre de usuario y avatar"
 #~ msgstr "Tu semana  del 3 nov al 9 nov"
 
 #: src/routes/support.tsx
-msgid "Your whole profile takes on a theme, with a living backdrop behind it and the site's colours shifted to match."
-msgstr "Todo tu perfil toma un tema, con un fondo animado detrás y los colores del sitio ajustados a él."
+#~ msgid "Your whole profile takes on a theme, with a living backdrop behind it and the site's colours shifted to match."
+#~ msgstr "Todo tu perfil toma un tema, con un fondo animado detrás y los colores del sitio ajustados a él."
 
 #: src/components/supporter/SupporterExtras.tsx
-msgid "Your whole profile takes on a theme, with a living backdrop behind it."
-msgstr "Todo tu perfil adopta un tema, con un fondo animado detrás."
+#~ msgid "Your whole profile takes on a theme, with a living backdrop behind it."
+#~ msgstr "Todo tu perfil adopta un tema, con un fondo animado detrás."
 
 #: src/components/supporter/LoadoutSlots.tsx
-msgid "Your whole profile takes on the theme: its colours, and a living backdrop behind the page."
-msgstr "Todo tu perfil adopta el tema: sus colores y un fondo animado detrás de la página."
+#~ msgid "Your whole profile takes on the theme: its colours, and a living backdrop behind the page."
+#~ msgstr "Todo tu perfil adopta el tema: sus colores y un fondo animado detrás de la página."
 
 #: src/components/packs/WishlistLine.tsx
 msgid "Your wishlist"
