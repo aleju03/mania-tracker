@@ -64,8 +64,9 @@ export const CELEBRATIONS: Record<string, ChangelogCelebration> = {
 
 export const UPDATES: ChangelogUpdate[] = [
   { date: "2026-12-25", text: "Fixed plays sent through Hashi and Companella not counting toward goals or the My Stats totals, and some of them showing twice on My Stats.", quiet: true },
+  { date: "2026-12-25", text: "The Discord bot's images are higher quality now.", to: "/discord", quiet: true },
   { date: "2026-12-25", text: "Anyone can make frames and themes in the Workshop now.", kind: "new", to: "/workshop", quiet: true },
-  { date: "2026-12-23", text: "Recent plays are now grouped into sessions, and you can pick a date.", kind: "new", quiet: true },
+  { date: "2026-12-23", text: "Recent plays are now grouped into sessions, and you can pick a date from the current month.", kind: "new", quiet: true },
   { date: "2026-12-23", text: "Added a player's plays and skill history to the API.", to: "/developers", quiet: true },
   { date: "2026-12-22", text: "Added an Imported plays tab on the My Stats page.", to: "/my-stats", quiet: true },
   { date: "2026-12-22", text: "Skin pages now show the lazer HUD, and the skin upload window was redesigned.", kind: "new", to: "/skins", quiet: true },
@@ -73,7 +74,7 @@ export const UPDATES: ChangelogUpdate[] = [
   { date: "2026-12-20", text: "The Download button on skins now has a layout editor.", kind: "new", to: "/skins", quiet: true },
   { date: "2026-12-20", text: "Added an Updated sort to skins.", to: "/skins", quiet: true },
   { date: "2026-12-19", text: "Added a \"Fresh start\" button on the My Stats page that lets you reset your dans, your ratings or everything.", to: "/my-stats", quiet: true },
-  { date: "2026-12-19", text: "The Clears board now shows every dan a player has cleared.", to: "/rankings", search: { tab: "clears" }, quiet: true },
+  { date: "2026-12-19", text: "The Clears board now lists all of a player's clears instead of only their best one.", to: "/rankings", search: { tab: "clears" }, quiet: true },
   { date: "2026-12-18", text: "Added a Sent tab to gifts, and gifted cards can keep the look they were sent with.", to: "/packs", quiet: true },
   { date: "2026-12-18", text: "The score screen now shows on exported videos.", quiet: true },
   { date: "2026-12-18", text: "Fixed long notes in stable replays not matching the game.", quiet: true },
