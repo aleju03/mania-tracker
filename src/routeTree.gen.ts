@@ -48,6 +48,7 @@ import { Route as TopPlaysRouteImport } from './routes/top-plays'
 import { Route as TrackerRouteImport } from './routes/tracker'
 import { Route as ValleyRouteImport } from './routes/valley'
 import { Route as AdminAboutPagesRouteImport } from './routes/admin/about-pages'
+import { Route as AdminBanhammerRouteImport } from './routes/admin/banhammer'
 import { Route as AdminBannedUsersRouteImport } from './routes/admin/banned-users'
 import { Route as AdminBbcodeImagesRouteImport } from './routes/admin/bbcode-images'
 import { Route as AdminBridgersRouteImport } from './routes/admin/bridgers'
@@ -365,6 +366,11 @@ const ValleyRoute = ValleyRouteImport.update({
 const AdminAboutPagesRoute = AdminAboutPagesRouteImport.update({
   id: '/admin/about-pages',
   path: '/admin/about-pages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminBanhammerRoute = AdminBanhammerRouteImport.update({
+  id: '/admin/banhammer',
+  path: '/admin/banhammer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminBannedUsersRoute = AdminBannedUsersRouteImport.update({
@@ -1053,6 +1059,7 @@ export interface FileRoutesByFullPath {
   '/tracker': typeof TrackerRoute
   '/valley': typeof ValleyRoute
   '/admin/about-pages': typeof AdminAboutPagesRoute
+  '/admin/banhammer': typeof AdminBanhammerRoute
   '/admin/banned-users': typeof AdminBannedUsersRoute
   '/admin/bbcode-images': typeof AdminBbcodeImagesRoute
   '/admin/bridgers': typeof AdminBridgersRoute
@@ -1217,6 +1224,7 @@ export interface FileRoutesByTo {
   '/tracker': typeof TrackerRoute
   '/valley': typeof ValleyRoute
   '/admin/about-pages': typeof AdminAboutPagesRoute
+  '/admin/banhammer': typeof AdminBanhammerRoute
   '/admin/banned-users': typeof AdminBannedUsersRoute
   '/admin/bbcode-images': typeof AdminBbcodeImagesRoute
   '/admin/bridgers': typeof AdminBridgersRoute
@@ -1382,6 +1390,7 @@ export interface FileRoutesById {
   '/tracker': typeof TrackerRoute
   '/valley': typeof ValleyRoute
   '/admin/about-pages': typeof AdminAboutPagesRoute
+  '/admin/banhammer': typeof AdminBanhammerRoute
   '/admin/banned-users': typeof AdminBannedUsersRoute
   '/admin/bbcode-images': typeof AdminBbcodeImagesRoute
   '/admin/bridgers': typeof AdminBridgersRoute
@@ -1548,6 +1557,7 @@ export interface FileRouteTypes {
     | '/tracker'
     | '/valley'
     | '/admin/about-pages'
+    | '/admin/banhammer'
     | '/admin/banned-users'
     | '/admin/bbcode-images'
     | '/admin/bridgers'
@@ -1712,6 +1722,7 @@ export interface FileRouteTypes {
     | '/tracker'
     | '/valley'
     | '/admin/about-pages'
+    | '/admin/banhammer'
     | '/admin/banned-users'
     | '/admin/bbcode-images'
     | '/admin/bridgers'
@@ -1876,6 +1887,7 @@ export interface FileRouteTypes {
     | '/tracker'
     | '/valley'
     | '/admin/about-pages'
+    | '/admin/banhammer'
     | '/admin/banned-users'
     | '/admin/bbcode-images'
     | '/admin/bridgers'
@@ -2041,6 +2053,7 @@ export interface RootRouteChildren {
   TrackerRoute: typeof TrackerRoute
   ValleyRoute: typeof ValleyRoute
   AdminAboutPagesRoute: typeof AdminAboutPagesRoute
+  AdminBanhammerRoute: typeof AdminBanhammerRoute
   AdminBannedUsersRoute: typeof AdminBannedUsersRoute
   AdminBbcodeImagesRoute: typeof AdminBbcodeImagesRoute
   AdminBridgersRoute: typeof AdminBridgersRoute
@@ -2420,6 +2433,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/about-pages'
       fullPath: '/admin/about-pages'
       preLoaderRoute: typeof AdminAboutPagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/banhammer': {
+      id: '/admin/banhammer'
+      path: '/admin/banhammer'
+      fullPath: '/admin/banhammer'
+      preLoaderRoute: typeof AdminBanhammerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/banned-users': {
@@ -3492,6 +3512,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrackerRoute: TrackerRoute,
   ValleyRoute: ValleyRoute,
   AdminAboutPagesRoute: AdminAboutPagesRoute,
+  AdminBanhammerRoute: AdminBanhammerRoute,
   AdminBannedUsersRoute: AdminBannedUsersRoute,
   AdminBbcodeImagesRoute: AdminBbcodeImagesRoute,
   AdminBridgersRoute: AdminBridgersRoute,

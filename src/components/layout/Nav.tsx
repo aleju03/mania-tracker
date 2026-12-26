@@ -13,6 +13,7 @@ import { preloadSettingsPanel } from "../settings/LazySettingsPanel";
 import { ThemePicker } from "./ThemePicker";
 import { useAuth } from "../../lib/auth-context";
 import { useBugReportAlert } from "../../lib/bug-report-alert";
+import { useBanhammerAlert } from "../../lib/banhammer-alert";
 import { useReplyAlert } from "../../lib/reply-alert";
 import { useViewerIsSupporter } from "../../lib/viewer-supporter";
 import { searchPlayers, searchPlayersOnOsu } from "../../lib/player-search";
@@ -179,6 +180,7 @@ const ADMIN_TOOLS = [
   { to: "/admin/bug-reports", label: "Bug reports", accent: "#fca5a5", adminOnly: true, group: "Reports" },
   { to: "/admin/translation-reports", label: "Translations", accent: "#5eead4", adminOnly: true, group: "Reports" },
   { to: "/admin/players", label: "Players", accent: "#fb7185", adminOnly: true, group: "Players" },
+  { to: "/admin/banhammer", label: "Banhammer", accent: "#ff8a94", adminOnly: true, group: "Players" },
   { to: "/admin/bridgers", label: "Bridgers", accent: "#fcd34d", adminOnly: true, group: "Players" },
   { to: "/admin/collections", label: "Collections", accent: "#f9a8d4", adminOnly: true, group: "Players" },
   { to: "/admin/live-backend", label: "Monitoring", accent: "#7dd3fc", adminOnly: true, group: "Site" },
@@ -393,8 +395,12 @@ export function Nav() {
   // Reporters answering a thread are the one admin surface that goes stale
   // silently, so the button says so before it is opened.
   const bugReportAlert = useBugReportAlert(adminMode);
-  const adminAlertCount = bugReportAlert.count;
-  const adminAlertTitle = bugReportAlert.count ? `${bugReportAlert.count} unread bug report${bugReportAlert.count === 1 ? "" : "s"}` : "";
+  const banhammerCount = useBanhammerAlert(adminMode);
+  const adminAlertCount = bugReportAlert.count + banhammerCount;
+  const adminAlertTitle = [
+    bugReportAlert.count ? `${bugReportAlert.count} unread bug report${bugReportAlert.count === 1 ? "" : "s"}` : "",
+    banhammerCount ? `${banhammerCount} to review in Banhammer` : "",
+  ].filter(Boolean).join(", ");
   // The other direction: an answer the owner chose to notify the viewer about.
   // It rides their own avatar, and /report is what clears it.
   const replyAlert = useReplyAlert(Boolean(auth.viewer));
@@ -1084,6 +1090,9 @@ export function Nav() {
                             {tool.to === "/admin/bug-reports" && bugReportAlert.count ? (
                               <UnreadBadge count={bugReportAlert.count} className="right-2 top-1/2 -translate-y-1/2" />
                             ) : null}
+                            {tool.to === "/admin/banhammer" && banhammerCount ? (
+                              <UnreadBadge count={banhammerCount} className="right-2 top-1/2 -translate-y-1/2" />
+                            ) : null}
                           </Link>
                         ))}
                       </div>
@@ -1626,6 +1635,9 @@ export function Nav() {
                             {tool.label}
                             {tool.to === "/admin/bug-reports" && bugReportAlert.count ? (
                               <UnreadBadge count={bugReportAlert.count} className="right-1.5 top-1.5" />
+                            ) : null}
+                            {tool.to === "/admin/banhammer" && banhammerCount ? (
+                              <UnreadBadge count={banhammerCount} className="right-1.5 top-1.5" />
                             ) : null}
                           </Link>
                         ))}

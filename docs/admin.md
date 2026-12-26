@@ -68,6 +68,23 @@ Any player, restricted or not, can also show their name on one of those servers 
 
 Saved About pages show with no review first, so the About pages tab of `/admin/players` (`src/lib/own-about-admin.ts`, backend `GET /api/admin/own-about-pages` and `POST .../clear`) lists each one, newest first, with every image it shows and the page itself under View page. Clear page deletes it and the profile goes back to osu!'s last copy; the player can save a new one. Delete file removes an image we host (`bbcode/` in the public bucket) and purges its URL from Cloudflare, even when other pages embed it, and only for files a saved page embeds. The BBCode image audit below counts an image any saved page embeds as in use, and calls nothing unused when the saved pages cannot be read.
 
+## Banhammer
+
+`/admin/banhammer` (`src/components/admin/banhammer/`, backend `features/banhammer.ts`, table `banhammer_flags`) lists players with plays far above what they have shown, one player at a time, the furthest above first. A flagged play keeps counting until a decision. The admin menu badge counts the waiting cases; a case is one player's flagged plays on one keymode, side and source.
+
+There are two rules, one for imports (the dan a play credits against the player's level on that keymode and side) and one for osu! plays (a play's rating against the best one before it). Their thresholds and how the level is worked out are in the backend file only.
+
+`BanhammerWatcher` runs in the worker process once a minute, with its place saved in `live_meta` (`banhammer_cursor_v1`). It looks at players with new imports and players whose rating rose in `player_skill_history`. Only recent plays are flagged, and a waiting play is dropped when it is no longer above the level.
+
+Decisions (`POST /api/admin/banhammer/decide`):
+
+- **Fine** also raises the level to the plays it covered, so similar ones are not asked about again.
+- **Remove** takes out the picked plays and marks the rest fine. An import goes on the review hold (its replay stays), an osu! play goes through the removal above.
+- **Ban, only imports** is the Banned users page's Ban: the account cannot send plays and every import is held.
+- **Ban, the whole player** adds the soft deactivation with the reason `admin: banned`, which a sign-in does not lift. It is not offered for an account that is already inactive. For an account whose imports were banned already, it only deactivates.
+
+The Decided tab undoes any of them (`POST .../undo`), and the case waits again. An undo takes back only what its own decision did: an imports ban placed earlier, here or on the Banned users page, stays. Other routes: `GET /api/admin/banhammer`, `.../count`, `.../case`, `.../decisions`.
+
 ## Companella moderation
 
 `/admin/bridgers` (Bridgers in the menu) is the single admin entry for app imports from every client, Companella and Hashi alike, with Players and Flagged plays tabs (`src/components/admin/companella/`). Tabs, filters, search and list pages live in the URL. The old `/admin/companella`, `/admin/companella-players` and `/admin/companella-flags` links redirect to it.
