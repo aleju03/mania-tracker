@@ -223,13 +223,21 @@ that map dated within 5 minutes, one to one, so two quick runs of a short map
 stay two plays. Totals are not compared. Only a play listable by its own row
 pairs.
 
+A lazer replay names its play by the id osu!'s row is filed under, so a lazer
+import pairs by that id only and never by map and time. Pairing it by time put
+a run the app missed onto the import of the run before it, and every pair
+after that one off (five runs of one map in five minutes, four imports, rows
+filed 40 minutes late and newest first). A stable replay names the legacy id,
+which osu!'s row often does not carry, so it still pairs by map and time.
+
 - `pairNewImport` runs when a play is stored and again when it is priced
   (which names its official map), against the unpacked refs.
 - `pairNewOsuPlay` runs when ingest files a passed play, against the player's
   listed imports shown within the window (one probe of the listed index for a
   player with none).
-- `repairOsuTwins` works one player's whole history out again, keeping every
-  pair that still stands. It runs with each merge job (after an accepted
+- `repairOsuTwins` works one player's whole history out again: the play each
+  replay names first, then every pair that still stands. It runs with each
+  merge job (after an accepted
   import, a moderation, a skills compute), which covers a replay the player
   already had, a play let through review and osu! plays filed late.
 - Removing an osu! play clears the pairing (`clearOsuTwin`); removing a
