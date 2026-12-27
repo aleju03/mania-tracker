@@ -33,6 +33,15 @@ A skin page can show which skin it was made from, as a row under the preview (`s
 - The copy says "uploaded by", because the credited uploader is not always the original maker.
 - `based-on-sweep.ts` filled in the existing catalog once, from each stored file's list of contents.
 
+## Removing images
+
+An admin can take single images out of a skin with "Remove images" in Moderate skin (`SkinImageRemoveModal.tsx`, `POST /api/skins/remove-images`, `backend/src/skins/remove-images.ts`). Picking an image also picks its identical copies.
+
+- Each removed image, with its @2x copy and animation frames, becomes a fully transparent one of the same size. osu! draws its default art for a missing file, so nothing is deleted from the archive.
+- The .osk is written again without the old bytes under a new `-r<timestamp>` key, and the old object is deleted. Old `.osk` links redirect to it like after any update.
+- `osk_sha256` stays the uploaded file's hash, so the original cannot be published as a new skin. The uploader can still bring it back with Update file.
+- Stored previews still show the old art, so the preview editor opens next with every keymode re-rendering; they change once it is saved. Uploaded screenshots are removed there too.
+
 ## Lazer HUD in the previews
 
 A skin that ships a gameplay HUD from lazer's skin editor (`MainHUDComponents.json` or `Playfield.json`) has it drawn on its keymode previews, in every form that renders them: upload, bulk upload, Update file and Edit previews. The previews are images stored at upload like any other, at 1080p when they carry a HUD.

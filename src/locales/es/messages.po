@@ -388,6 +388,11 @@ msgstr "{0, plural, one {play} other {plays}}"
 msgid "{0, plural, one {player} other {players}}"
 msgstr "{0, plural, one {jugador} other {jugadores}}"
 
+#. placeholder {0}: picked.size
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "{0, plural, one {Remove # image} other {Remove # images}}"
+msgstr "{0, plural, one {Eliminar # imagen} other {Eliminar # imágenes}}"
+
 #. placeholder {0}: entries.length
 #: src/components/packs/run/HandScore.tsx
 msgid "{0, plural, one {Unlocked} other {# unlocks}}"
@@ -988,8 +993,8 @@ msgstr "{0} jugadores"
 msgid "{0} players with a clear"
 msgstr "{0} jugadores con clear"
 
-#. placeholder {0}: compact(insights.grind.mostPlayed.plays)
 #. placeholder {0}: compact(judgement.plays)
+#. placeholder {0}: compact(mostPlayed.plays)
 #. placeholder {0}: compact(summary.highlights.biggestDay.count)
 #: src/components/maps/SearchCard.tsx
 #: src/components/me/MyDataPanel.tsx
@@ -8085,6 +8090,7 @@ msgstr "Engranajes"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/OwnerReplaySkinCustomizeModal.tsx
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinReportModal.tsx
@@ -15835,6 +15841,7 @@ msgid "Katana"
 msgstr "Katana"
 
 #: src/components/packs/run/chain/ChainPackStage.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
 #: src/routes/supporter.tsx
 msgid "Keep"
@@ -19640,6 +19647,10 @@ msgstr "Ninguna imagen coincide con esa búsqueda."
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "No images or sounds were found in the archive."
 msgstr "No se encontraron imágenes ni sonidos en el archivo."
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "No images were found in the archive."
+msgstr "No se encontraron imágenes en el archivo."
 
 #: src/components/me/ImportedPlays.tsx
 msgid "No imported plays match that search."
@@ -24872,6 +24883,7 @@ msgstr "Leyendo {0}"
 #~ msgstr ""
 
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 msgid "Reading the archive..."
 msgstr "Leyendo el archivo..."
 
@@ -25308,6 +25320,7 @@ msgstr "eliminar"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
@@ -25395,6 +25408,10 @@ msgstr "Quitar color"
 msgid "Remove file"
 msgstr "Quitar archivo"
 
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Remove for good"
+msgstr "Eliminar para siempre"
+
 #: src/components/maps/UserCollectionEditor.tsx
 msgid "Remove from the collection"
 msgstr "Quitar de la colección"
@@ -25402,6 +25419,16 @@ msgstr "Quitar de la colección"
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Remove image"
 msgstr "Quitar imagen"
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Remove images"
+msgstr "Eliminar imágenes"
+
+#. placeholder {0}: skin.name
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Remove images from {0}"
+msgstr "Eliminar imágenes de {0}"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Remove link"
@@ -25482,6 +25509,10 @@ msgstr "Se quitaron los hitsounds del skin importado"
 msgid "Removes the map's scroll speed changes."
 msgstr "Quita los cambios de velocidad de scroll del mapa."
 
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Removing the images failed. Try again."
+msgstr "No se pudieron eliminar las imágenes. Intenta de nuevo."
+
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Removing the screenshot failed. Try again."
 msgstr "No se pudo eliminar la captura. Inténtalo de nuevo."
@@ -25490,6 +25521,7 @@ msgstr "No se pudo eliminar la captura. Inténtalo de nuevo."
 msgid "Removing the unused files failed. The original file will upload instead."
 msgstr "No se pudieron quitar los archivos sin usar. Se subirá el archivo original."
 
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Removing..."
 msgstr "Quitando..."
@@ -30463,6 +30495,10 @@ msgstr "Quitar de la lista"
 msgid "Take out of the gallery"
 msgstr "Sacar de la galería"
 
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Take single images out of the .osk"
+msgstr "Quitar imágenes sueltas del .osk"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Take this card off"
 msgstr "Quitar esta carta"
@@ -31262,6 +31298,10 @@ msgstr "El álbum no está disponible en este momento. Inténtalo de nuevo en un
 #: src/routes/developers.tsx
 #~ msgid "The API is invite only for now."
 #~ msgstr "Por ahora la API es solo con invitación."
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "The archive could not be read."
+msgstr "No se pudo leer el archivo."
 
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "The archive could not be read. Tap to try again."
@@ -34128,6 +34168,7 @@ msgstr "Prueba con un rango más amplio o vuelve más tarde."
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/settings/LazySettingsPanel.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/routes/replay_.community.tsx
@@ -34663,6 +34704,7 @@ msgid "Unrated plays"
 msgstr "Jugadas sin clasificar"
 
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 msgid "unreadable"
 msgstr "ilegible"
 
@@ -35222,6 +35264,11 @@ msgstr "Vietnamita"
 #: src/components/supporter/frames/FrameEditor.tsx
 msgid "View"
 msgstr "Vista"
+
+#. placeholder {0}: entry.name
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "View {0}"
+msgstr "Ver {0}"
 
 #. placeholder {0}: rec.title
 #. placeholder {1}: rec.version

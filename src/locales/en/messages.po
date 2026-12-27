@@ -388,6 +388,11 @@ msgstr "{0, plural, one {play} other {plays}}"
 msgid "{0, plural, one {player} other {players}}"
 msgstr "{0, plural, one {player} other {players}}"
 
+#. placeholder {0}: picked.size
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "{0, plural, one {Remove # image} other {Remove # images}}"
+msgstr "{0, plural, one {Remove # image} other {Remove # images}}"
+
 #. placeholder {0}: entries.length
 #: src/components/packs/run/HandScore.tsx
 msgid "{0, plural, one {Unlocked} other {# unlocks}}"
@@ -1006,8 +1011,8 @@ msgstr "{0} players"
 msgid "{0} players with a clear"
 msgstr "{0} players with a clear"
 
-#. placeholder {0}: compact(insights.grind.mostPlayed.plays)
 #. placeholder {0}: compact(judgement.plays)
+#. placeholder {0}: compact(mostPlayed.plays)
 #. placeholder {0}: compact(summary.highlights.biggestDay.count)
 #: src/components/maps/SearchCard.tsx
 #: src/components/me/MyDataPanel.tsx
@@ -8112,6 +8117,7 @@ msgstr "Clockwork"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/OwnerReplaySkinCustomizeModal.tsx
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinReportModal.tsx
@@ -15885,6 +15891,7 @@ msgid "Katana"
 msgstr "Katana"
 
 #: src/components/packs/run/chain/ChainPackStage.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
 #: src/routes/supporter.tsx
 msgid "Keep"
@@ -19690,6 +19697,10 @@ msgstr "No images match that search."
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "No images or sounds were found in the archive."
 msgstr "No images or sounds were found in the archive."
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "No images were found in the archive."
+msgstr "No images were found in the archive."
 
 #: src/components/me/ImportedPlays.tsx
 msgid "No imported plays match that search."
@@ -24922,6 +24933,7 @@ msgstr "Reading {0}"
 #~ msgstr "Reading progress"
 
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 msgid "Reading the archive..."
 msgstr "Reading the archive..."
 
@@ -25358,6 +25370,7 @@ msgstr "remove"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
@@ -25445,6 +25458,10 @@ msgstr "Remove color"
 msgid "Remove file"
 msgstr "Remove file"
 
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Remove for good"
+msgstr "Remove for good"
+
 #: src/components/maps/UserCollectionEditor.tsx
 msgid "Remove from the collection"
 msgstr "Remove from the collection"
@@ -25452,6 +25469,16 @@ msgstr "Remove from the collection"
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Remove image"
 msgstr "Remove image"
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Remove images"
+msgstr "Remove images"
+
+#. placeholder {0}: skin.name
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Remove images from {0}"
+msgstr "Remove images from {0}"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Remove link"
@@ -25532,6 +25559,10 @@ msgstr "Removed imported skin hitsounds"
 msgid "Removes the map's scroll speed changes."
 msgstr "Removes the map's scroll speed changes."
 
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Removing the images failed. Try again."
+msgstr "Removing the images failed. Try again."
+
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Removing the screenshot failed. Try again."
 msgstr "Removing the screenshot failed. Try again."
@@ -25540,6 +25571,7 @@ msgstr "Removing the screenshot failed. Try again."
 msgid "Removing the unused files failed. The original file will upload instead."
 msgstr "Removing the unused files failed. The original file will upload instead."
 
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Removing..."
 msgstr "Removing..."
@@ -30521,6 +30553,10 @@ msgstr "Take off the list"
 msgid "Take out of the gallery"
 msgstr "Take out of the gallery"
 
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Take single images out of the .osk"
+msgstr "Take single images out of the .osk"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Take this card off"
 msgstr "Take this card off"
@@ -31320,6 +31356,10 @@ msgstr "The album is unavailable right now. Try again in a bit."
 #: src/routes/developers.tsx
 #~ msgid "The API is invite only for now."
 #~ msgstr "The API is invite only for now."
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "The archive could not be read."
+msgstr "The archive could not be read."
 
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "The archive could not be read. Tap to try again."
@@ -34206,6 +34246,7 @@ msgstr "Try a wider range or check back later."
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/settings/LazySettingsPanel.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/routes/replay_.community.tsx
@@ -34741,6 +34782,7 @@ msgid "Unrated plays"
 msgstr "Unrated plays"
 
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 msgid "unreadable"
 msgstr "unreadable"
 
@@ -35300,6 +35342,11 @@ msgstr "Vietnamese"
 #: src/components/supporter/frames/FrameEditor.tsx
 msgid "View"
 msgstr "View"
+
+#. placeholder {0}: entry.name
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "View {0}"
+msgstr "View {0}"
 
 #. placeholder {0}: rec.title
 #. placeholder {1}: rec.version

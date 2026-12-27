@@ -9,6 +9,7 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { SKIN_FALLBACK_ACCENT, SkinKeymodeTags, SkinPreviewImage } from "../components/skins/SkinCard";
 import { SkinAssetExplorer } from "../components/skins/SkinAssetExplorer";
 import { SimilarSkins } from "../components/skins/SimilarSkins";
+import { SkinImageRemoveModal } from "../components/skins/SkinImageRemoveModal";
 import { SkinPreviewEditorModal } from "../components/skins/SkinPreviewEditorModal";
 import { SkinBasedOn } from "../components/skins/SkinBasedOn";
 import { SkinSettingsModal } from "../components/skins/SkinSettingsModal";
@@ -121,6 +122,9 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [editingPreviews, setEditingPreviews] = useState(false);
   const [updatingFile, setUpdatingFile] = useState(false);
+  const [removingImages, setRemovingImages] = useState(false);
+  // The preview editor was opened by an image removal.
+  const [imagesRemoved, setImagesRemoved] = useState(false);
 
   // Stepping back keeps the browse page's filters, page and scroll; only a skin
   // reached from somewhere else takes the plain /skins route.
@@ -626,12 +630,31 @@ function SkinDetailView({ loaded }: { loaded: SkinSummary | null }) {
                         }}
                         onEditPreviews={() => {
                           setSettingsOpen(false);
+                          setImagesRemoved(false);
                           setEditingPreviews(true);
                         }}
+                        onRemoveImages={() => {
+                          setSettingsOpen(false);
+                          setRemovingImages(true);
+                        }}
                       />
+                      {auth.isAdmin && (
+                        <SkinImageRemoveModal
+                          skin={skin}
+                          open={removingImages}
+                          onClose={() => setRemovingImages(false)}
+                          onRemoved={(next) => {
+                            applyEdit(next);
+                            setRemovingImages(false);
+                            setImagesRemoved(true);
+                            setEditingPreviews(true);
+                          }}
+                        />
+                      )}
                       <SkinPreviewEditorModal
                         skin={skin}
                         open={editingPreviews}
+                        rerenderOnOpen={imagesRemoved}
                         onClose={() => setEditingPreviews(false)}
                         onSaved={applyEdit}
                       />

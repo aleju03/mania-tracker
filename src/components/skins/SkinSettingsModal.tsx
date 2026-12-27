@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ImageIcon, RefreshCw, Trash2, X } from "lucide-react";
+import { ImageIcon, ImageMinus, RefreshCw, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -54,6 +54,7 @@ export function SkinSettingsModal({
   onDeleted,
   onUpdateFile,
   onEditPreviews,
+  onRemoveImages,
 }: {
   skin: SkinSummary;
   open: boolean;
@@ -62,6 +63,8 @@ export function SkinSettingsModal({
   onDeleted: () => void;
   onUpdateFile: () => void;
   onEditPreviews: () => void;
+  // Admins only.
+  onRemoveImages: () => void;
 }) {
   const auth = useAuth();
   const { t, i18n } = useLingui();
@@ -618,6 +621,18 @@ export function SkinSettingsModal({
                         <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
                         <Trans>Edit previews</Trans>
                       </button>
+                      {auth.isAdmin && skin.oskUrl && (
+                        <button
+                          type="button"
+                          onClick={onRemoveImages}
+                          disabled={busy}
+                          title={t`Take single images out of the .osk`}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-osu-b3/50 px-3 py-1.5 text-[12px] font-semibold text-osu-l2 transition-colors cursor-pointer hover:border-osu-pink/45 hover:text-white disabled:opacity-50"
+                        >
+                          <ImageMinus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Trans>Remove images</Trans>
+                        </button>
+                      )}
                     </div>
                   </SettingsRow>
 

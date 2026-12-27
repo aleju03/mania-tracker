@@ -986,6 +986,38 @@ export const setSkinBasedOn = createServerFn({ method: "POST" })
     }
   });
 
+// Admin only: takes images out of a skin's stored .osk, by their paths in the
+// archive. The rest of the file stays as it was.
+export const removeSkinImages = createServerFn({ method: "POST" })
+  .validator((data: { id?: unknown; paths?: unknown }) => {
+    const id = typeof data.id === "string" ? data.id.trim() : "";
+    const paths = Array.isArray(data.paths)
+      ? data.paths.filter((path): path is string => typeof path === "string" && path.length > 0 && path.length <= 1024)
+      : [];
+    if (!id || id.length > 64 || paths.length === 0 || paths.length > 2000) throw new Error("Invalid image removal request.");
+    return { id, paths };
+  })
+  .handler(async ({ data }): Promise<{ ok: boolean; skin?: SkinSummary }> => {
+    const { requireTrueAdminAccess } = await import("./auth-server");
+    await requireTrueAdminAccess("Skin moderation");
+    const { setResponseHeader } = await import("@tanstack/react-start/server");
+    setResponseHeader("Cache-Control", "private, no-store");
+    const cfg = await resolveSkinsBackend();
+    if (!cfg?.isAdmin) return { ok: false };
+    try {
+      const response = await fetch(`${cfg.base}/api/skins/remove-images`, {
+        method: "POST",
+        headers: cfg.headers,
+        body: JSON.stringify({ userId: cfg.userId, id: data.id, paths: data.paths, asAdmin: true }),
+      });
+      const body = (await response.json().catch(() => null)) as { ok?: boolean; skin?: SkinSummary } | null;
+      if (!response.ok || !body?.ok || !body.skin) return { ok: false };
+      return { ok: true, skin: body.skin };
+    } catch {
+      return { ok: false };
+    }
+  });
+
 // Hides keymodes the .osk ships but the skin is not made for (blocks that fall
 // back to default notes). The backend keeps at least one shown, and keeps the
 // hidden renders so showing a keymode again is instant. Same permissions as

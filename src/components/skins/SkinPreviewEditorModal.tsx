@@ -77,11 +77,15 @@ function skinFileFailureMessage(phase: "download" | "parse", status: number | nu
 export function SkinPreviewEditorModal({
   skin,
   open,
+  rerenderOnOpen = false,
   onClose,
   onSaved,
 }: {
   skin: SkinSummary;
   open: boolean;
+  // Opens with every keymode already being drawn again, for a file that just
+  // changed under its previews.
+  rerenderOnOpen?: boolean;
   onClose: () => void;
   onSaved: (skin: SkinSummary) => void;
 }) {
@@ -659,6 +663,21 @@ export function SkinPreviewEditorModal({
     releaseAddedShots();
     setSelectedKeymode(publishedCoverKeymode ?? keymodes[0] ?? 4);
   }, [open, revertPreviews, releaseAddedShots, publishedCoverKeymode, publishedCoverShot, skin.previews, skin.screenshots, keymodes]);
+
+  // Last of the opening effects, so none of the resets above undo it. A
+  // preview with no stored recipe takes its backdrop from the pool, so those
+  // wait for it to be drawn.
+  const rerenderStartedRef = useRef(false);
+  const rerenderReady = keymodes.every((keys) => publishedRecipes.has(keys)) || pool.candidates.length > 0;
+  useEffect(() => {
+    if (!open) {
+      rerenderStartedRef.current = false;
+      return;
+    }
+    if (!rerenderOnOpen || rerenderStartedRef.current || !rerenderReady) return;
+    rerenderStartedRef.current = true;
+    rerenderAll();
+  }, [open, rerenderOnOpen, rerenderReady, rerenderAll]);
 
   useEffect(() => {
     if (!open) return;

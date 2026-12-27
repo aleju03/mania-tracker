@@ -1,28 +1,16 @@
-import JSZip from "jszip";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, FolderOpen, ImageIcon, Loader2, Music, Pause, Play, Volume2, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { msg } from "@lingui/core/macro";
-import {
-  buildSkinAssetGroups,
-  extractSkinIniStageReferences,
-  type SkinAssetEntry,
-  type SkinAssetGroup,
-  type SkinIniStageReference,
-} from "../../lib/skin-asset-explorer";
+import type { SkinAssetEntry, SkinAssetGroup, SkinIniStageReference } from "../../lib/skin-asset-explorer";
 import { formatSkinFileSize, skinOskFileUrl, type SkinSummary } from "../../lib/skins";
+import { useSkinArchive } from "./use-skin-archive";
 
 // "Inside the .osk": fetches the archive on demand (CORS-safe stream, not the
 // counted download), lists every recognizable asset by osu!'s file names, and
 // extracts thumbnails lazily per opened group so a 50 MB skin never decodes
 // hundreds of images up front.
-
-type ExplorerState =
-  | { phase: "idle" }
-  | { phase: "loading" }
-  | { phase: "error" }
-  | { phase: "ready"; zip: JSZip; groups: SkinAssetGroup[]; stageRefs: SkinIniStageReference[] };
 
 const GROUP_HINTS: Record<string, ReturnType<typeof msg>> = {
   notes: msg`mania-note art not tied to a keymode block`,
@@ -37,78 +25,18 @@ const GROUP_HINTS: Record<string, ReturnType<typeof msg>> = {
 };
 
 export function SkinAssetExplorer({ skin }: { skin: SkinSummary }) {
-  const [state, setState] = useState<ExplorerState>({ phase: "idle" });
   // Collapsing keeps the parsed archive around, so reopening is instant.
   const [open, setOpen] = useState(false);
-  const objectUrlsRef = useRef<Map<string, string>>(new Map());
+  const { archive: state, load: loadArchive, resolve } = useSkinArchive(skin);
   const oskUrl = skinOskFileUrl(skin);
 
-  useEffect(() => {
-    const urls = objectUrlsRef.current;
-    return () => {
-      for (const url of urls.values()) URL.revokeObjectURL(url);
-      urls.clear();
-    };
-  }, []);
+  // The uploader just shipped a newer build: the strip closes back up and
+  // reads the new one on the next click.
+  useEffect(() => setOpen(false), [oskUrl]);
 
-  // The uploader just shipped a newer build: what is parsed here belongs to
-  // the file that is gone, so the strip closes back up and reads the new one
-  // on the next click.
-  useEffect(() => {
-    setState({ phase: "idle" });
-    setOpen(false);
-    const urls = objectUrlsRef.current;
-    for (const url of urls.values()) URL.revokeObjectURL(url);
-    urls.clear();
-  }, [oskUrl]);
-
-  // One object URL per zip path, shared by thumbs and the sound player;
-  // everything gets revoked together when the page unmounts.
-  const resolveObjectUrl = useCallback(async (zip: JSZip, path: string): Promise<string | null> => {
-    const existing = objectUrlsRef.current.get(path);
-    if (existing) return existing;
-    const file = zip.file(path);
-    if (!file) return null;
-    try {
-      const blob = await file.async("blob");
-      const url = URL.createObjectURL(blob);
-      const raced = objectUrlsRef.current.get(path);
-      if (raced) {
-        URL.revokeObjectURL(url);
-        return raced;
-      }
-      objectUrlsRef.current.set(path, url);
-      return url;
-    } catch {
-      return null;
-    }
-  }, []);
-
-  const load = useCallback(async () => {
-    if (!oskUrl) return;
-    setState({ phase: "loading" });
-    try {
-      const response = await fetch(oskUrl, { credentials: "omit" });
-      if (!response.ok) throw new Error(`Server ${response.status}`);
-      const zip = await JSZip.loadAsync(await response.arrayBuffer());
-      const files = Object.values(zip.files)
-        .filter((file) => !file.dir)
-        .map((file) => ({
-          path: file.name,
-          // jszip does not expose sizes pre-extraction on all sources; the
-          // compressed size from the central directory is close enough for
-          // the "is there anything here" filter.
-          size: (file as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize ?? 1,
-        }));
-      const groups = buildSkinAssetGroups(files);
-      const iniFile = zip.file(/(^|\/)skin\.ini$/i)[0];
-      const ini = iniFile ? await iniFile.async("string").catch(() => "") : "";
-      setState({ phase: "ready", zip, groups, stageRefs: ini ? extractSkinIniStageReferences(ini) : [] });
-      setOpen(true);
-    } catch {
-      setState({ phase: "error" });
-    }
-  }, [oskUrl]);
+  const load = async () => {
+    if (await loadArchive()) setOpen(true);
+  };
 
   // What the archive turned out to hold, for the header line once it is open.
   const counts = useMemo(() => {
@@ -188,7 +116,7 @@ export function SkinAssetExplorer({ skin }: { skin: SkinSummary }) {
                 key={group.key}
                 group={group}
                 stageRefs={group.key === "stage" ? state.stageRefs : []}
-                resolve={(path) => resolveObjectUrl(state.zip, path)}
+                resolve={resolve}
               />
             ))
           )}
@@ -311,7 +239,7 @@ const FRAME_INTERVAL_MS = 90;
 
 // Full-size look at one asset, with its frames if it animates. Rendered in a
 // portal so it sits above the upload modal that may have opened it.
-function SkinAssetViewer({
+export function SkinAssetViewer({
   entries,
   index,
   onIndex,

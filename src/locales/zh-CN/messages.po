@@ -400,6 +400,11 @@ msgstr "{0, plural, other {次游玩}}"
 msgid "{0, plural, one {player} other {players}}"
 msgstr "{0, plural, other {玩家}}"
 
+#. placeholder {0}: picked.size
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "{0, plural, one {Remove # image} other {Remove # images}}"
+msgstr "{0, plural, other {移除 # 张图片}}"
+
 #. placeholder {0}: entries.length
 #: src/components/packs/run/HandScore.tsx
 msgid "{0, plural, one {Unlocked} other {# unlocks}}"
@@ -1000,8 +1005,8 @@ msgstr "{0} 名玩家"
 msgid "{0} players with a clear"
 msgstr "{0} 名玩家已通过"
 
-#. placeholder {0}: compact(insights.grind.mostPlayed.plays)
 #. placeholder {0}: compact(judgement.plays)
+#. placeholder {0}: compact(mostPlayed.plays)
 #. placeholder {0}: compact(summary.highlights.biggestDay.count)
 #: src/components/maps/SearchCard.tsx
 #: src/components/me/MyDataPanel.tsx
@@ -8097,6 +8102,7 @@ msgstr "钟表机芯"
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/OwnerReplaySkinCustomizeModal.tsx
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/components/skins/SkinReportModal.tsx
@@ -15847,6 +15853,7 @@ msgid "Katana"
 msgstr "武士刀"
 
 #: src/components/packs/run/chain/ChainPackStage.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
 #: src/routes/supporter.tsx
 msgid "Keep"
@@ -19652,6 +19659,10 @@ msgstr "没有符合搜索的图片。"
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "No images or sounds were found in the archive."
 msgstr "压缩包里没有找到图片或音效。"
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "No images were found in the archive."
+msgstr "压缩包中未找到图片。"
 
 #: src/components/me/ImportedPlays.tsx
 msgid "No imported plays match that search."
@@ -24884,6 +24895,7 @@ msgstr "正在读取 {0}"
 #~ msgstr ""
 
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 msgid "Reading the archive..."
 msgstr "正在读取压缩包…"
 
@@ -25320,6 +25332,7 @@ msgstr "移除"
 #: src/components/discord/FeedPlayersModal.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinSettingsModal.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
@@ -25407,6 +25420,10 @@ msgstr "移除颜色"
 msgid "Remove file"
 msgstr "移除文件"
 
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Remove for good"
+msgstr "永久移除"
+
 #: src/components/maps/UserCollectionEditor.tsx
 msgid "Remove from the collection"
 msgstr "从收藏夹中移除"
@@ -25414,6 +25431,16 @@ msgstr "从收藏夹中移除"
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Remove image"
 msgstr "移除图片"
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Remove images"
+msgstr "移除图片"
+
+#. placeholder {0}: skin.name
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Remove images from {0}"
+msgstr "从 {0} 移除图片"
 
 #: src/components/player/bbcode/BBCodeEditor.tsx
 msgid "Remove link"
@@ -25494,6 +25521,10 @@ msgstr "已移除导入的皮肤打击音"
 msgid "Removes the map's scroll speed changes."
 msgstr "去掉图中的流速变化。"
 
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "Removing the images failed. Try again."
+msgstr "移除图片失败，请重试。"
+
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Removing the screenshot failed. Try again."
 msgstr "移除截图失败。请重试。"
@@ -25502,6 +25533,7 @@ msgstr "移除截图失败。请重试。"
 msgid "Removing the unused files failed. The original file will upload instead."
 msgstr "移除未使用的文件失败，将上传原始文件。"
 
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Removing..."
 msgstr "正在移除..."
@@ -30475,6 +30507,10 @@ msgstr "移出列表"
 msgid "Take out of the gallery"
 msgstr "从画廊撤下"
 
+#: src/components/skins/SkinSettingsModal.tsx
+msgid "Take single images out of the .osk"
+msgstr "从 .osk 中移除个别图片"
+
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Take this card off"
 msgstr "移除这张卡牌"
@@ -31274,6 +31310,10 @@ msgstr "卡册暂时不可用。请稍后再试。"
 #: src/routes/developers.tsx
 #~ msgid "The API is invite only for now."
 #~ msgstr "API 目前仅限受邀使用。"
+
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "The archive could not be read."
+msgstr "无法读取压缩包。"
 
 #: src/components/skins/SkinAssetExplorer.tsx
 msgid "The archive could not be read. Tap to try again."
@@ -34140,6 +34180,7 @@ msgstr "试试更大的范围，或稍后再来。"
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/settings/LazySettingsPanel.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 #: src/components/skins/SkinLayoutModal.tsx
 #: src/components/skins/SkinPreviewEditorModal.tsx
 #: src/routes/replay_.community.tsx
@@ -34675,6 +34716,7 @@ msgid "Unrated plays"
 msgstr "未评分成绩"
 
 #: src/components/skins/SkinAssetExplorer.tsx
+#: src/components/skins/SkinImageRemoveModal.tsx
 msgid "unreadable"
 msgstr "无法读取"
 
@@ -35234,6 +35276,11 @@ msgstr "越南语"
 #: src/components/supporter/frames/FrameEditor.tsx
 msgid "View"
 msgstr "视图"
+
+#. placeholder {0}: entry.name
+#: src/components/skins/SkinImageRemoveModal.tsx
+msgid "View {0}"
+msgstr "查看 {0}"
 
 #. placeholder {0}: rec.title
 #. placeholder {1}: rec.version
