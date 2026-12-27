@@ -10,8 +10,9 @@ import { PageHeader } from "../../components/layout/PageHeader";
 import { PageTabs } from "../../components/layout/PageTabs";
 import { Skeleton } from "../../components/ui/LoadingSkeleton";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
+import { Pagination } from "../../components/ui/Pagination";
 import {
-  decideBanhammerCase, listBanhammerCases, listBanhammerCharts,
+  BANHAMMER_PAGE, decideBanhammerCase, getBanhammerChart, listBanhammerCases, listBanhammerCharts,
   type BanhammerAction, type BanhammerCase, type BanhammerCaseKey, type BanhammerChart,
 } from "../../lib/banhammer";
 
@@ -30,9 +31,11 @@ const SORTS: Array<{ id: BanhammerSort; label: string }> = [
 ];
 
 export const Route = createFileRoute("/admin/banhammer")({
-  validateSearch: (search: Record<string, unknown>): { tab?: "charts" | "decided"; sort?: "newest" | "plays"; case?: string; chart?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { tab?: "charts" | "decided"; sort?: "newest" | "plays"; page?: number; case?: string; chart?: string } => ({
     tab: search.tab === "decided" || search.tab === "charts" ? search.tab : undefined,
     sort: search.sort === "newest" || search.sort === "plays" ? search.sort : undefined,
+    // From 1, on the players and charts lists.
+    page: Number.isSafeInteger(Number(search.page)) && Number(search.page) > 1 ? Number(search.page) : undefined,
     // The open player or chart, in the address so the phone's back button returns to the list.
     case: typeof search.case === "string" && /^\d+:(import|osu):\d+:(rc|ln|all)$/.test(search.case) ? search.case : undefined,
     chart: typeof search.chart === "string" && /^(b:\d+|s:[0-9a-f]{64})$/.test(search.chart) ? search.chart : undefined,
@@ -53,10 +56,13 @@ export const Route = createFileRoute("/admin/banhammer")({
 const caseId = (entry: BanhammerCaseKey) => `${entry.userId}:${entry.source}:${entry.keyCount}:${entry.side}`;
 
 function BanhammerPage() {
-  const { tab = "waiting", sort = "priority", case: openId, chart: openChart } = Route.useSearch();
+  const { tab = "waiting", sort = "priority", page: pageParam, case: openId, chart: openChart } = Route.useSearch();
+  const page = (pageParam ?? 1) - 1;
   const navigate = Route.useNavigate();
   const [unsorted, setCases] = useState<BanhammerCase[] | null>(null);
-  const [charts, setCharts] = useState<BanhammerChart[] | null>(null);
+  // One page of charts at a time, read when the tab opens and again after a decision.
+  const [charts, setCharts] = useState<{ page: number; charts: BanhammerChart[]; total: number } | null>(null);
+  const [linkedChart, setLinkedChart] = useState<BanhammerChart | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,28 +85,44 @@ function BanhammerPage() {
     return [...unsorted].sort((a, b) => by(a, b) || unsorted.indexOf(a) - unsorted.indexOf(b));
   }, [unsorted, sort]);
 
-  // The charts are read when their tab is first opened, and again after a decision.
-  const loadCharts = useCallback(async () => {
-    try {
-      setCharts(await listBanhammerCharts());
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
-    }
-  }, []);
+  const chartsPage = tab === "charts" && !openChart ? page : charts?.page ?? 0;
   useEffect(() => {
-    if (tab === "charts" && !charts) void loadCharts();
-  }, [tab, charts, loadCharts]);
-  const chart = openChart ? charts?.find((entry) => entry.chart === openChart) : undefined;
+    if (tab !== "charts" || (charts && charts.page === chartsPage)) return;
+    let cancelled = false;
+    listBanhammerCharts({ data: { page: chartsPage } })
+      .then((next) => { if (!cancelled) setCharts({ page: chartsPage, ...next }); })
+      .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause)); });
+    return () => { cancelled = true; };
+  }, [tab, charts, chartsPage]);
+  // A chart opened from a link, or one not on the page that is loaded.
+  const pageChart = openChart ? charts?.charts.find((entry) => entry.chart === openChart) : undefined;
+  useEffect(() => {
+    if (tab !== "charts" || !openChart || pageChart || linkedChart?.chart === openChart || !charts) return;
+    let cancelled = false;
+    getBanhammerChart({ data: { chart: openChart } })
+      .then((next) => { if (!cancelled) setLinkedChart(next); })
+      .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause)); });
+    return () => { cancelled = true; };
+  }, [tab, openChart, pageChart, linkedChart, charts]);
+  const chart = pageChart ?? (linkedChart?.chart === openChart ? linkedChart : undefined);
 
   const current = openId ? cases?.find((entry) => caseId(entry) === openId) : undefined;
   const open = (entry: BanhammerCaseKey | undefined, replace = false) => {
-    void navigate({ search: (prev) => ({ sort: prev.sort, case: entry ? caseId(entry) : undefined }), replace });
+    // Back from a player, the list opens on the page that player is on.
+    const back = !entry && current && cases ? Math.floor(cases.indexOf(current) / BANHAMMER_PAGE) + 1 : 1;
+    void navigate({ search: (prev) => ({ sort: prev.sort, page: back > 1 ? back : undefined, case: entry ? caseId(entry) : undefined }), replace });
     window.scrollTo({ top: 0 });
   };
   const openChartView = (entry: BanhammerChart | undefined) => {
-    void navigate({ search: { tab: "charts", chart: entry?.chart } });
+    void navigate({ search: { tab: "charts", chart: entry?.chart, page: entry ? undefined : chartsPage + 1 > 1 ? chartsPage + 1 : undefined } });
     window.scrollTo({ top: 0 });
   };
+  const changePage = (next: number) => {
+    void navigate({ search: (prev) => ({ tab: prev.tab, sort: prev.sort, page: next > 0 ? next + 1 : undefined }) });
+    window.scrollTo({ top: 0 });
+  };
+  const shownCases = cases?.slice(page * BANHAMMER_PAGE, (page + 1) * BANHAMMER_PAGE) ?? [];
+  const nextCase = current && cases ? cases[cases.indexOf(current) + 1] : undefined;
 
   const decide = async (action: BanhammerAction, playKeys?: string[]) => {
     if (!current || !cases) return;
@@ -115,6 +137,7 @@ function BanhammerPage() {
       const next = left.find((entry) => cases.indexOf(entry) > cases.indexOf(current)) ?? left[left.length - 1];
       setCases((all) => all?.filter((entry) => left.includes(entry)) ?? null);
       setCharts(null);
+      setLinkedChart(null);
       open(next, true);
       showAdminToast(action === "fine" ? `${username} is fine.`
         : action === "remove" ? `Removed ${removed} ${removed === 1 ? "play" : "plays"} from ${username}.`
@@ -132,7 +155,7 @@ function BanhammerPage() {
       <PageTabs<BanhammerTab>
         items={[
           { id: "waiting", label: <>Players{cases?.length ? <span className="ml-1.5 tabular-nums text-osu-pink">{cases.length}</span> : null}</> },
-          { id: "charts", label: <>Charts{charts?.length ? <span className="ml-1.5 tabular-nums text-osu-pink">{charts.length}</span> : null}</> },
+          { id: "charts", label: <>Charts{charts?.total ? <span className="ml-1.5 tabular-nums text-osu-pink">{charts.total}</span> : null}</> },
           { id: "decided", label: "Decided" },
         ]}
         value={current ? "waiting" : tab}
@@ -143,7 +166,7 @@ function BanhammerPage() {
           {error}
           <button type="button" onClick={() => void load()} className="cursor-pointer font-semibold text-osu-l2 hover:text-white">Retry</button>
         </div>
-      ) : !cases || (tab === "charts" && !current && !charts) ? (
+      ) : !cases || (tab === "charts" && !current && (openChart ? !chart : charts?.page !== chartsPage)) ? (
         <div className="mx-auto w-full max-w-[1000px] space-y-4 px-4 py-6 sm:px-5">
           <Skeleton className="h-12 w-60 rounded-lg" />
           <Skeleton className="h-24 w-48 rounded-lg" />
@@ -154,6 +177,7 @@ function BanhammerPage() {
           entry={current}
           position={cases.indexOf(current) + 1}
           total={cases.length}
+          next={nextCase}
           busy={busy}
           onStep={(by) => open(cases[cases.indexOf(current) + by], true)}
           onList={() => open(undefined)}
@@ -162,7 +186,12 @@ function BanhammerPage() {
       ) : tab === "charts" && charts ? (
         chart
           ? <ChartView key={chart.chart} chart={chart} onList={() => openChartView(undefined)} onOpenPlayer={(entry) => open(entry)} />
-          : <ChartList charts={charts} onOpen={openChartView} />
+          : (
+            <>
+              <ChartList charts={charts.charts} onOpen={openChartView} />
+              <div className="py-4"><Pagination page={charts.page} totalPages={Math.ceil(charts.total / BANHAMMER_PAGE)} onPageChange={changePage} /></div>
+            </>
+          )
       ) : (
         <>
           <div className="mx-auto flex w-full max-w-[1000px] gap-4 px-4 pt-3 sm:px-5">
@@ -177,7 +206,8 @@ function BanhammerPage() {
               </button>
             ))}
           </div>
-          <CaseList cases={cases} idOf={caseId} onOpen={(entry) => open(entry)} />
+          <CaseList cases={shownCases} idOf={caseId} onOpen={(entry) => open(entry)} />
+          <div className="py-4"><Pagination page={page} totalPages={Math.ceil(cases.length / BANHAMMER_PAGE)} onPageChange={changePage} /></div>
         </>
       )}
       <AdminToasts />

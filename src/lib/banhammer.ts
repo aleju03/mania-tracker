@@ -29,7 +29,7 @@ export interface BanhammerCase extends BanhammerCaseKey {
   level: number;
   valueLabel: string | null;
   levelLabel: string | null;
-  /** How far the dan the profile shows now sits above the level: what these plays lift it by. Null for osu! plays. */
+  /** For imports, the level is the player's own plays around each play's date. How far the profile's dan sits above it: what these plays lift it by. Null for osu! plays. */
   lift: number | null;
   flaggedAt: string;
 }
@@ -135,11 +135,32 @@ export const listBanhammerCases = createServerFn({ method: "GET" }).handler(asyn
   return (await read<{ cases: BanhammerCase[] }>(await adminFetch(""))).cases;
 });
 
-export const listBanhammerCharts = createServerFn({ method: "GET" }).handler(async (): Promise<BanhammerChart[]> => {
-  const { requireAdminAccess } = await import("./auth");
-  await requireAdminAccess("Read the Banhammer charts");
-  return (await read<{ charts: BanhammerChart[] }>(await adminFetch("/charts"))).charts;
-});
+/** Pages of the backend's own size: charts and decisions come 50 at a time. */
+export const BANHAMMER_PAGE = 50;
+
+const validatePage = (data: { page?: number }) => {
+  const page = Number(data?.page ?? 0);
+  return { page: Number.isSafeInteger(page) && page > 0 ? page : 0 };
+};
+
+export const listBanhammerCharts = createServerFn({ method: "GET" })
+  .validator(validatePage)
+  .handler(async ({ data }): Promise<{ charts: BanhammerChart[]; total: number }> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("Read the Banhammer charts");
+    return read(await adminFetch(`/charts?page=${data.page}`));
+  });
+
+export const getBanhammerChart = createServerFn({ method: "GET" })
+  .validator((data: { chart: string }) => {
+    if (typeof data?.chart !== "string" || !/^(b:\d+|s:[0-9a-f]{64})$/.test(data.chart)) throw new Error("Invalid chart.");
+    return { chart: data.chart };
+  })
+  .handler(async ({ data }): Promise<BanhammerChart | null> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("Read a Banhammer chart");
+    return (await read<{ charts: BanhammerChart[] }>(await adminFetch(`/charts?chart=${encodeURIComponent(data.chart)}`))).charts[0] ?? null;
+  });
 
 export const getBanhammerCase = createServerFn({ method: "GET" })
   .validator(validateKey)
@@ -150,11 +171,13 @@ export const getBanhammerCase = createServerFn({ method: "GET" })
     return read<BanhammerDetail>(await adminFetch(`/case?${search}`));
   });
 
-export const listBanhammerDecisions = createServerFn({ method: "GET" }).handler(async (): Promise<BanhammerDecision[]> => {
-  const { requireAdminAccess } = await import("./auth");
-  await requireAdminAccess("Read Banhammer decisions");
-  return (await read<{ decisions: BanhammerDecision[] }>(await adminFetch("/decisions"))).decisions;
-});
+export const listBanhammerDecisions = createServerFn({ method: "GET" })
+  .validator(validatePage)
+  .handler(async ({ data }): Promise<{ decisions: BanhammerDecision[]; total: number }> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("Read Banhammer decisions");
+    return read(await adminFetch(`/decisions?page=${data.page}`));
+  });
 
 export const decideBanhammerCase = createServerFn({ method: "POST" })
   .validator((data: BanhammerCaseKey & { action: BanhammerAction; playKeys?: string[] }) => {

@@ -6,6 +6,7 @@ import {
   getBanhammerCase,
   type BanhammerAction,
   type BanhammerCase,
+  type BanhammerCaseKey,
   type BanhammerDetail,
   type BanhammerPlay,
 } from "../../../lib/banhammer";
@@ -22,14 +23,32 @@ const ACTION = "flex-1 cursor-pointer whitespace-nowrap rounded-[10px] px-2 py-3
 const STEP = "grid h-9 w-9 cursor-pointer place-items-center rounded-full text-osu-c2 hover:bg-white/10 disabled:cursor-default disabled:opacity-30";
 
 const showDan = (value: number) => value + DAN_DISPLAY_OFFSET;
+
+/* A case's plays take the backend a moment to read, so the next player's are
+   read while this one is open. Kept briefly: a decision elsewhere can change them. */
+const DETAIL_TTL_MS = 2 * 60_000;
+const details = new Map<string, { at: number; promise: Promise<BanhammerDetail> }>();
+const detailKey = ({ userId, source, keyCount, side }: BanhammerCaseKey) => `${userId}:${source}:${keyCount}:${side}`;
+function loadDetail(key: BanhammerCaseKey, fresh = false): Promise<BanhammerDetail> {
+  const id = detailKey(key);
+  const held = details.get(id);
+  if (held && !fresh && Date.now() - held.at < DETAIL_TTL_MS) return held.promise;
+  const { userId, source, keyCount, side } = key;
+  const promise = getBanhammerCase({ data: { userId, source, keyCount, side } });
+  details.set(id, { at: Date.now(), promise });
+  promise.catch(() => details.delete(id));
+  return promise;
+}
 const showRating = (value: number) => value;
 
 /* One player at a time: what was flagged, against everything else they have
    played there, over the three things to do about it. */
-export function CaseView({ entry, position, total, busy, onStep, onList, onDecide }: {
+export function CaseView({ entry, position, total, next, busy, onStep, onList, onDecide }: {
   entry: BanhammerCase;
   position: number;
   total: number;
+  /** The player after this one, read ahead. */
+  next?: BanhammerCaseKey;
   busy: boolean;
   onStep: (by: 1 | -1) => void;
   onList: () => void;
@@ -45,12 +64,18 @@ export function CaseView({ entry, position, total, busy, onStep, onList, onDecid
   const load = useCallback(() => {
     let cancelled = false;
     setError(null);
-    getBanhammerCase({ data: { userId, source, keyCount, side } })
+    loadDetail({ userId, source, keyCount, side })
       .then((next) => { if (!cancelled) setDetail(next); })
       .catch((cause) => { if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause)); });
     return () => { cancelled = true; };
   }, [userId, source, keyCount, side]);
   useEffect(() => load(), [load]);
+  useEffect(() => {
+    if (!detail || !next) return;
+    void loadDetail(next).catch(() => undefined);
+  }, [detail, next]);
+  // Decided: what was read for it is spent.
+  useEffect(() => () => { details.delete(detailKey({ userId, source, keyCount, side })); }, [userId, source, keyCount, side]);
 
   const isImport = source === "import";
   const show = isImport ? showDan : showRating;
@@ -107,7 +132,7 @@ export function CaseView({ entry, position, total, busy, onStep, onList, onDecid
               label={entry.valueLabel}
               large
             />
-            <BigNumber title={isImport ? "Their dan" : "Best before"} value={show(entry.level)} label={entry.levelLabel} />
+            <BigNumber title={isImport ? "Their level then" : "Best before"} value={show(entry.level)} label={entry.levelLabel} />
             {entry.lift != null && entry.lift >= 0.1 ? (
               <BigNumber title="Profile shows" value={show(entry.level + entry.lift)} label={null} />
             ) : null}

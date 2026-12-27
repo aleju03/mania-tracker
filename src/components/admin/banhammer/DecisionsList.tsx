@@ -2,11 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { listBanhammerDecisions, undoBanhammerDecision, type BanhammerDecision } from "../../../lib/banhammer";
+import { BANHAMMER_PAGE, listBanhammerDecisions, undoBanhammerDecision, type BanhammerDecision } from "../../../lib/banhammer";
 import { formatTimeAgo } from "../../../lib/format";
 import { showAdminToast } from "../AdminToasts";
 import { CountryFlag } from "../../ui/CountryFlag";
 import { Skeleton } from "../../ui/LoadingSkeleton";
+import { Pagination } from "../../ui/Pagination";
 
 function describe(entry: BanhammerDecision): string {
   const plays = entry.plays === 1 ? "1 play" : `${entry.plays} plays`;
@@ -18,17 +19,21 @@ function describe(entry: BanhammerDecision): string {
 
 export function DecisionsList({ onUndone }: { onUndone: () => void }) {
   const [entries, setEntries] = useState<BanhammerDecision[] | null>(null);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setEntries(await listBanhammerDecisions());
+      const next = await listBanhammerDecisions({ data: { page } });
+      setEntries(next.decisions);
+      setTotal(next.total);
       setError(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
-  }, []);
+  }, [page]);
   useEffect(() => { void load(); }, [load]);
 
   const undo = async (entry: BanhammerDecision) => {
@@ -68,6 +73,9 @@ export function DecisionsList({ onUndone }: { onUndone: () => void }) {
           </button>
         </div>
       ))}
+      <div className="py-4">
+        <Pagination page={page} totalPages={Math.ceil(total / BANHAMMER_PAGE)} onPageChange={(next) => { setPage(next); window.scrollTo({ top: 0 }); }} />
+      </div>
     </div>
   );
 }

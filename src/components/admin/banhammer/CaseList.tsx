@@ -42,8 +42,8 @@ export function CaseList({ cases, idOf, onOpen }: {
               </div>
             </div>
             <div className="flex-shrink-0 text-right tabular-nums">
-              <div className="text-[22px] font-extrabold leading-none text-white">{show(entry.value)}</div>
-              <div className="mt-1 text-[12px] text-osu-l2">{isImport ? "their dan" : "best before"} {show(entry.level)}</div>
+              <div className="text-[22px] font-extrabold leading-none text-white">{entry.valueLabel ?? show(entry.value)}</div>
+              <div className="mt-1 text-[12px] text-osu-l2">{isImport ? "their level" : "best before"} {entry.levelLabel ?? show(entry.level)}</div>
             </div>
           </button>
         );
