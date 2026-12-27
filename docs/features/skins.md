@@ -39,6 +39,7 @@ An admin can take single images out of a skin with "Remove images" in Moderate s
 
 - Each removed image, with its @2x copy and animation frames, becomes a fully transparent one of the same size. osu! draws its default art for a missing file, so nothing is deleted from the archive.
 - The .osk is written again without the old bytes under a new `-r<timestamp>` key, and the old object is deleted. Old `.osk` links redirect to it like after any update.
+- It is not an update of the skin: "File updated" and the updated sort stay as they were.
 - `osk_sha256` stays the uploaded file's hash, so the original cannot be published as a new skin. The uploader can still bring it back with Update file.
 - Stored previews still show the old art, so the preview editor opens next with every keymode re-rendering; they change once it is saved. Uploaded screenshots are removed there too.
 
