@@ -3,8 +3,8 @@ import { DAN_DISPLAY_OFFSET } from "../../../lib/dan-images";
 import { formatTimeAgo } from "../../../lib/format";
 import { CountryFlag } from "../../ui/CountryFlag";
 
-/* Every waiting case on one screen, the furthest above first. A row opens the
-   player's own view (CaseView). */
+/* Every waiting case on one screen, in the order the page picked. A row opens
+   the player's own view (CaseView). */
 export function CaseList({ cases, idOf, onOpen }: {
   cases: BanhammerCase[];
   idOf: (entry: BanhammerCase) => string;
@@ -17,6 +17,8 @@ export function CaseList({ cases, idOf, onOpen }: {
         const isImport = entry.source === "import";
         const show = (value: number) => (isImport ? value + DAN_DISPLAY_OFFSET : value).toFixed(1);
         const side = entry.side === "ln" ? " LN" : entry.side === "rc" ? " rice" : "";
+        // What the plays add to the dan their profile shows now.
+        const lift = entry.lift != null && entry.lift >= 0.1 ? entry.lift : null;
         const plays = isImport
           ? (entry.plays === 1 ? "1 import" : `${entry.plays} imports`)
           : (entry.plays === 1 ? "1 osu! play" : `${entry.plays} osu! plays`);
@@ -36,7 +38,7 @@ export function CaseList({ cases, idOf, onOpen }: {
                 {entry.countryCode ? <CountryFlag code={entry.countryCode} size="xs" decorative /> : null}
               </div>
               <div className="truncate text-[13px] text-osu-c2">
-                {entry.keyCount}K{side}, {plays}, {formatTimeAgo(entry.flaggedAt)}
+                {entry.keyCount}K{side}, {plays}, {lift != null ? <span className="text-osu-pink-light">+{lift.toFixed(1)} on profile, </span> : null}{formatTimeAgo(entry.flaggedAt)}
               </div>
             </div>
             <div className="flex-shrink-0 text-right tabular-nums">

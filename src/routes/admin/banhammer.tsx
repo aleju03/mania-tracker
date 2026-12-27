@@ -1,27 +1,41 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AdminToasts, showAdminToast } from "../../components/admin/AdminToasts";
 import { CaseList } from "../../components/admin/banhammer/CaseList";
+import { ChartList, ChartView } from "../../components/admin/banhammer/ChartList";
 import { CaseView } from "../../components/admin/banhammer/CaseView";
 import { DecisionsList } from "../../components/admin/banhammer/DecisionsList";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { PageTabs } from "../../components/layout/PageTabs";
 import { Skeleton } from "../../components/ui/LoadingSkeleton";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
-import { decideBanhammerCase, listBanhammerCases, type BanhammerAction, type BanhammerCase } from "../../lib/banhammer";
+import {
+  decideBanhammerCase, listBanhammerCases, listBanhammerCharts,
+  type BanhammerAction, type BanhammerCase, type BanhammerCaseKey, type BanhammerChart,
+} from "../../lib/banhammer";
 
-/* Plays far above their player's level: a list to skim, and one player at a
- * time once a row is opened (backend features/banhammer.ts). A flagged play
- * counts until it is decided on. */
+/* Plays far above their player's level: a list of players or of the charts
+ * they were on to skim, and one player at a time once a row is opened (backend
+ * features/banhammer.ts). A flagged play counts until it is decided on. */
 
-type BanhammerTab = "waiting" | "decided";
+type BanhammerTab = "waiting" | "charts" | "decided";
+/** The players list opens on the backend's order: the most lift on the profile first. */
+type BanhammerSort = "priority" | "newest" | "plays";
+
+const SORTS: Array<{ id: BanhammerSort; label: string }> = [
+  { id: "priority", label: "Priority" },
+  { id: "newest", label: "Newest" },
+  { id: "plays", label: "Most plays" },
+];
 
 export const Route = createFileRoute("/admin/banhammer")({
-  validateSearch: (search: Record<string, unknown>): { tab?: "decided"; case?: string } => ({
-    tab: search.tab === "decided" ? "decided" : undefined,
-    // The open player, in the address so the phone's back button returns to the list.
+  validateSearch: (search: Record<string, unknown>): { tab?: "charts" | "decided"; sort?: "newest" | "plays"; case?: string; chart?: string } => ({
+    tab: search.tab === "decided" || search.tab === "charts" ? search.tab : undefined,
+    sort: search.sort === "newest" || search.sort === "plays" ? search.sort : undefined,
+    // The open player or chart, in the address so the phone's back button returns to the list.
     case: typeof search.case === "string" && /^\d+:(import|osu):\d+:(rc|ln|all)$/.test(search.case) ? search.case : undefined,
+    chart: typeof search.chart === "string" && /^(b:\d+|s:[0-9a-f]{64})$/.test(search.chart) ? search.chart : undefined,
   }),
   head: () => ({
     meta: [
@@ -36,12 +50,13 @@ export const Route = createFileRoute("/admin/banhammer")({
   component: BanhammerPage,
 });
 
-const caseId = (entry: BanhammerCase) => `${entry.userId}:${entry.source}:${entry.keyCount}:${entry.side}`;
+const caseId = (entry: BanhammerCaseKey) => `${entry.userId}:${entry.source}:${entry.keyCount}:${entry.side}`;
 
 function BanhammerPage() {
-  const { tab = "waiting", case: openId } = Route.useSearch();
+  const { tab = "waiting", sort = "priority", case: openId, chart: openChart } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const [cases, setCases] = useState<BanhammerCase[] | null>(null);
+  const [unsorted, setCases] = useState<BanhammerCase[] | null>(null);
+  const [charts, setCharts] = useState<BanhammerChart[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,9 +71,34 @@ function BanhammerPage() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
+  const cases = useMemo(() => {
+    if (!unsorted || sort === "priority") return unsorted;
+    const by = sort === "newest"
+      ? (a: BanhammerCase, b: BanhammerCase) => Date.parse(b.flaggedAt) - Date.parse(a.flaggedAt)
+      : (a: BanhammerCase, b: BanhammerCase) => b.plays - a.plays;
+    return [...unsorted].sort((a, b) => by(a, b) || unsorted.indexOf(a) - unsorted.indexOf(b));
+  }, [unsorted, sort]);
+
+  // The charts are read when their tab is first opened, and again after a decision.
+  const loadCharts = useCallback(async () => {
+    try {
+      setCharts(await listBanhammerCharts());
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    }
+  }, []);
+  useEffect(() => {
+    if (tab === "charts" && !charts) void loadCharts();
+  }, [tab, charts, loadCharts]);
+  const chart = openChart ? charts?.find((entry) => entry.chart === openChart) : undefined;
+
   const current = openId ? cases?.find((entry) => caseId(entry) === openId) : undefined;
-  const open = (entry: BanhammerCase | undefined, replace = false) => {
-    void navigate({ search: { case: entry ? caseId(entry) : undefined }, replace });
+  const open = (entry: BanhammerCaseKey | undefined, replace = false) => {
+    void navigate({ search: (prev) => ({ sort: prev.sort, case: entry ? caseId(entry) : undefined }), replace });
+    window.scrollTo({ top: 0 });
+  };
+  const openChartView = (entry: BanhammerChart | undefined) => {
+    void navigate({ search: { tab: "charts", chart: entry?.chart } });
     window.scrollTo({ top: 0 });
   };
 
@@ -73,7 +113,8 @@ function BanhammerPage() {
       const left = cases.filter((entry) => (banned ? entry.userId !== userId : caseId(entry) !== caseId(current)));
       // On to the next one; the list again when that was the last.
       const next = left.find((entry) => cases.indexOf(entry) > cases.indexOf(current)) ?? left[left.length - 1];
-      setCases(left);
+      setCases((all) => all?.filter((entry) => left.includes(entry)) ?? null);
+      setCharts(null);
       open(next, true);
       showAdminToast(action === "fine" ? `${username} is fine.`
         : action === "remove" ? `Removed ${removed} ${removed === 1 ? "play" : "plays"} from ${username}.`
@@ -90,18 +131,19 @@ function BanhammerPage() {
       <PageHeader iconSrc="/images/icons/banhammer.svg" title="Banhammer" />
       <PageTabs<BanhammerTab>
         items={[
-          { id: "waiting", label: <>To review{cases?.length ? <span className="ml-1.5 tabular-nums text-osu-pink">{cases.length}</span> : null}</> },
+          { id: "waiting", label: <>Players{cases?.length ? <span className="ml-1.5 tabular-nums text-osu-pink">{cases.length}</span> : null}</> },
+          { id: "charts", label: <>Charts{charts?.length ? <span className="ml-1.5 tabular-nums text-osu-pink">{charts.length}</span> : null}</> },
           { id: "decided", label: "Decided" },
         ]}
-        value={tab}
-        onChange={(next) => void navigate({ search: { tab: next === "decided" ? "decided" : undefined } })}
+        value={current ? "waiting" : tab}
+        onChange={(next) => void navigate({ search: (prev) => ({ tab: next === "waiting" ? undefined : next, sort: prev.sort }) })}
       />
-      {tab === "decided" ? <DecisionsList onUndone={() => void load()} /> : error ? (
+      {tab === "decided" ? <DecisionsList onUndone={() => { void load(); setCharts(null); }} /> : error ? (
         <div className="flex items-center justify-center gap-3 py-16 text-[14px] text-osu-red-light">
           {error}
           <button type="button" onClick={() => void load()} className="cursor-pointer font-semibold text-osu-l2 hover:text-white">Retry</button>
         </div>
-      ) : !cases ? (
+      ) : !cases || (tab === "charts" && !current && !charts) ? (
         <div className="mx-auto w-full max-w-[1000px] space-y-4 px-4 py-6 sm:px-5">
           <Skeleton className="h-12 w-60 rounded-lg" />
           <Skeleton className="h-24 w-48 rounded-lg" />
@@ -117,7 +159,27 @@ function BanhammerPage() {
           onList={() => open(undefined)}
           onDecide={(action, playKeys) => void decide(action, playKeys)}
         />
-      ) : <CaseList cases={cases} idOf={caseId} onOpen={(entry) => open(entry)} />}
+      ) : tab === "charts" && charts ? (
+        chart
+          ? <ChartView key={chart.chart} chart={chart} onList={() => openChartView(undefined)} onOpenPlayer={(entry) => open(entry)} />
+          : <ChartList charts={charts} onOpen={openChartView} />
+      ) : (
+        <>
+          <div className="mx-auto flex w-full max-w-[1000px] gap-4 px-4 pt-3 sm:px-5">
+            {SORTS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => void navigate({ search: { sort: option.id === "priority" ? undefined : option.id }, replace: true })}
+                className={`cursor-pointer py-1 text-[13px] font-semibold ${sort === option.id ? "text-white" : "text-osu-f1 hover:text-osu-l2"}`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <CaseList cases={cases} idOf={caseId} onOpen={(entry) => open(entry)} />
+        </>
+      )}
       <AdminToasts />
     </div>
   );

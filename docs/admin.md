@@ -70,7 +70,9 @@ Saved About pages show with no review first, so the About pages tab of `/admin/p
 
 ## Banhammer
 
-`/admin/banhammer` (`src/components/admin/banhammer/`, backend `features/banhammer.ts`, table `banhammer_flags`) lists players with plays far above what they have shown, the furthest above first. A row opens that player on their own (`?case=`), with the three decisions and arrows to the next one. A flagged play keeps counting until a decision. A case is one player's flagged plays on one keymode, side and source. The admin menu shows no count for it: the page is checked by hand.
+`/admin/banhammer` (`src/components/admin/banhammer/`, backend `features/banhammer.ts`, table `banhammer_flags`) lists players with plays far above what they have shown. The Players tab opens on priority: an import case by how far the dan the player's profile shows now sits above their level (`lift`, read off the saved merged rating), so plays that change nothing on the profile wait behind the ones that do; an osu! case by how far past its rule it is. Newest and Most plays sort it otherwise. A row opens that player on their own (`?case=`), with the three decisions and arrows to the next one.
+
+The Charts tab (`?tab=charts`, `GET /api/admin/banhammer/charts`) groups the waiting plays by the chart they were on (`banhammer_flags.chart`: `b:<beatmap id>`, or `s:<sha256>` for a file osu! does not have), the charts the most players were flagged on first, since several players far above their level on one chart points at the chart. A chart (`?chart=`) lists its players, and a row opens that player's case. Plays flagged before the column existed get their chart written by the watcher a few players at a time. A flagged play keeps counting until a decision. A case is one player's flagged plays on one keymode, side and source. The admin menu shows no count for it: the page is checked by hand.
 
 There are two rules, one for imports (the dan a play credits against the player's level on that keymode and side) and one for osu! plays (a play's rating against the best one before it). Their thresholds and how the level is worked out are in the backend file only.
 

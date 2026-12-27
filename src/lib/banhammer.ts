@@ -29,7 +29,36 @@ export interface BanhammerCase extends BanhammerCaseKey {
   level: number;
   valueLabel: string | null;
   levelLabel: string | null;
+  /** How far the dan the profile shows now sits above the level: what these plays lift it by. Null for osu! plays. */
+  lift: number | null;
   flaggedAt: string;
+}
+
+export interface BanhammerChartEntry extends BanhammerCaseKey {
+  username: string;
+  avatarUrl: string | null;
+  countryCode: string | null;
+  plays: number;
+  value: number;
+  level: number;
+  valueLabel: string | null;
+  levelLabel: string | null;
+  flaggedAt: string;
+}
+
+export interface BanhammerChart {
+  chart: string;
+  beatmapId: number | null;
+  beatmapsetId: number | null;
+  title: string | null;
+  version: string | null;
+  keyCount: number;
+  value: number;
+  valueLabel: string | null;
+  source: BanhammerSource;
+  plays: number;
+  /** One per player, the highest first. */
+  entries: BanhammerChartEntry[];
 }
 
 export interface BanhammerPlay {
@@ -104,6 +133,12 @@ export const listBanhammerCases = createServerFn({ method: "GET" }).handler(asyn
   const { requireAdminAccess } = await import("./auth");
   await requireAdminAccess("Read the Banhammer list");
   return (await read<{ cases: BanhammerCase[] }>(await adminFetch(""))).cases;
+});
+
+export const listBanhammerCharts = createServerFn({ method: "GET" }).handler(async (): Promise<BanhammerChart[]> => {
+  const { requireAdminAccess } = await import("./auth");
+  await requireAdminAccess("Read the Banhammer charts");
+  return (await read<{ charts: BanhammerChart[] }>(await adminFetch("/charts"))).charts;
 });
 
 export const getBanhammerCase = createServerFn({ method: "GET" })

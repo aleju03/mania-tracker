@@ -108,6 +108,9 @@ export function CaseView({ entry, position, total, busy, onStep, onList, onDecid
               large
             />
             <BigNumber title={isImport ? "Their dan" : "Best before"} value={show(entry.level)} label={entry.levelLabel} />
+            {entry.lift != null && entry.lift >= 0.1 ? (
+              <BigNumber title="Profile shows" value={show(entry.level + entry.lift)} label={null} />
+            ) : null}
           </div>
         </div>
       </div>
