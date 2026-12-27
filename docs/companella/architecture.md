@@ -312,8 +312,11 @@ the receipt and the replay's registry row, took about 4,080.
 
 `packing.ts` runs on the import thread while no import waits, workers are not
 paused and the box is not short of CPU or disk. It always folds settled plays
-(the maintenance pass does too, in 1.5 s every 15 minutes). The rest is behind
-`COMPANELLA_PACKING`, in this order:
+(the maintenance pass does too, in 1.5 s every 15 minutes). A backlog is worked
+off slowly: a step that wrote to the database is followed by a rest nine times
+its length (0.5 to 30 s), a group of replays by one as long as itself (1 to
+60 s), and nothing starts while the database's write log is over 256 MB. The
+rest is behind `COMPANELLA_PACKING`, in this order:
 
 - **Press timing**: `companella_timing_signatures.version` 2, about 292 bytes
   instead of 504. Offsets are rounded to 3 ms, misses are exact. A comparison
