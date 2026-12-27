@@ -127,6 +127,21 @@ describe("SkillPlaysExplorer bounded cohorts", () => {
     expect(screen.queryByText("No MSD rating")).toBeNull();
   });
 
+  it("says why a play under the player's own minimum gives no dan", async () => {
+    fetchDanEvidence.mockResolvedValue({
+      clears: [],
+      rejected: [
+        { play: { ...play(102, "Best"), accuracy: 0.9411 }, reason: "own_min_accuracy", side: "rc", chartDan: 5, chartDanLabel: "5", clearAccuracy: 0.9411, bar: 0.96, minAccuracy: 0.95, od: null },
+      ],
+    });
+    render(<I18nProvider i18n={getI18n("en")}>
+      <SkillPlaysExplorer userId={41020} username="player" modes={[mode]} view="dan" />
+    </I18nProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "Recent" }));
+    fireEvent.click(await screen.findByText("does not count"));
+    expect(screen.getByText("The player set their own minimum for dan credit to 95.00%. This play got 94.11%.")).toBeTruthy();
+  });
+
   it("lists a sub-floor play in the MSD Recent order with its reason, and hides it behind the toggle", async () => {
     fetchSkillPlays.mockImplementation(async (_userId: number, _keys: number, _axis: string, options: { sort?: string; includeRejected?: boolean }) => ({
       items: [play(101, options.sort === "recent" ? "Recent" : "Best")],

@@ -172,3 +172,60 @@ export const setMyDanVerifiedClears = createServerFn({ method: "POST" })
       return { ok: false };
     }
   });
+
+/* The signed-in player's own minimum accuracy per dan (live-backend
+   features/skill-choices.ts), null being the dan's own rules. A change
+   recomputes their ratings, for everyone who sees them. */
+export interface MyDanMinimum {
+  keyCount: number;
+  side: "rc" | "ln";
+  minAccuracy: number | null;
+  /** What the setting goes from and to; at the floor it turns nothing away. */
+  floor: number;
+  ceiling: number;
+}
+
+export type MySkillChoices = { ok: true; dans: MyDanMinimum[] };
+
+export const getMySkillChoices = createServerFn({ method: "GET" }).handler(
+  async (): Promise<MySkillChoices | { ok: false }> => {
+    await noStore();
+    const id = await viewerId();
+    const base = backendBase();
+    if (!id || !base) return { ok: false };
+    try {
+      const response = await fetch(`${base}/api/session/skill-choices?userId=${id}`, { headers: bridgeAuthHeaders() });
+      const body = (await response.json().catch(() => null)) as Partial<MySkillChoices> | null;
+      return response.ok && Array.isArray(body?.dans)
+        ? { ok: true, dans: body.dans }
+        : { ok: false };
+    } catch {
+      return { ok: false };
+    }
+  },
+);
+
+async function postSkillChoice(choice: Record<string, unknown>): Promise<{ ok: boolean }> {
+  await noStore();
+  const id = await viewerId();
+  const base = backendBase();
+  if (!id || !base) return { ok: false };
+  try {
+    const response = await fetch(`${base}/api/session/skill-choices`, {
+      method: "POST",
+      headers: bridgeAuthHeaders(true),
+      body: JSON.stringify({ ...choice, userId: id }),
+    });
+    return { ok: response.ok };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export const setMyDanMinimum = createServerFn({ method: "POST" })
+  .validator((data: { keyCount?: unknown; side?: unknown; minAccuracy?: unknown }) => ({
+    keyCount: Number(data?.keyCount),
+    side: data?.side === "ln" ? "ln" : "rc",
+    minAccuracy: typeof data?.minAccuracy === "number" && Number.isFinite(data.minAccuracy) ? data.minAccuracy : null,
+  }))
+  .handler(({ data }) => postSkillChoice(data));

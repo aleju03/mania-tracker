@@ -1531,6 +1531,15 @@ function useDanRejectionReason(rejected: LivePlayerDanRejectedPlay): string {
     const keptRate = `${kept.rate.toFixed(2)}x`;
     return t`Only your rate play with the highest Dan credit on the same chart counts toward Dan. Your ${keptRate} play has ${keptCredit}, this one has ${ownCredit}.`;
   }
+  if (rejected.reason === "own_min_accuracy" && minAccuracy != null && accuracy != null) {
+    const floorText = formatAccuracy(minAccuracy);
+    const accText = formatAccuracy(accuracy);
+    if (currency == null || displayed == null || formatAccuracy(displayed) === accText) {
+      return t`The player set their own minimum for dan credit to ${floorText}. This play got ${accText}.`;
+    }
+    const displayedText = formatAccuracy(displayed);
+    return t`The player set their own minimum for dan credit to ${floorText}. This play got ${accText} ${currency}, not the ${displayedText} the score screen shows.`;
+  }
   const reason = (rejected.reason === "rate_vibro" || rejected.reason === "chart_vibro") && rejected.play.unrateable
     ? t`Unrateable chart. This play does not count toward skill or dan ratings.`
     : rejected.reason === "rate_vibro"

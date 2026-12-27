@@ -8968,6 +8968,7 @@ msgid "Could not load this score."
 msgstr "无法加载此成绩。"
 
 #: src/components/settings/DanVerifiedClearsSetting.tsx
+#: src/components/settings/SkillChoicesSetting.tsx
 #: src/components/settings/SkillMainKeymodeSetting.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
 msgid "Could not load this. Close and reopen settings to try again."
@@ -9056,6 +9057,7 @@ msgid "Could not save that."
 msgstr "无法保存。"
 
 #: src/components/settings/DanVerifiedClearsSetting.tsx
+#: src/components/settings/SkillChoicesSetting.tsx
 #: src/components/settings/SkillMainKeymodeSetting.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
 msgid "Could not save that. Try again in a bit."
@@ -16866,6 +16868,7 @@ msgstr "实时更新已开启"
 #: src/components/rankings/ClearLeaderboardBoard.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/settings/DanMinimumGrid.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -17297,6 +17300,7 @@ msgstr "加载中..."
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/DanVerifiedClearsSetting.tsx
+#: src/components/settings/SkillChoicesSetting.tsx
 #: src/components/settings/SkillMainKeymodeSetting.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
 msgid "Loading…"
@@ -18319,6 +18323,14 @@ msgstr "我的"
 #: src/components/supporter/loadout.ts
 msgid "Minesweeper"
 msgstr "扫雷"
+
+#: src/components/settings/DanMinimumGrid.tsx
+msgid "Minimum accuracy for {name}"
+msgstr "{name} 最低准确率"
+
+#: src/components/settings/SkillChoicesSetting.tsx
+msgid "Minimum accuracy for dans"
+msgstr "段位最低准确率"
 
 #: src/routes/maps.tsx
 msgid "Minimum PP"
@@ -25210,6 +25222,7 @@ msgstr "区域"
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/rankings/ClearLeaderboardBoard.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
+#: src/components/settings/DanMinimumGrid.tsx
 #: src/components/team/TeamProfilePage.tsx
 msgid "Regular"
 msgstr "常规"
@@ -28725,6 +28738,10 @@ msgstr "技能组"
 msgid "Skillsets to leave out, from the same list as <0>skills</0>. A chart filed under any of them is dropped."
 msgstr "要排除的技能组，可选值与 <0>skills</0> 相同。属于其中任意一个的谱面都会被排除。"
 
+#: src/components/settings/settings-tabs.ts
+msgid "skin"
+msgstr "皮肤"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/routes/skins_.$id.tsx
 msgid "Skin"
@@ -28735,8 +28752,8 @@ msgid "skin {skinValue}"
 msgstr "皮肤 {skinValue}"
 
 #: src/components/settings/settings-tabs.ts
-msgid "skin & layout"
-msgstr "皮肤与布局"
+#~ msgid "skin & layout"
+#~ msgstr "皮肤与布局"
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Skin description"
@@ -32216,6 +32233,14 @@ msgstr "玩家既不是 id 也不是 <0>@用户名</0>。"
 msgid "The player panel can stay here, but this view did not return fresh map data."
 msgstr "玩家面板可以留在这里，但这个视图没有返回新的谱面数据。"
 
+#: src/components/player/SkillPlaysExplorer.tsx
+msgid "The player set their own minimum for dan credit to {floorText}. This play got {accText} {currency}, not the {displayedText} the score screen shows."
+msgstr "玩家将自己的段位最低准确率设为 {floorText}。此成绩为 {accText} {currency}，而不是成绩画面显示的 {displayedText}。"
+
+#: src/components/player/SkillPlaysExplorer.tsx
+msgid "The player set their own minimum for dan credit to {floorText}. This play got {accText}."
+msgstr "玩家将自己的段位最低准确率设为 {floorText}。此成绩为 {accText}。"
+
 #: src/components/player/maniacard3d/RatingExplainerModal.tsx
 msgid "the player's"
 msgstr "该玩家的"
@@ -32840,6 +32865,10 @@ msgstr "这些卡符合地图，而且技能组相同，所以也能连上。用
 #: src/components/packs/CollectionPanel.tsx
 #~ msgid "These five become one {0} card."
 #~ msgstr "这五张会变成一张 {0} 卡。"
+
+#: src/components/settings/SkillMainKeymodeSetting.tsx
+msgid "These make your own dans stricter, for players who want that."
+msgstr "这些设置会让你自己的段位更严格，适合有此偏好的玩家。"
 
 #: src/routes/dan-estimates.tsx
 msgid "These numbers are subject to change."

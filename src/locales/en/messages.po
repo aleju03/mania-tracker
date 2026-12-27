@@ -8983,6 +8983,7 @@ msgid "Could not load this score."
 msgstr "Could not load this score."
 
 #: src/components/settings/DanVerifiedClearsSetting.tsx
+#: src/components/settings/SkillChoicesSetting.tsx
 #: src/components/settings/SkillMainKeymodeSetting.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
 msgid "Could not load this. Close and reopen settings to try again."
@@ -9071,6 +9072,7 @@ msgid "Could not save that."
 msgstr "Could not save that."
 
 #: src/components/settings/DanVerifiedClearsSetting.tsx
+#: src/components/settings/SkillChoicesSetting.tsx
 #: src/components/settings/SkillMainKeymodeSetting.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
 msgid "Could not save that. Try again in a bit."
@@ -16904,6 +16906,7 @@ msgstr "Live updates on"
 #: src/components/rankings/ClearLeaderboardBoard.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
+#: src/components/settings/DanMinimumGrid.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -17335,6 +17338,7 @@ msgstr "Loading..."
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/DanVerifiedClearsSetting.tsx
+#: src/components/settings/SkillChoicesSetting.tsx
 #: src/components/settings/SkillMainKeymodeSetting.tsx
 #: src/components/settings/SkillVisibilitySetting.tsx
 msgid "Loading…"
@@ -18357,6 +18361,14 @@ msgstr "Mine"
 #: src/components/supporter/loadout.ts
 msgid "Minesweeper"
 msgstr "Minesweeper"
+
+#: src/components/settings/DanMinimumGrid.tsx
+msgid "Minimum accuracy for {name}"
+msgstr "Minimum accuracy for {name}"
+
+#: src/components/settings/SkillChoicesSetting.tsx
+msgid "Minimum accuracy for dans"
+msgstr "Minimum accuracy for dans"
 
 #: src/routes/maps.tsx
 msgid "Minimum PP"
@@ -25248,6 +25260,7 @@ msgstr "Regions"
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/rankings/ClearLeaderboardBoard.tsx
 #: src/components/rankings/DanLeaderboardBoard.tsx
+#: src/components/settings/DanMinimumGrid.tsx
 #: src/components/team/TeamProfilePage.tsx
 msgid "Regular"
 msgstr "Regular"
@@ -28771,6 +28784,10 @@ msgstr "Skillsets"
 msgid "Skillsets to leave out, from the same list as <0>skills</0>. A chart filed under any of them is dropped."
 msgstr "Skillsets to leave out, from the same list as <0>skills</0>. A chart filed under any of them is dropped."
 
+#: src/components/settings/settings-tabs.ts
+msgid "skin"
+msgstr "skin"
+
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/routes/skins_.$id.tsx
 msgid "Skin"
@@ -28781,8 +28798,8 @@ msgid "skin {skinValue}"
 msgstr "skin {skinValue}"
 
 #: src/components/settings/settings-tabs.ts
-msgid "skin & layout"
-msgstr "skin & layout"
+#~ msgid "skin & layout"
+#~ msgstr "skin & layout"
 
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Skin description"
@@ -32278,6 +32295,14 @@ msgstr "The player isn't an id or <0>@username</0>."
 msgid "The player panel can stay here, but this view did not return fresh map data."
 msgstr "The player panel can stay here, but this view did not return fresh map data."
 
+#: src/components/player/SkillPlaysExplorer.tsx
+msgid "The player set their own minimum for dan credit to {floorText}. This play got {accText} {currency}, not the {displayedText} the score screen shows."
+msgstr "The player set their own minimum for dan credit to {floorText}. This play got {accText} {currency}, not the {displayedText} the score screen shows."
+
+#: src/components/player/SkillPlaysExplorer.tsx
+msgid "The player set their own minimum for dan credit to {floorText}. This play got {accText}."
+msgstr "The player set their own minimum for dan credit to {floorText}. This play got {accText}."
+
 #: src/components/player/maniacard3d/RatingExplainerModal.tsx
 msgid "the player's"
 msgstr "the player's"
@@ -32902,6 +32927,10 @@ msgstr "These fit the map, and share a skillset, so they link too. Build a row w
 #: src/components/packs/CollectionPanel.tsx
 #~ msgid "These five become one {0} card."
 #~ msgstr "These five become one {0} card."
+
+#: src/components/settings/SkillMainKeymodeSetting.tsx
+msgid "These make your own dans stricter, for players who want that."
+msgstr "These make your own dans stricter, for players who want that."
 
 #: src/routes/dan-estimates.tsx
 msgid "These numbers are subject to change."

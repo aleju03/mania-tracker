@@ -8,6 +8,7 @@ import { getMySkillMainKeymode, setMySkillMainKeymode } from "../../lib/skill-pr
 import { SelectMenu } from "../ui/SelectMenu";
 import { DanVerifiedClearsSetting } from "./DanVerifiedClearsSetting";
 import { PanelGroup } from "./PanelGroup";
+import { SkillChoicesSetting } from "./SkillChoicesSetting";
 
 /* Before the player's own ratings load (or when they are hidden from the
    public read), the keymodes anyone is rated in. */
@@ -107,7 +108,11 @@ export function SkillMainKeymodeSetting() {
           }}
         />
       </div>
+      <p className="border-t border-white/[0.07] pt-3 text-[11.5px] text-osu-l2">
+        {t`These make your own dans stricter, for players who want that.`}
+      </p>
       <DanVerifiedClearsSetting />
+      <SkillChoicesSetting keyCounts={rated} />
     </PanelGroup>
   );
 }

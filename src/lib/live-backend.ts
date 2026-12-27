@@ -127,6 +127,7 @@ export type LiveDanRejectReason =
   | "chart_repeat_limit"
   | "unverifiable_revision"
   | "chart_disabled"
+  | "own_min_accuracy"
   | "below_bar";
 
 /** One rated play that credits no dan, with the rule that stopped it. */

@@ -90,6 +90,15 @@ Fresh analyses register families; `recompute_chart_family_sweep` backfills from 
 
 A player can turn their verified clears off in Settings > Preferences > Skills ("Count verified clears"; `features/dan-verified-clears.ts`, a row in `user_dan_verified_clears_off`). `loadPlayerDanCourseClears` then returns nothing for them, so neither course passes nor practice-pack clears credit a dan in the compute, the sweeps, the evidence window or the Companella merge, and their dans are the plain average of their plays for everyone. The native worker mirrors the check (`skills-io` `load_player_dan_course_clears`). Changing it queues a recompute at manual-add priority.
 
+## Own minimum accuracy
+
+A player can set a minimum accuracy for each of their dans (4K, 6K and 7K, regular and LN; Settings > Preferences > Skills). `features/skill-choices.ts` writes it (`user_dan_minimums`, with the date of the last change in `user_skill_choices`), `shared/skill-choices.ts` reads it, and `skills-io`/`skills-core` mirror the read. A change queues a recompute at manual-add priority, and the dan then reads the same for everyone who opens the profile.
+
+- `collectDanClears` rejects a clear under its dan's minimum as `own_min_accuracy`, after every site rule. It compares the accuracy the clear is judged by, at the two decimals the lists print. Course and practice clears under it stop counting too. MSD ratings ignore it.
+- It runs in hundredths of a percent from the edge of the dan's credit window, which is stored as no row, to 96% (97% on 4K LN, its pass bar).
+- **Never a higher dan**: a tile is the mean of its best clears, so turning weak ones away would raise it. `neverRaisedDanSide` caps each tile and the headline at what they read with no minimum.
+- A compute running while a minimum changes fails its guarded write (`user_skill_choices.updated_at`) and retries.
+
 ## Adding missing evidence
 
 - **Add a missing score** (Skills tab, anyone): an osu! score link is verified as a passed mania score owned by that player and goes through the ordinary `ScoreIngestor` and dan gates. It is historical ingest: projections and skills update, but no tracker, snipe, top-play, session or goal event is created. Links queue in the browser one at a time. Mamestagram, ppy.sb and Torii plays take another path: on a profile that linked its account on that server, the dialog lists that account's plays to add (a ppy.sb or Torii score link works too), and they are stored as imports, never ingested (`docs/companella-integration.md`, "Mamestagram plays", "ppy.sb plays" and "Torii plays").
