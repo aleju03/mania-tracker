@@ -703,16 +703,20 @@ export function MyDataPanel() {
         accent: "#e173a6",
       });
     }
-    if (insights?.grind.mostPlayed) {
+    // The summary carries it, so it paints with the rest of the row. Only a
+    // backend from before that leaves it to the insights, which land last.
+    const fromInsights = summary.highlights.mostPlayed === undefined;
+    const mostPlayed = fromInsights ? insights?.grind.mostPlayed : summary.highlights.mostPlayed;
+    if (mostPlayed) {
       stats.push({
         key: "most-played",
         label: t`Most played`,
-        value: t`${compact(insights.grind.mostPlayed.plays)} plays`,
-        sub: insights.grind.mostPlayed.beatmap?.shortLabel ?? insights.grind.mostPlayed.beatmap?.label ?? undefined,
+        value: t`${compact(mostPlayed.plays)} plays`,
+        sub: mostPlayed.beatmap?.shortLabel ?? mostPlayed.beatmap?.label ?? undefined,
         accent: "#5ab2f2",
         tallSub: true,
       });
-    } else if (pending.insights && summary.totalScores > 0) {
+    } else if (fromInsights && pending.insights && summary.totalScores > 0) {
       // Its cell is held until insights land, so the row keeps its columns and height.
       stats.push({ key: "most-played", label: t`Most played`, value: "", accent: "#5ab2f2", tallSub: true });
     }

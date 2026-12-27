@@ -223,6 +223,8 @@ export interface MyDataSummary {
     longestStreak: number;
     longestStreakRange: { startDay: string; endDay: string } | null;
     ppGainedTracked: number;
+    /** Missing from a backend that still sends it only with the insights. */
+    mostPlayed?: MyDataGrindMap | null;
   };
   rhythm: {
     timezone: string;

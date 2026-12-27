@@ -181,6 +181,16 @@ it("paints from the summary alone and asks for insights only once the plays are 
   await waitFor(() => expect(mocks.insights).toHaveBeenCalledTimes(1));
 });
 
+it("shows the most-played map from the summary, before the plays or the insights are in", async () => {
+  const mostPlayed = { beatmap: { beatmapId: 55, beatmapsetId: 55, label: "Artist - Song [Hard]", shortLabel: "Song [Hard]" }, plays: 42 };
+  answer({ ...dashboard, summary: { ...summary, totalScores: 80, highlights: { ...summary.highlights, mostPlayed } } });
+  mocks.feed.mockReturnValue(new Promise(() => {}));
+  render(panel());
+  expect(await screen.findByText("42 plays")).toBeTruthy();
+  expect(screen.getByText("Song [Hard]")).toBeTruthy();
+  expect(mocks.insights).not.toHaveBeenCalled();
+});
+
 it("moves to the top plays it already has when there are no tracked plays, without asking again", async () => {
   answer({ ...dashboard, topPlayPage: { items: [], total: 3, limit: 50, offset: 0 } });
   render(panel());

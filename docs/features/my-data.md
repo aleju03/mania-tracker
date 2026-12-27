@@ -18,7 +18,7 @@ The page (`MyDataPanel.tsx`) paints its header from `summary` alone, then asks f
 
 - **Play diet**: how many analyzed plays (the `plays_json` pool) carry each chart-analysis pattern tag, per keymode, using the same tag rule as the pattern ratings.
 - **Session shape**: `player_activity_score_refs` folded on the 45-minute session gap `activity.ts` uses. A span runs from first play to last play, so it understates by the last map's length.
-- **Grind record**: the most-played map by `player_activity_maps.play_count`.
+- **Grind record**: the most-played map by `player_activity_maps.play_count`. The page reads it from the summary (`highlights.mostPlayed`, off the same packed read as the refs), so the tile paints with the header; the copy in `insights.grind` is only for a frontend build from before that.
 - **Judgement fingerprint**: MAX:300 ratio, MAX share, misses per 1k notes and accuracy per keymode, from `player_activity_maps.best_statistics_json`. Accuracy is recomputed from judgement counts so stable and lazer compare. It reads the activity projection rather than `score_events`, because raw scores are pruned after `SCORE_EVENT_RETENTION_DAYS` (14). The cost is that a row is the best play per map per day, so the numbers read slightly cleaner than a true average. The card states its sample size and how far back it reaches.
 
 ## Removing tracked plays
