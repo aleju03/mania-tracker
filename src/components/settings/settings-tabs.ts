@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 
 export const SETTINGS_TABS = [
-  { id: "skin", label: msg`skin & layout` },
+  { id: "skin", label: msg`skin` },
   { id: "viewer", label: msg`playback` },
   { id: "preferences", label: msg`preferences` },
   { id: "appearance", label: msg`appearance` },
