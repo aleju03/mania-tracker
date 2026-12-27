@@ -97,7 +97,7 @@ function TermsPage() {
         </LegalParagraph>
         <LegalParagraph>
           <Trans>
-            This covers themes, avatar frames, stands and every image. None of them may carry
+            This covers themes, avatar frames, stands, skins and every image. None of them may carry
             sexual or graphic content, hate or harassment, or political or religious messaging, such
             as slogans, symbols of parties or movements, or imagery of wars and conflicts. A
             country's flag on its own is fine.
