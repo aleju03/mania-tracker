@@ -51,6 +51,13 @@ Local imports: `COMPANELLA_LOCAL_IMPORT` (on; `false` hides and refuses them),
 `COMPANELLA_LOCAL_IMPORT_MAX_BYTES_PER_DAY` (1 GiB),
 `COMPANELLA_LOCAL_IMPORT_SLOTS` (2, how many are worked on at once) and
 `COMPANELLA_LOCAL_IMPORT_CPU_PRESSURE` (50, where they slow down).
+`COMPANELLA_PACKING` (off) packs replays, chart files, press timing and local
+chart analyses between imports (Packing in `companella/architecture.md`). Turn
+it on only once the build that reads them has run for a while: an older build
+cannot read what was packed, so going back past it after that needs a backup.
+Turning it off stops the packing and changes nothing already packed. The log
+line is `companella_packed`. The space freed inside the database files is used
+again by new rows; the files themselves shrink only with a vacuum.
 `COMPANELLA_UPLOAD_TURNS` (4) is how many upload requests the serving
 process works on at once; the rest wait in order and are never refused.
 `COMPANELLA_NATIVE_ANALYSIS` (off) uses the Rust addon without the native

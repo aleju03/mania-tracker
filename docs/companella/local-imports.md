@@ -128,7 +128,7 @@ gave it away, beyond the osu! score it matched (below).
 
 The press timing is how far off each of up to 512 notes was. It is read from
 the other plays' replays the first time something is compared with them and
-kept in `companella_timing_signatures` (512 bytes a play), with the new play's
+kept in `companella_timing_signatures` (up to 512 bytes a play, about 292 packed), with the new play's
 own when there was any other to compare it with. A changed name,
 date or score, or a shift of every press, leaves it as it was. Two plays are
 compared with each note read against the median of the notes around it, so two

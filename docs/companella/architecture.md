@@ -77,6 +77,9 @@ Backend, all under `backend/src/integrations/companella/`:
 | `installations.ts` | The rows behind the page, plus rename / revoke. |
 | `storage.ts` | R2 (production) and a local-disk adapter (never in production). |
 | `chart-bytes.ts` | Chart bytes in the .osu artifacts database (`companella_chart_files`), the object store as fallback, and the job that moves older charts over. |
+| `chart-packs.ts` | Settled chart files packed by mapset, or read from the site's own copy of the same file. |
+| `replay-codec.ts`, `replay-packing.ts` | Settled plays' replays in about 41% of their size, and back to the exact file. |
+| `packing.ts` | The loop on the import thread that folds and packs between imports (`COMPANELLA_PACKING`). |
 | `artifacts.ts` | Staged/committed object registry. An object stays while something points at it; the rest is collected. |
 | `charts.ts` | Exact chart bytes, parsed facts, shared-pool consent. |
 | `chart-matching.ts` | Read-only relationship lookup and the directional rate. |
@@ -106,6 +109,7 @@ Backend, all under `backend/src/integrations/companella/`:
 | `native-analysis.ts` | An import's chart work through the Rust addon, and when its numbers may be used. |
 | `ownership.ts` | Whether a local import is another player's, looks made up, or is past what the player has shown, and the admin's decisions on names. |
 | `timing-match.ts` | The press-timing signature two plays are compared by, and the test for generated presses. |
+| `timing-signature-cell.ts` | That signature packed. |
 | `replay-import.ts` | Admin replay imports: a player's `.osr` files dropped on `/admin/bridgers?tab=import`, staged as ordinary submissions and fed to the lane a few at a time (see "Admin replay imports"). |
 | `manual-scores.ts` | Plays an admin enters by hand on `/admin/players?tab=add`, with no replay: staged as submissions the ordinary job rates (see "Admin manual entries"). |
 | `bancho-py.ts` | Plays from a private server that runs bancho.py, in "Add a missing score": the account link, the rate-limited API client, the cached play lists, and staging a play as a manual entry. One `BanchoPyServer` per server, told apart by a spec. |
@@ -303,6 +307,47 @@ the receipt and the replay's registry row, took about 4,080.
   empty when all match). It held the boot about 9 s for 147,000 plays. The
   maintenance pass removes the `*_old` rows three days later, and never while
   `different` lists anything. Settled plays are not folded before that. See `docs/companella-operations.md` for going back.
+
+## Packing
+
+`packing.ts` runs on the import thread while no import waits, workers are not
+paused and the box is not short of CPU or disk. It always folds settled plays
+(the maintenance pass does too, in 1.5 s every 15 minutes). The rest is behind
+`COMPANELLA_PACKING`, in this order:
+
+- **Press timing**: `companella_timing_signatures.version` 2, about 292 bytes
+  instead of 504. Offsets are rounded to 3 ms, misses are exact. A comparison
+  that comes out at 0.5 or more is made again with the exact offsets from the
+  play's replay, so nothing is refused, held or flagged on rounded ones unless
+  that replay is gone.
+- **Local chart analyses**: `classification_json` and `msd_json` as the codec
+  cells official charts use.
+- **Chart files**: an hour after it arrived, a chart leaves
+  `companella_chart_files`. When the site stores the same file as an official
+  difficulty's (about two thirds), `companella_chart_places` names that entry
+  of `osu_file_packs`, and the pack keeps the entry for as long as it is named,
+  also after osu! has a newer version. Otherwise it goes into its mapset's pack
+  in `companella_chart_packs`. The place is written in the transaction that
+  removes the chart's own row.
+- **Replays**: a player's folded replays, up to 256 or 8 MB read at a time,
+  once 64 wait or the oldest is a week old. The new object is written, then the
+  plays are pointed at it, then the old objects go. `packed_bytes` on the play
+  is null for a replay stored as it arrived, 0 for one that was looked at and
+  kept as it is, else its packed length. `replay_bytes` stays the file's own
+  size, and quotas count that.
+
+The replay format (`native/crates/replay-codec`) undoes osu!'s LZMA, predicts
+the presses from the chart's notes and codes what is left; reading it back
+writes the LZMA again as osu! does. Every replay is rebuilt and compared before
+its packed form is used, and one that would not come back byte for byte stays as
+it is. Reading one needs the exact chart it was packed with, which is stored as
+long as a play is on it. It takes about 0.3 s of CPU either way.
+
+The addon is `backend/vendor/replay-codec/<platform>-<arch>.node`, built by
+`build.sh` beside it and committed. It is separate from `mania-native`, whose
+second SQLite must stay out of the server process. `trained-1.bin` is part of
+the format: a change to it or to the model needs a new version byte, and the
+old one has to stay readable.
 
 ## Retention and quotas
 

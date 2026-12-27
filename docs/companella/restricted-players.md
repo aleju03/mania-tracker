@@ -115,7 +115,8 @@ object store), so references, quotas, collection and takedown work as before.
 Charts stored earlier are copied over by `companella_chart_files_move`, which
 flips each row and then deletes the object. The bytes are written before the
 row flips, so a crash leaves an extra copy and never a row pointing at
-nothing. Replays stay in the object store.
+nothing. Once settled they are packed (Packing in `architecture.md`). Replays
+stay in the object store.
 
 R2 bills per write, so a bundle's replays (local imports) go out up to 128 or
 about 2 MB to an object (`storeReplayGroup`). Each keeps its own registry row and key, with
