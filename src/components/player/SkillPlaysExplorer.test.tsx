@@ -405,6 +405,40 @@ describe("SkillPlaysExplorer bounded cohorts", () => {
     expect(fetchDanEvidence.mock.calls.some(([, , , options]) => options?.offset === 200)).toBe(true);
   }, 30_000);
 
+  it("asks for the picked skillsets' own Dan plays, and drops the filter where the side has none", async () => {
+    const clear = (index: number, skillsets: string[]) => ({
+      play: play(index, "Best"),
+      chartDan: 5, chartDanLabel: "5", creditedDan: 5, creditedDanLabel: "5",
+      clearAccuracy: 0.97, skillsets, countsTowardDan: true,
+    });
+    // Best 215 stands for a jack play under the 200 the list opens with.
+    const all = [clear(1, ["stamina"]), clear(3, ["speed", "tech"]), clear(4, ["jack"])];
+    fetchDanEvidence.mockImplementation((_: number, __: number, side: string, options: { skillsets?: string[] }) => {
+      if (side === "ln") return Promise.resolve({ clears: [clear(900, [])], rejected: [], skillsets: [], totalClears: 1 });
+      const wanted = options.skillsets;
+      return Promise.resolve({
+        clears: wanted ? [...all, clear(215, ["jack"])].filter((entry) => entry.skillsets.some((id) => wanted.includes(id))) : all,
+        rejected: [], totalClears: 230,
+        skillsets: ["jack", "tech", "speed", "stamina"].map((id) => ({ id })),
+      });
+    });
+    render(<I18nProvider i18n={getI18n("en")}>
+      <SkillPlaysExplorer userId={41023} username="player" modes={[mode]} view="dan" />
+    </I18nProvider>);
+    await screen.findByText("Best 1");
+    fireEvent.click(await findFilterButton("Jack"));
+    expect(await screen.findByText("Best 215")).toBeTruthy();
+    expect(screen.getByText("Best 4")).toBeTruthy();
+    expect(screen.queryByText("Best 1")).toBeNull();
+    fireEvent.click(await findFilterButton("Tech"));
+    expect(await screen.findByText("Best 3")).toBeTruthy();
+    expect(await screen.findByText("Best 215")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "LN" }));
+    expect(await screen.findByText("Best 900")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Jack" })).toBeNull();
+  });
+
   it("searches every MSD play, not just the first 200", async () => {
     fetchSkillPlays.mockImplementation((_: number, __: number, ___: string, options: { offset?: number }) => {
       const offset = options.offset ?? 0;

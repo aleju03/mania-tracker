@@ -2583,6 +2583,8 @@ export async function fetchLivePlayerDanEvidenceDirect(
     /** Also return the rated plays the clear rules turned away. */
     includeRejected?: boolean;
     rejectedLimit?: number;
+    /** Narrows both returned lists to plays filed under any of these tiles. */
+    skillsets?: string[];
     /** Orders the returned clear/rejection pages; the estimate remains best-first. */
     sort?: "rating" | "recent";
     /** Skips the browser's cached copy (the endpoint is served with a short max-age). */
@@ -2600,6 +2602,7 @@ export async function fetchLivePlayerDanEvidenceDirect(
   }
   if (options.scoreId != null) query.set("scoreId", String(options.scoreId));
   if (options.importId) query.set("importId", options.importId);
+  if (options.skillsets?.length) query.set("skillset", options.skillsets.join(","));
   if (options.sort === "recent") query.set("sort", "recent");
   // Pages the "all clears" list past the default window (server-clamped).
   if (Number.isInteger(options.limit) && options.limit! > 0) query.set("limit", String(options.limit));

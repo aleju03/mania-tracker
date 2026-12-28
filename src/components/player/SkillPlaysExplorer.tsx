@@ -98,6 +98,12 @@ type DanRow =
   | { kind: "rejected"; play: LivePlayerSkillPlay; dan: number | null; rejected: LivePlayerDanRejectedPlay }
   | { kind: "pending"; play: LivePlayerSkillPlay; dan: null; pending: LivePlayerDanPendingPlay };
 
+interface DanCohort {
+  rows: DanRow[];
+  /** Every skillset this side has plays in, not only those among the rows. */
+  skillsets: string[];
+}
+
 interface CohortCacheEntry<T> {
   expiresAt: number;
   promise: Promise<T>;
@@ -105,7 +111,7 @@ interface CohortCacheEntry<T> {
 }
 
 const msdCohortCache = new Map<string, CohortCacheEntry<LivePlayerSkillPlay[]>>();
-const danCohortCache = new Map<string, CohortCacheEntry<DanRow[]>>();
+const danCohortCache = new Map<string, CohortCacheEntry<DanCohort>>();
 const unratedCohortCache = new Map<string, CohortCacheEntry<LivePlayerUnratedPlay[]>>();
 
 function loadCachedCohort<T>(
@@ -238,7 +244,7 @@ function loadDanCohort(
   side: "rc" | "ln",
   sort: "rating" | "recent",
   options: { fresh?: boolean } = {},
-): Promise<DanRow[]> {
+): Promise<DanCohort> {
   const key = danCohortKey(userId, keyCount, side, sort);
   if (options.fresh) danCohortCache.delete(key);
   return loadCachedCohort(danCohortCache, key, async () => {
@@ -249,14 +255,44 @@ function loadDanCohort(
       sort,
       ...(options.fresh ? { fresh: true } : {}),
     });
-    return danRowsFrom(payload, sort).slice(0, PLAYS_COHORT_SIZE);
+    return danCohortFrom(payload, sort, PLAYS_COHORT_SIZE);
   });
+}
+
+// A cohort of its own for the skillsets picked: their best plays can all sit
+// under the 200 the list opens with.
+function loadDanSkillsetCohort(
+  userId: number,
+  keyCount: number,
+  side: "rc" | "ln",
+  sort: "rating" | "recent",
+  skillsets: string[],
+  options: { fresh?: boolean } = {},
+): Promise<DanCohort> {
+  const key = danSkillsetCohortKey(userId, keyCount, side, sort, skillsets);
+  if (options.fresh) danCohortCache.delete(key);
+  return loadCachedCohort(danCohortCache, key, async () => {
+    const payload = await fetchLivePlayerDanEvidenceDirect(userId, keyCount, side, {
+      limit: PLAYS_COHORT_SIZE,
+      includeRejected: true,
+      rejectedLimit: PLAYS_COHORT_SIZE,
+      sort,
+      skillsets: [...skillsets].sort(),
+      ...(options.fresh ? { fresh: true } : {}),
+    });
+    // The plays still in line have no skillset, so they must not take up rows.
+    return danCohortFrom({ ...payload, pending: [] }, sort, PLAYS_COHORT_SIZE);
+  });
+}
+
+function danSkillsetCohortKey(userId: number, keyCount: number, side: "rc" | "ln", sort: "rating" | "recent", skillsets: string[]): string {
+  return `${danCohortKey(userId, keyCount, side, sort)}:${[...skillsets].sort().join(",")}`;
 }
 
 // Every clear, for a search: the cohort above holds the best 200, and a map
 // further down could never be found. Read a page at a time, only while a
 // search is open.
-function loadDanSearchCohort(userId: number, keyCount: number, side: "rc" | "ln", sort: "rating" | "recent"): Promise<DanRow[]> {
+function loadDanSearchCohort(userId: number, keyCount: number, side: "rc" | "ln", sort: "rating" | "recent"): Promise<DanCohort> {
   return loadCachedCohort(danCohortCache, `${danCohortKey(userId, keyCount, side, sort)}:all`, async () => {
     const first = await fetchLivePlayerDanEvidenceDirect(userId, keyCount, side, {
       limit: PLAYS_COHORT_SIZE,
@@ -270,8 +306,25 @@ function loadDanSearchCohort(userId: number, keyCount: number, side: "rc" | "ln"
       clears.push(...page.clears);
       if (page.clears.length < PLAYS_COHORT_SIZE) break;
     }
-    return danRowsFrom({ ...first, clears }, sort);
+    return danCohortFrom({ ...first, clears }, sort);
   });
+}
+
+function danCohortFrom(payload: LivePlayerDanEvidence, sort: "rating" | "recent", limit?: number): DanCohort {
+  const rows = danRowsFrom(payload, sort);
+  const present = new Set([
+    ...(payload.skillsets ?? []).map((skillset) => skillset.id),
+    ...rows.flatMap(danRowSkillsets),
+  ]);
+  return {
+    rows: limit == null ? rows : rows.slice(0, limit),
+    skillsets: Object.keys(DAN_SKILLSET_META).filter((id) => present.has(id)),
+  };
+}
+
+/** The tiles a row is filed under; a play still in line has none yet. */
+function danRowSkillsets(row: DanRow): string[] {
+  return (row.kind === "clear" ? row.clear.skillsets : row.kind === "rejected" ? row.rejected.skillsets : undefined) ?? [];
 }
 
 function danRowsFrom(payload: LivePlayerDanEvidence, sort: "rating" | "recent"): DanRow[] {
@@ -339,21 +392,24 @@ function loadUnratedSearchCohort(userId: number, keyCount: number, unratedSort: 
   });
 }
 
-// A search reads every play of a list, not just the cohort it opens with:
-// the rows to narrow while a search is open, null otherwise or until loaded.
-function useSearchRows<T>(query: string, cacheKey: string, load: () => Promise<T[]>): T[] | null {
-  const searching = query.trim() !== "";
+// A search (or a dan skillset) reads past the cohort a list opens with:
+// the rows to narrow while one is on, null otherwise or until loaded. A moved
+// `refreshNonce` loads them again, keeping the old rows until they land.
+function useSearchRows<T>(searching: boolean, cacheKey: string, load: (fresh: boolean) => Promise<T[]>, refreshNonce = 0): T[] | null {
   const [state, setState] = useState<{ key: string; rows: T[] } | null>(null);
   const loadRef = useRef(load);
   loadRef.current = load;
+  const seenRefreshNonce = useRef(refreshNonce);
   useEffect(() => {
     if (!searching) return;
     let cancelled = false;
-    loadRef.current()
+    const fresh = seenRefreshNonce.current !== refreshNonce;
+    seenRefreshNonce.current = refreshNonce;
+    loadRef.current(fresh)
       .then((rows) => { if (!cancelled) setState({ key: cacheKey, rows }); })
       .catch(() => {});
     return () => { cancelled = true; };
-  }, [cacheKey, searching]);
+  }, [cacheKey, refreshNonce, searching]);
   return searching && state?.key === cacheKey ? state.rows : null;
 }
 
@@ -429,6 +485,9 @@ export function SkillPlaysExplorer({ userId, username, modes, view, views, onVie
   const [gradeFilter, setGradeFilter] = useState<GradeFilter>({});
   // Not stored either: a search is about one visit.
   const [searchQuery, setSearchQuery] = useState("");
+  // The dan list's skillsets, any of which keeps a play. Not stored either.
+  const [skillsetFilter, setSkillsetFilter] = useState<string[]>([]);
+  const [availableSkillsets, setAvailableSkillsets] = useState<string[]>([]);
   const [cohortGrades, setCohortGrades] = useState<string[]>([]);
   // Reported by whichever list is mounted, from the cohort it actually holds,
   // so no chip is offered for a mod nothing in view was played with.
@@ -497,6 +556,16 @@ export function SkillPlaysExplorer({ userId, username, modes, view, views, onVie
     if (grades.length === 0) return;
     setCohortGrades((current) => (current.length === grades.length && current.every((grade, index) => grade === grades[index]) ? current : grades));
   }, []);
+  // Unlike the two above, an empty report here is real (6K LN has no
+  // skillsets), so the list only reports once its plays are in. A skillset the
+  // new list does not have stops filtering with its chip.
+  const handleAvailableSkillsets = useCallback((skillsets: string[]) => {
+    setAvailableSkillsets(skillsets);
+    setSkillsetFilter((current) => {
+      const kept = current.filter((id) => skillsets.includes(id));
+      return kept.length === current.length ? current : kept;
+    });
+  }, []);
   const availableGrades = getAvailableGrades(cohortGrades, gradeFilter);
   // A chip that stopped being on offer (another keymode, the other view) must
   // not keep filtering from off screen, where nothing could switch it back.
@@ -512,6 +581,7 @@ export function SkillPlaysExplorer({ userId, username, modes, view, views, onVie
   const activeFilterCount = (maxPerChart !== 0 ? 1 : 0)
     + Object.keys(modFilter).length
     + Object.keys(gradeFilter).length
+    + (view === "dan" ? skillsetFilter.length : 0)
     + (hideRanked ? 1 : 0)
     + (hideGraveyard ? 1 : 0)
     + (hideLoved ? 1 : 0)
@@ -738,6 +808,11 @@ export function SkillPlaysExplorer({ userId, username, modes, view, views, onVie
           activeCount={activeFilterCount}
           onOpenChange={setShowFilters}
         >
+          {view === "dan" && availableSkillsets.length > 1 ? (
+            <FilterRow label={t`Skillset`}>
+              <SkillsetControl skillsets={availableSkillsets} value={skillsetFilter} onChange={setSkillsetFilter} />
+            </FilterRow>
+          ) : null}
           <FilterRow label={t`Rates per chart`}>
             <RateCapControl value={maxPerChart} onChange={setMaxPerChart} />
           </FilterRow>
@@ -879,10 +954,12 @@ export function SkillPlaysExplorer({ userId, username, modes, view, views, onVie
           showRejected={showRejected}
           modFilter={modFilter}
           gradeFilter={gradeFilter}
+          skillsetFilter={skillsetFilter}
           query={searchQuery}
           refreshNonce={refreshNonce}
           onAvailableMods={handleAvailableMods}
           onAvailableGrades={handleAvailableGrades}
+          onAvailableSkillsets={handleAvailableSkillsets}
           onSettled={onListSettled}
           onOpen={openDetail}
         />
@@ -1045,7 +1122,7 @@ function MsdPlaysList({
   const grades = useMemo(() => cohortGradeKeys(cohort), [cohort]);
   useEffect(() => { onAvailableGrades(grades); }, [grades, onAvailableGrades]);
 
-  const searchRows = useSearchRows(query, cacheKey, () => loadMsdSearchCohort(userId, keyCount, axis, sort));
+  const searchRows = useSearchRows(query.trim() !== "", cacheKey, () => loadMsdSearchCohort(userId, keyCount, axis, sort));
   const filtered = useMemo(() => {
     const seenPerChart = new Map<number, number>();
     const tokens = searchTokens(query);
@@ -1193,6 +1270,8 @@ function UnratedPlayRow({
 
 // --- Dan list -------------------------------------------------------------
 
+const EMPTY_DAN_COHORT: DanCohort = { rows: [], skillsets: [] };
+
 function DanPlaysList({
   userId,
   keyCount,
@@ -1206,10 +1285,12 @@ function DanPlaysList({
   showRejected,
   modFilter,
   gradeFilter,
+  skillsetFilter,
   query,
   refreshNonce,
   onAvailableMods,
   onAvailableGrades,
+  onAvailableSkillsets,
   onSettled,
   onOpen,
 }: {
@@ -1225,12 +1306,15 @@ function DanPlaysList({
   showRejected: boolean;
   modFilter: ModFilterState;
   gradeFilter: GradeFilter;
+  /** Skillset tiles to keep, any of them; empty keeps every play. */
+  skillsetFilter: string[];
   /** The map search, matched against title, artist, difficulty and mapper. */
   query: string;
   /** Bumped by the toolbar's refresh; a change fetches past every cache. */
   refreshNonce: number;
   onAvailableMods: (mods: string[]) => void;
   onAvailableGrades: (grades: string[]) => void;
+  onAvailableSkillsets: (skillsets: string[]) => void;
   onSettled?: (() => void) | undefined;
   onOpen: (play: LivePlayerSkillPlay, rating: { label: string; color: string; dan?: MapDetailPlayContext["dan"] }) => void;
 }) {
@@ -1238,7 +1322,8 @@ function DanPlaysList({
   // Carry the same Dan evidence into the detail popup as the list row.
   const overallLabel = i18n._(OVERALL_AXIS_META.labelMsg);
   const cacheKey = danCohortKey(userId, keyCount, side, sort);
-  const [cohort, setCohort] = useState<DanRow[]>(() => peekCachedCohort(danCohortCache, cacheKey) ?? []);
+  const [loaded, setLoaded] = useState<DanCohort>(() => peekCachedCohort(danCohortCache, cacheKey) ?? EMPTY_DAN_COHORT);
+  const cohort = loaded.rows;
   const [visibleLimit, setVisibleLimit] = useState(PLAYS_REVEAL_STEP);
   // Which turned-away row has its reason open, if any. One at a time: the
   // reasons are a sentence each and a list of them is the wall of text the
@@ -1256,18 +1341,22 @@ function DanPlaysList({
     seenRefreshNonce.current = refreshNonce;
     if (shownIdentity.current !== listIdentity) {
       shownIdentity.current = listIdentity;
-      setCohort([]);
+      setLoaded(EMPTY_DAN_COHORT);
     }
-    if (fresh) danCohortCache.delete(danCohortKey(userId, keyCount, side, oppositeSort(sort)));
+    if (fresh) {
+      // Every list of this side: both orders, and any search or skillset one.
+      const prefix = `${userId}:${keyCount}:${side}:`;
+      for (const key of [...danCohortCache.keys()]) if (key.startsWith(prefix)) danCohortCache.delete(key);
+    }
     const cached = fresh ? undefined : peekCachedCohort(danCohortCache, cacheKey);
-    if (cached) setCohort(cached);
+    if (cached) setLoaded(cached);
     setOpenReason(null);
     setLoading(fresh || cached == null);
     setError(null);
     loadDanCohort(userId, keyCount, side, sort, { fresh })
-      .then((rows) => {
+      .then((next) => {
         if (cancelled) return;
-        setCohort(rows);
+        setLoaded(next);
       })
       .catch((fetchError) => {
         if (cancelled) return;
@@ -1282,10 +1371,18 @@ function DanPlaysList({
     return () => { cancelled = true; };
   }, [cacheKey, keyCount, listIdentity, onSettled, refreshNonce, side, sort, userId]);
 
-  const searchRows = useSearchRows(query, cacheKey, () => loadDanSearchCohort(userId, keyCount, side, sort));
+  const searching = query.trim() !== "";
+  const searchRows = useSearchRows(
+    searching || skillsetFilter.length > 0,
+    searching ? cacheKey : danSkillsetCohortKey(userId, keyCount, side, sort, skillsetFilter),
+    (fresh) => (searching
+      ? loadDanSearchCohort(userId, keyCount, side, sort)
+      : loadDanSkillsetCohort(userId, keyCount, side, sort, skillsetFilter, { fresh })).then((found) => found.rows),
+    refreshNonce,
+  );
 
   const modKey = modFilterKey(modFilter);
-  useEffect(() => setVisibleLimit(PLAYS_REVEAL_STEP), [cacheKey, hideGraveyard, hideLocal, hideLoved, hideRanked, maxPerChart, showRejected, modKey, gradeFilter, query]);
+  useEffect(() => setVisibleLimit(PLAYS_REVEAL_STEP), [cacheKey, hideGraveyard, hideLocal, hideLoved, hideRanked, maxPerChart, showRejected, modKey, gradeFilter, skillsetFilter, query]);
 
   const cohortMods = useMemo(
     () => relevantModFilterKeys(cohort.flatMap((row) => {
@@ -1297,6 +1394,9 @@ function DanPlaysList({
   useEffect(() => { onAvailableMods(cohortMods); }, [cohortMods, onAvailableMods]);
   const grades = useMemo(() => cohortGradeKeys(cohort.map((row) => row.play)), [cohort]);
   useEffect(() => { onAvailableGrades(grades); }, [grades, onAvailableGrades]);
+  useEffect(() => {
+    if (loaded.rows.length > 0) onAvailableSkillsets(loaded.skillsets);
+  }, [loaded, onAvailableSkillsets]);
 
   const { rows, hidden } = useMemo(() => {
     const seenPerChart = new Map<number, number>();
@@ -1309,6 +1409,7 @@ function DanPlaysList({
       if (hiddenByChart(row.play, { hideRanked, hideGraveyard, hideLoved, hideLocal })) continue;
       if (!matchesPlayModFilter(row.play, modFilter)) continue;
       if (!matchesPlayGradeFilter(row.play, gradeFilter)) continue;
+      if (skillsetFilter.length > 0 && !danRowSkillsets(row).some((id) => skillsetFilter.includes(id))) continue;
       if (maxPerChart > 0) {
         const seen = seenPerChart.get(row.play.beatmapId) ?? 0;
         if (seen >= maxPerChart) continue;
@@ -1317,7 +1418,7 @@ function DanPlaysList({
       kept.push(row);
     }
     return { rows: kept, hidden: source.length - kept.length };
-  }, [cohort, gradeFilter, hideGraveyard, hideLocal, hideLoved, hideRanked, maxPerChart, showRejected, modFilter, query, searchRows]);
+  }, [cohort, gradeFilter, hideGraveyard, hideLocal, hideLoved, hideRanked, maxPerChart, showRejected, modFilter, query, searchRows, skillsetFilter]);
   const visibleRows = rows.slice(0, visibleLimit);
 
   return (
@@ -1797,7 +1898,7 @@ function UnratedPlaysList({
   const grades = useMemo(() => cohortGradeKeys(cohort.map((item) => item.play)), [cohort]);
   useEffect(() => { onAvailableGrades(grades); }, [grades, onAvailableGrades]);
 
-  const searchRows = useSearchRows(query, cacheKey, () => loadUnratedSearchCohort(userId, keyCount, unratedSort, sort));
+  const searchRows = useSearchRows(query.trim() !== "", cacheKey, () => loadUnratedSearchCohort(userId, keyCount, unratedSort, sort));
   const filtered = useMemo(() => {
     const seenPerChart = new Map<number, number>();
     const tokens = searchTokens(query);
@@ -2350,6 +2451,41 @@ function RateCapControl({ value, onChange }: { value: number; onChange: (next: n
             }`}
           >
             {cap === 0 ? t`All` : cap}
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+/** The dan list's skillsets: any number on at once, each in its own color. */
+function SkillsetControl({
+  skillsets,
+  value,
+  onChange,
+}: {
+  skillsets: string[];
+  value: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const { i18n } = useLingui();
+  return (
+    <>
+      {skillsets.map((id) => {
+        const meta = DAN_SKILLSET_META[id];
+        const active = value.includes(id);
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onChange(active ? value.filter((entry) => entry !== id) : [...value, id])}
+            aria-pressed={active}
+            className={`cursor-pointer rounded-full px-2 py-1 text-[11.5px] font-semibold transition-colors ${
+              active ? "bg-osu-b3" : "text-osu-f1 hover:text-osu-l1"
+            }`}
+            style={active ? { color: meta.color } : undefined}
+          >
+            {i18n._(meta.labelMsg)}
           </button>
         );
       })}
