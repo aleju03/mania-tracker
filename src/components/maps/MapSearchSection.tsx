@@ -772,22 +772,26 @@ function DanBadgeWall({
           })}
         </div>
       ))}
-      {selection != null && drag == null && (
-        <DanStepGauges ui={ui} apply={apply} lo={selection.lo} hi={selection.hi} context={readoutContext} onHover={setHoveredStep} />
+      {/* Stays up through a press: every tap is a drag until release, so
+          hiding it mid-drag would jump everything below on each tap. */}
+      {selection != null && (
+        <div className="flex flex-col justify-center" style={{ minHeight: scaledPx(DAN_GAUGES_H) }}>
+          <DanStepGauges ui={ui} apply={apply} lo={selection.lo} hi={selection.hi} context={readoutContext} onHover={setHoveredStep} />
+        </div>
       )}
       <div className="flex h-4 items-center gap-2 text-[10px] font-bold uppercase tracking-wide text-osu-f1/70">
         <span className="min-w-0 truncate">
           {hovered != null
             ? describe(hovered.group, [hovered.level])
             : drag
-              ? describe(drag.group, paintLevels(drag, levelsOn(drag.group)))
+              ? danLevelsReadout(paintLevels(drag, levelsOn(drag.group)), drag.group.context, i18n) || t`any`
               : hoveredStep != null
                 ? hoveredStep
                 : selection
                   ? danSelectionReadout(ui, readoutContext, i18n)
                   : t`any`}
         </span>
-        {selection != null && drag == null && (
+        {selection != null && (
           <button
             type="button"
             onClick={() => commit([], activeGroup)}
@@ -899,6 +903,10 @@ function DanStepGauges({
     </div>
   );
 }
+
+// Tall enough for the lone gauge, so going between one dan and a range of them
+// keeps the same height.
+const DAN_GAUGES_H = 118;
 
 const GAUGE_W = 200;
 const GAUGE_CX = 100;

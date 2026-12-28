@@ -251,6 +251,18 @@ describe("MapSearchSection cold-load fetch", () => {
     view.unmount();
   });
 
+  it("keeps the step gauges up while a badge is pressed", () => {
+    const view = render(
+      withI18n(<MapSearchSection state={{ ...DEFAULT_STATE, keys: ["4k"], danMin: 3, danMax: 5 }} onChange={() => {}} liveBackendEnabled={true} />),
+    );
+    const gauges = () => within(document.body).queryAllByLabelText(/^[35]--$/).length;
+    const before = gauges();
+    expect(before).toBeGreaterThan(0);
+    fireEvent.pointerDown(within(document.body).getAllByTitle("4K 7th dan").at(-1)!, { button: 0 });
+    expect(gauges()).toBe(before);
+    view.unmount();
+  });
+
   it("narrows a picked dan to one step and back to the whole dan", async () => {
     const onChange = vi.fn();
     const view = render(
