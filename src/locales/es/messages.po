@@ -10734,6 +10734,7 @@ msgstr "Línea doble"
 msgid "Double Tap"
 msgstr "Doble toque"
 
+#: src/components/maps/MapSearchSection.tsx
 #: src/lib/pack-run.ts
 msgid "Double Time"
 msgstr "Double Time"
@@ -10743,8 +10744,8 @@ msgstr "Double Time"
 #~ msgstr "Double Time / Nightcore"
 
 #: src/components/maps/MapSearchSection.tsx
-msgid "Double Time stars"
-msgstr "Estrellas con Double Time"
+#~ msgid "Double Time stars"
+#~ msgstr "Estrellas con Double Time"
 
 #. placeholder {0}: entry.card.doubled
 #: src/components/packs/run/chain/ChainDetails.tsx
@@ -13851,6 +13852,7 @@ msgstr "Adivinar al azar"
 msgid "HALF"
 msgstr "MITAD"
 
+#: src/components/maps/MapSearchSection.tsx
 #: src/lib/pack-run.ts
 msgid "Half Time"
 msgstr "Half Time"
@@ -13860,8 +13862,8 @@ msgstr "Half Time"
 #~ msgstr "Half Time / Daycore"
 
 #: src/components/maps/MapSearchSection.tsx
-msgid "Half Time stars"
-msgstr "Estrellas con Half Time"
+#~ msgid "Half Time stars"
+#~ msgstr "Estrellas con Half Time"
 
 #: src/lib/signature-shared.ts
 msgid "Half year"
@@ -18456,6 +18458,7 @@ msgstr "moderación"
 #~ msgstr "mods"
 
 #: src/components/maps/MapScoresBoard.tsx
+#: src/components/maps/MapSearchSection.tsx
 #: src/components/me/MyDataPanel.tsx
 #: src/components/player/BestScoresControls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx

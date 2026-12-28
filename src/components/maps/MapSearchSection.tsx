@@ -20,6 +20,7 @@ import { SkillPicker, validPatternIds, validSkillIds } from "./PatternPicker";
 import { playPatternHit } from "./patternSfx";
 import { RangePill, type RangePillSkin } from "./RangePill";
 import { danScaleImage, danScaleLabel, type DanScaleContext } from "../../lib/dan-images";
+import { danLevels, danRuns, danSelectionOf } from "../../lib/dan-selection";
 import { SearchCardGrid, SearchCardGridSkeleton, toPreviewTrack } from "./SearchCard";
 import { savedSearchSortToRestore } from "./searchSortPreference";
 import { savedSearchVibroToRestore } from "./searchVibroPreference";
@@ -113,6 +114,8 @@ export interface MapSearchUiState {
   // Step on each dan bound, -2..2 for "--" through "++"; null is the whole dan.
   danMinStep: number | null;
   danMaxStep: number | null;
+  // Levels between the bounds left out of the pick: 1, 4 and 5 is 1 to 5 without 2 and 3.
+  danSkip: number[];
   // The keymode whose ladder the dan bounds are read on (4, 6 or 7); null on
   // links from before it, where the Keys facet scoped the dan instead.
   danKeys: number | null;
@@ -171,7 +174,7 @@ function stateKey(s: MapSearchUiState): string {
     s.rate,
     s.starScale,
     serializeMsdRanges(s.msd),
-    s.starMin, s.starMax, s.bpmMin, s.bpmMax, s.odMin, s.odMax, s.lenMin, s.lenMax, s.lnMin, s.lnMax, s.danMin, s.danMax, s.danMinStep, s.danMaxStep, s.danKeys, s.danLn,
+    s.starMin, s.starMax, s.bpmMin, s.bpmMax, s.odMin, s.odMax, s.lenMin, s.lenMax, s.lnMin, s.lnMax, s.danMin, s.danMax, s.danMinStep, s.danMaxStep, s.danSkip, s.danKeys, s.danLn,
     s.sort, s.dir, s.page,
   ]);
 }
@@ -191,7 +194,7 @@ function pruneForKeys(ui: MapSearchUiState, keys: string[]): Partial<MapSearchUi
     msd: msdRangesForFacet(ui.msd, keys),
     // A dan read on a keymode the new Keys pick leaves out would match nothing.
     ...(ui.danKeys != null && keys.length > 0 && !keys.includes(`${ui.danKeys}k`) && !(ui.danKeys === 6 && keys.includes("other"))
-      ? { danMin: null, danMax: null, danMinStep: null, danMaxStep: null, danKeys: null }
+      ? { danMin: null, danMax: null, danMinStep: null, danMaxStep: null, danSkip: [], danKeys: null }
       : {}),
   };
 }
@@ -319,23 +322,38 @@ function StatusChips({ ui, apply }: { ui: MapSearchUiState; apply: ApplyFn }) {
   );
 }
 
-// The star filter. Its heading picks the star rating it reads, osu!'s or
-// Sunny's Star Rating Rebirth, and the HT and DT badges beside it read that
-// rating at that speed: the filter, the Difficulty sort and the card stars.
-function StarSlider({ ui, apply }: { ui: MapSearchUiState; apply: ApplyFn }) {
+// The speed the whole search reads charts at: stars, dan, rating and skill, in
+// the filters, the sorts and the cards.
+function SpeedMods({ ui, apply }: { ui: MapSearchUiState; apply: ApplyFn }) {
   const { t } = useLingui();
-  const rateToggle = (mod: "HT" | "DT", rate: "ht" | "dt") => (
+  const toggle = (mod: "HT" | "DT", rate: "ht" | "dt", name: string) => (
     <button
       type="button"
       aria-pressed={ui.rate === rate}
-      aria-label={mod === "HT" ? t`Half Time stars` : t`Double Time stars`}
-      title={mod === "HT" ? t`Half Time stars` : t`Double Time stars`}
+      aria-label={name}
+      title={name}
       onClick={() => apply({ rate: ui.rate === rate ? "" : rate, page: 0 })}
-      className={`-my-0.5 inline-flex cursor-pointer transition-opacity hover:brightness-110 ${ui.rate === rate ? "" : "opacity-40 grayscale"}`}
+      // The padding widens the tap area without moving the badge.
+      className={`-m-1 inline-flex cursor-pointer p-1 transition-opacity hover:brightness-110 ${ui.rate === rate ? "" : "opacity-40 grayscale"}`}
     >
-      <ModBadge mod={mod} size={0.8} plain />
+      <ModBadge mod={mod} size={1} plain />
     </button>
   );
+  return (
+    <ChipGroup label={t`Mods`}>
+      {/* On the desktop row, as tall as the chips beside it. */}
+      <span className="flex items-center gap-2 sm:h-[31px]">
+        {toggle("HT", "ht", t`Half Time`)}
+        {toggle("DT", "dt", t`Double Time`)}
+      </span>
+    </ChipGroup>
+  );
+}
+
+// The star filter. Its heading picks the star rating it reads, osu!'s or
+// Sunny's Star Rating Rebirth.
+function StarSlider({ ui, apply }: { ui: MapSearchUiState; apply: ApplyFn }) {
+  const { t } = useLingui();
   const scaleOption = (scale: "" | "sunny", label: string, title: string) => (
     <button
       type="button"
@@ -360,10 +378,6 @@ function StarSlider({ ui, apply }: { ui: MapSearchUiState; apply: ApplyFn }) {
           {scaleOption("", "osu!", t`osu! star rating`)}
           <span aria-hidden className="h-2.5 w-px bg-white/15" />
           {scaleOption("sunny", "Sunny", t`Sunny's Star Rating Rebirth`)}
-          <span className="ml-1 inline-flex items-center gap-1">
-            {rateToggle("HT", "ht")}
-            {rateToggle("DT", "dt")}
-          </span>
         </span>
       )}
       onChange={(min, max) => apply({ starMin: min, starMax: max, page: 0 })}
@@ -522,6 +536,11 @@ function danReadout(value: number, context: DanScaleContext, i18n: I18n): string
   return i18n._(msg`${ordinal} dan`);
 }
 
+// "1st to 3rd dan, 5th dan": each run of neighbouring dans, in ladder order.
+function danLevelsReadout(levels: number[], context: DanScaleContext, i18n: I18n): string {
+  return danRuns(levels).map(([lo, hi]) => (lo === hi ? danReadout(lo, context, i18n) : danRangeReadout(lo, hi, context, i18n))).join(", ");
+}
+
 function danRangeReadout(lo: number, hi: number, context: DanScaleContext, i18n: I18n): string {
   const from = danReadout(lo, context, i18n);
   const to = danReadout(hi, context, i18n);
@@ -535,25 +554,39 @@ function danStepLabel(level: number, step: number, context: DanScaleContext): st
   return `${danScaleLabel(level, context)}${DAN_STEP_SUFFIX[step]}`;
 }
 
-// The committed selection's name. With no step set it reads as whole dans,
-// as before; with a step on either bound both ends use the card label form.
-function danSelectionReadout(
-  selection: { lo: number; hi: number; loStep: number | null; hiStep: number | null },
-  context: DanScaleContext,
-  i18n: I18n,
-): string {
-  const { lo, hi, loStep, hiStep } = selection;
-  if (loStep == null && hiStep == null) {
-    return lo === hi ? danReadout(lo, context, i18n) : danRangeReadout(lo, hi, context, i18n);
-  }
-  const from = danStepLabel(lo, loStep ?? -2, context);
-  const to = danStepLabel(hi, hiStep ?? 2, context);
-  return lo === hi && (loStep ?? -2) === (hiStep ?? 2) ? from : i18n._(msg`${from} to ${to}`);
+// The committed selection's name. With no step set it reads as whole dans; with
+// a step on either bound every end uses the card label form.
+function danSelectionReadout(ui: MapSearchUiState, context: DanScaleContext, i18n: I18n): string {
+  const levels = danLevels(ui);
+  if (ui.danMinStep == null && ui.danMaxStep == null) return danLevelsReadout(levels, context, i18n);
+  return danRuns(levels).map(([lo, hi]) => {
+    const loStep = lo === ui.danMin ? ui.danMinStep ?? -2 : -2;
+    const hiStep = hi === ui.danMax ? ui.danMaxStep ?? 2 : 2;
+    const from = danStepLabel(lo, loStep, context);
+    const to = danStepLabel(hi, hiStep, context);
+    return lo === hi && loStep === hiStep ? from : i18n._(msg`${from} to ${to}`);
+  }).join(", ");
 }
 
-// The badge wall: tap a badge to filter to exactly that dan, tap it again to
-// clear, or drag across badges to paint a range (shift-click extends from the
-// current selection). Unselected badges sit dimmed and desaturated; the
+// A press on the wall and where the pointer is now. "add" and "remove" paint the
+// run between the two onto the pick; "set" makes that run the pick.
+interface DanDrag {
+  group: DanLadderGroup;
+  anchor: number;
+  current: number;
+  mode: "add" | "remove" | "set";
+}
+
+function paintLevels({ anchor, current, mode }: DanDrag, picked: number[]): number[] {
+  const [lo, hi] = [Math.min(anchor, current), Math.max(anchor, current)];
+  const outside = mode === "set" ? [] : picked.filter((level) => level < lo || level > hi);
+  const run = mode === "remove" ? [] : Array.from({ length: hi - lo + 1 }, (_, index) => lo + index);
+  return [...outside, ...run].sort((a, b) => a - b);
+}
+
+// The badge wall: tap badges to add or remove dans, in any combination, or drag
+// across them to paint a run on or off, whichever the first badge would do
+// (shift-click selects the range from the pick's far end). Unselected badges sit dimmed and desaturated; the
 // selection pops to full color. A fixed-height readout under the wall names
 // whatever is hovered or selected, so the layout never moves. Only charts with
 // a stored chart analysis match while set.
@@ -582,22 +615,31 @@ function DanBadgeWall({
   const selection = ui.danMin != null && ui.danMax != null ? { lo: ui.danMin, hi: ui.danMax } : null;
   const selectedGroup = danSelectionGroup(ui);
   const [hoveredStep, setHoveredStep] = useState<string | null>(null);
-  const [drag, setDrag] = useState<{ group: DanLadderGroup; anchor: number; current: number } | null>(null);
+  const [drag, setDrag] = useState<DanDrag | null>(null);
   const [hovered, setHovered] = useState<{ group: DanLadderGroup; level: number } | null>(null);
   const dragRef = useRef(drag);
   dragRef.current = drag;
 
-  const commit = (lo: number | null, hi: number | null, group: DanLadderGroup) => {
-    playPatternHit(lo != null);
-    const danKeys = lo == null ? null : Number.parseInt(group.keysId, 10);
-    apply({ danMin: lo, danMax: hi, danMinStep: null, danMaxStep: null, danKeys, danLn: lo == null ? null : group.ln, page: 0 });
+  // The levels a new pick starts from; a pick on another ladder starts over.
+  const levelsOn = (group: DanLadderGroup) => (selectedGroup?.id === group.id ? danLevels(ui) : []);
+  const commit = (levels: number[], group: DanLadderGroup) => {
+    const next = danSelectionOf(levels);
+    const picked = next.danMin != null;
+    playPatternHit(picked);
+    // A step belongs to the dan at its end of the pick, so it stays while that dan does.
+    const several = picked && next.danMin !== next.danMax && ui.danMin !== ui.danMax && selectedGroup?.id === group.id;
+    apply({
+      ...next,
+      danMinStep: several && next.danMin === ui.danMin ? ui.danMinStep : null,
+      danMaxStep: several && next.danMax === ui.danMax ? ui.danMaxStep : null,
+      danKeys: picked ? Number.parseInt(group.keysId, 10) : null,
+      danLn: picked ? group.ln : null,
+      page: 0,
+    });
   };
-  const toggleSingle = (level: number, group: DanLadderGroup) => {
-    // Re-click toggles off only on the ladder the dan was picked on.
-    const same = selection && selection.lo === level && selection.hi === level && selectedGroup?.id === group.id;
-    if (same) commit(null, null, group);
-    else commit(level, level, group);
-  };
+  const startDrag = (level: number, group: DanLadderGroup): DanDrag => ({
+    group, anchor: level, current: level, mode: levelsOn(group).includes(level) ? "remove" : "add",
+  });
 
   const dragging = drag != null;
   useEffect(() => {
@@ -616,8 +658,7 @@ function DanBadgeWall({
       const state = dragRef.current;
       setDrag(null);
       if (!state) return;
-      if (state.anchor === state.current) toggleSingle(state.anchor, state.group);
-      else commit(Math.min(state.anchor, state.current), Math.max(state.anchor, state.current), state.group);
+      commit(paintLevels(state, levelsOn(state.group)), state.group);
     };
     // A vertical touch pan cancels the pointer: abort without applying.
     const onCancel = () => setDrag(null);
@@ -632,23 +673,18 @@ function DanBadgeWall({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragging]);
 
-  // Live paint while dragging (only on the ladder the drag started in); the
-  // committed selection otherwise, on its own ladder. A bare rawDan range
-  // from an old link highlights on each.
-  const paintFor = (group: DanLadderGroup) => {
-    if (drag) {
-      if (drag.group.id !== group.id) return null;
-      return { lo: Math.min(drag.anchor, drag.current), hi: Math.max(drag.anchor, drag.current) };
-    }
-    return selectedGroup == null || selectedGroup.id === group.id ? selection : null;
+  // Live paint while dragging (only on the ladder the drag started in, where the
+  // rest of the pick stays lit); the committed selection otherwise, on its own
+  // ladder. A bare rawDan range from an old link highlights on each.
+  const paintFor = (group: DanLadderGroup): number[] => {
+    if (drag) return drag.group.id === group.id ? paintLevels(drag, levelsOn(group)) : [];
+    return selectedGroup == null || selectedGroup.id === group.id ? danLevels(ui) : [];
   };
-  const describe = (group: DanLadderGroup, lo: number, hi?: number) => {
-    const name = hi == null || hi === lo
-      ? danReadout(lo, group.context, i18n)
-      : danRangeReadout(lo, hi, group.context, i18n);
-    // The prefix is the keymode itself ("4K", "7K"), so it stays as written.
-    return `${group.label} ${name}`;
-  };
+  // The prefix is the keymode itself ("4K", "7K"), so it stays as written.
+  const describe = (group: DanLadderGroup, levels: number[]) => (
+    levels.length === 0 ? t`any` : `${group.label} ${danLevelsReadout(levels, group.context, i18n)}`
+  );
+  const readoutContext = (selectedGroup ?? activeGroup).context;
   return (
     <div className="flex flex-col gap-2 select-none" style={{ touchAction: "pan-y" }} onPointerLeave={() => setHovered(null)}>
       <div className="flex items-center gap-3" role="tablist">
@@ -676,7 +712,7 @@ function DanBadgeWall({
             return (
               <div key={rowIndex} className="flex items-center gap-1 sm:gap-1.5">
                 {row.map((level) => {
-                  const active = groupPaint != null && level >= groupPaint.lo && level <= groupPaint.hi;
+                  const active = groupPaint.includes(level);
                   const isHovered = hovered != null && hovered.group.id === group.id && hovered.level === level;
                   const src = danScaleImage(level, group.context);
                   const label = danScaleLabel(level, group.context);
@@ -686,21 +722,21 @@ function DanBadgeWall({
                       type="button"
                       data-dan-level={level}
                       data-dan-group={group.id}
-                      title={describe(group, level)}
+                      title={describe(group, [level])}
                       aria-pressed={active}
                       onPointerDown={(event) => {
                         if (event.button !== 0 && event.pointerType === "mouse") return;
-                        if (event.shiftKey && selection) {
+                        if (event.shiftKey && selection && selectedGroup?.id === group.id) {
                           // Extend: anchor at the selection edge farthest from the tap.
                           const anchor = Math.abs(level - selection.lo) >= Math.abs(level - selection.hi) ? selection.lo : selection.hi;
-                          setDrag({ group, anchor, current: level });
+                          setDrag({ group, anchor, current: level, mode: "set" });
                           return;
                         }
-                        setDrag({ group, anchor: level, current: level });
+                        setDrag(startDrag(level, group));
                       }}
                       onClick={(event) => {
                         // Pointer commits handle mouse/touch; this is the keyboard path.
-                        if (event.detail === 0) toggleSingle(level, group);
+                        if (event.detail === 0) commit(paintLevels(startDrag(level, group), levelsOn(group)), group);
                       }}
                       onPointerEnter={(event) => {
                         if (event.pointerType === "mouse") setHovered({ group, level });
@@ -737,30 +773,30 @@ function DanBadgeWall({
         </div>
       ))}
       {selection != null && drag == null && (
-        <DanStepGauges ui={ui} apply={apply} lo={selection.lo} hi={selection.hi} context={(selectedGroup ?? activeGroup).context} onHover={setHoveredStep} />
+        <DanStepGauges ui={ui} apply={apply} lo={selection.lo} hi={selection.hi} context={readoutContext} onHover={setHoveredStep} />
       )}
       <div className="flex h-4 items-center gap-2 text-[10px] font-bold uppercase tracking-wide text-osu-f1/70">
-        <span>
+        <span className="min-w-0 truncate">
           {hovered != null
-            ? describe(hovered.group, hovered.level)
+            ? describe(hovered.group, [hovered.level])
             : drag
-              ? describe(drag.group, Math.min(drag.anchor, drag.current), Math.max(drag.anchor, drag.current))
+              ? describe(drag.group, paintLevels(drag, levelsOn(drag.group)))
               : hoveredStep != null
                 ? hoveredStep
                 : selection
-                  ? danSelectionReadout({ ...selection, loStep: ui.danMinStep, hiStep: ui.danMaxStep }, (selectedGroup ?? activeGroup).context, i18n)
+                  ? danSelectionReadout(ui, readoutContext, i18n)
                   : t`any`}
         </span>
         {selection != null && drag == null && (
           <button
             type="button"
-            onClick={() => commit(null, null, activeGroup)}
-            className="lowercase text-osu-f1/50 hover:text-osu-pink-light transition-colors cursor-pointer"
+            onClick={() => commit([], activeGroup)}
+            className="shrink-0 lowercase text-osu-f1/50 hover:text-osu-pink-light transition-colors cursor-pointer"
           >
             <Trans>clear</Trans>
           </button>
         )}
-        <span className="ml-auto font-normal lowercase text-osu-f1/40"><Trans>rough estimate, may be off</Trans></span>
+        <span className="ml-auto shrink-0 font-normal lowercase text-osu-f1/40"><Trans>rough estimate, may be off</Trans></span>
       </div>
     </div>
   );
@@ -1222,18 +1258,37 @@ function DanPicker({ ui, apply, inline = false }: { ui: MapSearchUiState; apply:
   const stepped = ui.danMinStep != null || ui.danMaxStep != null;
   const loStep = stepped ? ui.danMinStep ?? -2 : 0;
   const hiStep = stepped ? ui.danMaxStep ?? 2 : 0;
+  // Dans that are not all next to each other show as badges, then a count.
+  const gapped = ui.danSkip.length > 0;
+  const levels = danLevels(ui);
+  const shown = levels.slice(0, stepped ? 2 : 3);
   return (
     <FilterPopover
       active={selection != null}
       trigger={selection ? (
         <span className="inline-flex items-center gap-1.5">
-          <DanMini level={selection.lo} context={context} />
-          {stepped && <DanStepMark step={loStep} />}
-          {(selection.hi !== selection.lo || loStep !== hiStep) && (
+          {gapped ? (
             <>
-              <span className="text-[10px] opacity-70"><Trans>to</Trans></span>
-              <DanMini level={selection.hi} context={context} />
-              {stepped && <DanStepMark step={hiStep} />}
+              {shown.map((level) => (
+                <span key={level} className="inline-flex items-center">
+                  <DanMini level={level} context={context} />
+                  {level === selection.lo && ui.danMinStep != null && <DanStepMark step={ui.danMinStep} />}
+                  {level === selection.hi && ui.danMaxStep != null && <DanStepMark step={ui.danMaxStep} />}
+                </span>
+              ))}
+              {levels.length > shown.length && <span className="text-[11px] tabular-nums opacity-70">+{levels.length - shown.length}</span>}
+            </>
+          ) : (
+            <>
+              <DanMini level={selection.lo} context={context} />
+              {stepped && <DanStepMark step={loStep} />}
+              {(selection.hi !== selection.lo || loStep !== hiStep) && (
+                <>
+                  <span className="text-[10px] opacity-70"><Trans>to</Trans></span>
+                  <DanMini level={selection.hi} context={context} />
+                  {stepped && <DanStepMark step={hiStep} />}
+                </>
+              )}
             </>
           )}
         </span>
@@ -1581,6 +1636,7 @@ function MobileFilterSheet({
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-3.5">
           <KeysChips ui={ui} apply={apply} inline />
+          <SpeedMods ui={ui} apply={apply} />
           <StatusChips ui={ui} apply={apply} />
           <StarSlider ui={ui} apply={apply} />
           {showDan ? (
@@ -1679,7 +1735,7 @@ export function MapSearchSection({ state, onChange, liveBackendEnabled }: Props)
 
   useEffect(() => {
     if (!noDans || (uiRef.current.danMin == null && uiRef.current.danMax == null)) return;
-    apply({ danMin: null, danMax: null, danMinStep: null, danMaxStep: null, danKeys: null, page: 0 });
+    apply({ danMin: null, danMax: null, danMinStep: null, danMaxStep: null, danSkip: [], danKeys: null, page: 0 });
     // `apply` intentionally follows the latest local UI through uiRef.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [noDans]);
@@ -1761,6 +1817,7 @@ export function MapSearchSection({ state, onChange, liveBackendEnabled }: Props)
       danMax: noDans ? null : ui.danMax,
       danMinStep: noDans ? null : ui.danMinStep,
       danMaxStep: noDans ? null : ui.danMaxStep,
+      danSkip: noDans ? [] : ui.danSkip,
       danKeys: noDans ? null : ui.danKeys,
       danLn: noDans ? null : danLnOn(ui),
       country: null,
@@ -1867,7 +1924,8 @@ export function MapSearchSection({ state, onChange, liveBackendEnabled }: Props)
   const collapsedFilterCount =
     ui.keys.length + ui.keysExclude.length +
     ui.statuses.length + ui.statusesExclude.length +
-    (ui.rate !== "" || ui.starScale !== "" || ui.starMin > 0 || ui.starMax > 0 ? 1 : 0) +
+    (ui.rate !== "" ? 1 : 0) +
+    (ui.starScale !== "" || ui.starMin > 0 || ui.starMax > 0 ? 1 : 0) +
     (ui.bpmMin > 0 || ui.bpmMax > 0 ? 1 : 0) +
     (ui.odMin > 0 || ui.odMax > 0 ? 1 : 0) +
     (ui.lenMin > 0 || ui.lenMax > 0 ? 1 : 0) +
@@ -1886,7 +1944,7 @@ export function MapSearchSection({ state, onChange, liveBackendEnabled }: Props)
       q: "", keys: [], keysExclude: [], statuses: [], statusesExclude: [], patterns: [], patternsExclude: [],
       skills: [], skillsExclude: [], msd: {},
       rate: "", starScale: "", starMin: 0, starMax: 0, bpmMin: 0, bpmMax: 0, odMin: 0, odMax: 0, lenMin: 0, lenMax: 0, lnMin: 0, lnMax: 0,
-      danMin: null, danMax: null, danMinStep: null, danMaxStep: null, danKeys: null, danLn: null,
+      danMin: null, danMax: null, danMinStep: null, danMaxStep: null, danSkip: [], danKeys: null, danLn: null,
       page: 0,
     });
   };
@@ -1931,11 +1989,11 @@ export function MapSearchSection({ state, onChange, liveBackendEnabled }: Props)
         </div>
 
         {/* One grid from 1140px: the first column fits the skillset and status
-            chips, the other three split the rest between keymode, dan and MSD,
+            chips, the rest is split between keymode, HT and DT, dan and MSD,
             with the four sliders below them. The keymode column never drops
             under its three chips, or a wider skill column (the Patterns count
             badge) pushes Other onto a second line. Narrower, the cells wrap. */}
-        <div className="flex flex-wrap items-start gap-x-8 gap-y-4 min-[1140px]:grid min-[1140px]:grid-cols-[auto_minmax(12rem,1fr)_repeat(2,minmax(0,1fr))]">
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-4 min-[1140px]:grid min-[1140px]:grid-cols-[auto_minmax(12rem,1fr)_auto_repeat(2,minmax(0,1fr))]">
           {/* Skill: the headline filter, the dan tiles plus LN and the finer patterns */}
           <div className="flex flex-col gap-2">
             <div className="flex items-baseline gap-2">
@@ -1962,6 +2020,9 @@ export function MapSearchSection({ state, onChange, liveBackendEnabled }: Props)
           <div className="hidden sm:block">
             <KeysChips ui={ui} apply={apply} />
           </div>
+          <div className="hidden sm:block">
+            <SpeedMods ui={ui} apply={apply} />
+          </div>
           {/* Dan and MSD stay together while the row wraps; on the grid
               each takes its own column. */}
           <div className="hidden gap-x-8 sm:max-[1139px]:flex min-[1140px]:contents">
@@ -1972,7 +2033,7 @@ export function MapSearchSection({ state, onChange, liveBackendEnabled }: Props)
                 </ChipGroup>
               </div>
             ) : null}
-            <div className={noDans ? "min-[1140px]:col-start-4" : ""}>
+            <div className={noDans ? "min-[1140px]:col-start-5" : ""}>
               <ChipGroup label={t`Rating`}>
                 <MsdPicker ui={ui} apply={apply} />
               </ChipGroup>
@@ -2000,10 +2061,10 @@ export function MapSearchSection({ state, onChange, liveBackendEnabled }: Props)
           <div className="hidden sm:block">
             <StatusChips ui={ui} apply={apply} />
           </div>
-          {/* On the grid the four sliders share the three columns right of
+          {/* On the grid the four sliders share the columns right of
               status, so they stay on one row. Difficulty gets a wider share
-              for the osu!/Sunny and HT/DT switches in its heading. */}
-          <div className="hidden basis-full gap-x-8 sm:max-[1139px]:flex min-[1140px]:col-span-3 min-[1140px]:grid min-[1140px]:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
+              for the osu!/Sunny switch in its heading. */}
+          <div className="hidden basis-full gap-x-8 sm:max-[1139px]:flex min-[1140px]:col-span-4 min-[1140px]:grid min-[1140px]:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]">
             <div className="min-w-0 flex-[1.5]">
               <StarSlider ui={ui} apply={apply} />
             </div>

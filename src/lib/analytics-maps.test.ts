@@ -27,6 +27,7 @@ describe("getMapsPageviewProperties", () => {
     expect(props("sKeys=4k&sDanMin=13").maps_filters).toBe("4K · dan Gamma+");
     expect(props("sKeys=7k&sDanMin=0&sDanMax=12").maps_filters).toBe("7K · dan 0-Azimuth");
     // A dan floor of 0 is a real 7K pick, not an absent filter.
+    expect(props("sKeys=4k&sDanMin=1&sDanMax=5&sDanSkip=2%2C3").maps_filters).toBe("4K · dan 1/4-5");
     expect(props("sKeys=7k&sDanMin=0").maps_filters).toBe("7K · dan 0+");
   });
 

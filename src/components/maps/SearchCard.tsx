@@ -271,19 +271,18 @@ function useCardModel(entry: LiveMapSearchEntry, rate?: "ht" | "dt" | "", starSc
 }
 
 /* The set's MSD headline from its easiest diff to its hardest, each end with
-   its diff's keymode for its colour. Search rows carry no half-time MSD and
-   DT only on some, so a speed mod without it shows none rather than the 1.0x
-   numbers next to rate-adjusted stars. */
+   its diff's keymode for its colour. Under a speed mod it is the MSD at that
+   speed; a diff not rated there shows none rather than its 1.0x number next
+   to rate-adjusted stars. */
 type MsdEnd = { value: number; keyCount: number };
 
 function msdRange(diffs: LiveMapSearchEntry[], rate?: "ht" | "dt" | ""): [MsdEnd, MsdEnd] | null {
   const ends: MsdEnd[] = [];
   for (const diff of diffs) {
-    if (rate === "ht") continue;
-    if (rate === "dt" && !diff.msdDt) continue;
+    if (rate && !diff.atRate?.msd) continue;
     const { overall } = resolveShownMsd({
       entry: diff,
-      ...(rate === "dt" ? { rate: 1.5, rateMsd: diff.msdDt, rateDan: diff.danDt ?? null } : {}),
+      ...(rate ? { rate: rate === "ht" ? 0.75 : 1.5, rateMsd: diff.atRate?.msd, rateDan: diff.atRate?.dan ?? null } : {}),
     });
     if (overall != null && overall > 0) ends.push({ value: overall, keyCount: diff.keyCount });
   }

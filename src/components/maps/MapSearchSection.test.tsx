@@ -4,7 +4,7 @@
 // sort the first fetch must wait for the post-hydration restore instead of
 // firing with the SSR default and being superseded (the local-ui mirror used
 // to adopt the restored prop one commit after the fetch effect saw it).
-import { StrictMode, type ReactNode } from "react";
+import { StrictMode, useState, type ReactNode } from "react";
 import { act, fireEvent, render, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@lingui/react";
@@ -59,6 +59,7 @@ const DEFAULT_STATE: MapSearchUiState = {
   danMax: null,
   danMinStep: null,
   danMaxStep: null,
+  danSkip: [],
   danKeys: null,
   danLn: null,
   sort: "playcount",
@@ -180,6 +181,18 @@ describe("MapSearchSection cold-load fetch", () => {
     });
   });
 
+  it("puts HT and DT on the whole search, one at a time, off on a second click", () => {
+    const onChange = vi.fn();
+    const view = render(withI18n(<MapSearchSection state={{ ...DEFAULT_STATE, rate: "dt", danMin: 13, danMax: 13, danKeys: 4, danLn: false }} onChange={onChange} liveBackendEnabled={true} />));
+    expect(fetchMock.mock.calls[0][0]).toMatchObject({ rate: "dt", danMin: 13, danMax: 13 });
+    const dt = within(view.container).getAllByRole("button", { name: "Double Time" })[0];
+    expect(dt.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(dt);
+    expect(onChange.mock.calls.at(-1)?.[0]).toMatchObject({ rate: "", page: 0 });
+    fireEvent.click(within(view.container).getAllByRole("button", { name: "Half Time" })[0]);
+    expect(onChange.mock.calls.at(-1)?.[0]).toMatchObject({ rate: "ht", page: 0 });
+  });
+
   it("removes an active dan filter when No Dans is enabled", () => {
     const onChange = vi.fn();
     const view = render(
@@ -195,7 +208,7 @@ describe("MapSearchSection cold-load fetch", () => {
     act(() => useAppStore.getState().setNoDans(true));
 
     expect(view.queryByText("Dan (est.)")).toBeNull();
-    expect(onChange).toHaveBeenLastCalledWith({ danMin: null, danMax: null, danMinStep: null, danMaxStep: null, danKeys: null, page: 0 });
+    expect(onChange).toHaveBeenLastCalledWith({ danMin: null, danMax: null, danMinStep: null, danMaxStep: null, danSkip: [], danKeys: null, page: 0 });
     expect(fetchMock.mock.calls.at(-1)?.[0]).toMatchObject({ danMin: null, danMax: null, danMinStep: null });
   });
 
@@ -209,10 +222,33 @@ describe("MapSearchSection cold-load fetch", () => {
     fireEvent.click(danGroup.getByRole("tab", { name: "6K" }));
     // detail 0 is the keyboard path; pointer picks commit on pointerup.
     fireEvent.click(danGroup.getByTitle("6K 4th dan"), { detail: 0 });
-    expect(onChange).toHaveBeenLastCalledWith({ danMin: 4, danMax: 4, danMinStep: null, danMaxStep: null, danKeys: 6, danLn: false, page: 0 });
+    expect(onChange).toHaveBeenLastCalledWith({ danMin: 4, danMax: 4, danMinStep: null, danMaxStep: null, danSkip: [], danKeys: 6, danLn: false, page: 0 });
     fireEvent.click(danGroup.getByRole("tab", { name: "6K LN" }));
     fireEvent.click(danGroup.getByTitle("6K LN 4th dan"), { detail: 0 });
-    expect(onChange).toHaveBeenLastCalledWith({ danMin: 4, danMax: 4, danMinStep: null, danMaxStep: null, danKeys: 6, danLn: true, page: 0 });
+    expect(onChange).toHaveBeenLastCalledWith({ danMin: 4, danMax: 4, danMinStep: null, danMaxStep: null, danSkip: [], danKeys: 6, danLn: true, page: 0 });
+  });
+
+  it("adds and removes dans that are not next to each other", () => {
+    const onChange = vi.fn();
+    const Host = () => {
+      const [state, setState] = useState<MapSearchUiState>({ ...DEFAULT_STATE, keys: ["4k"] });
+      return <MapSearchSection state={state} onChange={(patch) => { onChange(patch); setState((prev) => ({ ...prev, ...patch })); }} liveBackendEnabled={true} />;
+    };
+    const view = render(withI18n(<Host />));
+    // The sheet's wall is always mounted, so the picks need no popover.
+    const tap = (title: string) => fireEvent.click(within(document.body).getAllByTitle(title).at(-1)!, { detail: 0 });
+    tap("4K 1st dan");
+    tap("4K 4th dan");
+    tap("4K 5th dan");
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ danMin: 1, danMax: 5, danSkip: [2, 3], danKeys: 4, danLn: false }));
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toMatchObject({ danMin: 1, danMax: 5, danSkip: [2, 3] });
+    tap("4K 5th dan");
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ danMin: 1, danMax: 4, danSkip: [2, 3] }));
+    tap("4K 1st dan");
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ danMin: 4, danMax: 4, danSkip: [] }));
+    tap("4K 4th dan");
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ danMin: null, danMax: null, danSkip: [], danKeys: null }));
+    view.unmount();
   });
 
   it("narrows a picked dan to one step and back to the whole dan", async () => {

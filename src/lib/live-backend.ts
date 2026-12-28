@@ -3399,6 +3399,9 @@ export interface LiveMapSearchEntry {
   danDt?: { label: string; family: string; rawDan: number } | null;
   msdDt?: Record<string, number> | null;
   vibroAnalysisDt?: VibroAnalysis;
+  // Search rows under a speed mod: the dan and headline MSD the chart has at
+  // that speed, null where it is not rated there yet.
+  atRate?: { dan: { family: string; rawDan: number } | null; msd: Record<string, number> | null };
   // LN-adjusted (tail-aware) MSD at 1.0x for hold-bearing charts, on bulk
   // search rows and diffs as well as the single-map detail entry (absent only
   // on payloads cached before the field shipped). Already blended server-side;
@@ -3457,6 +3460,8 @@ export interface LiveMapSearchParams {
   // Step on each dan bound, -2..2 for "--" through "++"; null is the whole dan.
   danMinStep?: number | null;
   danMaxStep?: number | null;
+  // Levels between the bounds left out of the pick.
+  danSkip?: number[];
   // The keymode whose dan ladder the bounds are read on (4, 6 or 7).
   danKeys?: number | null;
   // Read the dan bounds on the LN ladders (true) or the rice ones (false).
@@ -3538,6 +3543,7 @@ export async function fetchLiveMapSearch(params: LiveMapSearchParams, signal?: A
   if (params.danMax != null) query.set("danMax", String(params.danMax));
   if (params.danMin != null && params.danMinStep != null) query.set("danMinStep", String(params.danMinStep));
   if (params.danMax != null && params.danMaxStep != null) query.set("danMaxStep", String(params.danMaxStep));
+  if (params.danMin != null && params.danMax != null && params.danSkip?.length) query.set("danSkip", params.danSkip.join(","));
   if ((params.danMin != null || params.danMax != null) && params.danKeys != null) query.set("danKeys", String(params.danKeys));
   if ((params.danMin != null || params.danMax != null) && params.danLn != null) query.set("danLn", params.danLn ? "1" : "0");
   if (params.lnMin != null) query.set("lnMin", String(params.lnMin));

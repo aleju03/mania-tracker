@@ -7,6 +7,7 @@
 // all already means the visitor moved it off its default.
 
 import { danScaleLabel, type DanScaleContext } from "./dan-images";
+import { danLevels, danRuns, parseDanSkip } from "./dan-selection";
 import { formatDuration } from "./format";
 import { MANIA_PATTERN_LABELS } from "./mania-patterns";
 
@@ -125,7 +126,12 @@ function describeDanRange(params: URLSearchParams, keys: string[], patterns: str
   const context = danContext(keys, patterns, params.get("sDanLn"));
   const lo = min != null ? danScaleLabel(min, context) : null;
   const hi = max != null ? danScaleLabel(max, context) : null;
-  if (lo && hi) return lo === hi ? `dan ${lo}` : `dan ${lo}-${hi}`;
+  if (min != null && max != null) {
+    const levels = danLevels({ danMin: min, danMax: max, danSkip: parseDanSkip(params.get("sDanSkip"), min, max) });
+    const runs = danRuns(levels).map(([from, to]) => from === to ? danScaleLabel(from, context) : `${danScaleLabel(from, context)}-${danScaleLabel(to, context)}`);
+    if (runs.length > 0) return `dan ${runs.join("/")}`;
+  }
+  if (lo && hi) return `dan ${lo}-${hi}`;
   if (lo) return `dan ${lo}+`;
   return `dan up to ${hi}`;
 }

@@ -88,6 +88,7 @@ import {
   openLiveEventSource,
   runLiveBackendAdminAction,
 } from "../lib/live-backend";
+import { parseDanSkip } from "../lib/dan-selection";
 import { LIVE_MAPS_PLAYERS_PAGE_SIZE, RANDOM_DRAW_BATCH_SIZE } from "../lib/live-backend";
 import type { LiveMapSearchEntry, LiveMapsBrowseTab, LiveMapsDetailsPlayer, LiveMapsPageValue, LiveMapsPlayersKind, LiveMapsRandomDrawSnapshot, LiveMapsRandomDrawValue, LiveMapsRandomPick, LiveMapsRefreshProgress } from "../lib/live-backend";
 import { CountryWarming } from "../components/CountryWarming";
@@ -180,6 +181,8 @@ type MapsSearch = {
   // Step on each dan bound, -2..2 for "--" through "++"; null is the whole dan.
   sDanMinStep: number | null;
   sDanMaxStep: number | null;
+  // Levels between the bounds left out of the pick, as CSV.
+  sDanSkip: string;
   // The keymode whose ladder the dan bounds are read on; null is a bare rawDan range.
   sDanKeys: number | null;
   // Whether the dan bounds are read on the LN ladders; null follows the pattern facet.
@@ -255,6 +258,7 @@ const DEFAULT_MAPS_SEARCH: MapsSearch = {
   sDanMax: null,
   sDanMinStep: null,
   sDanMaxStep: null,
+  sDanSkip: "",
   sDanKeys: null,
   sDanLn: null,
   sPatterns: "",
@@ -609,6 +613,7 @@ export const Route = createFileRoute("/maps")({
     sDanMax: clampDanLevel(search.sDanMax),
     sDanMinStep: search.sDanMin == null ? null : clampDanStep(search.sDanMinStep, -2),
     sDanMaxStep: search.sDanMax == null ? null : clampDanStep(search.sDanMaxStep, 2),
+    sDanSkip: parseDanSkip(search.sDanSkip, clampDanLevel(search.sDanMin), clampDanLevel(search.sDanMax)).join(","),
     sDanKeys: search.sDanMin == null && search.sDanMax == null ? null : [4, 6, 7].find((keys) => keys === Number(search.sDanKeys)) ?? null,
     sDanLn: typeof search.sDanLn === "boolean" ? search.sDanLn : null,
     sPatterns: sanitizeSearchTriStateCsv(search.sPatterns, SEARCH_PATTERN_VALUES),
@@ -1033,6 +1038,7 @@ function MapsPage() {
       danMax: mapsSearch.sDanMax,
       danMinStep: mapsSearch.sDanMinStep,
       danMaxStep: mapsSearch.sDanMaxStep,
+      danSkip: parseDanSkip(mapsSearch.sDanSkip, mapsSearch.sDanMin, mapsSearch.sDanMax),
       danKeys: mapsSearch.sDanKeys,
       danLn: mapsSearch.sDanLn,
       sort: mapsSearch.sSort,
@@ -1082,6 +1088,7 @@ function MapsPage() {
     if (patch.danMax !== undefined) next.sDanMax = patch.danMax;
     if (patch.danMinStep !== undefined) next.sDanMinStep = patch.danMinStep;
     if (patch.danMaxStep !== undefined) next.sDanMaxStep = patch.danMaxStep;
+    if (patch.danSkip !== undefined) next.sDanSkip = patch.danSkip.join(",");
     if (patch.danKeys !== undefined) next.sDanKeys = patch.danKeys;
     if (patch.danLn !== undefined) next.sDanLn = patch.danLn;
     if (patch.sort !== undefined) next.sSort = patch.sort;

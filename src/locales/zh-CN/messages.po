@@ -10746,6 +10746,7 @@ msgstr "双线"
 msgid "Double Tap"
 msgstr "双击"
 
+#: src/components/maps/MapSearchSection.tsx
 #: src/lib/pack-run.ts
 msgid "Double Time"
 msgstr "Double Time"
@@ -10755,8 +10756,8 @@ msgstr "Double Time"
 #~ msgstr "Double Time / Nightcore"
 
 #: src/components/maps/MapSearchSection.tsx
-msgid "Double Time stars"
-msgstr "Double Time 星级"
+#~ msgid "Double Time stars"
+#~ msgstr "Double Time 星级"
 
 #. placeholder {0}: entry.card.doubled
 #: src/components/packs/run/chain/ChainDetails.tsx
@@ -13863,6 +13864,7 @@ msgstr "随机猜一个"
 msgid "HALF"
 msgstr "减半"
 
+#: src/components/maps/MapSearchSection.tsx
 #: src/lib/pack-run.ts
 msgid "Half Time"
 msgstr "Half Time"
@@ -13872,8 +13874,8 @@ msgstr "Half Time"
 #~ msgstr "Half Time / Daycore"
 
 #: src/components/maps/MapSearchSection.tsx
-msgid "Half Time stars"
-msgstr "Half Time 星级"
+#~ msgid "Half Time stars"
+#~ msgstr "Half Time 星级"
 
 #: src/lib/signature-shared.ts
 msgid "Half year"
@@ -18468,6 +18470,7 @@ msgstr "审核"
 #~ msgstr "模组"
 
 #: src/components/maps/MapScoresBoard.tsx
+#: src/components/maps/MapSearchSection.tsx
 #: src/components/me/MyDataPanel.tsx
 #: src/components/player/BestScoresControls.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
