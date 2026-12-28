@@ -274,6 +274,15 @@ gets its event. A page logs `companella_stable_copy_sweep` (`held`, of which
 `counted` still counted) and the pass ends with
 `companella_stable_copy_sweep_done` (`companella_stable_copy_sweep_done:v1`).
 
+`rate-verdict-sweep.ts` is the one-time pass for imports credited their own
+file's rating because the osu! chart had none at that speed
+(`companella/skill-credit.md`): every saved merge in player order, up to 25
+charts a job on the chart sweeps' lane, cached files only, then a merge for
+each player a stored verdict now disagrees with. A page logs
+`companella_import_rate_verdict_sweep` (`rated`, `refolded`) and the pass ends
+with `companella_import_rate_verdict_sweep_done`
+(`companella_import_rate_verdict_done:v1`).
+
 Etterna plays have their own pass, `etterna-osu-rejudge.ts`
 (`companella_etterna_osu_rejudge_done:v3`), with the same exclusions. It reads
 every stored Etterna play by today's Etterna judging: a held one that now
