@@ -274,11 +274,11 @@ function LiveNoteHighway({ className, style }: { className: string; style: CSSPr
 
 /* The Tier list frame with the wearer's own picks: its still without the sample
    covers, and each player's avatar where a cover was. Units are the design's. */
-const TIER_TILE = 21.4, TIER_STEP = 23, TIER_LEFT = 57.6, TIER_TOPS = [176.6, 201.4];
+const TIER_TILE = 14.6, TIER_STEP = 16, TIER_LEFT = 36, TIER_TOPS = [164.5, 182.3];
 function LiveTierList({ frame, tiers, className, style }: { frame: SupporterAvatarFrameId; tiers: FrameTiers; className: string; style: CSSProperties }) {
   return (
-    <svg aria-hidden viewBox="0 0 226 238" className={className} style={style}>
-      <image href={supporterFramePartSrc(frame, "bare")} width="226" height="238" />
+    <svg aria-hidden viewBox="0 0 196 212" className={className} style={style}>
+      <image href={supporterFramePartSrc(frame, "bare")} width="196" height="212" />
       {tiers.map((row, tier) =>
         row.map((player, i) => <image key={player.id} href={player.avatarUrl} x={TIER_LEFT + i * TIER_STEP} y={TIER_TOPS[tier]} width={TIER_TILE} height={TIER_TILE} preserveAspectRatio="xMidYMid slice" />),
       )}
