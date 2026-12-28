@@ -29,6 +29,12 @@ import removed folds at once instead. `companella_skill_merge_seed:<store versio
 queues a merge for every player with imports once at boot, again after either
 version moves.
 
+An import placed on an osu! chart at another speed (a rate copy) credits that
+chart's verdict at that speed, the one its page prints. While none is stored
+the import's rating of its own file stands in: the merge job then rates up to
+12 of those charts, hardest first, and folds again, and a view of the Dan
+evidence queues the rest a few at a time.
+
 The saved row is the imports' overlay, not the whole merged view
 (`skill-merge-store.ts`): a play the fold took from the official pool is kept
 as its index in that pool plus the fields the fold changed, imports are kept
