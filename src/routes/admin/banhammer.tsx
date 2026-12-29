@@ -12,7 +12,7 @@ import { Skeleton } from "../../components/ui/LoadingSkeleton";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
 import { Pagination } from "../../components/ui/Pagination";
 import {
-  BANHAMMER_PAGE, decideBanhammerCase, getBanhammerChart, listBanhammerCases, listBanhammerCharts,
+  BANHAMMER_PAGE, decideBanhammerCase, fineBanhammerChart, getBanhammerChart, listBanhammerCases, listBanhammerCharts,
   type BanhammerAction, type BanhammerCase, type BanhammerCaseKey, type BanhammerChart,
 } from "../../lib/banhammer";
 
@@ -149,6 +149,21 @@ function BanhammerPage() {
     }
   };
 
+  const fine = async (entry: BanhammerChart) => {
+    setBusy(true);
+    try {
+      await fineBanhammerChart({ data: { chart: entry.chart } });
+      showAdminToast(`${entry.title ?? "The chart"} is fine.`);
+      openChartView(undefined);
+      setLinkedChart(null);
+      setCharts(null);
+    } catch (cause) {
+      showAdminToast(cause instanceof Error ? cause.message : String(cause), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="flex min-h-[calc(100dvh-60px)] flex-col bg-osu-b5">
       <PageHeader iconSrc="/images/icons/banhammer.svg" title="Banhammer" />
@@ -185,7 +200,7 @@ function BanhammerPage() {
         />
       ) : tab === "charts" && charts ? (
         chart
-          ? <ChartView key={chart.chart} chart={chart} onList={() => openChartView(undefined)} onOpenPlayer={(entry) => open(entry)} />
+          ? <ChartView key={chart.chart} chart={chart} busy={busy} onFine={() => void fine(chart)} onList={() => openChartView(undefined)} onOpenPlayer={(entry) => open(entry)} />
           : (
             <>
               <ChartList charts={charts.charts} onOpen={openChartView} />

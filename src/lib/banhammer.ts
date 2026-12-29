@@ -47,7 +47,7 @@ export interface BanhammerChartEntry extends BanhammerCaseKey {
   level: number;
   valueLabel: string | null;
   levelLabel: string | null;
-  /** When it was flagged; for a credit, when it was played. */
+  /** When it was flagged; for a credit, when it was played ("" when unknown). */
   flaggedAt: string;
 }
 
@@ -62,7 +62,7 @@ export interface BanhammerChart {
   valueLabel: string | null;
   source: BanhammerSource;
   plays: number;
-  /** Set when the chart itself is listed: the players it credited far above their own dan, out of all it credited lately. */
+  /** Set when the chart itself is listed: the players it credited far above their own dan, out of all it credited. */
   farAbove: { players: number; of: number } | null;
   /** One per player, the highest first. */
   entries: BanhammerChartEntry[];
@@ -94,6 +94,8 @@ export interface BanhammerDetail {
 
 export interface BanhammerDecision {
   decisionId: string;
+  /** Set for a chart called fine, which has no player. */
+  chart: { beatmapId: number; beatmapsetId: number | null; title: string | null; version: string | null } | null;
   userId: number;
   username: string;
   avatarUrl: string | null;
@@ -107,6 +109,7 @@ const PATH = "/api/admin/banhammer";
 
 const ERRORS: Record<string, string> = {
   case_gone: "These plays are no longer waiting.",
+  chart_gone: "This chart is no longer listed.",
   decision_gone: "This decision was already undone.",
   already_inactive: "This player is already off the site. Ban their imports instead.",
   nothing_picked: "Pick at least one play.",
@@ -196,6 +199,18 @@ export const decideBanhammerCase = createServerFn({ method: "POST" })
     const { requireAdminAccess } = await import("./auth");
     await requireAdminAccess("Decide a Banhammer case");
     return read(await adminFetch("/decide", { method: "POST", body: JSON.stringify(data) }));
+  });
+
+/** Keeps a chart listed for what it credits off the list, until that is undone. */
+export const fineBanhammerChart = createServerFn({ method: "POST" })
+  .validator((data: { chart: string }) => {
+    if (typeof data?.chart !== "string" || !/^b:\d+$/.test(data.chart)) throw new Error("Invalid chart.");
+    return { chart: data.chart };
+  })
+  .handler(async ({ data }): Promise<{ decisionId: string }> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("Decide a Banhammer chart");
+    return read(await adminFetch("/fine-chart", { method: "POST", body: JSON.stringify(data) }));
   });
 
 export const undoBanhammerDecision = createServerFn({ method: "POST" })

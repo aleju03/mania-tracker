@@ -10,6 +10,7 @@ import { Skeleton } from "../../ui/LoadingSkeleton";
 import { Pagination } from "../../ui/Pagination";
 
 function describe(entry: BanhammerDecision): string {
+  if (entry.chart) return "Chart is fine";
   const plays = entry.plays === 1 ? "1 play" : `${entry.plays} plays`;
   if (entry.decision === "removed") return `Removed ${plays}`;
   if (entry.decision === "ban") return "Banned";
@@ -40,7 +41,7 @@ export function DecisionsList({ onUndone }: { onUndone: () => void }) {
     setBusy(true);
     try {
       await undoBanhammerDecision({ data: { decisionId: entry.decisionId } });
-      showAdminToast(`Undone for ${entry.username}.`);
+      showAdminToast(`Undone for ${entry.chart ? entry.chart.title ?? "the chart" : entry.username}.`);
       onUndone();
       await load();
     } catch (cause) {
@@ -57,10 +58,16 @@ export function DecisionsList({ onUndone }: { onUndone: () => void }) {
       {entries?.length === 0 ? <p className="py-10 text-center text-[14px] text-osu-f1">Nothing decided yet.</p> : null}
       {entries?.map((entry, index) => (
         <div key={entry.decisionId} className={`flex items-center gap-3 py-3 ${index > 0 ? "border-t border-white/[0.07]" : ""}`}>
-          {entry.avatarUrl ? <img src={entry.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" /> : <span className="h-10 w-10 rounded-full bg-osu-b4" />}
+          {entry.chart?.beatmapsetId ? (
+            <img src={`https://assets.ppy.sh/beatmaps/${entry.chart.beatmapsetId}/covers/list@2x.jpg`} alt="" loading="lazy" className="h-10 w-10 rounded-lg bg-osu-b4 object-cover" />
+          ) : entry.avatarUrl ? <img src={entry.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" /> : <span className="h-10 w-10 rounded-full bg-osu-b4" />}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <Link to="/player/$username" params={{ username: entry.username }} className="truncate text-[15px] font-semibold text-white hover:underline">{entry.username}</Link>
+              {entry.chart ? (
+                <a href={`/maps?map=${entry.chart.beatmapId}`} target="_blank" rel="noreferrer" className="truncate text-[15px] font-semibold text-white hover:underline">
+                  {entry.chart.title ?? "Unknown map"}{entry.chart.version ? ` [${entry.chart.version}]` : ""}
+                </a>
+              ) : <Link to="/player/$username" params={{ username: entry.username }} className="truncate text-[15px] font-semibold text-white hover:underline">{entry.username}</Link>}
               {entry.countryCode ? <CountryFlag code={entry.countryCode} size="xs" decorative /> : null}
             </div>
             <div className="text-[13px] text-osu-f1">

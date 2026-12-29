@@ -54,8 +54,10 @@ export function ChartList({ charts, onOpen }: { charts: BanhammerChart[]; onOpen
 /* One chart: the players it put far above their own dan, and every player
    flagged on it. A row opens that player's case (CaseView), or their profile
    when they have none. */
-export function ChartView({ chart, onList, onOpenPlayer }: {
+export function ChartView({ chart, busy, onFine, onList, onOpenPlayer }: {
   chart: BanhammerChart;
+  busy: boolean;
+  onFine: () => void;
   onList: () => void;
   onOpenPlayer: (key: BanhammerCaseKey) => void;
 }) {
@@ -101,7 +103,7 @@ export function ChartView({ chart, onList, onOpenPlayer }: {
                   {entry.countryCode ? <CountryFlag code={entry.countryCode} size="xs" decorative /> : null}
                 </div>
                 <div className="truncate text-[13px] text-osu-c2">
-                  {entry.keyCount}K{side}, {entry.credit ? "played" : `${plays},`} {formatTimeAgo(entry.flaggedAt)}
+                  {entry.keyCount}K{side}, {entry.credit ? (entry.flaggedAt ? `played ${formatTimeAgo(entry.flaggedAt)}` : "osu! play") : `${plays}, ${formatTimeAgo(entry.flaggedAt)}`}
                 </div>
               </div>
               <div className="flex-shrink-0 text-right tabular-nums">
@@ -115,6 +117,20 @@ export function ChartView({ chart, onList, onOpenPlayer }: {
             : <Link key={key} to="/player/$username" params={{ username: entry.username }} className={className}>{row}</Link>;
         })}
       </div>
+      {chart.farAbove ? (
+        <div className="sticky bottom-0 z-10 mt-auto border-t border-white/[0.07] bg-osu-b5 px-4 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3 sm:px-5">
+          <div className="mx-auto flex max-w-[960px]">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onFine}
+              className="flex-1 cursor-pointer rounded-[10px] bg-osu-b3 px-2 py-3.5 text-[15px] font-semibold text-white transition-[filter] duration-[120ms] hover:brightness-110 disabled:cursor-default disabled:opacity-50 sm:py-4 sm:text-[16px]"
+            >
+              Fine
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
