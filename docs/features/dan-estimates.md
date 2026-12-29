@@ -67,7 +67,7 @@ Fresh analyses register families; `recompute_chart_family_sweep` backfills from 
 
 ## Course clears
 
-`backend/src/features/dan-courses.ts` registers the real dan courses (canonical uploads only): Thaumiel's 4K Dan ~ REFORM ~, _underjoy's 4K LN v2 with its extra levels, Jinjin's 7K regular and LN, Arkman's 6K regular and [Crz]sunnyxxy's 6K LN.
+`backend/src/features/dan-courses.ts` registers the real dan courses (canonical uploads only): Thaumiel's 4K Dan ~ REFORM ~, _underjoy's 4K LN v2 with its extra levels (16 Yokaze, 17 Kyukyoku), Jinjin's 7K regular and LN, Arkman's 6K regular and [Crz]sunnyxxy's 6K LN.
 
 - Other uploads count when they are the same exam: `dan-course-fingerprints.ts` holds each listed upload's note fingerprint (the practice-chart fingerprint: every note and hold end, timing offset aside, plus OD), and a copy with the same fingerprint and HP is indexed in `dan_skillset_chart_matches` (on cache, by the registry seed for already-cached files) and credits as that course under its own beatmap id, with `referenceBeatmapId` naming the listed upload. Cuts, edits and rate shifts fingerprint differently and stay ordinary charts. There are no OD variants: Difficulty Adjust still disqualifies a course run. A course added to the registry needs its fingerprint line (the registry test fails without one).
 

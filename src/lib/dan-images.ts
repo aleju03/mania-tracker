@@ -226,7 +226,7 @@ export function danScaleLabel(value: number, context: DanScaleContext): string {
     return capitalize(SIXK_BANDS[Math.min(level, 14) - 10]);
   }
   if (context === "ln") {
-    // The LN ladder ends at 17, Yeehee (see LN_LADDER_TOP in dan-estimator/ln.ts).
+    // The LN ladder ends at 17, Kyukyoku (see LN_LADDER_TOP in dan-estimator/ln.ts).
     return String(Math.min(Math.max(1, level), 17));
   }
   if (level <= 10) return String(Math.max(1, level));

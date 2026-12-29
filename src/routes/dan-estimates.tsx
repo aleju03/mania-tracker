@@ -50,7 +50,7 @@ const LN_4K_LEVEL_NAMES: Record<string, string> = {
   "14": "Yami",
   "15": "Yume",
   "16": "Yokaze",
-  "17": "Yeehee",
+  "17": "Kyukyoku",
 };
 
 // Every supported ladder, in the order its community reads it.
@@ -142,7 +142,7 @@ const RICE_4K_POPULATION: Array<{ level: string; players: number }> = [
 
 // Set by hand whenever this page's own text changes: the deploy checkout is
 // shallow, so git cannot supply the date at build time.
-const LAST_EDITED = "2026-10-16";
+const LAST_EDITED = "2026-12-29";
 
 function DanEstimatesPage() {
   const { t } = useLingui();
@@ -837,7 +837,7 @@ const COURSE_PACKS: Array<{ ladder: string; author: string; scoreV2Note?: true; 
   },
   {
     ladder: "4K LN",
-    author: "_underjoy, hypersovae, Lnlism",
+    author: "_underjoy, hypersovae, Palkzu",
     // The one row that needs a caveat: its courses are written for a mod osu!
     // will not file a score under unless you are on lazer.
     scoreV2Note: true,
@@ -848,7 +848,7 @@ const COURSE_PACKS: Array<{ ladder: string; author: string; scoreV2Note?: true; 
       { name: "Extra Level", setId: 891164 },
       { name: "FINAL", setId: 1116467 },
       { name: "16th - Yokaze", setId: 2243057 },
-      { name: "17th - Yeehee", setId: 2340696 },
+      { name: "17th - Kyukyoku", setId: 2650035 },
     ],
   },
   {
