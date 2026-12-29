@@ -49,14 +49,18 @@ export function RatingExplainerModal({
   isOwnProfile,
   onClose,
   team = false,
+  ladderOnly = false,
 }: {
   userId: number;
   nextTier: NextManiaCardTier | null;
   cardRating: number;
   isOwnProfile: boolean;
   onClose: () => void;
-  /* A team card: the ladder only, since no history is kept for teams. */
+  /* A team card: the ladder text speaks of members. */
   team?: boolean;
+  /* Leaves out Progression: the history kept is of a player's overall card,
+     so a team's card or a single keymode's has none. */
+  ladderOnly?: boolean;
 }) {
   const { t } = useLingui();
   const titleId = useId();
@@ -142,7 +146,7 @@ export function RatingExplainerModal({
             </span> : null}
           </div>
         </header>
-        {team ? <div className="relative z-10 shrink-0 border-b border-osu-b3/40" /> : <div role="tablist" aria-label={t`Maniacard details`} className="relative z-10 flex shrink-0 gap-5 border-b border-osu-b3/40 px-5 sm:px-6">
+        {ladderOnly ? <div className="relative z-10 shrink-0 border-b border-osu-b3/40" /> : <div role="tablist" aria-label={t`Maniacard details`} className="relative z-10 flex shrink-0 gap-5 border-b border-osu-b3/40 px-5 sm:px-6">
           {(["rank", "progression"] as const).map((value) => (
             <button key={value} type="button" role="tab" id={`${titleId}-${value}-tab`} aria-selected={tab === value} aria-controls={`${titleId}-${value}`} tabIndex={tab === value ? 0 : -1}
               onClick={() => { setTab(value); if (value === "progression") setHistoryOpened(true); }}

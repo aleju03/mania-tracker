@@ -20,6 +20,8 @@ export interface ManiaCardPanelProps {
   tierOverride?: ManiaCardTier;
   /** A team card: the banner face, and a rating explainer with only the ladder. */
   team?: ManiaCardTeamInput;
+  /** One keymode's card (keymodeCard.ts), which has no saved rating history. */
+  keymodeCard?: boolean;
   /** Draws this supporter look instead of the one fetched for the player:
       a look object previews it, null previews the plain card. Undefined
       (the default) fetches the player's own. */

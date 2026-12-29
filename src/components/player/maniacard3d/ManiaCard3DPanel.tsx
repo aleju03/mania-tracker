@@ -144,6 +144,7 @@ export function ManiaCard3DPanel({
   isOwnProfile = false,
   tierOverride,
   team,
+  keymodeCard = false,
   supporterLookOverride,
   showTierProgress = true,
   sleeve = null,
@@ -388,6 +389,7 @@ export function ManiaCard3DPanel({
             isOwnProfile={isOwnProfile}
             onClose={() => setRatingModalOpen(false)}
             team={team != null}
+            ladderOnly={team != null || keymodeCard}
           />
         )}
       </AnimatePresence>

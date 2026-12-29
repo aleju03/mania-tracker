@@ -65,6 +65,7 @@ import { ModBadge } from "../ui/ModBadge";
 import { ScoreRowSkeleton, Skeleton } from "../ui/LoadingSkeleton";
 import { UsernameText, useListDisplayName, useShownNames } from "../ui/UsernameText";
 import { ManiaCard3DPanel as ManiaCardPanel, preloadManiaCard3DPanel } from "./maniacard3d/LazyManiaCard3DPanel";
+import { buildKeymodeCardInput, getCardKeyModes } from "./maniacard3d/keymodeCard";
 import { computeManiaSkills, type ManiaCardTier, type ManiaSkills } from "../../lib/maniacard";
 import { SkillBreakdownBody, SkillModePanel, SkillModeOption } from "./SkillBreakdown";
 import { qualifyingSkillModes, withMainKeymodeFirst, skillRatingAccent, type SkillAxisEntry } from "../../lib/skill-axes";
@@ -287,6 +288,7 @@ export function PlayerProfilePage({
   const tab = tabState;
   const playerTabs = PLAYER_TABS;
   const [keyFilter, setKeyFilter] = useState<KeyFilter>("all");
+  const [cardKeyFilter, setCardKeyFilter] = useState<KeyFilter>("all");
   const [bestModFilter, setBestModFilter] = useState<ModFilterState>({});
   const [bestGradeFilter, setBestGradeFilter] = useState<GradeFilter>({});
   const [bestSort, setBestSort] = useState<BestSort>("pp-desc");
@@ -722,8 +724,8 @@ export function PlayerProfilePage({
   /* Picking a keymode is a request for that keymode's whole list, so it pays
      for the tail the same way opening the Key Split modal does. */
   useEffect(() => {
-    if (tab === "best" && keyFilter !== "all") loadKeyPpTail();
-  }, [keyFilter, loadKeyPpTail, tab]);
+    if ((tab === "best" && keyFilter !== "all") || (tab === "card" && cardKeyFilter !== "all")) loadKeyPpTail();
+  }, [cardKeyFilter, keyFilter, loadKeyPpTail, tab]);
 
   /* Redone once the whole window is in hand, because a keymode's own list is
      the window's plays plus the tracked ones, and a half-loaded window would
@@ -784,6 +786,7 @@ export function PlayerProfilePage({
     setAboutOwn(false);
     setTab(normalizePlayerTab(initialTab));
     setKeyFilter("all");
+    setCardKeyFilter("all");
     setBestModFilter({});
     setBestSort("pp-desc");
     setBestPpSort("pp-desc");
@@ -1178,6 +1181,28 @@ export function PlayerProfilePage({
   const recentViewer = useMemo<TrackedPlayViewer | null>(() => (user ? {
     id: user.id, username: user.username, avatar_url: user.avatar_url, country_code: user.country_code,
   } : null), [user?.id, user?.username, user?.avatar_url, user?.country_code]);
+  // The loader's first 50 plays are too few to tell which keymodes have enough.
+  const cardKeyModes = useMemo(
+    () => restrictedBest || bestWindowComplete
+      ? getCardKeyModes(shownBest, storedProfileHidden ? [] : keyPpPlayCounts ?? [])
+      : [],
+    [bestWindowComplete, keyPpPlayCounts, restrictedBest, shownBest, storedProfileHidden],
+  );
+  const keymodeCard = useMemo(
+    () => maniaCardUser && recentViewer && cardKeyModes.includes(cardKeyFilter)
+      ? buildKeymodeCardInput({
+        user: maniaCardUser,
+        viewer: recentViewer,
+        windowScores: shownBest,
+        trackedPlays: storedProfileHidden ? [] : keyPpTail?.plays ?? [],
+        keyMode: cardKeyFilter,
+        variants: restrictedStanding
+          ? restrictedStanding.variants ?? []
+          : (maniaCardUser.statistics?.variants ?? []).filter((variant) => variant.mode === "mania"),
+      })
+      : null,
+    [cardKeyFilter, cardKeyModes, keyPpTail, maniaCardUser, recentViewer, restrictedStanding, shownBest, storedProfileHidden],
+  );
   const viewerTimeZone = useViewerTimeZone();
   const recentSessions = useRecentSessions({
     viewer: recentViewer,
@@ -2354,8 +2379,30 @@ export function PlayerProfilePage({
                 )}
               </div>
             )}
+            {tab === "card" && cardKeyModes.length > 0 && (
+              <div className="hidden lg:flex">
+                <KeyModeControl
+                  availableKeyModes={cardKeyModes}
+                  keyFilter={cardKeyFilter}
+                  onChangeKeyFilter={setCardKeyFilter}
+                  maxVisible={MAX_INLINE_KEY_MODES_WIDE}
+                  playCounts={keyModePlayCounts}
+                />
+              </div>
+            )}
           </div>
 
+          {tab === "card" && cardKeyModes.length > 0 && (
+            <div className="mt-3 flex justify-end lg:hidden">
+              <KeyModeControl
+                availableKeyModes={cardKeyModes}
+                keyFilter={cardKeyFilter}
+                onChangeKeyFilter={setCardKeyFilter}
+                maxVisible={MAX_INLINE_KEY_MODES}
+                playCounts={keyModePlayCounts}
+              />
+            </div>
+          )}
           {tab === "best" && bestWindowLoaded && shownBest.length > 0 && (
             <BestScoresControlBar
               availableKeyModes={availableKeyModes}
@@ -2481,10 +2528,15 @@ export function PlayerProfilePage({
                 transition={{ duration: 0.14 }}
               >
                 <ManiaCardPanel
-                  user={maniaCardUser ?? user}
-                  scores={restrictedBest ?? best}
-                  precomputedSkills={restrictedBest ? undefined : maniaCardSkills ?? undefined}
-                  loading={restrictedPpPending || (!restrictedBest && !bestWindowLoaded)}
+                  user={keymodeCard?.user ?? maniaCardUser ?? user}
+                  scores={keymodeCard?.scores ?? restrictedBest ?? best}
+                  precomputedSkills={keymodeCard || restrictedBest ? undefined : maniaCardSkills ?? undefined}
+                  keymodeCard={keymodeCard != null}
+                  loading={
+                    restrictedPpPending
+                    || (!restrictedBest && !bestWindowLoaded)
+                    || (keymodeCard != null && (keyPpTailState === "idle" || keyPpTailState === "loading"))
+                  }
                   isOwnProfile={!!auth.viewer && !!user && auth.viewer.id === user.id}
                   tierOverride={cardTierPreview}
                 />

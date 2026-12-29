@@ -2366,6 +2366,18 @@ export interface LiveKeymodePpPlay {
       described by them, so its details card leaves them out. */
   stars: number | null;
   bpm: number | null;
+  /** The speed the play was made at, custom lazer speeds included. */
+  rate?: number;
+  /** The rest of the map's 1.0x numbers, which a keymode's Maniacard is rated
+      from. Null when the map's details were never stored. */
+  chart?: {
+    notes: number;
+    holds: number;
+    od: number;
+    drain: number;
+    length: number;
+    maxCombo: number | null;
+  } | null;
 }
 
 export interface LivePlayerKeymodePpTail {
