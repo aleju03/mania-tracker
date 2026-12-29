@@ -63,6 +63,7 @@ export const CELEBRATIONS: Record<string, ChangelogCelebration> = {
 };
 
 export const UPDATES: ChangelogUpdate[] = [
+  { date: "2026-12-28", text: "Added a keymode filter to the Maniacard tab on profiles." },
   { date: "2026-12-25", text: "Fixed plays sent through Hashi and Companella not counting toward goals or the My Stats totals, and some of them showing twice on My Stats.", quiet: true },
   { date: "2026-12-25", text: "The Discord bot's images are higher quality now.", to: "/discord", quiet: true },
   { date: "2026-12-25", text: "Anyone can make frames and themes in the Workshop now.", kind: "new", to: "/workshop", quiet: true },
