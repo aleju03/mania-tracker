@@ -18,6 +18,7 @@ import { getBeatmapFile } from "../../lib/osu";
 import { parseCachedManiaBeatmap } from "../../lib/parsed-beatmap-cache";
 import type { ManiaBeatmap } from "../../lib/beatmap-parser";
 import { calculateManiaStarRating } from "../../lib/mania-star-rating";
+import { AdminRefreshMapButton } from "./AdminRefreshMapButton";
 import { AdminRemovePlayButton } from "./AdminRemovePlayButton";
 import { danScaleContextFor, formatDanValue, getDanTierImageSrc } from "../../lib/dan-images";
 import { DanProgressRail } from "./DanProgressRail";
@@ -1556,6 +1557,7 @@ export function MapDetailModal({
                     {shareCopied ? t`Link copied!` : t`Share`}
                   </button>
                   {actions}
+                  {setKnown && !local ? <AdminRefreshMapButton beatmapsetId={entry.beatmapsetId} /> : null}
                   {play?.userId != null ? (
                     <AdminRemovePlayButton
                       play={{ userId: play.userId, username: play.username, scoreId: play.scoreId, importId: play.importId }}
