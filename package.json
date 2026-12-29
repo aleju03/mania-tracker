@@ -24,6 +24,7 @@
     "validate:mania-sr": "node --env-file-if-exists=.env node_modules/vite-node/vite-node.mjs scripts/validate-mania-sr.ts",
     "validate:mania-pp": "node --env-file-if-exists=.env node_modules/vite-node/vite-node.mjs scripts/validate-mania-pp.ts",
     "live-db:sync-from-vps": "npm --prefix backend run db:sync-from-vps --",
+    "share-compute": "npm --prefix backend run share-compute --",
     "live-db:update": "npm --prefix backend run db:sync-from-vps -- --fresh",
     "bugs:pull": "node scripts/fetch-prod-bug-reports.mjs",
     "label-reports:export": "node scripts/fetch-prod-label-reports.mjs",
