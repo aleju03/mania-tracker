@@ -1,6 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 
-import type { BanhammerChart, BanhammerChartEntry } from "../../../lib/banhammer";
+import type { BanhammerCaseKey, BanhammerChart } from "../../../lib/banhammer";
 import { DAN_DISPLAY_OFFSET } from "../../../lib/dan-images";
 import { formatTimeAgo } from "../../../lib/format";
 import { CountryFlag } from "../../ui/CountryFlag";
@@ -15,8 +16,9 @@ function Cover({ setId, className }: { setId: number | null; className: string }
   );
 }
 
-/* One page of the charts the waiting plays are on, the ones the most players
-   were flagged on first. A row opens the chart and its players. */
+/* One page of charts: those that put most of their players far above their own
+   dan, then those the waiting plays are on, the ones the most players were
+   flagged on first. A row opens the chart and its players. */
 export function ChartList({ charts, onOpen }: { charts: BanhammerChart[]; onOpen: (chart: BanhammerChart) => void }) {
   if (charts.length === 0) return <p className="py-16 text-center text-[14px] text-osu-f1">Nothing to review.</p>;
   return (
@@ -34,8 +36,8 @@ export function ChartList({ charts, onOpen }: { charts: BanhammerChart[]; onOpen
             <div className="min-w-0 flex-1">
               <div className="truncate text-[16px] font-semibold text-white">{chart.title ?? "Unknown map"}</div>
               <div className="truncate text-[13px] text-osu-c2">
-                {chart.keyCount}K, {players === 1 ? "1 player" : <span className="text-osu-pink-light">{players} players</span>}
-                {chart.plays > players ? `, ${chart.plays} plays` : ""}{chart.version ? `, ${chart.version}` : ""}
+                {chart.keyCount}K, {chart.farAbove ? <span className="text-osu-pink-light">{chart.farAbove.players} of {chart.farAbove.of} far above their dan</span> : players === 1 ? "1 player" : <span className="text-osu-pink-light">{players} players</span>}
+                {!chart.farAbove && chart.plays > players ? `, ${chart.plays} plays` : ""}{chart.version ? `, ${chart.version}` : ""}
               </div>
             </div>
             <div className="flex-shrink-0 text-right tabular-nums">
@@ -49,11 +51,13 @@ export function ChartList({ charts, onOpen }: { charts: BanhammerChart[]; onOpen
   );
 }
 
-/* One chart: every player flagged on it. A row opens that player (CaseView). */
+/* One chart: the players it put far above their own dan, and every player
+   flagged on it. A row opens that player's case (CaseView), or their profile
+   when they have none. */
 export function ChartView({ chart, onList, onOpenPlayer }: {
   chart: BanhammerChart;
   onList: () => void;
-  onOpenPlayer: (entry: BanhammerChartEntry) => void;
+  onOpenPlayer: (key: BanhammerCaseKey) => void;
 }) {
   return (
     <div className="flex flex-1 flex-col">
@@ -73,6 +77,7 @@ export function ChartView({ chart, onList, onOpenPlayer }: {
             </a>
           ) : <div className="text-[21px] font-bold leading-tight text-white">{chart.title ?? "Unknown map"}</div>}
           <div className="mt-1 text-[14px] text-osu-c2">{chart.keyCount}K{chart.version ? `, ${chart.version}` : ""}</div>
+          {chart.farAbove ? <div className="mt-0.5 text-[14px] text-osu-pink-light">{chart.farAbove.players} of {chart.farAbove.of} players far above their dan</div> : null}
         </div>
       </div>
       <div className="mx-auto w-full max-w-[1000px] px-4 pb-6 sm:px-5">
@@ -82,13 +87,11 @@ export function ChartView({ chart, onList, onOpenPlayer }: {
           const plays = isImport
             ? (entry.plays === 1 ? "1 import" : `${entry.plays} imports`)
             : (entry.plays === 1 ? "1 osu! play" : `${entry.plays} osu! plays`);
-          return (
-            <button
-              key={`${entry.userId}:${entry.source}:${entry.side}`}
-              type="button"
-              onClick={() => onOpenPlayer(entry)}
-              className={`flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:bg-white/[0.03] ${index > 0 ? "border-t border-white/[0.07]" : ""}`}
-            >
+          const { waiting } = entry;
+          const key = `${entry.userId}:${entry.source}:${entry.side}`;
+          const className = `flex w-full cursor-pointer items-center gap-3 py-3 text-left hover:bg-white/[0.03] ${index > 0 ? "border-t border-white/[0.07]" : ""}`;
+          const row = (
+            <>
               {entry.avatarUrl
                 ? <img src={entry.avatarUrl} alt="" loading="lazy" className="h-11 w-11 flex-shrink-0 rounded-full object-cover" />
                 : <span className="h-11 w-11 flex-shrink-0 rounded-full bg-osu-b4" />}
@@ -98,15 +101,18 @@ export function ChartView({ chart, onList, onOpenPlayer }: {
                   {entry.countryCode ? <CountryFlag code={entry.countryCode} size="xs" decorative /> : null}
                 </div>
                 <div className="truncate text-[13px] text-osu-c2">
-                  {entry.keyCount}K{side}, {plays}, {formatTimeAgo(entry.flaggedAt)}
+                  {entry.keyCount}K{side}, {entry.credit ? "played" : `${plays},`} {formatTimeAgo(entry.flaggedAt)}
                 </div>
               </div>
               <div className="flex-shrink-0 text-right tabular-nums">
                 <div className="text-[22px] font-extrabold leading-none text-white">{entry.valueLabel ?? show(entry.value, entry.source)}</div>
-                <div className="mt-1 text-[12px] text-osu-l2">{isImport ? "their level" : "best before"} {entry.levelLabel ?? show(entry.level, entry.source)}</div>
+                <div className="mt-1 text-[12px] text-osu-l2">{entry.credit ? "their dan" : isImport ? "their level" : "best before"} {entry.levelLabel ?? show(entry.level, entry.source)}</div>
               </div>
-            </button>
+            </>
           );
+          return waiting
+            ? <button key={key} type="button" onClick={() => onOpenPlayer(waiting)} className={className}>{row}</button>
+            : <Link key={key} to="/player/$username" params={{ username: entry.username }} className={className}>{row}</Link>;
         })}
       </div>
     </div>

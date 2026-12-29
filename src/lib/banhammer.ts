@@ -35,6 +35,10 @@ export interface BanhammerCase extends BanhammerCaseKey {
 }
 
 export interface BanhammerChartEntry extends BanhammerCaseKey {
+  /** Listed because of the chart: value is the dan it credited the player and level their own dan. */
+  credit: boolean;
+  /** The player's case with a play on this chart, or null when there is none to open. */
+  waiting: BanhammerCaseKey | null;
   username: string;
   avatarUrl: string | null;
   countryCode: string | null;
@@ -43,6 +47,7 @@ export interface BanhammerChartEntry extends BanhammerCaseKey {
   level: number;
   valueLabel: string | null;
   levelLabel: string | null;
+  /** When it was flagged; for a credit, when it was played. */
   flaggedAt: string;
 }
 
@@ -57,6 +62,8 @@ export interface BanhammerChart {
   valueLabel: string | null;
   source: BanhammerSource;
   plays: number;
+  /** Set when the chart itself is listed: the players it credited far above their own dan, out of all it credited lately. */
+  farAbove: { players: number; of: number } | null;
   /** One per player, the highest first. */
   entries: BanhammerChartEntry[];
 }
