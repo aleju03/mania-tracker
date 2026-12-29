@@ -9,21 +9,25 @@ import { beatmapStatusPill } from "../../lib/beatmap-status";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
 import { formatNumber, formatTimeAgo } from "../../lib/format";
 import {
-  disableRatingChart,
-  enableRatingChart,
+  disableRatingCharts,
+  enableRatingCharts,
   listRatingDisabledCharts,
   lookupRatingDisabledChart,
+  lookupRatingDisabledSet,
   parseBeatmapIdInput,
+  parseBeatmapsetIdInput,
   searchRatingDisabledCharts,
   type RatingDisabledChartLookup,
-  type RatingDisabledChartSearchResult,
+  type RatingDisabledChart,
   type RatingDisabledChartMember,
   type RatingDisabledChartsView,
+  type RatingDisabledSearchSet,
+  type RatingDisabledSetLookup,
 } from "../../lib/rating-disabled-charts";
 
 /* Turning a chart off for skill ratings while a fix is worked on, and back on
  * once it ships. The backend (features/rating-disabled-charts.ts) covers the
- * chart's whole family and refolds every player's stored rating on each
+ * chart's notes at that speed or faster, on any map, and refolds every player's stored rating on each
  * toggle; this page shows that walk until it finishes. */
 
 export const Route = createFileRoute("/admin/disabled-charts")({
@@ -115,8 +119,9 @@ function MemberLine({ member }: { member: RatingDisabledChartMember }) {
     <div className="flex items-center gap-2.5 py-1.5 border-t border-white/[0.07] text-[12px] text-osu-f1">
       <ChartCover beatmapsetId={member.beatmapsetId} small />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] text-osu-l2">{chartLabel(member, member.beatmapId)}</div>
-        <div className="flex items-center gap-2">
+        <div className="truncate text-[13px] text-osu-l2">{member.title || `Beatmap ${member.beatmapId}`}</div>
+        {member.version ? <div className="truncate text-[12px] text-osu-l2">{member.version}</div> : null}
+        <div className="flex items-center gap-2 overflow-hidden">
           <a href={osuLink(member)} target="_blank" rel="noreferrer" className="tabular-nums hover:text-white hover:underline">
             {member.beatmapId}
           </a>
@@ -125,14 +130,60 @@ function MemberLine({ member }: { member: RatingDisabledChartMember }) {
           {member.creator ? <><Hairline /><span className="truncate">{member.creator}</span></> : null}
         </div>
       </div>
-      <StatusPill status={member.status} />
+      {member.offFrom != null ? (
+        <span className="shrink-0 text-[12px] tabular-nums text-osu-l2">
+          off from {member.offFrom.toFixed(2)}x
+        </span>
+      ) : null}
+      <span className="hidden sm:block"><StatusPill status={member.status} /></span>
     </div>
   );
 }
 
-function Reuploads({ members }: { members: RatingDisabledChartMember[] }) {
-  const [open, setOpen] = useState(false);
-  const others = members.slice(1);
+/* A mapset as one row: its cover and title, how many difficulties, and their star range. */
+function SetRow({ charts, meta, right }: { charts: RatingDisabledChartMember[]; meta?: ReactNode; right?: ReactNode }) {
+  const first = charts[0];
+  const stars = charts.flatMap((chart) => (chart.stars == null ? [] : [chart.stars]));
+  return (
+    <div className="flex items-center gap-3.5 min-w-0">
+      <ChartCover beatmapsetId={first.beatmapsetId} />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[15px] font-medium leading-tight text-white">{first.title || `Mapset ${first.beatmapsetId}`}</div>
+        <div className="mt-1 flex min-w-0 items-center gap-2">
+          <span className="shrink-0 text-[13px] font-semibold text-osu-l2">{charts.length} diffs</span>
+          {stars.length ? (
+            <span className="truncate text-[13px] tabular-nums text-osu-l2">
+              {Math.min(...stars).toFixed(1)}-{Math.max(...stars).toFixed(1)}*
+            </span>
+          ) : null}
+          <StatusPill status={first.status} />
+        </div>
+        <div className="mt-1 flex min-w-0 items-center gap-2 text-[11px] text-osu-f1">
+          {first.creator ? <span className="truncate">mapped by {first.creator}</span> : null}
+          {meta}
+        </div>
+      </div>
+      {right}
+    </div>
+  );
+}
+
+/* One difficulty of a mapset. */
+function DiffLine({ chart, right, onOpen }: { chart: RatingDisabledChartMember; right?: ReactNode; onOpen?: () => void }) {
+  const name = <span className="block truncate text-[13px] text-osu-l2">{chart.version || `Beatmap ${chart.beatmapId}`}</span>;
+  return (
+    <div className="flex items-center gap-3 border-t border-white/[0.07] py-2">
+      <span className="w-10 shrink-0 text-[13px] tabular-nums text-osu-f1">{chart.stars == null ? "" : `${chart.stars.toFixed(2)}*`}</span>
+      {onOpen
+        ? <button onClick={onOpen} className="min-w-0 flex-1 cursor-pointer text-left hover:brightness-125">{name}</button>
+        : <div className="min-w-0 flex-1">{name}</div>}
+      {right}
+    </div>
+  );
+}
+
+function Reuploads({ others, defaultOpen = false }: { others: RatingDisabledChartMember[]; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   if (others.length === 0) return null;
   return (
     <div>
@@ -140,6 +191,68 @@ function Reuploads({ members }: { members: RatingDisabledChartMember[] }) {
         {open ? "Hide" : "Show"} {others.length} other {others.length === 1 ? "beatmap" : "beatmaps"} with the same notes
       </button>
       {open ? <div className="mt-1.5">{others.map((member) => <MemberLine key={member.beatmapId} member={member} />)}</div> : null}
+    </div>
+  );
+}
+
+function SearchRow({ result }: { result: RatingDisabledSearchSet }) {
+  const off = result.charts.filter((chart) => chart.disabled).length;
+  const meta = result.sameNotes > 0 ? <><Hairline /><span className="shrink-0">{result.sameNotes} more with the same notes</span></> : null;
+  const right = (
+    <div className="flex shrink-0 items-center gap-4">
+      {off > 0 ? <span className="text-[12px] font-medium text-osu-red-light">{off < result.charts.length ? `${off} disabled` : "Disabled"}</span> : null}
+      <div className="w-[64px] text-right">
+        <div className="text-[15px] tabular-nums text-white">{formatNumber(result.playCount)}</div>
+        <div className="text-[11px] text-osu-f1">plays</div>
+      </div>
+    </div>
+  );
+  return result.charts.length > 1
+    ? <SetRow charts={result.charts} meta={meta} right={right} />
+    : <ChartRow chart={result.charts[0]} meta={meta} right={right} />;
+}
+
+type Ask = { kind: "disable" | "enable"; beatmapIds: number[]; label: string };
+
+/* What is off, with the difficulties of one mapset under one row. */
+function DisabledRow({ charts, busy, onEnable }: { charts: RatingDisabledChart[]; busy: boolean; onEnable: (ask: Ask) => void }) {
+  const [open, setOpen] = useState(false);
+  const named = charts.flatMap((chart) => chart.members.slice(0, 1));
+  const first = charts[0];
+  const enable = (picked: RatingDisabledChart[], label: string) => (
+    <button
+      disabled={busy}
+      onClick={() => onEnable({ kind: "enable", beatmapIds: picked.map((chart) => chart.beatmapId), label })}
+      className={`${ACTION_CLASS} shrink-0`}
+    >
+      <RotateCcw size={13} />
+      {picked.length > 1 ? "Enable all" : "Enable"}
+    </button>
+  );
+  const when = <><Hairline /><span className="shrink-0">disabled {formatTimeAgo(first.disabledAt)}</span></>;
+  if (named.length === 0) return null;
+  return (
+    <div className="space-y-2 border-t border-white/[0.07] px-2 py-3">
+      {charts.length === 1
+        ? <ChartRow chart={named[0]} meta={when} right={enable(charts, chartLabel(named[0], first.beatmapId))} />
+        : <SetRow charts={named} meta={when} right={enable(charts, `all ${charts.length} diffs of ${named[0].title}`)} />}
+      {first.note ? <p className="sm:pl-[102px] text-[13px] text-osu-l2">{first.note}</p> : null}
+      <div className="sm:pl-[102px]">
+        {charts.length === 1 ? <Reuploads others={first.members.slice(1)} /> : (
+          <>
+            <button onClick={() => setOpen((value) => !value)} className="text-[12px] text-osu-f1 hover:text-white cursor-pointer">
+              {open ? "Hide" : "Show"} diffs
+            </button>
+            {open ? (
+              <div className="mt-1.5">
+                {charts.map((chart) => (
+                  <DiffLine key={chart.beatmapId} chart={chart.members[0]} right={enable([chart], chartLabel(chart.members[0], chart.beatmapId))} />
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -164,8 +277,9 @@ function DisabledChartsPage() {
   const [input, setInput] = useState("");
   const [note, setNote] = useState("");
   const [lookup, setLookup] = useState<RatingDisabledChartLookup | null>(null);
-  const [results, setResults] = useState<RatingDisabledChartSearchResult[] | null>(null);
-  const [ask, setAsk] = useState<{ kind: "disable" | "enable"; beatmapId: number; label: string } | null>(null);
+  const [setLookupView, setSetLookupView] = useState<RatingDisabledSetLookup | null>(null);
+  const [results, setResults] = useState<RatingDisabledSearchSet[] | null>(null);
+  const [ask, setAsk] = useState<Ask | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -199,12 +313,31 @@ function DisabledChartsPage() {
     }
   };
 
-  // Names search as you type; an id or a difficulty link opens that chart.
+  const openSet = async (beatmapsetId: number) => {
+    setError(null);
+    setBusy(true);
+    try {
+      const set = await lookupRatingDisabledSet({ data: { beatmapsetId } });
+      if (set.charts.length === 1) setLookup(await lookupRatingDisabledChart({ data: { beatmapId: set.charts[0].beatmapId } }));
+      else setSetLookupView(set);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      setError(message === "mapset_not_found" ? "That mapset is not known here yet." : message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const openResult = (result: RatingDisabledSearchSet) =>
+    void (result.beatmapsetId == null ? open(result.charts[0].beatmapId) : openSet(result.beatmapsetId));
+
+  // Names search as you type; a link opens its difficulty, or its whole mapset when it names none.
   useEffect(() => {
     const q = input.trim();
     const linked = parseBeatmapIdInput(q);
-    if (q.length < 2 || linked != null) {
+    const linkedSet = parseBeatmapsetIdInput(q);
+    if (q.length < 2 || linked != null || linkedSet != null) {
       setResults(null);
+      if (linkedSet != null) void openSet(linkedSet);
       // A pasted link opens at once; a typed id waits for Enter, as it may not be finished.
       if (linked != null && !/^\d+$/.test(q)) void open(linked);
       return;
@@ -221,25 +354,29 @@ function DisabledChartsPage() {
   const find = () => {
     const beatmapId = parseBeatmapIdInput(input);
     if (beatmapId != null) void open(beatmapId);
-    else if (results?.length) void open(results[0].beatmapId);
+    else if (results?.length) openResult(results[0]);
   };
 
   const confirm = async () => {
     if (!ask) return;
-    const { kind, beatmapId } = ask;
+    const { kind, beatmapIds } = ask;
     setAsk(null);
     setBusy(true);
     setError(null);
     try {
       setView(kind === "disable"
-        ? await disableRatingChart({ data: { beatmapId, note } })
-        : await enableRatingChart({ data: { beatmapId } }));
+        ? await disableRatingCharts({ data: { beatmapIds, note } })
+        : await enableRatingCharts({ data: { beatmapIds } }));
       if (kind === "disable") {
         setLookup(null);
+        setSetLookupView(null);
         setInput("");
         setNote("");
       } else if (lookup) {
         setLookup(await lookupRatingDisabledChart({ data: { beatmapId: lookup.beatmapId } }));
+      }
+      if (kind === "enable" && setLookupView) {
+        setSetLookupView(await lookupRatingDisabledSet({ data: { beatmapsetId: setLookupView.beatmapsetId } }));
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -249,7 +386,15 @@ function DisabledChartsPage() {
   };
 
   const found = lookup?.members[0];
-  const showResults = results != null && lookup == null;
+  const showResults = results != null && lookup == null && setLookupView == null;
+  const setOff = setLookupView?.charts.filter((chart) => chart.disabled).length ?? 0;
+  // Turned off together, shown together.
+  const disabledSets = new Map<string, RatingDisabledChart[]>();
+  for (const chart of view?.charts ?? []) {
+    const setId = chart.members[0]?.beatmapsetId;
+    const key = setId == null ? `beatmap:${chart.beatmapId}` : `set:${setId}`;
+    disabledSets.set(key, [...disabledSets.get(key) ?? [], chart]);
+  }
 
   return (
     <div className="flex-1 bg-osu-b5">
@@ -260,7 +405,7 @@ function DisabledChartsPage() {
             <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-osu-f1" />
             <input
               value={input}
-              onChange={(event) => { setInput(event.target.value); setLookup(null); }}
+              onChange={(event) => { setInput(event.target.value); setLookup(null); setSetLookupView(null); }}
               placeholder="search a map, or paste a link or id..."
               className={`${INPUT_CLASS} w-full pl-10 py-2.5 text-[15px]`}
             />
@@ -275,27 +420,63 @@ function DisabledChartsPage() {
             <div className="-mt-2">
               {results.map((result) => (
                 <button
-                  key={result.beatmapId}
-                  onClick={() => void open(result.beatmapId)}
+                  key={result.charts[0].beatmapId}
+                  onClick={() => openResult(result)}
                   className="block w-full rounded-md px-2 py-2.5 text-left transition-colors duration-[120ms] hover:bg-white/[0.04] cursor-pointer"
                 >
-                  <ChartRow
-                    chart={result}
-                    meta={result.sameNotes > 0 ? <><Hairline /><span className="shrink-0">{result.sameNotes} more with the same notes</span></> : null}
-                    right={(
-                      <div className="flex shrink-0 items-center gap-4">
-                        {result.disabled ? <span className="text-[12px] font-medium text-osu-red-light">Disabled</span> : null}
-                        <div className="w-[64px] text-right">
-                          <div className="text-[15px] tabular-nums text-white">{formatNumber(result.playCount)}</div>
-                          <div className="text-[11px] text-osu-f1">plays</div>
-                        </div>
-                      </div>
-                    )}
-                  />
+                  <SearchRow result={result} />
                 </button>
               ))}
             </div>
           )
+        ) : null}
+
+        {setLookupView && !lookup ? (
+          <section className="rounded-lg bg-osu-b4/40 px-4 py-4 space-y-3">
+            <SetRow
+              charts={setLookupView.charts}
+              right={(
+                <button onClick={() => setSetLookupView(null)} aria-label="Close" className="shrink-0 self-start rounded p-1 text-osu-f1 hover:text-white cursor-pointer">
+                  <X size={16} />
+                </button>
+              )}
+            />
+            {setOff < setLookupView.charts.length ? (
+              <div className="flex gap-2">
+                <input
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  placeholder="note (optional)"
+                  maxLength={300}
+                  className={`${INPUT_CLASS} flex-1 min-w-0 py-1.5 text-[13px]`}
+                />
+                <button
+                  disabled={busy}
+                  onClick={() => setAsk({
+                    kind: "disable",
+                    // Every one, also those off through another map: they stay off when that one is turned back on.
+                    beatmapIds: setLookupView.charts.map((chart) => chart.beatmapId),
+                    label: `all ${setLookupView.charts.length} diffs of ${setLookupView.charts[0].title}`,
+                  })}
+                  className={DANGER_CLASS}
+                >
+                  <Ban size={13} />
+                  Disable all
+                </button>
+              </div>
+            ) : <p className="text-[13px] text-osu-red-light">Disabled</p>}
+            <Reuploads others={setLookupView.others} />
+            <div>
+              {setLookupView.charts.map((chart) => (
+                <DiffLine
+                  key={chart.beatmapId}
+                  chart={chart}
+                  onOpen={() => void open(chart.beatmapId)}
+                  right={chart.disabled ? <span className="shrink-0 text-[12px] font-medium text-osu-red-light">Disabled</span> : null}
+                />
+              ))}
+            </div>
+          </section>
         ) : null}
 
         {lookup && found ? (
@@ -312,14 +493,14 @@ function DisabledChartsPage() {
             {!lookup.fingerprinted ? (
               <p className="text-[12px] text-osu-f1">No fingerprint yet, so only this beatmap id is covered.</p>
             ) : null}
-            <Reuploads members={lookup.members} />
+            <Reuploads others={lookup.members.slice(1)} />
             <div className="border-t border-white/[0.07] pt-3">
               {lookup.disabled ? (
                 <div className="flex items-center gap-3">
                   <span className="flex-1 text-[13px] text-osu-red-light">Disabled</span>
                   <button
                     disabled={busy}
-                    onClick={() => setAsk({ kind: "enable", beatmapId: lookup.beatmapId, label: chartLabel(found, lookup.beatmapId) })}
+                    onClick={() => setAsk({ kind: "enable", beatmapIds: [lookup.beatmapId], label: chartLabel(found, lookup.beatmapId) })}
                     className={ACTION_CLASS}
                   >
                     <RotateCcw size={13} />
@@ -339,7 +520,7 @@ function DisabledChartsPage() {
                   />
                   <button
                     disabled={busy}
-                    onClick={() => setAsk({ kind: "disable", beatmapId: lookup.beatmapId, label: chartLabel(found, lookup.beatmapId) })}
+                    onClick={() => setAsk({ kind: "disable", beatmapIds: [lookup.beatmapId], label: chartLabel(found, lookup.beatmapId) })}
                     className={DANGER_CLASS}
                   >
                     <Ban size={13} />
@@ -360,31 +541,7 @@ function DisabledChartsPage() {
           </div>
           {view && view.charts.length === 0 ? (
             <p className="py-6 text-center text-[13px] text-osu-f1">No charts are disabled.</p>
-          ) : view?.charts.map((chart) => {
-            const named = chart.members[0];
-            return (
-              <div key={chart.beatmapId} className="space-y-2 border-t border-white/[0.07] px-2 py-3">
-                {named ? (
-                  <ChartRow
-                    chart={named}
-                    meta={<><Hairline /><span className="shrink-0">disabled {formatTimeAgo(chart.disabledAt)}</span></>}
-                    right={(
-                      <button
-                        disabled={busy}
-                        onClick={() => setAsk({ kind: "enable", beatmapId: chart.beatmapId, label: chartLabel(named, chart.beatmapId) })}
-                        className={`${ACTION_CLASS} shrink-0`}
-                      >
-                        <RotateCcw size={13} />
-                        Enable
-                      </button>
-                    )}
-                  />
-                ) : null}
-                {chart.note ? <p className="pl-[102px] text-[13px] text-osu-l2">{chart.note}</p> : null}
-                <div className="pl-[102px]"><Reuploads members={chart.members} /></div>
-              </div>
-            );
-          })}
+          ) : [...disabledSets].map(([key, charts]) => <DisabledRow key={key} charts={charts} busy={busy} onEnable={setAsk} />)}
         </section>
       </div>
 
@@ -392,8 +549,8 @@ function DisabledChartsPage() {
         <ConfirmModal
           title={ask.kind === "disable" ? `Disable ${ask.label}?` : `Enable ${ask.label}?`}
           body={ask.kind === "disable"
-            ? "Plays on it and on beatmaps with the same notes stop counting toward skill ratings and dan."
-            : "Plays on it count toward skill ratings and dan again."}
+            ? `Plays on ${ask.beatmapIds.length === 1 ? "it" : "them"} stop counting toward skill ratings and dan. So do plays on the same notes at that speed or faster on other maps.`
+            : `Plays on ${ask.beatmapIds.length === 1 ? "it" : "them"} count toward skill ratings and dan again.`}
           confirmLabel={ask.kind === "disable" ? "Disable" : "Enable"}
           danger={ask.kind === "disable"}
           onConfirm={() => void confirm()}

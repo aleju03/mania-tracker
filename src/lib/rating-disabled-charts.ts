@@ -16,6 +16,8 @@ export interface RatingDisabledChartMember {
   keyCount: number | null;
   status: string | null;
   stars: number | null;
+  /** The slowest play rate off on it (1 is every play from 1.0x up). Null when none is, or its speed is unknown. */
+  offFrom: number | null;
 }
 
 export interface RatingDisabledChart {
@@ -39,10 +41,20 @@ export interface RatingDisabledChartsView {
   walk: RatingDisabledWalkState | null;
 }
 
-export interface RatingDisabledChartSearchResult extends RatingDisabledChartMember {
+/** One mapset with the difficulties that match, the most played first. */
+export interface RatingDisabledSearchSet {
+  beatmapsetId: number | null;
   playCount: number;
+  /** Matches in other mapsets with the same notes, folded into this row. */
   sameNotes: number;
-  disabled: boolean;
+  charts: Array<RatingDisabledChartMember & { playCount: number; disabled: boolean }>;
+}
+
+export interface RatingDisabledSetLookup {
+  beatmapsetId: number;
+  charts: Array<RatingDisabledChartMember & { disabled: boolean }>;
+  /** Beatmaps of other mapsets with the notes of one of them, each with the rate it is covered from. */
+  others: RatingDisabledChartMember[];
 }
 
 export interface RatingDisabledChartLookup {
@@ -61,6 +73,13 @@ export function parseBeatmapIdInput(text: string): number | null {
     ?? /\/(?:b|beatmaps)\/(\d+)/i.exec(value)
     ?? /[?&](?:b|beatmap|beatmapId|map)=(\d+)/i.exec(value);
   const id = match ? Number(match[1]) : NaN;
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+/** A mapset id from a link that names no difficulty. */
+export function parseBeatmapsetIdInput(text: string): number | null {
+  if (parseBeatmapIdInput(text) != null) return null;
+  const id = Number(/\/(?:s|beatmapsets)\/(\d+)/i.exec(text.trim())?.[1] ?? NaN);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
@@ -83,25 +102,39 @@ function validateBeatmapId(data: { beatmapId?: unknown }) {
   return { beatmapId };
 }
 
+function validateBeatmapIds(data: { beatmapIds?: unknown }) {
+  const beatmapIds = Array.isArray(data?.beatmapIds) ? data.beatmapIds.map(Number) : [];
+  if (beatmapIds.length === 0 || !beatmapIds.every((id) => Number.isSafeInteger(id) && id > 0)) throw new Error("Pick at least one map.");
+  return { beatmapIds };
+}
+
 export const listRatingDisabledCharts = createServerFn({ method: "GET" })
   .handler(async (): Promise<RatingDisabledChartsView> => adminRequest<RatingDisabledChartsView>(""));
 
 export const searchRatingDisabledCharts = createServerFn({ method: "GET" })
   .validator((data: { q?: unknown }) => ({ q: typeof data?.q === "string" ? data.q.trim().slice(0, 120) : "" }))
-  .handler(async ({ data }): Promise<RatingDisabledChartSearchResult[]> =>
-    (await adminRequest<{ results: RatingDisabledChartSearchResult[] }>(`/search?q=${encodeURIComponent(data.q)}`)).results);
+  .handler(async ({ data }): Promise<RatingDisabledSearchSet[]> =>
+    (await adminRequest<{ results: RatingDisabledSearchSet[] }>(`/search?q=${encodeURIComponent(data.q)}`)).results);
 
 export const lookupRatingDisabledChart = createServerFn({ method: "POST" })
   .validator(validateBeatmapId)
   .handler(async ({ data }): Promise<RatingDisabledChartLookup> => adminRequest<RatingDisabledChartLookup>("/lookup", data));
 
-export const disableRatingChart = createServerFn({ method: "POST" })
-  .validator((data: { beatmapId?: unknown; note?: unknown }) => ({
-    ...validateBeatmapId(data),
+export const lookupRatingDisabledSet = createServerFn({ method: "POST" })
+  .validator((data: { beatmapsetId?: unknown }) => {
+    const beatmapsetId = Number(data?.beatmapsetId);
+    if (!Number.isSafeInteger(beatmapsetId) || beatmapsetId <= 0) throw new Error("Enter a beatmap link or id.");
+    return { beatmapsetId };
+  })
+  .handler(async ({ data }): Promise<RatingDisabledSetLookup> => adminRequest<RatingDisabledSetLookup>("/lookup", data));
+
+export const disableRatingCharts = createServerFn({ method: "POST" })
+  .validator((data: { beatmapIds?: unknown; note?: unknown }) => ({
+    ...validateBeatmapIds(data),
     note: typeof data?.note === "string" ? data.note.trim().slice(0, 300) : "",
   }))
   .handler(async ({ data }): Promise<RatingDisabledChartsView> => adminRequest<RatingDisabledChartsView>("/disable", data));
 
-export const enableRatingChart = createServerFn({ method: "POST" })
-  .validator(validateBeatmapId)
+export const enableRatingCharts = createServerFn({ method: "POST" })
+  .validator(validateBeatmapIds)
   .handler(async ({ data }): Promise<RatingDisabledChartsView> => adminRequest<RatingDisabledChartsView>("/enable", data));
