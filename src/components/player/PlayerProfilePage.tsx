@@ -1490,7 +1490,8 @@ export function PlayerProfilePage({
   const companion: SupporterCompanion | null = (supporterFrame?.userId === profileUserId ? supporterFrame.companion : null)
     ?? (user.username.toLowerCase() === "sebasrj" ? { builtIn: builtInCompanion("sahur-keycap")! } : null)
     ?? (user.id === KONATA_FUMO.submitted.submittedBy.id ? KONATA_FUMO : null);
-  const showYunarkmTuna = !companion && user.username.toLowerCase() === "yunarkm";
+  // By id: he renamed from Yunarkm to Shinomeii and the name check lost it.
+  const showYunarkmTuna = !companion && user.id === 14149970;
   // The tab strip sits flush on the section edge unless a filter/sort bar
   // follows it, which then needs the breathing room back.
   const hasTabControls = tab === "recent" || (tab === "best" && bestWindowLoaded && shownBest.length > 0);
