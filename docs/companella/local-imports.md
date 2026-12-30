@@ -143,7 +143,7 @@ match with another player's import is never mentioned.
 
 Flagged and held plays are on `/admin/bridgers?tab=holds` (`import-holds.ts`),
 one row per player, the most plays first. A flag is a `companella_name_holds`
-row on a play still `clear`. The name rules flag rather than hold because they
+row on a play still `clear`. The level rules flag rather than hold because they
 catch a strong player's other keymode and joke names as often as someone
 else's play; holding on them would leave the admin approving plays one by one.
 An admin rejects or dismisses a flagged play, and counts or keeps hidden a held
@@ -160,6 +160,9 @@ flags existed were let through, flagged, once at startup
 
 The player's level in a keymode is their osu! skill rating, or their fifth best
 live or admin-imported play under their own name when that is higher; local
+A play under a name another player on the site has is held instead, and counts
+only once the admin counts it or its name. The ones flagged that way before
+were held once at startup (`name-hold-conversion.ts`).
 imports speak only for a keymode nothing else does. The settle pass looks at
 level holds again once the batch is in.
 
