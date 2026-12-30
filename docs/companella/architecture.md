@@ -24,7 +24,7 @@ backend   /api/integrations/companella/native/*    (http/routes/companella.ts)
     +-- SQLite: installations, grants, credentials, submissions, scores, previews
     +-- private R2 prefix: replays (and charts stored before the move below)
     +-- .osu artifacts database: chart bytes (chart-bytes.ts)
-    +-- the ordinary job queue: one submission per job, one lane
+    +-- the ordinary job queue: one submission per job, two at once
     |
     v
 frontend  /companella  (owner-scoped server functions -> …/manage/*)
@@ -105,6 +105,8 @@ Backend, all under `backend/src/integrations/companella/`:
 | `local-import.ts`, `local-import-limits.ts` | Local imports: plays the game had already saved on the player's computer, sent from the app. The check before sending, a chart named by md5 alone, the batch's rating pass, and their own limits (see "Local imports"). |
 | `local-import-runner.ts` | Works through waiting local imports: every other turn to the smallest, the rest around every player. |
 | `local-import-thread.ts` | The thread it runs on, with its own database connection. |
+| `live-plays.ts` | Live plays off the job queue: what an accepted one sets off, one player's plays in order, and the switch and slot count of their thread. |
+| `live-play-thread.ts` | The thread live plays run on when switched on, with its own database connection; the worker publishes what it accepts. |
 | `import-progress.ts` | How far a player's import is, and pausing or cancelling it. |
 | `read-ahead.ts` | Fetches the next plays' replays before their turn. |
 | `import-refusals.ts` | Whose play a refused import was matched with, for the admin. |

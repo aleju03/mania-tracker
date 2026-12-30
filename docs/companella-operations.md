@@ -51,6 +51,9 @@ Local imports: `COMPANELLA_LOCAL_IMPORT` (on; `false` hides and refuses them),
 `COMPANELLA_LOCAL_IMPORT_MAX_BYTES_PER_DAY` (1 GiB),
 `COMPANELLA_LOCAL_IMPORT_SLOTS` (2, how many are worked on at once) and
 `COMPANELLA_LOCAL_IMPORT_CPU_PRESSURE` (50, where they slow down).
+Live plays: `COMPANELLA_LIVE_PLAY_THREAD` (off; `1` works them on their own
+thread instead of the `companella` lane, see Operating notes) and
+`COMPANELLA_LIVE_PLAY_SLOTS` (2, how many that thread works on at once).
 `COMPANELLA_PACKING` (off) packs replays, chart files, press timing and local
 chart analyses between imports (Packing in `companella/architecture.md`). Turn
 it on only once the build that reads them has run for a while: an older build
@@ -177,10 +180,22 @@ assume it does.
 
 ## Operating notes
 
-- One worker lane (`companella`, `claimLimit: 1`) runs both submission
-  processing and the maintenance sweep, so housekeeping can never overlap an
-  import on that process. After a submission the lane claims the next job at
-  once; the 2 s wait follows every other job and an empty claim.
+- One worker lane (`companella`) runs submission processing, the maintenance
+  sweep and the lane's other housekeeping. It has two slots. The first takes
+  any of the lane's jobs, so housekeeping still runs one job at a time; the
+  second takes submissions only. After a submission a slot claims the next job
+  at once; the 2 s wait follows every other job and an empty claim. One
+  player's plays are worked on one at a time, in the order they were claimed
+  (`live-plays.ts`); other players' go on beside them.
+- With `COMPANELLA_LIVE_PLAY_THREAD=1` submissions leave the lane for a thread
+  with its own database connection (`live-play-thread.ts`), where they wait for
+  the write lock and nothing else. It claims the same jobs under the lane name
+  `companella-live` in `job_start` and `job_done`, with
+  `COMPANELLA_LIVE_PLAY_SLOTS` plays at once. The worker's own thread still
+  writes an accepted play's tracker event and the job's status event. While
+  the thread is down (`companella_live_play_thread_exited`, restarted after
+  30 s) the lane's slots take the plays back. Plays in flight on the thread
+  are not in the lane list of `/admin/live-backend`.
 - A live play is accepted before its owner's preview is rebuilt. The rebuild
   is its own job on the same lane (`companella_preview`, one per player,
   priority 1 under a submission's 2), so the preview and the public profile
