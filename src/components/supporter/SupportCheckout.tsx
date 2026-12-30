@@ -757,7 +757,8 @@ function CryptoPay({ viewerId, amount, onAmount }: { viewerId: number | null | u
                     onClick={() => setNetwork(value)}
                     className={`cursor-pointer rounded-md px-2 py-1.5 text-center transition-colors ${on ? "bg-osu-b2 text-white" : "text-osu-l2 hover:text-white"}`}
                   >
-                    <span className="flex items-center justify-center gap-1.5 text-[13px] font-bold">
+                    {/* on phones the mark sits above the name: beside it, "BNB Chain" breaks in two */}
+                    <span className="flex items-center justify-center gap-1.5 whitespace-nowrap text-[13px] font-bold max-sm:flex-col max-sm:gap-1">
                       <svg viewBox={WALLET_NETWORK_MARK[value].viewBox} className="h-3.5 w-3.5 shrink-0" fill="currentColor" aria-hidden="true">
                         <path d={WALLET_NETWORK_MARK[value].d} />
                       </svg>

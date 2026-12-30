@@ -15015,6 +15015,10 @@ msgstr "If you already had an older best above them, it doesn't count."
 msgid "If you are restricted, you can keep submitting plays this way, and your pp is calculated from the ones on ranked maps the same way osu! calculates it, so you still show up on the rankings. Cheating can still get you banned from Mania Tracker though."
 msgstr "If you are restricted, you can keep submitting plays this way, and your pp is calculated from the ones on ranked maps the same way osu! calculates it, so you still show up on the rankings. Cheating can still get you banned from Mania Tracker though."
 
+#: src/components/supporter/SupportPay.tsx
+msgid "If you cancel, your look stays but you can't change it"
+msgstr "If you cancel, your look stays but you can't change it"
+
 #: src/routes/privacy.tsx
 #~ msgid "If you donate through Ko-fi or lava.top, the site receives the amount, currency, and date of the payment, plus the name and message you gave. These are kept privately to link supporter status to your osu! account and are not shown publicly."
 #~ msgstr "If you donate through Ko-fi or lava.top, the site receives the amount, currency, and date of the payment, plus the name and message you gave. These are kept privately to link supporter status to your osu! account and are not shown publicly."
@@ -21287,6 +21291,10 @@ msgstr "On Windows"
 msgid "On your profile"
 msgstr "On your profile"
 
+#: src/components/supporter/SupportPay.tsx
+msgid "Once a paid month ends, your look stays but you can't change it"
+msgstr "Once a paid month ends, your look stays but you can't change it"
+
 #: src/routes/recommendations.tsx
 msgid "once ranked"
 msgstr "once ranked"
@@ -21296,8 +21304,8 @@ msgid "Once you connect Companella to your account, it sends every mania play yo
 msgstr "Once you connect Companella to your account, it sends every mania play you finish, with its replay. Those plays show on your profile's Recent tab and on the tracker with the Companella icon. A play osu! also has shows once."
 
 #: src/components/supporter/SupportPay.tsx
-msgid "Once you've paid for a month, your look stays"
-msgstr "Once you've paid for a month, your look stays"
+#~ msgid "Once you've paid for a month, your look stays"
+#~ msgstr "Once you've paid for a month, your look stays"
 
 #: src/components/supporter/SupportPerks.tsx
 msgid "One code per $4"

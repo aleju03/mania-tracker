@@ -481,6 +481,14 @@ class ThemeContext {
     return this.overlays.get(theme)?.ready?.() === false;
   }
 
+  /* Starts a theme's compile and art ahead of its first draw. True once both are in. */
+  prepare(theme: SupporterProfileThemeId): boolean {
+    if (this.compiled(theme) === undefined) return false;
+    this.bindSprite(theme);
+    this.overlay(theme);
+    return !this.loading(theme);
+  }
+
   /* Whether the theme can't be drawn at all: it failed to compile, or only shows its still. */
   failed(theme: BackdropTheme): boolean {
     const key = themeKey(theme);
@@ -833,6 +841,8 @@ function releaseBackdrop(backdrop: BackdropGl) {
 
 export interface ProfileBackdrop {
   setTheme(theme: BackdropTheme): void;
+  /** Compiles and loads a theme ahead of a coming setTheme. */
+  prepare(theme: SupporterProfileThemeId): void;
   setNotes(notes: HighwayNotes | null): void;
   setChart(chart: HighwayChart | null): void;
   /** A visitor playing the Note highway; the renderer gives it its clock. */
@@ -846,9 +856,11 @@ export interface ProfileBackdrop {
 export function mountProfileBackdrop(
   host: HTMLElement,
   initial: BackdropTheme,
-  { scroll = false, maxPixels, onFallback }: {
+  { scroll = false, maxPixels, poster = false, onFallback }: {
     scroll?: boolean;
     maxPixels?: number;
+    /** A picture of the theme sits underneath: each theme stays out of sight until it is drawn with its art. */
+    poster?: boolean;
     /** A custom theme that can't run here (too slow, failed, crashed): show its still instead. */
     onFallback?: (theme: CustomTheme) => void;
   } = {},
@@ -981,7 +993,7 @@ export function mountProfileBackdrop(
     }
     const drew = context.draw(theme, canvas.width, canvas.height, time, pointer, scrolled, notes, chart, play, seed);
     mirror.copy();
-    if (drew && !shown) {
+    if (drew && !shown && !(poster && context.loading(theme))) {
       shown = true;
       shownCanvas.style.opacity = "1";
       if (typeof theme !== "string") customShownAt = performance.now();
@@ -996,6 +1008,7 @@ export function mountProfileBackdrop(
     if (context.compiling(theme) || context.loading(theme) || (probe && !gaveUp)) stillFrame = requestAnimationFrame(renderStill);
   };
 
+  let preparing: ReturnType<typeof setTimeout> | undefined;
   let drawnScroll = -1;
   let drewAt = 0;
   const loop = (now: number) => {
@@ -1097,9 +1110,23 @@ export function mountProfileBackdrop(
         shown = false;
         customShownAt = 0;
         shownCanvas.style.opacity = "0";
+      } else if (poster) {
+        // at once: the frame it holds is another theme's
+        shown = false;
+        shownCanvas.style.transition = "none";
+        shownCanvas.style.opacity = "0";
+        void shownCanvas.offsetWidth;
+        shownCanvas.style.transition = "opacity .6s ease";
       }
       if (still && !stillFrame) renderStill();
       else if (!still && !frame && !disposed) frame = requestAnimationFrame(loop);
+    },
+    prepare(next) {
+      clearTimeout(preparing);
+      const step = () => {
+        if (!disposed && !context.prepare(next)) preparing = setTimeout(step, 100);
+      };
+      step();
     },
     setNotes(next) {
       if (next === notes) return;
@@ -1118,6 +1145,7 @@ export function mountProfileBackdrop(
     },
     dispose() {
       disposed = true;
+      clearTimeout(preparing);
       cancelAnimationFrame(frame);
       cancelAnimationFrame(stillFrame);
       resizer.disconnect();

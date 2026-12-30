@@ -70,8 +70,8 @@ export function SupportPayCard({ pay, cardRef }: { pay: SupportPay; cardRef: Ref
     { id: "once", label: t`One-time` },
   ];
   const lines = monthly
-    ? [t`Everything on this page`, t`Your rank goes up every month`, t`An extra gift code every third month`]
-    : [t`Everything on this page`, t`Every payment adds more time`, t`Once you've paid for a month, your look stays`];
+    ? [t`Everything on this page`, t`Your rank goes up every month`, t`An extra gift code every third month`, t`If you cancel, your look stays but you can't change it`]
+    : [t`Everything on this page`, t`Every payment adds more time`, t`Once a paid month ends, your look stays but you can't change it`];
   const name = pay.method ? labels[pay.method].name : null;
   return (
     <div ref={cardRef} id="checkout" className="scroll-mt-[84px] rounded-2xl bg-osu-b4 p-5">
@@ -96,7 +96,7 @@ export function SupportPayCard({ pay, cardRef }: { pay: SupportPay; cardRef: Ref
         <span className="text-[46px] font-black leading-none text-white">$4</span>
         {monthly ? null : <span className="text-[15px] text-osu-l2">{t`for a month, or any amount`}</span>}
       </p>
-      <ul className="mt-4 min-h-[96px] space-y-2 text-[14px] leading-snug text-osu-l2">
+      <ul className="mt-4 min-h-[120px] space-y-2 text-[14px] leading-snug text-osu-l2">
         {lines.map((line) => (
           <li key={line} className="flex gap-2.5">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-4 w-4 shrink-0 text-osu-pink" aria-hidden="true"><path d="M3.500 8.500l3 3 6-7" /></svg>

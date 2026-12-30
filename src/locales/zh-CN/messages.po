@@ -14981,6 +14981,10 @@ msgstr "如果你之前已有高于对方的最佳成绩，则不算狙击。"
 msgid "If you are restricted, you can keep submitting plays this way, and your pp is calculated from the ones on ranked maps the same way osu! calculates it, so you still show up on the rankings. Cheating can still get you banned from Mania Tracker though."
 msgstr "如果你被限制了，你仍可以通过这种方式继续上传成绩，并用与 osu! 相同的算法根据其中 ranked 图的成绩计算你的 pp，所以你仍会出现在排行榜上。不过，作弊仍然可能让你被 Mania Tracker 封禁。"
 
+#: src/components/supporter/SupportPay.tsx
+msgid "If you cancel, your look stays but you can't change it"
+msgstr "取消后，你的外观会保留，但无法再更改"
+
 #: src/routes/privacy.tsx
 #~ msgid "If you donate through Ko-fi or lava.top, the site receives the amount, currency, and date of the payment, plus the name and message you gave. These are kept privately to link supporter status to your osu! account and are not shown publicly."
 #~ msgstr "如果你通过 Ko-fi 或 lava.top 捐助，本站会收到付款的金额、币种和日期，以及你填写的名字和留言。这些信息会被私下保存，用于将支持者身份关联到你的 osu! 账号，不会公开显示。"
@@ -21249,6 +21253,10 @@ msgstr "在 Windows 上"
 msgid "On your profile"
 msgstr "在你的主页上"
 
+#: src/components/supporter/SupportPay.tsx
+msgid "Once a paid month ends, your look stays but you can't change it"
+msgstr "付费的一个月到期后，你的外观会保留，但无法再更改"
+
 #: src/routes/recommendations.tsx
 msgid "once ranked"
 msgstr "ranked 之后"
@@ -21258,8 +21266,8 @@ msgid "Once you connect Companella to your account, it sends every mania play yo
 msgstr "把 Companella 连接到你的账号后，它会上传你完成的每一局 mania 成绩，并附带回放。这些成绩会带着 Companella 图标显示在你个人资料的最近标签页和追踪器中。osu! 也收录的成绩只显示一次。"
 
 #: src/components/supporter/SupportPay.tsx
-msgid "Once you've paid for a month, your look stays"
-msgstr "付满一个月后，你的外观会一直保留"
+#~ msgid "Once you've paid for a month, your look stays"
+#~ msgstr "付满一个月后，你的外观会一直保留"
 
 #: src/components/supporter/SupportPerks.tsx
 msgid "One code per $4"

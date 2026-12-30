@@ -11,7 +11,7 @@ import { useWebGlSlot } from "../../lib/gl-budget";
    from one theme to the next by keeping the canvas and swapping its program.
    A supporter's own theme shows its still instead when it may only show that,
    has crashed on this device, or proves too slow here. */
-export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play = null, scroll = false, maxPixels, poster = false, className }: {
+export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play = null, scroll = false, maxPixels, poster = false, upNext = null, className }: {
   theme: BackdropTheme;
   /** A player's replay skin notes, for the Note highway. */
   notes?: HighwayNotes | null;
@@ -24,6 +24,8 @@ export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play =
   maxPixels?: number;
   /** Show a built-in theme's thumb until its first live frame is drawn. */
   poster?: boolean;
+  /** The theme this backdrop will be given next, made ready ahead of time. */
+  upNext?: SupporterProfileThemeId | null;
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -59,7 +61,7 @@ export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play =
       if (cancelled) return;
       unqueue = queueGpuWork(() => {
         if (cancelled) return;
-        backdropRef.current = mountProfileBackdrop(host, themeRef.current, { scroll, maxPixels, onFallback: (fallen) => setFellBack(customThemeKey(fallen)) });
+        backdropRef.current = mountProfileBackdrop(host, themeRef.current, { scroll, maxPixels, poster, onFallback: (fallen) => setFellBack(customThemeKey(fallen)) });
         backdropRef.current?.setNotes(notesRef.current);
         backdropRef.current?.setChart(chartRef.current);
         backdropRef.current?.setPlay(playRef.current);
@@ -71,11 +73,15 @@ export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play =
       backdropRef.current?.dispose();
       backdropRef.current = null;
     };
-  }, [scroll, maxPixels, glSlot, stillOnly]);
+  }, [scroll, maxPixels, poster, glSlot, stillOnly]);
 
   useEffect(() => {
     backdropRef.current?.setTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    if (upNext) backdropRef.current?.prepare(upNext);
+  }, [upNext]);
 
   useEffect(() => {
     backdropRef.current?.setNotes(notes);
@@ -96,7 +102,8 @@ export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play =
           it once its first full-size frame is drawn: no blank wait while the
           program compiles, its pictures load and its cost is measured. */}
       {custom && <img src={custom.stillUrl} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" onError={hideBrokenImage} />}
-      {poster && !custom && <img key={theme as SupporterProfileThemeId} src={profileThemeThumb(theme as SupporterProfileThemeId)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" onError={hideBrokenImage} />}
+      {/* boxed so a new theme's picture takes the old one's place under the canvas, which mounts after it */}
+      {poster && !custom && <div className="absolute inset-0"><img key={theme as SupporterProfileThemeId} src={profileThemeThumb(theme as SupporterProfileThemeId)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" onError={hideBrokenImage} /></div>}
     </div>
   );
 }

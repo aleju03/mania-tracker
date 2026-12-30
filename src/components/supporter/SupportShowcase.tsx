@@ -100,7 +100,7 @@ function useCycle(count: number, ms: number, active: boolean) {
    the revealed theme's animation runs on without a restart. */
 const REVEAL_MS = 900;
 
-const ThemeStage = forwardRef<HTMLDivElement, { theme: SupporterProfileThemeId; className?: string; children: ReactNode }>(function ThemeStage({ theme, className = "", children }, ref) {
+const ThemeStage = forwardRef<HTMLDivElement, { theme: SupporterProfileThemeId; /** The theme it will most likely change to, made ready under the shown one. */ next: SupporterProfileThemeId; className?: string; children: ReactNode }>(function ThemeStage({ theme, next: upNext, className = "", children }, ref) {
   const reduced = useReducedMotion();
   // the second backdrop is only made for the first change
   const [slots, setSlots] = useState<[SupporterProfileThemeId, SupporterProfileThemeId | null]>(() => [theme, null]);
@@ -148,7 +148,7 @@ const ThemeStage = forwardRef<HTMLDivElement, { theme: SupporterProfileThemeId; 
             className={`pointer-events-none absolute inset-0 ${hidden ? "hidden" : ""}`}
             style={{ zIndex: onTop ? -9 : -10, ...(onTop && revealing ? { "--reveal": "0%", maskImage: mask, WebkitMaskImage: mask } : {}) } as CSSProperties}
           >
-            <ProfileThemeBackdrop theme={slot} maxPixels={420_000} poster className="absolute inset-0" />
+            <ProfileThemeBackdrop theme={slot} maxPixels={420_000} poster upNext={hidden ? upNext : null} className="absolute inset-0" />
           </div>
         );
       })}
@@ -236,7 +236,7 @@ function HeroCycle({ looks }: { looks: HeroLook[] }) {
   const size = 112;
 
   return (
-    <ThemeStage ref={ref} theme={look.theme} className="rounded-2xl">
+    <ThemeStage ref={ref} theme={look.theme} next={looks[(index + 1) % looks.length]!.theme} className="rounded-2xl">
       <button
         type="button"
         onClick={() => pick((index + 1) % looks.length)}
@@ -289,7 +289,7 @@ export function ThemesShowcase() {
   const theme = SUPPORTER_PROFILE_THEMES[index];
   return (
     <div>
-      <ThemeStage ref={ref} theme={theme} className="h-[260px] rounded-xl sm:h-[300px]">
+      <ThemeStage ref={ref} theme={theme} next={SUPPORTER_PROFILE_THEMES[(index + 1) % SUPPORTER_PROFILE_THEMES.length]!} className="h-[260px] rounded-xl sm:h-[300px]">
         <div className="absolute inset-x-0 bottom-0 flex items-end gap-4 bg-gradient-to-t from-black/55 to-transparent px-5 pb-5 pt-16">
           <motion.img
             key={`avatar-${theme}`}
