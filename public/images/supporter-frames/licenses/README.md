@@ -34,8 +34,7 @@ The CRT monitor frame's monitor is a Blender model built and rendered for this s
 external models, textures or images.
 The cloud in the Rain cloud frame and the snow in the Fairy lights frame are Blender renders made
 for this site.
-The Crown frame's crown is a Blender model built and rendered for this site; the sky it is lit by is
-Poly Haven's "Kloofendal 48d Partly Cloudy (Pure Sky)" HDRI (CC0).
+The Crown frame's crown and the Light wings were painted for this site.
 The Turntable frame's deck is a Blender model built and rendered for this site, with no controller
 photos, game art or logos.
 

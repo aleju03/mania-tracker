@@ -122,7 +122,7 @@ export function parseFrameDan(raw: unknown): FrameDan | null {
 }
 
 const FRAME_GEOMETRY = {
-  crown: { stillOnly: true, box: [-0.371, -0.6452, 1.6613, 1.0484], overhang: [0.3024, 0.5121, 0, 0] },
+  crown: { stillOnly: true, box: [-0.371, -0.6452, 1.6613, 1.0484], overhang: [0.2661, 0.5524, 0, 0] },
   sakura: { box: [-0.4355, -0.4194, 1.629, 1.6613], overhang: [0.3589, 0.3387, 0.1935, 0.2016] },
   stardust: { roundStill: true, box: [-0.7742, -0.2258, 1.9839, 1.9516], overhang: [0.7258, 0.1774, 0.1613, 0.6815] },
   wisteria: { roundStill: true, box: [-0.2419, -0.2419, 1.4839, 1.4839], overhang: [0.2419, 0.2258, 0, 0.2419] },
@@ -319,9 +319,9 @@ const FRAME_GEOMETRY = {
   "judgement-pop": { box: [-0.2419, -0.2419, 1.4839, 1.4839], overhang: [0, 0.1371, 0, 0] },
   "kappa-signal": { box: [-0.2419, -0.2419, 1.4839, 1.4839], overhang: [0.1169, 0.0484, 0.1532, 0.121] },
   "knob-lasers": { box: [-0.371, -0.371, 1.7419, 1.7419], overhang: [0.371, 0.371, 0.371, 0.371] },
-  "light-wings-1": { roundStill: true, box: [-0.9194, -0.8065, 2.8387, 2.0161], overhang: [0.6573, 0.121, 0.6573, 0] },
-  "light-wings-2": { roundStill: true, box: [-0.9194, -0.8065, 2.8387, 2.0161], overhang: [0.7984, 0.3589, 0.7984, 0] },
-  "light-wings-3": { roundStill: true, box: [-0.9194, -0.8065, 2.8387, 2.0161], overhang: [0.9113, 0.6169, 0.9113, 0] },
+  "light-wings-1": { roundStill: true, box: [-0.9194, -0.8065, 2.8387, 2.0161], overhang: [0.4919, 0.1452, 0.4919, 0] },
+  "light-wings-2": { roundStill: true, box: [-0.9194, -0.8065, 2.8387, 2.0161], overhang: [0.6613, 0.3589, 0.6613, 0] },
+  "light-wings-3": { roundStill: true, box: [-0.9194, -0.8065, 2.8387, 2.0161], overhang: [0.8185, 0.5565, 0.8185, 0] },
   "ln-hold-1": { box: [-0.2419, -0.2419, 1.4839, 1.4839], overhang: [0.1008, 0.125, 0.1008, 0.0766] },
   "ln-hold-13": { box: [-0.2419, -0.2419, 1.4839, 1.4839], overhang: [0.125, 0.1048, 0.125, 0.1048] },
   "ln-hold-17": { box: [-0.2419, -0.2419, 1.4839, 1.4839], overhang: [0.125, 0.1048, 0.125, 0.1048] },
@@ -528,7 +528,7 @@ export function supporterFrameGeometry(id: SupporterAvatarFrameId): FrameGeometr
 
 /* Bump after re-exporting any frame: /images/ is served cache-first by the
    service worker, so changed art needs a new URL. */
-const FRAME_ART_VERSION = 106;
+const FRAME_ART_VERSION = 109;
 
 /* A second file of a frame drawn from parts (the Trophy shelf's plaques). */
 export function supporterFramePartSrc(id: SupporterAvatarFrameId, part: string): string {

@@ -56,7 +56,7 @@ import { scaledPx } from "#/lib/ui-scale-values";
    the card's foil in 3D), worn by the visitor when they are signed in and by
    a stand-in otherwise. Nothing here saves; /supporter is where it is set. */
 
-const FALLBACK_AVATAR = "/images/favicon-256.png";
+const FALLBACK_AVATAR = "/images/support/you.webp";
 
 export function useShowcaseViewer() {
   const { t } = useLingui();
@@ -148,7 +148,7 @@ const ThemeStage = forwardRef<HTMLDivElement, { theme: SupporterProfileThemeId; 
             className={`pointer-events-none absolute inset-0 ${hidden ? "hidden" : ""}`}
             style={{ zIndex: onTop ? -9 : -10, ...(onTop && revealing ? { "--reveal": "0%", maskImage: mask, WebkitMaskImage: mask } : {}) } as CSSProperties}
           >
-            <ProfileThemeBackdrop theme={slot} maxPixels={420_000} className="absolute inset-0" />
+            <ProfileThemeBackdrop theme={slot} maxPixels={420_000} poster className="absolute inset-0" />
           </div>
         );
       })}
@@ -169,13 +169,31 @@ interface HeroLook {
 /* Looks whose theme, frame and name belong together at a glance (each was
    judged on a capture of this stage, not picked from the lists). */
 const HERO_LOOKS: HeroLook[] = [
-  { theme: "maple", frame: "autumn-maple", nameStyle: "ember", nameFont: "cinzel" },
+  { theme: "treasure", frame: "treasure-chest", nameStyle: "solid-ffdc7d", nameFont: "abril" },
+  { theme: "chrome", frame: "chrome-tribal", nameStyle: "solid-eef1f8", nameFont: "unifraktur" },
+  { theme: "library", frame: "old-photo", nameStyle: "solid-fff1cf", nameFont: "playfair" },
+  { theme: "viaduct", frame: "train-window", nameStyle: "solid-ffe2b0", nameFont: "limelight" },
+  { theme: "lava", frame: "cassette", nameStyle: "sunset", nameFont: "shrikhand" },
+  { theme: "koi", frame: "kintsugi", nameStyle: "pearl", nameFont: "yellowtail" },
+  { theme: "jelly", frame: "porthole", nameStyle: "holo", nameFont: "fredoka" },
+  { theme: "crystal", frame: "geode", nameStyle: "solid-e9d5ff", nameFont: "cinzel" },
+  { theme: "ironhand", frame: "rune-stone", nameStyle: "solid-ffffff", nameFont: "uncial" },
+  { theme: "tty", frame: "countdown", nameStyle: "pixel", nameFont: "vt323" },
+  { theme: "sketch", frame: "crown-sketch", nameStyle: "solid-ffffff", nameFont: "rocksalt" },
+  { theme: "knight", frame: "bullet-board", nameStyle: "solid-ffffff", nameFont: "pixeloperator" },
+  { theme: "papersea", frame: "paper-forest", nameStyle: "solid-ffe9c9", nameFont: "bagel" },
+  { theme: "sushi", frame: "noodle-bowl", nameStyle: "label-tape", nameFont: "rubikmono" },
+  { theme: "vaporwave", frame: "xp-window", nameStyle: "holo", nameFont: "climatecrisis" },
+  { theme: "pool", frame: "beach", nameStyle: "sticker", nameFont: "pacifico" },
+  { theme: "storm", frame: "spider-web", nameStyle: "solid-d9d4e6", nameFont: "bodoni" },
+  { theme: "pixel", frame: "adventure-hud", nameStyle: "sticker", nameFont: "pixelify" },
   { theme: "aero", frame: "aero-bubble", nameStyle: "aero", nameFont: "righteous" },
-  { theme: "cosmos", frame: "stellium-orbit", nameStyle: "galaxy", nameFont: "orbitron" },
-  { theme: "fireflies", frame: "fairy-lights", nameStyle: "gold", nameFont: "lobster" },
-  { theme: "vaporwave", frame: "xp-window", nameStyle: "holo", nameFont: "audiowide" },
-  { theme: "sakura", frame: "sakura", nameStyle: "solid-ffd6e7", nameFont: "playfair" },
-  { theme: "terminal", frame: "term-window", nameStyle: "terminal", nameFont: "vt323" },
+  { theme: "sakurarealm", frame: "light-wings-3", nameStyle: "solid-ffd6e7", nameFont: "playfair" },
+  { theme: "autumn", frame: "fox-ears", nameStyle: "ember", nameFont: "lobster" },
+  { theme: "arcade", frame: "arcade", nameStyle: "arcade", nameFont: "bungee" },
+  { theme: "blackhole", frame: "black-hole", nameStyle: "ember", nameFont: "michroma" },
+  { theme: "mushrooms", frame: "mushroom-ring", nameStyle: "hit-light", nameFont: "righteous" },
+  { theme: "matsuri", frame: "matsuri", nameStyle: "karaoke", nameFont: "delagothic" },
 ];
 
 /* [top, sides, bottom] in avatar widths: the most any hero frame reaches past the avatar. */
@@ -187,13 +205,31 @@ const HERO_ROOM = HERO_LOOKS.reduce(
   [0, 0, 0],
 );
 
+/* Every look once, in an order of its own. */
+function shuffledLooks(): HeroLook[] {
+  const looks = [...HERO_LOOKS];
+  for (let i = looks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [looks[i], looks[j]] = [looks[j]!, looks[i]!];
+  }
+  return looks;
+}
+
+/* The order is drawn in the browser, so the server's page holds the stage's
+   place and the first look is a random one too. */
 export function HeroStage() {
+  const [looks, setLooks] = useState<HeroLook[] | null>(null);
+  useEffect(() => setLooks(shuffledLooks()), []);
+  return looks ? <HeroCycle looks={looks} /> : <div aria-hidden className="h-[368px] rounded-2xl bg-osu-b6" />;
+}
+
+function HeroCycle({ looks }: { looks: HeroLook[] }) {
   const { i18n } = useLingui();
   const reduced = useReducedMotion();
   const you = useShowcaseViewer();
   const [ref, near] = useNearView<HTMLDivElement>();
-  const [index, pick] = useCycle(HERO_LOOKS.length, 4200, near);
-  const look = HERO_LOOKS[index];
+  const [index, pick] = useCycle(looks.length, 4200, near);
+  const look = looks[index];
   const nameBoxRef = useFittedName([you.name, look.nameStyle, look.nameFont]);
   const frameName = FRAME_NAMES.get(look.frame);
   const fade = reduced ? undefined : { initial: { opacity: 0, scale: 0.94 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0 }, transition: { duration: 0.35 } };
@@ -203,7 +239,7 @@ export function HeroStage() {
     <ThemeStage ref={ref} theme={look.theme} className="rounded-2xl">
       <button
         type="button"
-        onClick={() => pick((index + 1) % HERO_LOOKS.length)}
+        onClick={() => pick((index + 1) % looks.length)}
         className="flex min-h-[330px] w-full cursor-pointer flex-col items-center justify-center px-4 py-6"
       >
         <div className="shrink-0" style={{ padding: `${HERO_ROOM[0] * size}px ${HERO_ROOM[1] * size}px ${HERO_ROOM[2] * size}px` }}>

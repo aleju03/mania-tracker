@@ -547,6 +547,11 @@ function readStoredTransfer(): WalletTransfer | null {
   }
 }
 
+/** Whether this browser opened a transfer that can still be paid. */
+export function hasOpenWalletTransfer(): boolean {
+  return readStoredTransfer() !== null;
+}
+
 const WALLET_POLL_MS = 20_000;
 
 function CryptoPay({ viewerId, amount, onAmount }: { viewerId: number | null | undefined; amount: string; onAmount: (amount: string) => void }) {
@@ -616,7 +621,7 @@ function CryptoPay({ viewerId, amount, onAmount }: { viewerId: number | null | u
     return (
       <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
         <p className="max-w-[300px] text-[12.5px] text-osu-f1">{t`Sign in first so it counts toward your account.`}</p>
-        <a href={`/api/auth/osu?next=${encodeURIComponent("/support#checkout")}`} className={`${pill} bg-osu-pink py-2.5 text-[13px] font-semibold`}>
+        <a href={`/api/auth/osu?next=${encodeURIComponent("/support?crypto=signin")}`} className={`${pill} bg-osu-pink py-2.5 text-[13px] font-semibold`}>
           {t`Log in with osu!`}
         </a>
       </div>
@@ -868,14 +873,14 @@ const PAYMENT_MARKS = {
   dinersclub: { title: "Diners Club", viewBox: "0 1.6 24 20.7", d: "M16.506 11.982a6.026 6.026 0 0 0-3.866-5.618V17.6a6.025 6.025 0 0 0 3.866-5.618zM8.33 17.598V6.365a6.03 6.03 0 0 0-3.863 5.617 6.028 6.028 0 0 0 3.863 5.616zm2.156-15.113A9.497 9.497 0 0 0 .99 11.982a9.495 9.495 0 0 0 9.495 9.494c5.245 0 9.495-4.25 9.496-9.494a9.499 9.499 0 0 0-9.496-9.497Zm-.023 19.888C4.723 22.4 0 17.75 0 12.09 0 5.905 4.723 1.626 10.463 1.627h2.69C18.822 1.627 24 5.903 24 12.09c0 5.658-5.176 10.283-10.848 10.283" },
   tether: { title: "Tether", viewBox: "0 1.6 24 20.9", d: "M18.7538 10.5176c0 .6251-2.2379 1.1483-5.2381 1.2812l.0028.0007c-.0848.0064-.5233.0325-1.5012.0325-.7778 0-1.33-.0233-1.5237-.0325-3.0059-.1322-5.2495-.6555-5.2495-1.2819s2.2436-1.149 5.2495-1.2834v2.0442c.1965.0142.7594.0474 1.5372.0474.9334 0 1.4008-.0389 1.4849-.0466V9.2356c2.9994.1337 5.2381.657 5.2381 1.282zm5.19.5466L12.1248 22.389a.1803.1803 0 0 1-.2496 0L.0562 11.0635a.1781.1781 0 0 1-.0382-.2079l4.3762-9.1921a.1767.1767 0 0 1 .1626-.1026h14.8878a.1768.1768 0 0 1 .1612.1032l4.3762 9.1922a.1782.1782 0 0 1-.0382.2079zm-4.478-.4038c0-.8068-2.5515-1.4799-5.9473-1.6369V7.195h4.186V4.4055H6.3076V7.195h4.1852v1.8286c-3.4018.1562-5.9601.83-5.9601 1.6376 0 .8075 2.5583 1.4806 5.9601 1.6376v5.8618h3.025v-5.8639c3.394-.1563 5.948-.8295 5.948-1.6363z" },
 } as const;
-type PaymentMark = keyof typeof PAYMENT_MARKS;
+export type PaymentMark = keyof typeof PAYMENT_MARKS;
 /* Drawn height of each mark, so wordmarks and badges weigh the same. */
 const PAYMENT_MARK_HEIGHT: Record<PaymentMark, number> = { paypal: 14, googlepay: 14, applepay: 14, tether: 13, dinersclub: 13, mastercard: 12, visa: 10, jcb: 9, venmo: 7.5, discover: 7 };
 /* Every way Patreon takes a payment (its help page "What are my members'
    payment options?"): Apple Pay only in US dollars, Venmo only in the US. */
 const PATREON_MARKS = ["visa", "mastercard", "discover", "jcb", "dinersclub", "paypal", "applepay", "venmo"] as const satisfies readonly PaymentMark[];
 
-function PaymentMarks({ marks, label, className = "mt-1 h-3.5 gap-2" }: { marks: readonly PaymentMark[]; label: string; className?: string }) {
+export function PaymentMarks({ marks, label, className = "mt-1 h-3.5 gap-2" }: { marks: readonly PaymentMark[]; label: string; className?: string }) {
   return (
     <span role="img" aria-label={label} className={`flex items-center justify-center ${className}`}>
       {marks.map((id) => {
@@ -940,14 +945,17 @@ export function useSupportMethods() {
     ...(lava ? ["lava" as const] : []),
     ...(crypto ? ["crypto" as const] : []),
   ];
-  // Back from Patreon or a crypto invoice (each return URL adds its own
-  // ?name=...): that method again.
+  // Back from a sign-in started in a method's panel (each return URL adds
+  // its own ?name=...): that method again.
   const search = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-  const backTo: SupportMethod | null = patreon && search?.has("patreon") ? "patreon" : crypto && search?.has("crypto") ? "crypto" : null;
+  const backTo: SupportMethod | null = patreon && search?.has("patreon") ? "patreon"
+    : lava && search?.has("lava") ? "lava"
+    : crypto && search?.has("crypto") ? "crypto"
+    : null;
   const initial: SupportMethod | null = region == null
     ? null
     : backTo ?? (region.lavaFirst && lava ? "lava" : region.cryptoFirst && crypto ? "crypto" : "kofi");
-  return { methods, initial };
+  return { methods, initial, returning: backTo !== null };
 }
 
 /* What to do so the payment reaches the account, beside the checkout. */
@@ -992,6 +1000,19 @@ export function SupportMethodSteps({ method, plan }: { method: SupportMethod; pl
   );
 }
 
+/* Each method's name, and what it takes, as the checkout and the card on
+   /support show them. */
+export function useMethodLabels(): Record<SupportMethod, { name: string; detail: string; marks: readonly PaymentMark[] }> {
+  const { t } = useLingui();
+  return {
+    kofi: { name: "Ko-fi", detail: t`PayPal`, marks: ["paypal"] },
+    google: { name: "Google", detail: t`Google Pay`, marks: ["googlepay"] },
+    lava: { name: "lava.top", detail: t`Card or PayPal`, marks: ["visa", "mastercard", "paypal"] },
+    patreon: { name: "Patreon", detail: t`Card, PayPal or Apple Pay`, marks: ["visa", "mastercard", "paypal", "applepay"] },
+    crypto: { name: t`Crypto`, detail: "USDT", marks: ["tether"] },
+  };
+}
+
 export function SupportCheckout({ plan, onPlan, methods, method, onMethod, amount, onAmount, steps }: { plan: SupportPlan; onPlan: (plan: SupportPlan) => void; methods: SupportMethod[]; method: SupportMethod | null; onMethod: (method: SupportMethod) => void; amount: string; onAmount: (amount: string) => void; /** What to do so the payment reaches the account, between the tabs and the panel */ steps?: ReactNode }) {
   const { t } = useLingui();
   const auth = useAuth();
@@ -1007,13 +1028,7 @@ export function SupportCheckout({ plan, onPlan, methods, method, onMethod, amoun
   useEffect(() => {
     if (method === "kofi") setKofiSeen(true);
   }, [method]);
-  const label: Record<SupportMethod, { name: string; detail: string; marks: readonly PaymentMark[] }> = {
-    kofi: { name: "Ko-fi", detail: t`PayPal`, marks: ["paypal"] },
-    google: { name: "Google", detail: t`Google Pay`, marks: ["googlepay"] },
-    lava: { name: "lava.top", detail: t`Card or PayPal`, marks: ["visa", "mastercard", "paypal"] },
-    patreon: { name: "Patreon", detail: t`Card, PayPal or Apple Pay`, marks: ["visa", "mastercard", "paypal", "applepay"] },
-    crypto: { name: t`Crypto`, detail: "USDT", marks: ["tether"] },
-  };
+  const label = useMethodLabels();
 
   const plans: { id: SupportPlan; label: string }[] = [
     { id: "monthly", label: t`Monthly` },
@@ -1081,7 +1096,7 @@ export function SupportCheckout({ plan, onPlan, methods, method, onMethod, amoun
             <>
               <p className="max-w-[300px] text-[12.5px] text-osu-f1">{t`Sign in first so it counts toward your account.`}</p>
               <a
-                href={`/api/auth/osu?next=${encodeURIComponent("/support#checkout")}`}
+                href={`/api/auth/osu?next=${encodeURIComponent("/support?lava=signin")}`}
                 className="inline-flex items-center gap-1.5 rounded-full bg-osu-pink px-5 py-2.5 text-[13px] font-semibold text-white transition hover:brightness-110"
               >
                 {t`Log in with osu!`}
@@ -1167,7 +1182,6 @@ function PatreonPay({ viewerId }: { viewerId: number | undefined }) {
     const flag = new URLSearchParams(window.location.search).get("patreon");
     if (!flag) return;
     setOutcome(flag);
-    document.getElementById("checkout")?.scrollIntoView({ block: "start" });
   }, []);
   useEffect(() => {
     if (!viewerId) return;

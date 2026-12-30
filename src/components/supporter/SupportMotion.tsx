@@ -1,13 +1,12 @@
 import { Children, cloneElement, isValidElement, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { animate, useInView, useReducedMotion } from "framer-motion";
+import { useInView, useReducedMotion } from "framer-motion";
 import { isLowEndDevice, isScrolling, onScrollingChange } from "../../lib/gpu-queue";
 
-/* The motion on /support: sections rise in as they scroll into view, the
-   items in a perk's picture pop in one after another, counts run up to their
-   number, and items lift under the pointer. All of it stands still under
-   reduced motion.
+/* The motion on /support: the items in a perk's picture pop in one after
+   another and lift under the pointer. All of it stands still under reduced
+   motion.
 
-   The rises and pops are CSS animations (the sm-* rules in styles.css) that
+   The pops are CSS animations (the sm-* rules in styles.css) that
    only an IntersectionObserver starts: opacity and transform animate on the
    compositor, so a page of them coming in costs the main thread nothing
    while it scrolls, where a JS spring per item ran every frame. */
@@ -16,17 +15,6 @@ function useShownOnce<T extends Element>(margin: string) {
   const ref = useRef<T>(null);
   const shown = useInView(ref, { once: true, margin: margin as `${number}px` });
   return [ref, shown] as const;
-}
-
-export function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const reduced = useReducedMotion();
-  const [ref, shown] = useShownOnce<HTMLDivElement>("0px 0px -12% 0px");
-  if (reduced) return <div className={className}>{children}</div>;
-  return (
-    <div ref={ref} className={`sm-rise ${shown ? "is-in" : ""} ${className ?? ""}`} style={delay ? ({ "--sm-delay": `${delay}s` } as CSSProperties) : undefined}>
-      {children}
-    </div>
-  );
 }
 
 /* A grid or row whose StaggerItems pop in in order once it is on screen. */
@@ -61,22 +49,6 @@ export function StaggerItem({ children, className, lift = true, index = 0, onPoi
       {children}
     </div>
   );
-}
-
-/* A number that runs up from zero the first time it scrolls into view. */
-export function CountUp({ value, className }: { value: number; className?: string }) {
-  const reduced = useReducedMotion();
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
-  useEffect(() => {
-    const node = ref.current;
-    if (!inView || reduced || !node) return;
-    // straight into the text, not through React state: no render per frame
-    const controls = animate(0, value, { duration: 1.1, ease: [0.16, 1, 0.3, 1], onUpdate: (n) => (node.textContent = String(Math.round(n))) });
-    return () => controls.stop();
-  }, [inView, reduced, value]);
-  // (React keeps rendering the 0 it started with, so it never writes over the count)
-  return <span ref={ref} className={`tabular-nums ${className ?? ""}`}>{reduced ? value : 0}</span>;
 }
 
 /* Whether the element is on screen or close to it, for pictures that should

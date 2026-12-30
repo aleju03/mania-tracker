@@ -3403,24 +3403,23 @@ html[data-custom-cursor="true"] * {
   .run-card-sway, .run-pack-bob, .chain-flame-a, .chain-flame-b, .chain-flame-c, .chain-flame-breathe, .chain-ember { animation: none; }
 }
 
-/* /support's entrances (SupportMotion.tsx): sections rise, a perk's items pop
-   in one after another. Keyframes on opacity and transform only, so they run
+/* /support's entrances (SupportMotion.tsx): a perk's items pop in one
+   after another. Keyframes on opacity and transform only, so they run
    on the compositor; `backwards` holds the start until each one's delay is up
    and then lets go, so the hover lift's transform works afterwards. */
-@keyframes sm-rise {
-  from { opacity: 0; transform: translateY(36px); }
-}
 @keyframes sm-pop {
   0% { opacity: 0; transform: translateY(18px) scale(0.86); }
   60% { opacity: 1; transform: translateY(-2px) scale(1.02); }
   100% { opacity: 1; transform: none; }
 }
-.sm-rise:not(.is-in),
+@keyframes sm-fade {
+  from { opacity: 0; }
+}
+.sm-fade {
+  animation: sm-fade 0.9s ease-in-out;
+}
 .sm-stagger:not(.is-in) > .sm-pop {
   opacity: 0;
-}
-.sm-rise.is-in {
-  animation: sm-rise 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.04) var(--sm-delay, 0s) backwards;
 }
 .sm-stagger.is-in > .sm-pop {
   animation: sm-pop 0.5s cubic-bezier(0.3, 0.8, 0.4, 1) calc(0.1s + var(--sm-i, 0) * 0.055s) backwards;
@@ -3434,7 +3433,6 @@ html[data-custom-cursor="true"] * {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sm-rise.is-in,
   .sm-stagger.is-in > .sm-pop {
     animation: none;
   }

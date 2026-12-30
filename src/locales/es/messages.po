@@ -2909,27 +2909,27 @@ msgstr "+1 en {0}s"
 msgid "<0/> <1>on</1> {0}"
 msgstr "<0/> <1>en</1> {0}"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> foils"
 msgstr "<0/> foils"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> frames, or your own"
 msgstr "<0/> marcos, o el tuyo"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> ranks"
 msgstr "<0/> rangos"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> styles, <1/> fonts"
 msgstr "<0/> estilos, <1/> fuentes"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> themes, or your own"
 msgstr "<0/> temas, o el tuyo"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> to pick, or your own"
 msgstr "<0/> para elegir, o el tuyo"
 
@@ -3190,8 +3190,8 @@ msgstr "<1% de peso"
 #~ msgstr "▶ Ver"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "$4 a month"
-msgstr "$4 al mes"
+#~ msgid "$4 a month"
+#~ msgstr "$4 al mes"
 
 #: src/components/supporter/SupportCheckout.tsx
 msgid "$4 a month on Patreon"
@@ -3202,8 +3202,8 @@ msgstr "$4 al mes en Patreon"
 #~ msgstr "$4 compran un mes de supporter, y cada pago suma más tiempo."
 
 #: src/routes/support.tsx
-msgid "$4 buys a month of supporter, and every payment adds more time. Once you've paid for a month, your customizations keep showing even after your time runs out."
-msgstr "$4 compran un mes de supporter, y cada pago suma más tiempo. Si ya pagaste un mes, tus personalizaciones se siguen viendo aunque se te acabe el tiempo."
+#~ msgid "$4 buys a month of supporter, and every payment adds more time. Once you've paid for a month, your customizations keep showing even after your time runs out."
+#~ msgstr "$4 compran un mes de supporter, y cada pago suma más tiempo. Si ya pagaste un mes, tus personalizaciones se siguen viendo aunque se te acabe el tiempo."
 
 #: src/routes/support.tsx
 #~ msgid "$4 is a month"
@@ -3707,7 +3707,7 @@ msgstr "Aparece un <0><1>punto</1></0> junto a <2>novedades</2> al final de la p
 msgid "A 4K chart is LN when holds make up at least 45% of its notes and those holds still need real releases at the rate you played. Holds short enough to play like taps make it a regular chart. On 7K the line is 37.5%."
 msgstr "Un chart de 4K es LN cuando los holds son al menos el 45% de sus notas y esos holds todavía piden soltar de verdad a la velocidad que jugaste. Si los holds son tan cortos que se tocan como notas normales, el chart es regular. En 7K la línea está en 37.5%."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "A badge beside your name that moves up a rank for every month in a row you're a supporter, from Amber all the way to Holo. Monthly subscribers get their rank on fire."
 msgstr "Una insignia junto a tu nombre que sube un rango por cada mes seguido que eres supporter, desde Ámbar hasta Holo. Los suscriptores mensuales tienen su rango en llamas."
 
@@ -3849,7 +3849,7 @@ msgstr "Una figura que se queda junto a los números de tu perfil. Elige una de 
 msgid "A fourth charm slot"
 msgstr "Un cuarto espacio de amuleto"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "A frame around your avatar on your profile and in maniabot's image replies."
 msgstr "Un marco alrededor de tu avatar en tu perfil y en las respuestas con imagen de maniabot."
 
@@ -4168,7 +4168,7 @@ msgstr "Un skillset como lo nombra player skills, por ejemplo <0>Stream</0>, <1>
 msgid "A skill change is sent when a player's new plays move their Overall or a skillset by 0.1 or more, or change their dan. It lists every skillset that moved. Changes from the site recalculating everyone's ratings are not sent, and neither are players who hide their ratings."
 msgstr "Un skill change se manda cuando las plays nuevas de un jugador mueven su Overall o un skillset 0.1 o más, o le cambian el dan. Trae todos los skillsets que se movieron. Los cambios por un recálculo de los ratings de todos no se mandan, y tampoco los de jugadores que ocultan sus ratings."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "A small figure that stands in the corner of your profile header. Drag a 3D one to turn it around."
 msgstr "Una figurita en la esquina de la cabecera de tu perfil. Arrastra una en 3D para girarla."
 
@@ -4238,7 +4238,7 @@ msgstr "Un video de un clear de curso de dan que no sale en la tabla. Sirven lin
 #~ msgstr "Un WebM con alfa (VP9), del mismo cuadrado, de menos de 2 MB. Haz que el primer fotograma coincida con la imagen para que no salte al empezar."
 
 #: src/components/supporter/SupporterExtras.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "A week for a friend"
 msgstr "Una semana para un amigo"
 
@@ -5146,8 +5146,8 @@ msgstr "También {0}"
 #~ msgstr "Borrar también {count, plural, one {mi # jugada} other {mis # jugadas}}"
 
 #: src/routes/support.tsx
-msgid "Also included"
-msgstr "También incluye"
+#~ msgid "Also included"
+#~ msgstr "También incluye"
 
 #: src/components/settings/SettingsPanel.tsx
 msgid "Also on map dans"
@@ -5211,6 +5211,10 @@ msgstr "una aplicación externa"
 #: src/components/companella/AuthorizePage.tsx
 msgid "An external application"
 msgstr "Una aplicación externa"
+
+#: src/components/supporter/SupportPay.tsx
+msgid "An extra gift code every third month"
+msgstr "Un código de regalo extra cada tres meses"
 
 #: src/components/supporter/LoadoutSlots.tsx
 msgid "An image of your own floats on every copy of your card, in anyone's collection."
@@ -5377,8 +5381,8 @@ msgid "Any"
 msgstr "Cualquiera"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Any amount"
-msgstr "Cualquier monto"
+#~ msgid "Any amount"
+#~ msgstr "Cualquier monto"
 
 #: src/components/supporter/SupportDaysPreview.tsx
 msgid "Any amount counts, to the day, and adds to the time you have left: $4 is 30 days. Paying $40 or more at once buys a full year for every $40."
@@ -5834,7 +5838,7 @@ msgid "avatar frames"
 msgstr "marcos de avatar"
 
 #: src/components/supporter/frames/FrameEditor.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 #: src/routes/workshop.frames.index.tsx
 msgid "Avatar frames"
 msgstr "Marcos de avatar"
@@ -6269,6 +6273,7 @@ msgid "Beatmaps played in {countryName}"
 msgstr "Beatmaps jugados en {countryName}"
 
 #: src/components/supporter/ProfilePreviewBar.tsx
+#: src/components/supporter/SupportPay.tsx
 #: src/routes/support.tsx
 #: src/routes/supporter.tsx
 msgid "Become a supporter"
@@ -7197,7 +7202,7 @@ msgstr "Caricatura"
 msgid "Cases"
 msgstr "Fundas"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Cases, binders and wrappers"
 msgstr "Fundas, carpetas y envoltorios"
 
@@ -8100,6 +8105,7 @@ msgstr "Engranajes"
 #: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/GiftCodeReminder.tsx
+#: src/components/supporter/SupportWindow.tsx
 #: src/components/ui/ImageLightbox.tsx
 #: src/routes/discord.tsx
 #: src/routes/maps.tsx
@@ -8639,8 +8645,13 @@ msgid "Continents"
 msgstr "Continentes"
 
 #: src/components/packs/run/RunTally.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "Continue"
 msgstr "Continuar"
+
+#: src/components/supporter/SupportPay.tsx
+msgid "Continue with {name}"
+msgstr "Continuar con {name}"
 
 #: src/components/communities/CommunitySubmitModal.tsx
 msgid "Continue with Discord"
@@ -10115,6 +10126,10 @@ msgstr "Fechas (<0>2026-12-01</0>) u horas. Una fecha en <1>to</1> incluye ese d
 msgid "day"
 msgstr "día"
 
+#: src/components/supporter/SupportPerks.tsx
+msgid "day streak"
+msgstr "días de racha"
+
 #: src/lib/pack-run.ts
 msgid "Daycore"
 msgstr "Daycore"
@@ -10126,6 +10141,10 @@ msgstr "Daycore"
 #: src/components/supporter/SupportShowcase.tsx
 msgid "days"
 msgstr "días"
+
+#: src/components/supporter/SupportPerks.tsx
+msgid "days for a friend"
+msgstr "días para un amigo"
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "DDMythical's Reform dan courses, stable accuracy"
@@ -11625,7 +11644,7 @@ msgstr "Jugador nocturno"
 msgid "Every +combo is halved."
 msgstr "Todo +combo se reduce a la mitad."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Every $4 you give, in one payment or several, earns a one-time code that gives someone else a week of supporter. You hold one code at a time, and the next shows up once it is used. A monthly subscription earns an extra code every third month, and the same friend can be gifted again after three months."
 msgstr "Cada $4 que das, en un pago o en varios, te dan un código de un solo uso que le regala a otra persona una semana de supporter. Tienes un código a la vez, y el siguiente aparece cuando lo usan. Una suscripción mensual te da un código extra cada tres meses, y al mismo amigo se le puede regalar otra vez después de tres meses."
 
@@ -11755,6 +11774,10 @@ msgstr "Cada pack puntúa x{0} combo excepto el último, que puntúa x{1}."
 msgid "Every pattern starts with the notes and combo of a Single."
 msgstr "Todo patrón empieza con las notas y el combo de un Individual."
 
+#: src/components/supporter/SupportPay.tsx
+msgid "Every payment adds more time"
+msgstr "Cada pago suma más tiempo"
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "Every qualifying pass lands in one of four skills, and those four are what the estimate is built out of. On 4K they are jack, tech, speed and stamina, taken from the play's own MSD skillset ratings and filed under whichever skillset is strongest on that chart: jack (JackSpeed and Chordjack), tech (Technical and Jumpstream), speed (Stream) and stamina (Handstream and Stamina)."
 #~ msgstr "Cada pase válido cae en uno de cuatro skills, y con esos cuatro se arma la estimación. En 4K son jack, tech, speed y stamina, sacados de los ratings de skillset MSD de la propia play y agrupados según el skillset más fuerte de ese chart: jack (JackSpeed y Chordjack), tech (Technical y Jumpstream), speed (Stream) y stamina (Handstream y Stamina)."
@@ -11839,8 +11862,8 @@ msgstr "Todas las estadísticas"
 #~ msgstr "Todos los pasos de arriba son el sitio adivinando. Superar un curso de dan no es adivinar: hay una nota de corte y la pasaste. Así que cuando el sitio ve uno, tu estimación de ese lado <0>no puede quedar por debajo del curso que superaste</0>, promedien lo que promedien tus skills. Supera EXTRA-EPSILON y se te lee como epsilon aunque tus skills promedien delta."
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Every supporter look"
-msgstr "Todos los looks de supporter"
+#~ msgid "Every supporter look"
+#~ msgstr "Todos los looks de supporter"
 
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Every tier"
@@ -11934,6 +11957,10 @@ msgstr "Todo se está borrando"
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "Everything is being deleted."
 #~ msgstr "Todo se está borrando."
+
+#: src/components/supporter/SupportPay.tsx
+msgid "Everything on this page"
+msgstr "Todo lo de esta página"
 
 #: src/components/me/TrackingStateScreens.tsx
 msgid "Everything was deleted"
@@ -12060,8 +12087,8 @@ msgid "Extra"
 msgstr "Extra"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Extra gift codes"
-msgstr "Códigos de regalo extra"
+#~ msgid "Extra gift codes"
+#~ msgstr "Códigos de regalo extra"
 
 #: src/lib/pack-run.ts
 msgid "Extra Key"
@@ -12974,6 +13001,10 @@ msgstr "de 1 jugador"
 msgid "for a day"
 msgstr "por un día"
 
+#: src/components/supporter/SupportPay.tsx
+msgid "for a month, or any amount"
+msgstr "por un mes, o el monto que quieras"
+
 #: src/routes/legal.tsx
 msgid "For attribution, takedown, privacy, or data concerns, contact the maintainer through the public osu! profile linked in the site footer."
 msgstr "Para asuntos de atribución, retirada de contenido, privacidad o datos, contacta con el responsable a través del perfil público de osu! enlazado en el pie de página del sitio."
@@ -13119,8 +13150,8 @@ msgid "Frames"
 msgstr "Marcos"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Frames, themes, name styles and card looks, and you can change them for as long as it renews."
-msgstr "Marcos, temas, estilos de nombre y looks de cartas, y puedes cambiarlos mientras se siga renovando."
+#~ msgid "Frames, themes, name styles and card looks, and you can change them for as long as it renews."
+#~ msgstr "Marcos, temas, estilos de nombre y looks de cartas, y puedes cambiarlos mientras se siga renovando."
 
 #: src/components/packs/run/RunShop.tsx
 #: src/routes/packs.tsx
@@ -13708,7 +13739,6 @@ msgid "Gold sketch crown"
 msgstr "Corona de boceto dorada"
 
 #: src/components/supporter/SupporterRankBadge.tsx
-#: src/components/supporter/SupportPlans.tsx
 msgid "Gold supporter"
 msgstr "Supporter dorado"
 
@@ -14743,6 +14773,7 @@ msgid "How the site files a chart: its dan, skillsets, MSD, patterns and pattern
 msgstr "Cómo clasifica el sitio un chart: su dan, skillsets, MSD, patrones y clusters de patrones, igual que la tarjeta del mapa, y a otras velocidades si las pides. Hasta {MAX_BATCH} beatmaps en un request."
 
 #: src/components/supporter/SupportCheckout.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "How to pay"
 msgstr "Cómo pagar"
 
@@ -14763,6 +14794,7 @@ msgid "How to play {0} of {1}"
 msgstr "Cómo jugar {0} de {1}"
 
 #: src/components/supporter/SupportCheckout.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "How to support"
 msgstr "Cómo apoyar"
 
@@ -14883,6 +14915,10 @@ msgstr "Si el rating de un chart te parece mal, envíalo por <0>Bugs y sugerenci
 #: src/routes/news_.prism.tsx
 #~ msgid "If a chart's rating looks wrong to you, send it through <0>Report a bug</0>."
 #~ msgstr "Si el rating de un chart te parece mal, envíalo por <0>Reportar un error</0>."
+
+#: src/components/supporter/SupportPerks.tsx
+msgid "If it lapses, it starts again at Amber. At $10 a month or more, your rank's tooltip says Gold supporter."
+msgstr "Si se corta, vuelve a empezar en Amber. Desde $10 al mes, el tooltip de tu rango dice Supporter dorado."
 
 #: src/routes/news_.companella.tsx
 #~ msgid "If osu! restricts your account, your profile keeps showing the plays you submit, and the ones on ranked maps count toward your pp on the rankings."
@@ -15179,7 +15215,7 @@ msgstr "En el selector de todos"
 #~ msgid "in flight"
 #~ msgstr "en curso"
 
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "In Google's checkout, pick a monthly amount. You can cancel any time from your Google account."
 msgstr "En el pago de Google, elige un monto mensual. Puedes cancelarlo cuando quieras desde tu cuenta de Google."
 
@@ -15241,8 +15277,8 @@ msgid "In your collection."
 msgstr "En tu colección."
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "In your rank's tooltip, at $10 a month or more."
-msgstr "En el tooltip de tu rango, desde $10 al mes."
+#~ msgid "In your rank's tooltip, at $10 a month or more."
+#~ msgstr "En el tooltip de tu rango, desde $10 al mes."
 
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Include the loop"
@@ -15391,8 +15427,8 @@ msgid "international servers"
 msgstr "servidores internacionales"
 
 #: src/routes/support.tsx
-msgid "Introduction"
-msgstr "Introducción"
+#~ msgid "Introduction"
+#~ msgstr "Introducción"
 
 #: src/lib/supporter-companions.ts
 msgid "Inu Sakuya"
@@ -15889,7 +15925,7 @@ msgstr "Dejar solo la intersección"
 msgid "Keep playing"
 msgstr "Seguir jugando"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Keep the cards you own in a 3D case, show your collection as binder pages, and open packs printed on your own wrapper, with your own blade, sparks and sound. And fill <0>the board</0> with 3x the cards."
 msgstr "Guarda tus cartas en una funda 3D, muestra tu colección como páginas de carpeta y abre packs impresos en tu propio envoltorio, con tu propia hoja, chispas y sonido. Y llena <0>el tablero</0> con 3x las cartas."
 
@@ -16102,7 +16138,7 @@ msgstr "Láseres de perilla"
 #~ msgid "Ko-fi takes PayPal, lava.top takes cards and PayPal. The step beside the checkout makes sure the time lands on your account."
 #~ msgstr "Ko-fi acepta PayPal, lava.top acepta tarjetas y PayPal. El paso junto al pago asegura que el tiempo llegue a tu cuenta."
 
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "Ko-fi's monthly payment renews by itself. You can cancel any time on Ko-fi."
 msgstr "El pago mensual de Ko-fi se renueva solo. Puedes cancelarlo cuando quieras en Ko-fi."
 
@@ -16344,7 +16380,7 @@ msgstr "lava.top te pide tu email al pagar. Pon el mismo aquí, así el pago lle
 #~ msgid "lava.top sends the receipt to this email."
 #~ msgstr "lava.top manda el recibo a este email."
 
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "lava.top's Supporter membership renews by itself. You can cancel any time on lava.top."
 msgstr "La membresía Supporter de lava.top se renueva sola. Puedes cancelarla cuando quieras en lava.top."
 
@@ -18512,7 +18548,7 @@ msgid "Month {month}"
 msgstr "Mes {month}"
 
 #: src/components/supporter/SupportCheckout.tsx
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "Monthly"
 msgstr "Mensual"
 
@@ -18579,7 +18615,7 @@ msgstr "Más servidores de {0}"
 msgid "More statistics available after watching a replay!"
 msgstr "¡Más estadísticas disponibles después de ver un replay!"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "More stats"
 msgstr "Más estadísticas"
 
@@ -18980,10 +19016,10 @@ msgid "Name style and font"
 msgstr "Estilo y fuente del nombre"
 
 #: src/routes/support.tsx
-msgid "Name styles"
-msgstr "Estilos de nombre"
+#~ msgid "Name styles"
+#~ msgstr "Estilos de nombre"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Name styles and fonts"
 msgstr "Estilos y fuentes de nombre"
 
@@ -20688,6 +20724,10 @@ msgstr "notas"
 msgid "Notes"
 msgstr "Notas"
 
+#: src/components/supporter/SupportPerks.tsx
+msgid "notes hit"
+msgstr "notas tocadas"
+
 #: src/components/player/ProfileStatCards.tsx
 #: src/components/player/RecentSessionList.tsx
 #: src/lib/profile-stats.ts
@@ -21182,8 +21222,8 @@ msgid "on the to-do list"
 msgstr "en la lista de pendientes"
 
 #: src/routes/support.tsx
-msgid "On this page"
-msgstr "En esta página"
+#~ msgid "On this page"
+#~ msgstr "En esta página"
 
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "on top of all"
@@ -21205,7 +21245,11 @@ msgstr "al rankearse"
 msgid "Once you connect Companella to your account, it sends every mania play you finish, with its replay. Those plays show on your profile's Recent tab and on the tracker with the Companella icon. A play osu! also has shows once."
 msgstr "Cuando conectas Companella a tu cuenta, envía cada play de mania que terminas, con su replay. Esas plays salen en la pestaña Recientes de tu perfil y en el tracker con el ícono de Companella. Si osu! también tiene la play, sale una sola vez."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPay.tsx
+msgid "Once you've paid for a month, your look stays"
+msgstr "Cuando ya pagaste un mes, tu look se queda"
+
+#: src/components/supporter/SupportPerks.tsx
 msgid "One code per $4"
 msgstr "Un código por cada $4"
 
@@ -21235,16 +21279,16 @@ msgid "One flag"
 msgstr "Una bandera"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "One for a friend every third month, on top of the one every $4 brings. Time past 3 months ahead turns into more codes instead of piling up."
-msgstr "Uno para un amigo cada tres meses, además del que trae cada $4. El tiempo que pase de 3 meses por adelantado se convierte en más códigos en vez de acumularse."
+#~ msgid "One for a friend every third month, on top of the one every $4 brings. Time past 3 months ahead turns into more codes instead of piling up."
+#~ msgstr "Uno para un amigo cada tres meses, además del que trae cada $4. El tiempo que pase de 3 meses por adelantado se convierte en más códigos en vez de acumularse."
 
 #: src/lib/pack-run.ts
 msgid "One free reroll per shop"
 msgstr "Una renovación gratis por tienda"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "One gem up for every month in a row. If it lapses, it starts again at Amber."
-msgstr "Sube una gema por cada mes seguido. Si se corta, vuelve a empezar en Amber."
+#~ msgid "One gem up for every month in a row. If it lapses, it starts again at Amber."
+#~ msgstr "Sube una gema por cada mes seguido. Si se corta, vuelve a empezar en Amber."
 
 #: src/components/layout/ChangelogBacklog.tsx
 msgid "One item per line"
@@ -21274,6 +21318,10 @@ msgstr "Una de las imágenes no se puede grabar en un video por su origen."
 msgid "One pack to clear it."
 msgstr "Un solo sobre para superarla."
 
+#: src/components/supporter/SupportPay.tsx
+msgid "One payment that doesn't renew."
+msgstr "Un solo pago que no se renueva."
+
 #: src/lib/chain-run.ts
 msgid "One shot"
 msgstr "De un tiro"
@@ -21289,7 +21337,7 @@ msgid "One week of supporter"
 msgstr "Una semana de supporter"
 
 #: src/components/supporter/SupportCheckout.tsx
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "One-time"
 msgstr "Pago único"
 
@@ -21657,8 +21705,8 @@ msgid "Open the pack"
 msgstr "Abrir el pack"
 
 #: src/routes/support.tsx
-msgid "Open the supporter page"
-msgstr "Abrir la página de supporter"
+#~ msgid "Open the supporter page"
+#~ msgstr "Abrir la página de supporter"
 
 #: src/routes/recommendations.tsx
 msgid "open their profile"
@@ -21748,8 +21796,8 @@ msgid "optional"
 msgstr "opcional"
 
 #: src/routes/support.tsx
-msgid "Optional"
-msgstr "Opcionales"
+#~ msgid "Optional"
+#~ msgstr "Opcionales"
 
 #: src/components/supporter/SupporterExtras.tsx
 #~ msgid "Optional Discord DMs when you finish a goal or someone pulls your card, and a weekly recap. Off until you turn them on from the Discord bot page."
@@ -21779,11 +21827,11 @@ msgstr "Opcional. Hasta {MAX_RATES} velocidades de 0.5 a 2, separadas por comas,
 msgid "or"
 msgstr "o"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Or <0>create a theme of your own</0>, or wear one another player shared."
 msgstr "O <0>crea tu propio tema</0>, o usa uno que haya compartido otro jugador."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Or <0>draw a frame of your own</0> and submit it for everyone to wear."
 msgstr "O <0>dibuja tu propio marco</0> y súbelo para que cualquiera lo use."
 
@@ -22231,7 +22279,7 @@ msgstr "packs"
 #: src/components/packs/run/RunHud.tsx
 #: src/components/settings/SettingsPanel.tsx
 #: src/components/supporter/LoadoutSlots.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Packs"
 msgstr "Packs"
 
@@ -22544,7 +22592,7 @@ msgstr "Patreon conectado"
 #~ msgid "Patreon only sells supporter time as a $4 monthly membership. To pay once, use Ko-fi."
 #~ msgstr "Patreon solo vende tiempo de supporter como una membresía mensual de $4. Para pagar una sola vez, usa Ko-fi."
 
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "Patreon's Supporter tier renews by itself. You can cancel any time on Patreon."
 msgstr "El nivel Supporter de Patreon se renueva solo. Puedes cancelarlo cuando quieras en Patreon."
 
@@ -22961,8 +23009,8 @@ msgid "Pick two scores"
 msgstr "Elige dos scores"
 
 #: src/routes/support.tsx
-msgid "Pick your look on the supporter page. It saves as you go."
-msgstr "Elige tu look en la página de supporter. Se guarda mientras eliges."
+#~ msgid "Pick your look on the supporter page. It saves as you go."
+#~ msgstr "Elige tu look en la página de supporter. Se guarda mientras eliges."
 
 #: src/components/packs/collections/ShowcasePicker.tsx
 msgid "Pick your showcase"
@@ -23849,7 +23897,7 @@ msgid "Press feedback from your skin or the default samples. Turn off to hear on
 msgstr "Sonidos al presionar de tu skin o de los samples por defecto. Desactívalo para escuchar solo los hitsounds del mapa."
 
 #: src/components/supporter/SupporterExtras.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Press Share video on a replay to get a link that plays it right in Discord chat."
 msgstr "Dale a Compartir video en un replay para obtener un enlace que se reproduce directo en el chat de Discord."
 
@@ -24080,8 +24128,8 @@ msgstr "Perfil encima"
 #: src/components/player/ProfileStatCards.tsx
 #: src/components/supporter/loadout.ts
 #: src/components/supporter/SupporterExtras.tsx
+#: src/components/supporter/SupportPerks.tsx
 #: src/lib/signature-shared.ts
-#: src/routes/support.tsx
 msgid "Profile stats"
 msgstr "Estadísticas del perfil"
 
@@ -24098,7 +24146,7 @@ msgstr "Tema del perfil"
 msgid "Profile theme spec"
 msgstr "Especificación de temas de perfil"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Profile themes"
 msgstr "Temas de perfil"
 
@@ -24475,8 +24523,8 @@ msgid "Rank is set by the cards of the team's strongest members."
 msgstr "El rank lo definen las cartas de los miembros más fuertes del equipo."
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Rank on fire"
-msgstr "Rango en llamas"
+#~ msgid "Rank on fire"
+#~ msgstr "Rango en llamas"
 
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "Rank trajectory"
@@ -28549,6 +28597,7 @@ msgstr "tamaño"
 #: src/components/supporter/CustomArtDialog.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/frames/FrameTools.tsx
+#: src/components/supporter/loadout.ts
 #: src/components/supporter/themes/LayerHandles.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Size"
@@ -29652,7 +29701,7 @@ msgstr "Hoja estándar"
 msgid "Standard foil"
 msgstr "Foil estándar"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Stands"
 msgstr "Stands"
 
@@ -30180,6 +30229,7 @@ msgstr "supporter"
 
 #: src/components/layout/Nav.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
+#: src/components/supporter/SupportPay.tsx
 #: src/routes/support.tsx
 msgid "Support"
 msgstr "Supporter"
@@ -30232,7 +30282,7 @@ msgid "Supporter preview"
 msgstr "Vista previa de supporter"
 
 #: src/components/supporter/SupporterRankBadge.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Supporter ranks"
 msgstr "Rangos de supporter"
 
@@ -30290,8 +30340,12 @@ msgstr "Los supporters pueden usarlo y cualquiera puede remixearlo."
 #~ msgstr "Los supporters envían marcos al selector de todos, con su nombre, y los usan en su perfil."
 
 #: src/routes/support.tsx
-msgid "Supporting keeps the servers running and new features coming. As thanks, supporters get everything on this page."
-msgstr "Apoyar ayuda a pagar los servidores y a seguir sacando cosas nuevas. Como agradecimiento, los supporters tienen todo lo de esta página."
+msgid "Supporting keeps the servers running and new features coming. $4 gets you a month of everything here."
+msgstr "Apoyar ayuda a pagar los servidores y a seguir sacando cosas nuevas. Con $4 tienes un mes de todo lo que hay aquí."
+
+#: src/routes/support.tsx
+#~ msgid "Supporting keeps the servers running and new features coming. As thanks, supporters get everything on this page."
+#~ msgstr "Apoyar ayuda a pagar los servidores y a seguir sacando cosas nuevas. Como agradecimiento, los supporters tienen todo lo de esta página."
 
 #: src/routes/support.tsx
 #~ msgid "Supporting pays for the servers. Supporters get profile themes, avatar frames, name styles, mascots, card foils, packs cosmetics, extra profile stats, video share links and DMs from the Discord bot."
@@ -30374,7 +30428,7 @@ msgstr "Intercambiar"
 msgid "Swap any element for another image from {0}, or click it in the preview to find its row. Note and key art draws under the Bars style; cleared elements fall back to flat shapes."
 msgstr "Cambia cualquier elemento por otra imagen de {0}, o haz clic en él en la vista previa para encontrar su fila. El arte de notas y teclas se dibuja con el estilo Bars; los elementos borrados vuelven a formas planas."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Swap any of the four cards under your profile for your ratio, rice / LN split, longest streak, percentile among tracked players, notes hit, strongest skill or the hour you play most."
 msgstr "Cambia cualquiera de las cuatro tarjetas bajo tu perfil por tu ratio, reparto rice / LN, racha más larga, percentil entre los jugadores registrados, notas tocadas, skill más fuerte o la hora en que más juegas."
 
@@ -31986,7 +32040,7 @@ msgstr "El primer enlace de una fila que comparte los 4 rasgos duplica tu combo.
 msgid "The first uploaded skin lands here."
 msgstr "La primera skin que subas aparecerá aquí."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "The foil on every copy of your card, including the ones other players pull from packs, and an image of your own on it if you like."
 msgstr "El foil en cada copia de tu carta, incluidas las que otros jugadores sacan de packs, y una imagen tuya encima si quieres."
 
@@ -33604,6 +33658,10 @@ msgstr "Tiempo"
 msgid "Time left"
 msgstr "Tiempo restante"
 
+#: src/components/supporter/SupportPerks.tsx
+msgid "Time past 3 months ahead turns into more codes instead of piling up."
+msgstr "El tiempo que pase de 3 meses por adelantado se convierte en más códigos en vez de acumularse."
+
 #: src/components/player/ActivityPanel.tsx
 msgid "Time played"
 msgstr "Tiempo jugado"
@@ -34783,7 +34841,7 @@ msgstr "Hasta {max}★"
 msgid "Up to {SKIN_MAX_SCREENSHOTS}, from the game"
 msgstr "Hasta {SKIN_MAX_SCREENSHOTS}, del juego"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Up to 200 MB"
 msgstr "Hasta 200 MB"
 
@@ -35258,7 +35316,7 @@ msgid "Video ready"
 msgstr "Video listo"
 
 #: src/components/supporter/SupporterExtras.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Video share links"
 msgstr "Enlaces para compartir videos"
 
@@ -36989,7 +37047,7 @@ msgstr "tus mejores plays"
 #~ msgid "Your best score on the last map someone showed in the channel (from /recent, /map, ...). Also /c and /compare. Pass a name to look up someone else."
 #~ msgstr "Tu mejor score en el último mapa que alguien mostró en el canal (de /recent, /map, ...). También /c y /compare. Pasa un nombre para buscar a otra persona."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Your card"
 msgstr "Tu carta"
 
@@ -37217,7 +37275,7 @@ msgstr "Tu nombre"
 msgid "Your name in its own style and font, on your profile and in every list it shows up in."
 msgstr "Tu nombre con su propio estilo y fuente, en tu perfil y en cada lista donde aparece."
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Your name in its own style and font, on your profile, in every list it shows up in and in maniabot's image replies."
 msgstr "Tu nombre con su propio estilo y fuente, en tu perfil, en cada lista donde aparece y en las respuestas con imagen de maniabot."
 
@@ -37335,7 +37393,7 @@ msgstr "Tus skins privadas están en el estante de arriba; todo lo que publiques
 #~ msgstr "Tu perfil"
 
 #: src/components/supporter/SupporterExtras.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Your profile gets a moving background, and the site's colours change to match it."
 msgstr "Tu perfil tiene un fondo animado, y los colores de la página cambian para combinar."
 
@@ -37408,8 +37466,12 @@ msgid "Your profile's Skills tab opens on the keymode with the most rated plays.
 msgstr "La pestaña Skills de tu perfil se abre en el modo de teclas con más plays con rating."
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Your rank badge burns for as long as you stay subscribed."
-msgstr "Tu insignia de rango arde mientras sigas suscrito."
+#~ msgid "Your rank badge burns for as long as you stay subscribed."
+#~ msgstr "Tu insignia de rango arde mientras sigas suscrito."
+
+#: src/components/supporter/SupportPay.tsx
+msgid "Your rank goes up every month"
+msgstr "Tu rango sube cada mes"
 
 #: src/routes/recommendations.tsx
 msgid "your rating"

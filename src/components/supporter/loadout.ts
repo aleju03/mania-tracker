@@ -155,10 +155,10 @@ export type FrameEntry =
   | { id: SupporterAvatarFrameId; label: MessageDescriptor; by?: string }
   | { set: string; label: MessageDescriptor; chips: MessageDescriptor; variants: { id: SupporterAvatarFrameId; label: string }[]; shown: number };
 
-const wings = (set: string, label: MessageDescriptor): FrameEntry => ({
+const wings = (set: string, label: MessageDescriptor, chips = msg`Layers`): FrameEntry => ({
   set,
   label,
-  chips: msg`Layers`,
+  chips,
   variants: [1, 2, 3].map((tier) => ({ id: `${set}-${tier}` as SupporterAvatarFrameId, label: String(tier) })),
   shown: 1,
 });
@@ -650,7 +650,7 @@ export const FRAME_GROUPS: { key: string; entries: FrameEntry[] }[] = [
   {
     key: "wings",
     entries: [
-      wings("light-wings", msg`Light wings`),
+      wings("light-wings", msg`Light wings`, msg`Size`),
       wings("ai-wings", msg`Angel wings`),
       wings("wings-feather", msg`Feather wings`),
       wings("wings-swept", msg`Swept wings`),

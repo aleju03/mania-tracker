@@ -11,7 +11,7 @@ import { useWebGlSlot } from "../../lib/gl-budget";
    from one theme to the next by keeping the canvas and swapping its program.
    A supporter's own theme shows its still instead when it may only show that,
    has crashed on this device, or proves too slow here. */
-export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play = null, scroll = false, maxPixels, className }: {
+export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play = null, scroll = false, maxPixels, poster = false, className }: {
   theme: BackdropTheme;
   /** A player's replay skin notes, for the Note highway. */
   notes?: HighwayNotes | null;
@@ -22,6 +22,8 @@ export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play =
   /** Follow the page's scroll, for a backdrop behind a whole page. */
   scroll?: boolean;
   maxPixels?: number;
+  /** Show a built-in theme's thumb until its first live frame is drawn. */
+  poster?: boolean;
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -94,6 +96,7 @@ export function ProfileThemeBackdrop({ theme, notes = null, chart = null, play =
           it once its first full-size frame is drawn: no blank wait while the
           program compiles, its pictures load and its cost is measured. */}
       {custom && <img src={custom.stillUrl} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" onError={hideBrokenImage} />}
+      {poster && !custom && <img key={theme as SupporterProfileThemeId} src={profileThemeThumb(theme as SupporterProfileThemeId)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" onError={hideBrokenImage} />}
     </div>
   );
 }

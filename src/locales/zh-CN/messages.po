@@ -2921,27 +2921,27 @@ msgstr "{0} 秒后 +1"
 msgid "<0/> <1>on</1> {0}"
 msgstr "<0/><1>游玩了</1>{0}"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> foils"
 msgstr "<0/> 种闪膜"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> frames, or your own"
 msgstr "<0/> 个头像框，或用你自己的"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> ranks"
 msgstr "<0/> 个段位"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> styles, <1/> fonts"
 msgstr "<0/> 种样式，<1/> 种字体"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> themes, or your own"
 msgstr "<0/> 个主题，或用你自己的"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "<0/> to pick, or your own"
 msgstr "<0/> 个可选，或用你自己的"
 
@@ -3202,8 +3202,8 @@ msgstr "<1% 权重"
 #~ msgstr "▶ 观看"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "$4 a month"
-msgstr "每月 $4"
+#~ msgid "$4 a month"
+#~ msgstr "每月 $4"
 
 #: src/components/supporter/SupportCheckout.tsx
 msgid "$4 a month on Patreon"
@@ -3214,8 +3214,8 @@ msgstr "Patreon 上每月 $4"
 #~ msgstr "$4 可购买一个月的支持者时长，每次付款都会累加时间。"
 
 #: src/routes/support.tsx
-msgid "$4 buys a month of supporter, and every payment adds more time. Once you've paid for a month, your customizations keep showing even after your time runs out."
-msgstr "$4 可购买一个月的支持者时长，每次付款都会累加时间。只要付费满一个月，即使时间用完，你的自定义外观也会继续显示。"
+#~ msgid "$4 buys a month of supporter, and every payment adds more time. Once you've paid for a month, your customizations keep showing even after your time runs out."
+#~ msgstr "$4 可购买一个月的支持者时长，每次付款都会累加时间。只要付费满一个月，即使时间用完，你的自定义外观也会继续显示。"
 
 #: src/routes/support.tsx
 #~ msgid "$4 is a month"
@@ -3719,7 +3719,7 @@ msgstr "有新更新时，页面底部的<2>更新日志</2>旁会出现一个<0
 msgid "A 4K chart is LN when holds make up at least 45% of its notes and those holds still need real releases at the rate you played. Holds short enough to play like taps make it a regular chart. On 7K the line is 37.5%."
 msgstr "当长条至少占 4K 谱面物件的 45%，并且在你游玩的倍速下这些长条仍需要真正的放手时，这张谱面算作 LN。短到可以当普通键点掉的长条会让它算作常规谱面。7K 的界线是 37.5%。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "A badge beside your name that moves up a rank for every month in a row you're a supporter, from Amber all the way to Holo. Monthly subscribers get their rank on fire."
 msgstr "名字旁的徽章：每连续当一个月支持者就升一个段位，从琥珀一路升到镭射。按月订阅的支持者，段位会燃起火焰。"
 
@@ -3861,7 +3861,7 @@ msgstr "站在你个人资料数据旁的小伙伴。从列表里挑一个，或
 msgid "A fourth charm slot"
 msgstr "第四个护符栏位"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "A frame around your avatar on your profile and in maniabot's image replies."
 msgstr "个人资料页和 maniabot 图片回复中头像周围的边框。"
 
@@ -4180,7 +4180,7 @@ msgstr "技能名称与玩家技能接口一致，例如 <0>Stream</0>、<1>Jack
 msgid "A skill change is sent when a player's new plays move their Overall or a skillset by 0.1 or more, or change their dan. It lists every skillset that moved. Changes from the site recalculating everyone's ratings are not sent, and neither are players who hide their ratings."
 msgstr "当玩家的新成绩使其 Overall 或某个技能组变化 0.1 或以上，或段位发生变化时，会发送 skill change，并列出所有变化的技能组。网站为所有人重新计算评分引起的变化不会发送，隐藏评分的玩家也不会发送。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "A small figure that stands in the corner of your profile header. Drag a 3D one to turn it around."
 msgstr "站在你个人资料头部角落的小人偶。拖动 3D 的可以转动它。"
 
@@ -4250,7 +4250,7 @@ msgstr "排行榜上没有的段位课程通过视频。支持 YouTube、Bilibil
 #~ msgstr "带 alpha 通道的 WebM（VP9），同样的正方形，小于 2 MB。让第一帧与图片一致，开始播放时就不会跳动。"
 
 #: src/components/supporter/SupporterExtras.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "A week for a friend"
 msgstr "送朋友一周"
 
@@ -5158,8 +5158,8 @@ msgstr "也擅长 {0}"
 #~ msgstr "同时删除我的 {count, plural, other {# 个成绩}}"
 
 #: src/routes/support.tsx
-msgid "Also included"
-msgstr "还包括"
+#~ msgid "Also included"
+#~ msgstr "还包括"
 
 #: src/components/settings/SettingsPanel.tsx
 msgid "Also on map dans"
@@ -5223,6 +5223,10 @@ msgstr "一个外部应用"
 #: src/components/companella/AuthorizePage.tsx
 msgid "An external application"
 msgstr "一个外部应用"
+
+#: src/components/supporter/SupportPay.tsx
+msgid "An extra gift code every third month"
+msgstr "每满三个月额外送一个兑换码"
 
 #: src/components/supporter/LoadoutSlots.tsx
 msgid "An image of your own floats on every copy of your card, in anyone's collection."
@@ -5389,8 +5393,8 @@ msgid "Any"
 msgstr "不限"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Any amount"
-msgstr "任意金额"
+#~ msgid "Any amount"
+#~ msgstr "任意金额"
 
 #: src/components/supporter/SupportDaysPreview.tsx
 msgid "Any amount counts, to the day, and adds to the time you have left: $4 is 30 days. Paying $40 or more at once buys a full year for every $40."
@@ -5846,7 +5850,7 @@ msgid "avatar frames"
 msgstr "头像框"
 
 #: src/components/supporter/frames/FrameEditor.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 #: src/routes/workshop.frames.index.tsx
 msgid "Avatar frames"
 msgstr "头像框"
@@ -6281,6 +6285,7 @@ msgid "Beatmaps played in {countryName}"
 msgstr "{countryName} 玩过的谱面"
 
 #: src/components/supporter/ProfilePreviewBar.tsx
+#: src/components/supporter/SupportPay.tsx
 #: src/routes/support.tsx
 #: src/routes/supporter.tsx
 msgid "Become a supporter"
@@ -7209,7 +7214,7 @@ msgstr "卡通"
 msgid "Cases"
 msgstr "卡套"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Cases, binders and wrappers"
 msgstr "卡套、卡册和卡包包装"
 
@@ -8112,6 +8117,7 @@ msgstr "钟表机芯"
 #: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/GiftCodeReminder.tsx
+#: src/components/supporter/SupportWindow.tsx
 #: src/components/ui/ImageLightbox.tsx
 #: src/routes/discord.tsx
 #: src/routes/maps.tsx
@@ -8651,8 +8657,13 @@ msgid "Continents"
 msgstr "大洲"
 
 #: src/components/packs/run/RunTally.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "Continue"
 msgstr "继续"
+
+#: src/components/supporter/SupportPay.tsx
+msgid "Continue with {name}"
+msgstr "用 {name} 继续"
 
 #: src/components/communities/CommunitySubmitModal.tsx
 msgid "Continue with Discord"
@@ -10127,6 +10138,10 @@ msgstr "日期（<0>2026-12-01</0>）或时间。<1>to</1> 填日期时包含当
 msgid "day"
 msgstr "天"
 
+#: src/components/supporter/SupportPerks.tsx
+msgid "day streak"
+msgstr "天连续"
+
 #: src/lib/pack-run.ts
 msgid "Daycore"
 msgstr "Daycore"
@@ -10138,6 +10153,10 @@ msgstr "Daycore"
 #: src/components/supporter/SupportShowcase.tsx
 msgid "days"
 msgstr "天"
+
+#: src/components/supporter/SupportPerks.tsx
+msgid "days for a friend"
+msgstr "天送给朋友"
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "DDMythical's Reform dan courses, stable accuracy"
@@ -11637,7 +11656,7 @@ msgstr "傍晚玩家"
 msgid "Every +combo is halved."
 msgstr "所有 +连击 减半。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Every $4 you give, in one payment or several, earns a one-time code that gives someone else a week of supporter. You hold one code at a time, and the next shows up once it is used. A monthly subscription earns an extra code every third month, and the same friend can be gifted again after three months."
 msgstr "你每支持 $4（一次付清或分多次都算），就能获得一个一次性兑换码，可送给别人一周的支持者身份。你一次只持有一个兑换码，用掉后才会出现下一个。按月订阅每满三个月还会额外送一个兑换码，同一位朋友三个月后可以再次获赠。"
 
@@ -11767,6 +11786,10 @@ msgstr "除最后一个卡包为 x{1} 连击外，每个卡包 x{0} 连击。"
 msgid "Every pattern starts with the notes and combo of a Single."
 msgstr "每种键型都以单项的音符和连击起步。"
 
+#: src/components/supporter/SupportPay.tsx
+msgid "Every payment adds more time"
+msgstr "每次付款都会增加时长"
+
 #: src/routes/dan-estimates.tsx
 #~ msgid "Every qualifying pass lands in one of four skills, and those four are what the estimate is built out of. On 4K they are jack, tech, speed and stamina, taken from the play's own MSD skillset ratings and filed under whichever skillset is strongest on that chart: jack (JackSpeed and Chordjack), tech (Technical and Jumpstream), speed (Stream) and stamina (Handstream and Stamina)."
 #~ msgstr "每一次达标通过都会落到四个技能中的一个，而整个估算就是用这四个搭起来的。4K 这边是叠、技、速度和耐力，取自成绩本身的 MSD 技能项评分，按谱面上最强的那一项归类：叠(JackSpeed 和 Chordjack)、技(Technical 和 Jumpstream)、速度(Stream)、耐力(Handstream 和 Stamina)。"
@@ -11851,8 +11874,8 @@ msgstr "全部数据"
 #~ msgstr "上面每一步都是本站在猜。通过一个段位课题不是猜：有一条及格线，而你过了。所以只要本站看到这么一次，你在那一侧的估算<0>就不会低于你通过的那个课题</0>，不管技能平均下来是多少。打过 EXTRA-EPSILON，你就读作 epsilon，哪怕你的技能平均下来只到 delta。"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Every supporter look"
-msgstr "全部支持者外观"
+#~ msgid "Every supporter look"
+#~ msgstr "全部支持者外观"
 
 #: src/components/packs/collections/board/CardBoard.tsx
 msgid "Every tier"
@@ -11946,6 +11969,10 @@ msgstr "正在删除所有内容"
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "Everything is being deleted."
 #~ msgstr "全部内容正在删除。"
+
+#: src/components/supporter/SupportPay.tsx
+msgid "Everything on this page"
+msgstr "本页上的所有内容"
 
 #: src/components/me/TrackingStateScreens.tsx
 msgid "Everything was deleted"
@@ -12072,8 +12099,8 @@ msgid "Extra"
 msgstr "额外"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Extra gift codes"
-msgstr "额外的兑换码"
+#~ msgid "Extra gift codes"
+#~ msgstr "额外的兑换码"
 
 #: src/lib/pack-run.ts
 msgid "Extra Key"
@@ -12986,6 +13013,10 @@ msgstr "限 1 位玩家"
 msgid "for a day"
 msgstr "1 天"
 
+#: src/components/supporter/SupportPay.tsx
+msgid "for a month, or any amount"
+msgstr "一个月，或任意金额"
+
 #: src/routes/legal.tsx
 msgid "For attribution, takedown, privacy, or data concerns, contact the maintainer through the public osu! profile linked in the site footer."
 msgstr "如有署名、下架、隐私或数据方面的问题，请通过页脚链接的公开 osu! 个人资料联系维护者。"
@@ -13131,8 +13162,8 @@ msgid "Frames"
 msgstr "头像框"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Frames, themes, name styles and card looks, and you can change them for as long as it renews."
-msgstr "头像框、主题、名字样式和卡牌外观，订阅续期期间可以随时更换。"
+#~ msgid "Frames, themes, name styles and card looks, and you can change them for as long as it renews."
+#~ msgstr "头像框、主题、名字样式和卡牌外观，订阅续期期间可以随时更换。"
 
 #: src/components/packs/run/RunShop.tsx
 #: src/routes/packs.tsx
@@ -13720,7 +13751,6 @@ msgid "Gold sketch crown"
 msgstr "金色手绘王冠"
 
 #: src/components/supporter/SupporterRankBadge.tsx
-#: src/components/supporter/SupportPlans.tsx
 msgid "Gold supporter"
 msgstr "金牌支持者"
 
@@ -14755,6 +14785,7 @@ msgid "How the site files a chart: its dan, skillsets, MSD, patterns and pattern
 msgstr "网站如何归类一张谱面：段位、技能、MSD、谱型和谱型分组，与谱面卡片一致，也可以请求其他倍速。一次请求最多 {MAX_BATCH} 张谱面。"
 
 #: src/components/supporter/SupportCheckout.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "How to pay"
 msgstr "支付方式"
 
@@ -14775,6 +14806,7 @@ msgid "How to play {0} of {1}"
 msgstr "玩法说明 {0}/{1}"
 
 #: src/components/supporter/SupportCheckout.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "How to support"
 msgstr "支持方式"
 
@@ -14895,6 +14927,10 @@ msgstr "如果你觉得某张谱面的评分不对，可以通过<0>问题与建
 #: src/routes/news_.prism.tsx
 #~ msgid "If a chart's rating looks wrong to you, send it through <0>Report a bug</0>."
 #~ msgstr "如果你觉得某张谱面的评分不对，可以通过<0>问题反馈</0>告诉我们。"
+
+#: src/components/supporter/SupportPerks.tsx
+msgid "If it lapses, it starts again at Amber. At $10 a month or more, your rank's tooltip says Gold supporter."
+msgstr "一旦中断，会从 Amber 重新开始。每月 $10 或以上时，段位提示里会显示金牌支持者。"
 
 #: src/routes/news_.companella.tsx
 #~ msgid "If osu! restricts your account, your profile keeps showing the plays you submit, and the ones on ranked maps count toward your pp on the rankings."
@@ -15191,7 +15227,7 @@ msgstr "已在所有人的选择器中"
 #~ msgid "in flight"
 #~ msgstr "进行中"
 
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "In Google's checkout, pick a monthly amount. You can cancel any time from your Google account."
 msgstr "在 Google 的付款页面选择一个按月金额。你可以随时在 Google 账号中取消。"
 
@@ -15253,8 +15289,8 @@ msgid "In your collection."
 msgstr "已在你的收藏册中。"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "In your rank's tooltip, at $10 a month or more."
-msgstr "每月 $10 或以上时，显示在你的段位提示里。"
+#~ msgid "In your rank's tooltip, at $10 a month or more."
+#~ msgstr "每月 $10 或以上时，显示在你的段位提示里。"
 
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "Include the loop"
@@ -15403,8 +15439,8 @@ msgid "international servers"
 msgstr "国际服务器"
 
 #: src/routes/support.tsx
-msgid "Introduction"
-msgstr "介绍"
+#~ msgid "Introduction"
+#~ msgstr "介绍"
 
 #: src/lib/supporter-companions.ts
 msgid "Inu Sakuya"
@@ -15901,7 +15937,7 @@ msgstr "只保留重叠部分"
 msgid "Keep playing"
 msgstr "继续玩"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Keep the cards you own in a 3D case, show your collection as binder pages, and open packs printed on your own wrapper, with your own blade, sparks and sound. And fill <0>the board</0> with 3x the cards."
 msgstr "把你拥有的卡片放进 3D 卡套，用卡册页面展示你的收藏，开启印着你专属包装的卡包，配上你自己的刀光、火花和声音。还能在<0>卡板</0>上放下 3 倍的卡牌。"
 
@@ -16114,7 +16150,7 @@ msgstr "旋钮激光"
 #~ msgid "Ko-fi takes PayPal, lava.top takes cards and PayPal. The step beside the checkout makes sure the time lands on your account."
 #~ msgstr "Ko-fi 支持 PayPal，lava.top 支持银行卡和 PayPal。按照支付旁边的步骤操作，时长就会记到你的账号上。"
 
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "Ko-fi's monthly payment renews by itself. You can cancel any time on Ko-fi."
 msgstr "Ko-fi 的月付会自动续费。你可以随时在 Ko-fi 上取消。"
 
@@ -16356,7 +16392,7 @@ msgstr "lava.top 会在付款时要求填写邮箱。在这里填写同一个邮
 #~ msgid "lava.top sends the receipt to this email."
 #~ msgstr "lava.top 会把收据发到这个邮箱。"
 
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "lava.top's Supporter membership renews by itself. You can cancel any time on lava.top."
 msgstr "lava.top 的 Supporter 会员会自动续费。你可以随时在 lava.top 取消。"
 
@@ -18524,7 +18560,7 @@ msgid "Month {month}"
 msgstr "第 {month} 个月"
 
 #: src/components/supporter/SupportCheckout.tsx
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "Monthly"
 msgstr "按月"
 
@@ -18591,7 +18627,7 @@ msgstr "更多来自{0}的服务器"
 msgid "More statistics available after watching a replay!"
 msgstr "观看回放后可查看更多统计！"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "More stats"
 msgstr "更多数据"
 
@@ -18992,10 +19028,10 @@ msgid "Name style and font"
 msgstr "名字样式与字体"
 
 #: src/routes/support.tsx
-msgid "Name styles"
-msgstr "名字样式"
+#~ msgid "Name styles"
+#~ msgstr "名字样式"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Name styles and fonts"
 msgstr "名字样式和字体"
 
@@ -20700,6 +20736,10 @@ msgstr "音符"
 msgid "Notes"
 msgstr "音符"
 
+#: src/components/supporter/SupportPerks.tsx
+msgid "notes hit"
+msgstr "个命中音符"
+
 #: src/components/player/ProfileStatCards.tsx
 #: src/components/player/RecentSessionList.tsx
 #: src/lib/profile-stats.ts
@@ -21194,8 +21234,8 @@ msgid "on the to-do list"
 msgstr "已列入待办"
 
 #: src/routes/support.tsx
-msgid "On this page"
-msgstr "本页内容"
+#~ msgid "On this page"
+#~ msgstr "本页内容"
 
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "on top of all"
@@ -21217,7 +21257,11 @@ msgstr "ranked 之后"
 msgid "Once you connect Companella to your account, it sends every mania play you finish, with its replay. Those plays show on your profile's Recent tab and on the tracker with the Companella icon. A play osu! also has shows once."
 msgstr "把 Companella 连接到你的账号后，它会上传你完成的每一局 mania 成绩，并附带回放。这些成绩会带着 Companella 图标显示在你个人资料的最近标签页和追踪器中。osu! 也收录的成绩只显示一次。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPay.tsx
+msgid "Once you've paid for a month, your look stays"
+msgstr "付满一个月后，你的外观会一直保留"
+
+#: src/components/supporter/SupportPerks.tsx
 msgid "One code per $4"
 msgstr "每 $4 一个兑换码"
 
@@ -21247,16 +21291,16 @@ msgid "One flag"
 msgstr "同一面旗"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "One for a friend every third month, on top of the one every $4 brings. Time past 3 months ahead turns into more codes instead of piling up."
-msgstr "除了每 $4 送的兑换码，每满三个月还会额外送一个给朋友。预存超过 3 个月的时长会转换成更多兑换码，不会继续累积。"
+#~ msgid "One for a friend every third month, on top of the one every $4 brings. Time past 3 months ahead turns into more codes instead of piling up."
+#~ msgstr "除了每 $4 送的兑换码，每满三个月还会额外送一个给朋友。预存超过 3 个月的时长会转换成更多兑换码，不会继续累积。"
 
 #: src/lib/pack-run.ts
 msgid "One free reroll per shop"
 msgstr "每次商店免费刷新一次"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "One gem up for every month in a row. If it lapses, it starts again at Amber."
-msgstr "每连续一个月升一级宝石。一旦中断，会从 Amber 重新开始。"
+#~ msgid "One gem up for every month in a row. If it lapses, it starts again at Amber."
+#~ msgstr "每连续一个月升一级宝石。一旦中断，会从 Amber 重新开始。"
 
 #: src/components/layout/ChangelogBacklog.tsx
 msgid "One item per line"
@@ -21286,6 +21330,10 @@ msgstr "其中一张图片因来源限制无法录入视频。"
 msgid "One pack to clear it."
 msgstr "只有一包的机会。"
 
+#: src/components/supporter/SupportPay.tsx
+msgid "One payment that doesn't renew."
+msgstr "一次性付款，不会自动续费。"
+
 #: src/lib/chain-run.ts
 msgid "One shot"
 msgstr "一击"
@@ -21301,7 +21349,7 @@ msgid "One week of supporter"
 msgstr "一周支持者"
 
 #: src/components/supporter/SupportCheckout.tsx
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "One-time"
 msgstr "单次"
 
@@ -21669,8 +21717,8 @@ msgid "Open the pack"
 msgstr "开启卡包"
 
 #: src/routes/support.tsx
-msgid "Open the supporter page"
-msgstr "打开支持者页面"
+#~ msgid "Open the supporter page"
+#~ msgstr "打开支持者页面"
 
 #: src/routes/recommendations.tsx
 msgid "open their profile"
@@ -21760,8 +21808,8 @@ msgid "optional"
 msgstr "选填"
 
 #: src/routes/support.tsx
-msgid "Optional"
-msgstr "可选"
+#~ msgid "Optional"
+#~ msgstr "可选"
 
 #: src/components/supporter/SupporterExtras.tsx
 #~ msgid "Optional Discord DMs when you finish a goal or someone pulls your card, and a weekly recap. Off until you turn them on from the Discord bot page."
@@ -21791,11 +21839,11 @@ msgstr "可选。最多 {MAX_RATES} 个 0.5 到 2 之间的倍速，用逗号分
 msgid "or"
 msgstr "或"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Or <0>create a theme of your own</0>, or wear one another player shared."
 msgstr "也可以<0>自己创建一个主题</0>，或使用其他玩家分享的主题。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Or <0>draw a frame of your own</0> and submit it for everyone to wear."
 msgstr "也可以<0>自己画一个头像框</0>并提交，供所有人使用。"
 
@@ -22243,7 +22291,7 @@ msgstr "卡包"
 #: src/components/packs/run/RunHud.tsx
 #: src/components/settings/SettingsPanel.tsx
 #: src/components/supporter/LoadoutSlots.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Packs"
 msgstr "卡包"
 
@@ -22556,7 +22604,7 @@ msgstr "Patreon 已连接"
 #~ msgid "Patreon only sells supporter time as a $4 monthly membership. To pay once, use Ko-fi."
 #~ msgstr "Patreon 只以每月 $4 的会员形式出售支持者时长。想一次性付款，请用 Ko-fi。"
 
-#: src/components/supporter/SupportPlans.tsx
+#: src/components/supporter/SupportPay.tsx
 msgid "Patreon's Supporter tier renews by itself. You can cancel any time on Patreon."
 msgstr "Patreon 的 Supporter 档位会自动续费。你可以随时在 Patreon 上取消。"
 
@@ -22973,8 +23021,8 @@ msgid "Pick two scores"
 msgstr "选择两份成绩"
 
 #: src/routes/support.tsx
-msgid "Pick your look on the supporter page. It saves as you go."
-msgstr "在支持者页面挑选外观，选择时自动保存。"
+#~ msgid "Pick your look on the supporter page. It saves as you go."
+#~ msgstr "在支持者页面挑选外观，选择时自动保存。"
 
 #: src/components/packs/collections/ShowcasePicker.tsx
 msgid "Pick your showcase"
@@ -23861,7 +23909,7 @@ msgid "Press feedback from your skin or the default samples. Turn off to hear on
 msgstr "来自皮肤或默认采样的按键反馈音。关闭后只听谱面自己的打击音。"
 
 #: src/components/supporter/SupporterExtras.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Press Share video on a replay to get a link that plays it right in Discord chat."
 msgstr "在回放中点击“分享视频”，获取可在 Discord 聊天中直接播放的链接。"
 
@@ -24092,8 +24140,8 @@ msgstr "叠加个人资料"
 #: src/components/player/ProfileStatCards.tsx
 #: src/components/supporter/loadout.ts
 #: src/components/supporter/SupporterExtras.tsx
+#: src/components/supporter/SupportPerks.tsx
 #: src/lib/signature-shared.ts
-#: src/routes/support.tsx
 msgid "Profile stats"
 msgstr "个人资料数据"
 
@@ -24110,7 +24158,7 @@ msgstr "个人资料主题"
 msgid "Profile theme spec"
 msgstr "个人资料主题规范"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Profile themes"
 msgstr "个人资料主题"
 
@@ -24487,8 +24535,8 @@ msgid "Rank is set by the cards of the team's strongest members."
 msgstr "卡片评级由战队中最强成员的卡片决定。"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Rank on fire"
-msgstr "燃烧的段位"
+#~ msgid "Rank on fire"
+#~ msgstr "燃烧的段位"
 
 #: src/components/me/MyDataPanel.tsx
 #~ msgid "Rank trajectory"
@@ -28561,6 +28609,7 @@ msgstr "大小"
 #: src/components/supporter/CustomArtDialog.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/frames/FrameTools.tsx
+#: src/components/supporter/loadout.ts
 #: src/components/supporter/themes/LayerHandles.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Size"
@@ -29664,7 +29713,7 @@ msgstr "标准刀锋"
 msgid "Standard foil"
 msgstr "标准箔"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Stands"
 msgstr "替身"
 
@@ -30192,6 +30241,7 @@ msgstr "支持"
 
 #: src/components/layout/Nav.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
+#: src/components/supporter/SupportPay.tsx
 #: src/routes/support.tsx
 msgid "Support"
 msgstr "支持"
@@ -30244,7 +30294,7 @@ msgid "Supporter preview"
 msgstr "支持者预览"
 
 #: src/components/supporter/SupporterRankBadge.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Supporter ranks"
 msgstr "支持者段位"
 
@@ -30302,8 +30352,12 @@ msgstr "支持者可以使用，任何人都可以改编。"
 #~ msgstr "支持者可以把头像框提交到所有人的选择器并署名，还能在主页上佩戴。"
 
 #: src/routes/support.tsx
-msgid "Supporting keeps the servers running and new features coming. As thanks, supporters get everything on this page."
-msgstr "你的支持让服务器持续运行，也让新功能不断上线。作为感谢，支持者可获得本页上的所有内容。"
+msgid "Supporting keeps the servers running and new features coming. $4 gets you a month of everything here."
+msgstr "你的支持让服务器持续运行，也让新功能不断上线。$4 可获得一个月的全部内容。"
+
+#: src/routes/support.tsx
+#~ msgid "Supporting keeps the servers running and new features coming. As thanks, supporters get everything on this page."
+#~ msgstr "你的支持让服务器持续运行，也让新功能不断上线。作为感谢，支持者可获得本页上的所有内容。"
 
 #: src/routes/support.tsx
 #~ msgid "Supporting pays for the servers. Supporters get profile themes, avatar frames, name styles, mascots, card foils, packs cosmetics, extra profile stats, video share links and DMs from the Discord bot."
@@ -30386,7 +30440,7 @@ msgstr "交换"
 msgid "Swap any element for another image from {0}, or click it in the preview to find its row. Note and key art draws under the Bars style; cleared elements fall back to flat shapes."
 msgstr "把任意元素替换成 {0} 里的其他图片，或在预览里点击它来定位对应的行。音符和按键图片会以长条样式绘制；清空的元素会退回纯色形状。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Swap any of the four cards under your profile for your ratio, rice / LN split, longest streak, percentile among tracked players, notes hit, strongest skill or the hour you play most."
 msgstr "把个人资料下方四张卡片中的任意一张换成你的比例、Rice / LN 占比、最长连续天数、在记录玩家中的百分位、命中音符、最强技能或你最常游玩的时段。"
 
@@ -31998,7 +32052,7 @@ msgstr "每排第一条共享全部 4 个特征的连线让连击翻倍。"
 msgid "The first uploaded skin lands here."
 msgstr "第一个上传的皮肤会出现在这里。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "The foil on every copy of your card, including the ones other players pull from packs, and an image of your own on it if you like."
 msgstr "你卡牌每一张副本上的闪膜，包括其他玩家从卡包里抽到的那些；喜欢的话还能在上面放你自己的图片。"
 
@@ -33616,6 +33670,10 @@ msgstr "时间"
 msgid "Time left"
 msgstr "剩余时间"
 
+#: src/components/supporter/SupportPerks.tsx
+msgid "Time past 3 months ahead turns into more codes instead of piling up."
+msgstr "预存超过 3 个月的时长会转换成更多兑换码，不会继续累积。"
+
 #: src/components/player/ActivityPanel.tsx
 msgid "Time played"
 msgstr "游玩时长"
@@ -34795,7 +34853,7 @@ msgstr "最高 {max}★"
 msgid "Up to {SKIN_MAX_SCREENSHOTS}, from the game"
 msgstr "最多 {SKIN_MAX_SCREENSHOTS} 张游戏截图"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Up to 200 MB"
 msgstr "最大 200 MB"
 
@@ -35270,7 +35328,7 @@ msgid "Video ready"
 msgstr "视频已就绪"
 
 #: src/components/supporter/SupporterExtras.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Video share links"
 msgstr "视频分享链接"
 
@@ -37001,7 +37059,7 @@ msgstr "你的最佳成绩"
 #~ msgid "Your best score on the last map someone showed in the channel (from /recent, /map, ...). Also /c and /compare. Pass a name to look up someone else."
 #~ msgstr "你在频道里最后展示过的那张谱面上的最好成绩(来自 /recent、/map 等)。也可以用 /c 和 /compare。带上用户名可以查别人。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Your card"
 msgstr "你的卡片"
 
@@ -37229,7 +37287,7 @@ msgstr "你的名字"
 msgid "Your name in its own style and font, on your profile and in every list it shows up in."
 msgstr "你的名字拥有专属样式和字体，显示在个人资料和所有列表中。"
 
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Your name in its own style and font, on your profile, in every list it shows up in and in maniabot's image replies."
 msgstr "你的名字拥有专属样式和字体，显示在个人资料、所有列表以及 maniabot 的图片回复中。"
 
@@ -37347,7 +37405,7 @@ msgstr "你的私有皮肤在上方的架子上，你发布的皮肤会出现在
 #~ msgstr "我的资料"
 
 #: src/components/supporter/SupporterExtras.tsx
-#: src/routes/support.tsx
+#: src/components/supporter/SupportPerks.tsx
 msgid "Your profile gets a moving background, and the site's colours change to match it."
 msgstr "你的主页会有动态背景，网站的颜色也会随之改变。"
 
@@ -37420,8 +37478,12 @@ msgid "Your profile's Skills tab opens on the keymode with the most rated plays.
 msgstr "你的个人资料「技能」页默认显示有评分成绩最多的键数。"
 
 #: src/components/supporter/SupportPlans.tsx
-msgid "Your rank badge burns for as long as you stay subscribed."
-msgstr "只要保持订阅，你的等级徽章就会一直燃烧。"
+#~ msgid "Your rank badge burns for as long as you stay subscribed."
+#~ msgstr "只要保持订阅，你的等级徽章就会一直燃烧。"
+
+#: src/components/supporter/SupportPay.tsx
+msgid "Your rank goes up every month"
+msgstr "你的段位每个月都会提升"
 
 #: src/routes/recommendations.tsx
 msgid "your rating"
