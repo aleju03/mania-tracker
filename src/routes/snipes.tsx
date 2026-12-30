@@ -168,7 +168,11 @@ function SnipesPage() {
     const source = openLiveEventSource(selectedCountry);
     if (!source) return;
     source.addEventListener("snipe", (event) => {
-      const snipe = JSON.parse(event.data) as SnipeEvent;
+      const received = JSON.parse(event.data) as SnipeEvent;
+      // A country's event carries the spot it took on a region's board when
+      // that is not its own, as the snapshot already applies.
+      const regionRank = received.regionRanks?.[selectedCountry];
+      const snipe = regionRank == null ? received : { ...received, boardRank: regionRank };
       const merged = new Map<string, SnipeEvent>();
       merged.set(`${snipe.beatmap_id}:${snipe.score_id}`, snipe);
       for (const existing of snipes) {

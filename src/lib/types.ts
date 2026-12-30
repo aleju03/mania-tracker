@@ -674,6 +674,8 @@ export interface SnipeEvent {
   /** 1-indexed country leaderboard rank the snipe happened at. Optional for
    *  backward compatibility with events emitted before this field existed. */
   boardRank?: number;
+  /** On a country's event: the spot taken on a region's board, for each region where it differs. */
+  regionRanks?: Record<string, number>;
   /** Victim's totalScore at the moment they were displaced. Optional for
    *  backward compatibility with events emitted before this field existed. */
   victimTotalScore?: number;
