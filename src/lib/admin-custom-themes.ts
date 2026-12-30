@@ -25,6 +25,8 @@ export interface AdminCustomTheme {
   publishedAt: number | null;
   seen: boolean;
   deleted: boolean;
+  /* Taken down and its image files deleted: it can't be restored. */
+  imagesRemoved: boolean;
   authorBlocked: boolean;
   source: string | null;
   previousSource: string | null;
@@ -60,6 +62,7 @@ function parseEntry(raw: unknown): AdminCustomTheme | null {
     publishedAt: entry.publishedAt == null ? null : Number(entry.publishedAt),
     seen: entry.seen === true,
     deleted: entry.deleted === true,
+    imagesRemoved: entry.imagesRemoved === true,
     authorBlocked: entry.authorBlocked === true,
     source: typeof entry.source === "string" ? entry.source : null,
     previousSource: typeof entry.previousSource === "string" ? entry.previousSource : null,
@@ -100,19 +103,52 @@ export const markAdminCustomThemeSeen = createServerFn({ method: "POST" })
   .validator((data: { themeId?: unknown }) => ({ themeId: themeId(data) }))
   .handler(({ data }) => adminRequest<{ ok: true }>("/api/admin/custom-themes/seen", data));
 
-/* Off every profile and out of the gallery; its code and images can't be saved again. */
+/* What became of the image files of the themes an action took down. `failed`
+   leaves the rest for another try: taking a theme down again lists its files
+   again, and deleting one that is already gone succeeds. */
+export interface AdminThemeImageRemoval {
+  status: "removed" | "failed" | "not_live" | "not_configured";
+  files: number;
+  error: string | null;
+}
+
+/* Deletes each taken-down theme's image files from the public bucket, then
+   tells the backend, which from there refuses to restore that theme. */
+async function removeTakenDownImages(listed: unknown): Promise<AdminThemeImageRemoval> {
+  const { removeThemeAssets } = await import("./theme-asset-removal");
+  let files = 0;
+  for (const entry of Array.isArray(listed) ? listed : []) {
+    const theme = (entry ?? {}) as { themeId?: unknown; images?: unknown };
+    const result = await removeThemeAssets(Array.isArray(theme.images) ? theme.images : []);
+    if (result.status === "skipped") return { status: result.reason, files, error: null };
+    if (result.status === "failed") return { status: "failed", files, error: result.error };
+    files += result.files;
+    await adminRequest<{ ok: true }>("/api/admin/custom-themes/images-removed", { themeId: theme.themeId });
+  }
+  return { status: "removed", files, error: null };
+}
+
+/* Off every profile and out of the gallery; its code and images can't be
+   saved again, and its image files are deleted. Asked again for a theme that
+   is already down, it only deletes the files a first try left. */
 export const takeDownAdminCustomTheme = createServerFn({ method: "POST" })
   .validator((data: { themeId?: unknown; reason?: unknown }) => ({ themeId: themeId(data), reason: reason(data?.reason) }))
-  .handler(({ data }) => adminRequest<{ ok: true }>("/api/admin/custom-themes/take-down", data));
+  .handler(async ({ data }) => {
+    const body = await adminRequest<{ ok: true; removeImages?: unknown }>("/api/admin/custom-themes/take-down", data);
+    return { ok: true as const, images: await removeTakenDownImages(body.removeImages) };
+  });
 
-/* Undoes a takedown or a crash auto-hide. */
+/* Undoes a crash auto-hide, or a takedown whose image files are still there. */
 export const restoreAdminCustomTheme = createServerFn({ method: "POST" })
   .validator((data: { themeId?: unknown }) => ({ themeId: themeId(data) }))
   .handler(({ data }) => adminRequest<{ ok: true }>("/api/admin/custom-themes/restore", data));
 
 export const blockAdminCustomThemeAuthor = createServerFn({ method: "POST" })
   .validator((data: { userId?: unknown; reason?: unknown; takeDownAll?: unknown }) => ({ userId: userId(data), reason: reason(data?.reason), takeDownAll: data?.takeDownAll === true }))
-  .handler(({ data }) => adminRequest<{ ok: true }>("/api/admin/custom-themes/block", data));
+  .handler(async ({ data }) => {
+    const body = await adminRequest<{ ok: true; removeImages?: unknown }>("/api/admin/custom-themes/block", data);
+    return { ok: true as const, images: await removeTakenDownImages(body.removeImages) };
+  });
 
 export const unblockAdminCustomThemeAuthor = createServerFn({ method: "POST" })
   .validator((data: { userId?: unknown }) => ({ userId: userId(data) }))

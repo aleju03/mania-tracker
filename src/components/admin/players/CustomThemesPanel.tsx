@@ -16,6 +16,7 @@ import {
   unblockAdminCustomThemeAuthor,
   type AdminCustomTheme,
   type AdminCustomThemesView,
+  type AdminThemeImageRemoval,
 } from "../../../lib/admin-custom-themes";
 
 /* The Themes tab of /admin/players (backend features/custom-themes.ts).
@@ -24,8 +25,10 @@ import {
  * seen comes first, then themes hidden after crashes, then the gallery's.
  * Each shows its still (or plays live, one at a time), its code against the
  * revision before, who wears it and what was reported. Take down removes it
- * from every profile and remembers its code and images; Restore undoes that
- * or a crash auto-hide. Blocking an author stops them making themes and
+ * from every profile, remembers its code and images and deletes its image
+ * files, so it can't be undone; Restore undoes a crash auto-hide, or a
+ * takedown whose files are still there (an older one, or one whose delete
+ * failed, which Remove images finishes). Blocking an author stops them making themes and
  * workshop frames. The switch at
  * the top turns every custom theme into its still at once. */
 
@@ -37,11 +40,20 @@ const CHIP_CLASS = "rounded px-1.5 py-[1px] text-[10px] font-semibold uppercase 
 
 type Ask =
   | { kind: "takedown"; theme: AdminCustomTheme }
+  | { kind: "images"; theme: AdminCustomTheme }
   | { kind: "restore"; theme: AdminCustomTheme }
   | { kind: "block"; theme: AdminCustomTheme; all: boolean }
   | { kind: "switch"; disabled: boolean };
 
 type Filter = "all" | "new" | "reported";
+
+/* The end of a takedown's message: what became of the theme's image files. */
+function imagesNote(images: AdminThemeImageRemoval): string {
+  if (images.status === "removed") return images.files === 0 ? "." : ` and deleted ${images.files === 1 ? "its image file" : `${images.files} image files`}.`;
+  if (images.status === "not_live") return ". Image files are only deleted on the live site.";
+  if (images.status === "not_configured") return ". Image storage is not set up here, so the image files stay.";
+  return `, but the image files could not be deleted (${images.error ?? "unknown error"}). Remove images tries again.`;
+}
 
 export function CustomThemesPanel() {
   const [view, setView] = useState<AdminCustomThemesView | null>(null);
@@ -176,15 +188,31 @@ export function CustomThemesPanel() {
       {ask?.kind === "takedown" ? (
         <ConfirmModal
           title={`Take down ${ask.theme.name}?`}
-          body={`Comes off ${ask.theme.wearers === 1 ? "the 1 profile" : `all ${ask.theme.wearers} profiles`} wearing it and out of the gallery. Its code and images can't be saved again, by ${ask.theme.author.username} or anyone. Restore puts it back for its author, not on the other profiles.`}
+          body={`Comes off ${ask.theme.wearers === 1 ? "the 1 profile" : `all ${ask.theme.wearers} profiles`} wearing it and out of the gallery. Its code and images can't be saved again, by ${ask.theme.author.username} or anyone. Its image files are deleted, so this can't be undone.`}
           confirmLabel="Take down"
           danger
           onConfirm={() => {
             const target = ask.theme;
             setAsk(null);
             void run(async () => {
-              await takeDownAdminCustomTheme({ data: { themeId: target.id } });
-              return `Took down ${target.name}.`;
+              const { images } = await takeDownAdminCustomTheme({ data: { themeId: target.id } });
+              return `Took down ${target.name}${imagesNote(images)}`;
+            });
+          }}
+          onClose={() => setAsk(null)}
+        />
+      ) : ask?.kind === "images" ? (
+        <ConfirmModal
+          title={`Remove the images of ${ask.theme.name}?`}
+          body="Deletes its image files for good. It can't be restored after this."
+          confirmLabel="Remove images"
+          danger
+          onConfirm={() => {
+            const target = ask.theme;
+            setAsk(null);
+            void run(async () => {
+              const { images } = await takeDownAdminCustomTheme({ data: { themeId: target.id } });
+              return `${target.name} is down${imagesNote(images)}`;
             });
           }}
           onClose={() => setAsk(null)}
@@ -210,7 +238,7 @@ export function CustomThemesPanel() {
         <ConfirmModal
           title={ask.all ? `Block ${ask.theme.author.username} and take everything down?` : `Block ${ask.theme.author.username}?`}
           body={ask.all
-            ? "They can't make themes or workshop frames, and every one of theirs comes off everyone for good."
+            ? "They can't make themes or workshop frames, and every one of theirs comes off everyone for good. Their themes' image files are deleted."
             : "They can't make themes or workshop frames. Their themes leave the gallery, though whoever wears one keeps it, and their frames come off the list and off whoever wears them."}
           confirmLabel={ask.all ? "Block and take down" : "Block"}
           danger
@@ -218,8 +246,8 @@ export function CustomThemesPanel() {
             const target = ask;
             setAsk(null);
             void run(async () => {
-              await blockAdminCustomThemeAuthor({ data: { userId: target.theme.author.id, takeDownAll: target.all } });
-              return `Blocked ${target.theme.author.username}${target.all ? " and took everything down" : ""}.`;
+              const { images } = await blockAdminCustomThemeAuthor({ data: { userId: target.theme.author.id, takeDownAll: target.all } });
+              return `Blocked ${target.theme.author.username}${target.all ? ` and took everything down${imagesNote(images)}` : "."}`;
             });
           }}
           onClose={() => setAsk(null)}
@@ -293,6 +321,7 @@ function ThemeCard({
             </span>
             {theme.state === "auto_hidden" ? <span className={`${CHIP_CLASS} bg-osu-yellow/20 text-osu-yellow`}>Hidden after crashes</span> : null}
             {theme.state === "taken_down" ? <span className={`${CHIP_CLASS} bg-osu-red/20 text-osu-red-light`}>Taken down</span> : null}
+            {theme.imagesRemoved ? <span className={`${CHIP_CLASS} bg-white/[0.06] text-osu-f1`}>Images deleted</span> : null}
             {theme.deleted ? <span className={`${CHIP_CLASS} bg-white/[0.06] text-osu-f1`}>Deleted by author</span> : null}
           </div>
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-osu-f1">
@@ -343,8 +372,13 @@ function ThemeCard({
             <span className="flex-1" />
             {theme.state === "live" ? (
               <button disabled={busy} onClick={() => onAsk({ kind: "takedown", theme })} className={DANGER_CLASS}>Take down</button>
-            ) : (
-              <button disabled={busy} onClick={() => onAsk({ kind: "restore", theme })} className={ACTION_CLASS}>Restore</button>
+            ) : theme.imagesRemoved ? null : (
+              <>
+                <button disabled={busy} onClick={() => onAsk({ kind: "restore", theme })} className={ACTION_CLASS}>Restore</button>
+                {theme.state === "taken_down" ? (
+                  <button disabled={busy} onClick={() => onAsk({ kind: "images", theme })} className={DANGER_CLASS}>Remove images</button>
+                ) : null}
+              </>
             )}
             {theme.authorBlocked ? (
               <button disabled={busy} onClick={onUnblock} className={ACTION_CLASS}>Unblock author</button>
