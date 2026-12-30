@@ -435,11 +435,14 @@ export function PlayerProfilePage({
   const supporterLookPending = profileUserId > 0 && supporterFrame?.userId !== profileUserId && lookWaitOverFor !== profileUserId;
   const heroFrame = supporterFrame?.userId === profileUserId ? supporterFrame.frame : null;
   /* Wings and other wide frames take most of a phone's width beside the
-     avatar: the name keeps that spot and the links go full width under both. */
-  const heroFrameWide = heroFrame != null && supporterFrameGeometry(heroFrame).overhang[0] + supporterFrameGeometry(heroFrame).overhang[2] >= 0.5;
-  /* What of such a frame hangs below the avatar (84px on a phone) past the
-     row's 12px gap: the links under it start that much lower, clear of it. */
-  const heroFrameDrop = heroFrame != null && heroFrameWide ? Math.max(0, Math.round(supporterFrameGeometry(heroFrame).overhang[3] * 84 - 12)) : 0;
+     avatar: the name keeps that spot and the links go full width under both.
+     Wide is by the room lost next to an 84px avatar, past the 16px page gutter
+     the art may spread into: over 52px, a 360px phone has less than the name
+     column's 11rem basis left. */
+  const heroFrameWide = heroFrame != null && Math.max(0, supporterFrameGeometry(heroFrame).overhang[0] * 84 - 16) + supporterFrameGeometry(heroFrame).overhang[2] * 84 > 52;
+  /* What of a frame hangs below the avatar (84px on a phone) past the row's
+     12px gap: a line under it starts that much lower, clear of it. */
+  const heroFrameDrop = heroFrame != null ? Math.max(0, Math.round(supporterFrameGeometry(heroFrame).overhang[3] * 84 - 12)) : 0;
   const heroNameStyle = supporterFrame?.userId === profileUserId ? supporterFrame.nameStyle : null;
   const heroNameFont = supporterFrame?.userId === profileUserId ? supporterFrame.nameFont : null;
   const heroNameOutline = supporterFrame?.userId === profileUserId ? supporterFrame.nameOutline : null;
@@ -1565,8 +1568,8 @@ export function PlayerProfilePage({
   };
   // Spectate and what the player is doing in osu!; where it goes is
   // presenceBelow's call (see its measure above).
-  const heroPresenceRow = (className: string): ReactNode => (livePresence || isStreaming ? (
-    <div className={`flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] ${className}`}>
+  const heroPresenceRow = (className: string, style?: CSSProperties): ReactNode => (livePresence || isStreaming ? (
+    <div className={`flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] ${className}`} style={style}>
       {isStreaming ? (
         <>
           <Link
@@ -1932,7 +1935,9 @@ export function PlayerProfilePage({
           {/* The name drops under the avatar when a wide frame leaves it less
               than its basis, instead of truncating to a few letters. On phones
               a wide frame splits the column: the name stays beside the avatar
-              unless it can't fit whole, and the links take the next line. */}
+              unless it can't fit whole, and the links take the next line.
+              Under any other frame the links stay below the name, and only the
+              name's width (w-0 on the links) decides whether both drop. */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:gap-x-5">
             {/* Centred on the column beside it, except when the presence line
                 went under it: the name and links alone can then run past the
@@ -1957,7 +1962,7 @@ export function PlayerProfilePage({
               </button>
               {heroFrame && <SupporterAvatarFrame frame={heroFrame} userId={profileUserId} name={shown(user.id, user.username)} />}
             </div>
-            <div className={`min-w-0 flex-1 basis-[11rem] ${heroFrameWide ? "max-sm:contents" : ""}`}>
+            <div className={`min-w-0 flex-1 basis-[11rem] ${heroFrameWide ? "max-sm:contents" : heroFrame ? "max-sm:min-w-auto max-sm:basis-0" : ""}`}>
               <h1 ref={heroNameRef} className={`flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 ${heroFrameWide ? "max-sm:min-w-auto max-sm:max-w-full max-sm:flex-1 max-sm:basis-0" : ""}`}>
                 {/* `truncate` clips at the padding box, and with leading-none the
                     box is tighter than the ink: a capital J overhangs it on the
@@ -1989,10 +1994,10 @@ export function PlayerProfilePage({
                   />
                 ) : null}
               </h1>
-              <div className={heroFrameWide ? "max-sm:basis-full max-sm:pt-[var(--frame-drop)] max-sm:[&>:first-child]:mt-0" : undefined} style={heroFrameDrop ? { "--frame-drop": `${heroFrameDrop}px` } as CSSProperties : undefined}>
+              <div className={heroFrameWide ? "max-sm:basis-full max-sm:pt-[var(--frame-drop)] max-sm:[&>:first-child]:mt-0" : heroFrame ? "max-sm:w-0 max-sm:min-w-full" : undefined} style={heroFrameWide && heroFrameDrop ? { "--frame-drop": `${heroFrameDrop}px` } as CSSProperties : undefined}>
               <div ref={heroMetaRef} className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-white/50">
                 {heroMeta.map((item, index) => (
-                  <span key={index} className="inline-flex items-center gap-2">
+                  <span key={index} className="inline-flex min-w-0 max-w-full items-center gap-2">
                     {item}
                   </span>
                 ))}
@@ -2021,7 +2026,7 @@ export function PlayerProfilePage({
               ) : null}
               </div>
             </div>
-            {presenceBelow ? heroPresenceRow("basis-full") : null}
+            {presenceBelow ? heroPresenceRow("basis-full max-sm:pt-[var(--frame-drop)]", heroFrameDrop && !heroFrameWide ? { "--frame-drop": `${heroFrameDrop}px` } as CSSProperties : undefined) : null}
           </div>
 
           {/* The keycap easter egg stands on the rail below and leans into this
