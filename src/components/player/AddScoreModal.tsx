@@ -240,6 +240,8 @@ export function AddScoreModal({
         return t`osu! didn't answer. Try again in a minute.`;
       case "rate_limited":
         return t`Too many submissions right now. Try again later.`;
+      case "server_busy":
+        return t`The server is busy right now. Try again in a moment.`;
       case "failed":
         return t`Could not send that. Try again.`;
       case "mames_not_linked":

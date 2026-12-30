@@ -28740,6 +28740,7 @@ msgstr "通过少于四次的技能不参与平均，而不是按零计算。到
 #: src/components/me/GoalsPanel.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
+#: src/components/player/SkillPlaysExplorer.tsx
 #: src/lib/chain-run.ts
 msgid "Skillset"
 msgstr "技能组"
@@ -32493,6 +32494,10 @@ msgstr "史上第二份被抽到的"
 #: src/routes/legal.tsx
 msgid "The server defaults to a global osu! API limiter that targets 45 requests per minute and enforces a hard cap of 60 requests per minute."
 msgstr "服务器默认使用一个全局 osu! API 限流器，目标为每分钟 45 次请求，并强制执行每分钟 60 次请求的硬上限。"
+
+#: src/components/player/AddScoreModal.tsx
+msgid "The server is busy right now. Try again in a moment."
+msgstr "服务器当前繁忙，请稍后重试。"
 
 #: src/components/packs/run/RunTable.tsx
 #: src/routes/packs.tsx

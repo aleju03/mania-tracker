@@ -28728,6 +28728,7 @@ msgstr "Los skills con menos de cuatro pases quedan fuera en vez de contar como 
 #: src/components/me/GoalsPanel.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
+#: src/components/player/SkillPlaysExplorer.tsx
 #: src/lib/chain-run.ts
 msgid "Skillset"
 msgstr "Skillset"
@@ -32481,6 +32482,10 @@ msgstr "La segunda copia que se sacó"
 #: src/routes/legal.tsx
 msgid "The server defaults to a global osu! API limiter that targets 45 requests per minute and enforces a hard cap of 60 requests per minute."
 msgstr "El servidor usa de forma predeterminada un limitador global de la API de osu! que apunta a 45 peticiones por minuto e impone un tope estricto de 60 peticiones por minuto."
+
+#: src/components/player/AddScoreModal.tsx
+msgid "The server is busy right now. Try again in a moment."
+msgstr "El servidor está ocupado en este momento. Inténtalo de nuevo en un momento."
 
 #: src/components/packs/run/RunTable.tsx
 #: src/routes/packs.tsx

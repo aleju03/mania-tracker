@@ -4249,6 +4249,8 @@ export type LiveScoreSubmissionFailure =
   | "player_not_found"
   | "osu_unavailable"
   | "rate_limited"
+  /* The server is overloaded and turned the write away; nobody sent too much. */
+  | "server_busy"
   | "failed"
   /* Private server links only (submitLiveServerScore). */
   | "mames_not_linked"
@@ -4419,12 +4421,14 @@ async function postScoreSubmission(path: string, userId: number, play: { link: s
   } catch {
     return { ok: false, reason: "failed" };
   }
-  if (response.status === 429) return { ok: false, reason: "rate_limited", retryAfterMs: retryAfterMs(response) };
   let payload: Record<string, unknown> | null = null;
   try {
     payload = await response.json() as Record<string, unknown>;
   } catch {
     payload = null;
+  }
+  if (response.status === 429) {
+    return { ok: false, reason: payload?.bucket === "write_pressure" ? "server_busy" : "rate_limited", retryAfterMs: retryAfterMs(response) };
   }
   if (!response.ok || payload?.ok !== true) {
     const reason = typeof payload?.error === "string" ? payload.error : "failed";

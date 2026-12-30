@@ -8,6 +8,7 @@ import {
   packCollectorLookupSpecs,
   packCollectorParam,
   parsePackCollectorParam,
+  submitLiveMissingScore,
 } from "./live-backend";
 
 describe("packCollectorParam", () => {
@@ -102,5 +103,29 @@ describe("local chart entries", () => {
     const fetchMock = stubBackend(() => Response.json({}));
     await expect(fetchLiveChartAnalysis(-7003)).resolves.toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("adding a missing score", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  function refuse(body: Record<string, unknown>) {
+    vi.stubEnv("VITE_LIVE_BACKEND_URL", "https://live.test");
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(body, { status: 429, headers: { "retry-after": "2" } })));
+  }
+
+  it("reads an overload refusal as a busy server, not as too many submissions", async () => {
+    refuse({ error: "rate_limited", bucket: "write_pressure", retryAfterMs: 1500 });
+    await expect(submitLiveMissingScore(123, "https://osu.ppy.sh/scores/1"))
+      .resolves.toEqual({ ok: false, reason: "server_busy", retryAfterMs: 2000 });
+  });
+
+  it("keeps a real limit as rate limited", async () => {
+    refuse({ error: "rate_limited", bucket: "scoreSubmit", limit: 120, retryAfterMs: 1500 });
+    await expect(submitLiveMissingScore(123, "https://osu.ppy.sh/scores/1"))
+      .resolves.toEqual({ ok: false, reason: "rate_limited", retryAfterMs: 2000 });
   });
 });
