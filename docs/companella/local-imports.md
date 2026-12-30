@@ -77,6 +77,20 @@ it only when it is there. Etterna plays are not taken.
   `HostPressure` is high (CPU pressure past `COMPANELLA_LOCAL_IMPORT_CPU_PRESSURE`,
   50, where the other background work stops at 40) it keeps one slot, which rests as long as it worked.
   Live plays keep the `companella` lane and never wait for it.
+- **Giving way.** `import-hold.ts`. The runner begins no play while a live
+  play has waited `COMPANELLA_LOCAL_IMPORT_LIVE_WAIT_SECONDS` (until none
+  waits), while memory is short (`MemoryPressure`), or while a skill follow-up
+  has waited `COMPANELLA_LOCAL_IMPORT_SKILLS_WAIT_SECONDS` (until that wait has
+  halved). A live play is a submission job queued at priority 2 or more: an
+  admin's replay import feeds the same job type at 1 and does not count. It
+  begins at most `COMPANELLA_LOCAL_IMPORT_PER_HOUR` plays an hour, a minute's
+  share at once at most; a retry or the next part of a long chart lookup is
+  not counted again. Packing waits for live plays and memory too, not for
+  skill updates. A player's time left is counted from where the runner went
+  on, not across a stop. The rating a batch sets off is queued at
+  priority 15, under anyone looking at a player; looking at the importer
+  brings theirs forward. On a box where memory is always short, imports do
+  not run: the log line names the reason.
 - **Progress.** `import-progress.ts`, on the Imported plays tab of My Stats
   through `/api/my-data/import-progress` (bridge only: `GET` reads, `POST` takes
   `pause`, `resume` or `cancel`). The runner counts finished plays into
@@ -146,6 +160,9 @@ one row per player, the most plays first. A flag is a `companella_name_holds`
 row on a play still `clear`. The level rules flag rather than hold because they
 catch a strong player's other keymode and joke names as often as someone
 else's play; holding on them would leave the admin approving plays one by one.
+A play under a name another player on the site has is held instead, and counts
+only once the admin counts it or its name. The ones flagged that way before
+were held once at startup (`name-hold-conversion.ts`).
 An admin rejects or dismisses a flagged play, and counts or keeps hidden a held
 one, for the whole player, one name or one play. A name's decision covers its
 later plays too. Rejecting holds a flagged play; "Keep hidden" leaves a held
@@ -160,9 +177,6 @@ flags existed were let through, flagged, once at startup
 
 The player's level in a keymode is their osu! skill rating, or their fifth best
 live or admin-imported play under their own name when that is higher; local
-A play under a name another player on the site has is held instead, and counts
-only once the admin counts it or its name. The ones flagged that way before
-were held once at startup (`name-hold-conversion.ts`).
 imports speak only for a keymode nothing else does. The settle pass looks at
 level holds again once the batch is in.
 

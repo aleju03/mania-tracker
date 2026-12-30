@@ -49,8 +49,20 @@ Local imports: `COMPANELLA_LOCAL_IMPORT` (on; `false` hides and refuses them),
 `COMPANELLA_LOCAL_IMPORT_BUNDLE_REQUESTS_PER_MINUTE` (240),
 `COMPANELLA_LOCAL_IMPORT_MAX_IN_FLIGHT` (50000),
 `COMPANELLA_LOCAL_IMPORT_MAX_BYTES_PER_DAY` (1 GiB),
-`COMPANELLA_LOCAL_IMPORT_SLOTS` (2, how many are worked on at once) and
-`COMPANELLA_LOCAL_IMPORT_CPU_PRESSURE` (50, where they slow down).
+`COMPANELLA_LOCAL_IMPORT_SLOTS` (2, how many are worked on at once),
+`COMPANELLA_LOCAL_IMPORT_LENT_SLOTS` (4, how many while another computer does
+the calculating),
+`COMPANELLA_LOCAL_IMPORT_CPU_PRESSURE` (50, where they slow down),
+`COMPANELLA_LOCAL_IMPORT_PER_HOUR` (6000, plays begun an hour at most; 0 is no
+ceiling),
+`COMPANELLA_LOCAL_IMPORT_LIVE_WAIT_SECONDS` (30, a live play waiting this long
+stops imports until none waits; 0 never does) and
+`COMPANELLA_LOCAL_IMPORT_SKILLS_WAIT_SECONDS` (600, a skill follow-up waiting
+this long stops them until that wait has halved; 0 never does).
+`COMPANELLA_LOCAL_IMPORT_MEMORY_HOLD` (on; `0` lets them run while memory is
+short, for a box where it always is). The log says
+when and why they stop and go on: `companella_local_import_held` (with
+`reason`) and `companella_local_import_resumed`.
 Live plays: `COMPANELLA_LIVE_PLAY_THREAD` (off; `1` works them on their own
 thread instead of the `companella` lane, see Operating notes) and
 `COMPANELLA_LIVE_PLAY_SLOTS` (2, how many that thread works on at once).
