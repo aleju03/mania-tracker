@@ -70,7 +70,13 @@ Readers then take only what they show, and a chunked row is never kept
 decoded in memory:
 
 - The Skills summary: `modes_json`, as above.
-- A plays list and the farm helper's anchors (`readMergedPlays`): the
+- A plays list of a keymode with 1,000 or more rated imports: the cohorts the
+  fold saved in `companella_merge_results` (`plays:<keys>`), which are each
+  axis's 200 plays in either order and the turned-away plays. A cohort names
+  an import by its chunk address and holds an official play whole, so the read
+  takes the chunks its page's plays sit in and nothing else. A link to one
+  play, which may sit outside the cohort, reads as the next line says.
+- Any other plays list and the farm helper's anchors (`readMergedPlays`): the
   payload's lists, the official plays, and the heads of one keymode. The list
   is ranked from those (the payload also saves which rated plays the MSD
   ratings count, `msd`), and only the page's plays are completed from their
