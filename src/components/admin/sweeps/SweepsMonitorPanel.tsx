@@ -174,18 +174,20 @@ function RunningSweepRow({ view, now }: { view: SweepView; now: number }) {
         </span>
         {pass ? <span className="flex-shrink-0 text-[11px] text-osu-f1">{pass}</span> : null}
       </div>
-      <div className="mt-2 flex items-center gap-3">
-        <span className="w-[60px] flex-shrink-0 text-[20px] font-bold leading-none tabular-nums text-white">
-          {fraction != null ? formatPercent(fraction) : "-"}
-        </span>
-        <ProgressBar fraction={fraction} tone={idle ? "idle" : "run"} />
-        <span className={`w-[104px] flex-shrink-0 text-right text-[13px] tabular-nums ${idle ? "text-osu-yellow" : "text-osu-c2"}`}>
-          {right ?? ""}
-        </span>
-      </div>
+      {chain || fraction != null ? (
+        <div className="mt-2 flex items-center gap-3">
+          <span className="w-[60px] flex-shrink-0 text-[20px] font-bold leading-none tabular-nums text-white">
+            {fraction != null ? formatPercent(fraction) : "-"}
+          </span>
+          <ProgressBar fraction={fraction} tone={idle ? "idle" : "run"} />
+          <span className={`w-[104px] flex-shrink-0 text-right text-[13px] tabular-nums ${idle ? "text-osu-yellow" : "text-osu-c2"}`}>
+            {right ?? ""}
+          </span>
+        </div>
+      ) : null}
       <MetaLine
         items={[
-          countsText(view),
+          countsText(view) ?? (chain ? null : sweep.detail),
           chain?.ratePerHour != null && chain.unit ? `${formatNumber(Math.round(chain.ratePerHour))} ${chain.unit} an hour` : null,
           chain && chain.ratePerHour == null && chain.chunksLastHour > 0 ? `${formatNumber(chain.chunksLastHour)} chunks in the last hour` : null,
           chain?.lastChunkAt && idleMs != null ? `last chunk ${formatSweepDuration(idleMs)} ago` : null,
@@ -221,11 +223,15 @@ function StoppedSweepRow({ view, now }: { view: SweepView; now: number }) {
   );
 }
 
-function WaitingSweepRow({ sweep }: { sweep: LiveBackendSweep }) {
+function WaitingSweepRow({ sweep, now }: { sweep: LiveBackendSweep; now: number }) {
+  const lastRunMs = sweep.kind === "recurring" ? since(sweep.updatedAt, now) : null;
   return (
     <div className="py-2 border-t border-white/[0.07] first:border-t-0 flex items-baseline gap-3 min-w-0">
       <span className="min-w-0 flex-1 truncate text-[13px] text-osu-l2" title={sweep.description}>{sweep.label}</span>
       <span className="flex-shrink-0 max-w-[55%] truncate text-[11px] text-osu-f1">{sweep.detail ?? "not started"}</span>
+      {lastRunMs != null ? (
+        <span className="flex-shrink-0 text-[11px] text-osu-f1 tabular-nums">last run {formatSweepDuration(lastRunMs)} ago</span>
+      ) : null}
     </div>
   );
 }
@@ -310,7 +316,7 @@ export function SweepsMonitorPanel() {
         <section className="space-y-1">
           <GroupHeading title="Waiting" count={groups.waiting.length} />
           <div>
-            {groups.waiting.map((sweep) => <WaitingSweepRow key={sweep.id} sweep={sweep} />)}
+            {groups.waiting.map((sweep) => <WaitingSweepRow key={sweep.id} sweep={sweep} now={now} />)}
           </div>
         </section>
       ) : null}
