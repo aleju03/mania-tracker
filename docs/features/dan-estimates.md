@@ -54,7 +54,7 @@ The skillset buckets are derived when the skills compute runs and stored in `mod
 
 The hybrid badge is defined in [chart-analysis.md](chart-analysis.md#hybrids). For credit:
 
-- A clear on a hybrid filed LN also credits rice at the chart's rice half, on the rice bar and the rice OD floor (`hybridRiceCreditFor`). At 1.0x, and at 1.5x/0.75x when the stored rate verdict is also a hybrid. That rice clear drops a shared Speed tile.
+- A clear on a hybrid filed LN also credits rice at the chart's rice half, on the rice bar and the rice OD floor (`hybridRiceCreditFor`). At 1.0x, and at 1.5x/0.75x when the stored rate verdict is also a hybrid. That rice clear drops a shared Speed tile. It files its tile by the play's own SSRs, and a pass under the rating floor, which has none, by the chart's MSD vector at that rate (`hybridRiceTileValues`).
 - The reverse is narrow: a 1.0x clear on a hybrid filed rice credits LN only when the chart has at least 35% holds, its LN sections carry 30% of the notes, and those sections rated alone read half a dan above the rice half (`hybridLnSectionsCredit`, `hybridLnCreditFor`, stored as `lnSections`). It credits at the sections' dan on the LN bar and LN OD floor. Crediting the whole LN half moved most LN players and lifted rice mains, which is why it is gated.
 
 ## Chart families
