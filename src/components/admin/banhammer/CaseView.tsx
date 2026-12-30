@@ -159,6 +159,7 @@ export function CaseView({ entry, position, total, next, busy, onStep, onList, o
                 <PlayRow
                   key={play.playKey}
                   play={play}
+                  username={entry.username}
                   value={show(play.value)}
                   checked={!unpicked.has(play.playKey)}
                   selectable={detail.plays.length > 1}
@@ -211,8 +212,12 @@ function BigNumber({ title, value, label, large = false }: { title: string; valu
   );
 }
 
-function PlayRow({ play, value, checked, selectable, onToggle }: {
+/** As the backend compares names: case, underscores and spacing aside. */
+const nameKey = (name: string) => name.trim().replace(/_/g, " ").replace(/\s+/g, " ").toLowerCase();
+
+function PlayRow({ play, username, value, checked, selectable, onToggle }: {
   play: BanhammerPlay;
+  username: string;
   value: number;
   checked: boolean;
   selectable: boolean;
@@ -240,6 +245,11 @@ function PlayRow({ play, value, checked, selectable, onToggle }: {
           {play.accuracy != null ? <span>{formatAccuracy(play.accuracy)}</span> : null}
           {mods.map((mod) => <ModBadge key={mod} mod={mod} size={0.6} />)}
           {play.playedAt ? <span className="text-osu-f1">{formatTimeAgo(play.playedAt)}</span> : null}
+          {play.playerName ? (
+            <span className="min-w-0 truncate text-osu-f1">
+              as <span className={nameKey(play.playerName) === nameKey(username) ? "" : "font-semibold text-white"}>{play.playerName}</span>
+            </span>
+          ) : null}
         </div>
       </div>
       {replay ? (

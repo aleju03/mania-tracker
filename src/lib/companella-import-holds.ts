@@ -52,6 +52,15 @@ export interface HeldPlay {
   playedAt: string | null;
 }
 
+/** The other names one player's imports count under, with nothing waiting on them. */
+export interface OtherNames {
+  userId: number;
+  username: string;
+  avatarUrl: string | null;
+  countryCode: string | null;
+  names: Array<Pick<HeldName, "nameKey" | "playerName" | "plays" | "best">>;
+}
+
 /** A local import refused because the play is another player's. */
 export interface RefusedImport {
   submissionId: string;
@@ -110,6 +119,20 @@ export const listHeldPlayers = createServerFn({ method: "GET" })
     return await response.json() as HeldPlayersPage;
   });
 
+/** The player is found by id or by their whole username; null when there is no such player or no such name. */
+export const listOtherNames = createServerFn({ method: "GET" })
+  .validator((data: { query?: string } | undefined) => ({ query: typeof data?.query === "string" ? data.query.trim().slice(0, 40) : "" }))
+  .handler(async ({ data }): Promise<OtherNames | null> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("List a player's import names");
+    if (!data.query) return null;
+    const response = await adminFetch(`${PATH}/names?${new URLSearchParams({ q: data.query }).toString()}`);
+    // A backend from before the list has no such route.
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Server ${response.status} for ${PATH}/names`);
+    return (await response.json() as { player: OtherNames | null }).player;
+  });
+
 export const listRefusedImports = createServerFn({ method: "GET" })
   .validator((data: { limit?: number; offset?: number; query?: string } | undefined) => ({
     ...page(data), query: typeof data?.query === "string" ? data.query.trim().slice(0, 40) : "",
@@ -134,9 +157,12 @@ export const listHeldPlays = createServerFn({ method: "GET" })
     return (await response.json() as { plays: HeldPlay[] }).plays;
   });
 
-/** Counts (or takes the flag off) or keeps hidden (holding a flagged play) one play, one name (and its later plays), or everything the player has waiting. */
+/**
+ * Counts (or takes the flag off) or keeps hidden (holding a flagged play) one play, one name (and its later plays), or everything the player has waiting.
+ * `wholeName` rejects a name with every play counting under it, flagged or not.
+ */
 export const decideHeldImports = createServerFn({ method: "POST" })
-  .validator((data: { userId?: unknown; count?: unknown; nameKey?: unknown; scoreId?: unknown }) => {
+  .validator((data: { userId?: unknown; count?: unknown; nameKey?: unknown; scoreId?: unknown; wholeName?: unknown }) => {
     if (data?.nameKey != null && (typeof data.nameKey !== "string" || data.nameKey.length > 128)) throw new Error("Invalid name.");
     if (data?.scoreId != null && !/^[A-Za-z0-9_-]{8,64}$/.test(String(data.scoreId))) throw new Error("Invalid score id.");
     return {
@@ -144,6 +170,7 @@ export const decideHeldImports = createServerFn({ method: "POST" })
       count: data?.count === true,
       nameKey: data?.nameKey == null ? undefined : String(data.nameKey),
       scoreId: data?.scoreId == null ? undefined : String(data.scoreId),
+      wholeName: data?.wholeName === true && data?.count !== true && data?.nameKey != null,
     };
   })
   .handler(async ({ data }): Promise<void> => {
@@ -151,7 +178,7 @@ export const decideHeldImports = createServerFn({ method: "POST" })
     await requireAdminAccess("Decide on held imports");
     const response = await adminFetch(`${PATH}/decide`, {
       method: "POST",
-      body: JSON.stringify({ user_id: data.userId, decision: data.count ? "count" : "hide", name_key: data.nameKey, score_id: data.scoreId }),
+      body: JSON.stringify({ user_id: data.userId, decision: data.count ? "count" : "hide", name_key: data.nameKey, score_id: data.scoreId, ...(data.wholeName ? { whole_name: true } : {}) }),
     });
     if (response.status === 409) throw new Error("This account is blocked, so its plays stay hidden.");
     if (!response.ok) throw new Error(`Server ${response.status} for ${PATH}/decide`);

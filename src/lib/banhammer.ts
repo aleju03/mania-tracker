@@ -82,6 +82,8 @@ export interface BanhammerPlay {
   playedAt: string | null;
   importId: string | null;
   scoreId: number | null;
+  /** The name on an import's replay; a backend from before it leaves it out. */
+  playerName?: string | null;
 }
 
 export interface BanhammerDetail {

@@ -7,7 +7,10 @@ import { ConfirmModal } from "../../ui/ConfirmModal";
 import { CountryFlag } from "../../ui/CountryFlag";
 import { Skeleton } from "../../ui/LoadingSkeleton";
 import { Pagination } from "../../ui/Pagination";
-import { decideHeldImports, listHeldPlayers, listHeldPlays, listRefusedImports, type HeldName, type HeldPlay, type HeldPlayer, type HeldPlayersPage, type HoldReason, type RefusedImport, type RefusedImportsPage } from "../../../lib/companella-import-holds";
+import {
+  decideHeldImports, listHeldPlayers, listHeldPlays, listOtherNames, listRefusedImports,
+  type HeldName, type HeldPlay, type HeldPlayer, type HeldPlayersPage, type HoldReason, type OtherNames, type RefusedImport, type RefusedImportsPage,
+} from "../../../lib/companella-import-holds";
 import { formatAccuracy, formatNumber, formatTimeAgo } from "../../../lib/format";
 
 const PAGE_SIZE = 25;
@@ -33,7 +36,7 @@ const FLAGGED_REASONS: Partial<Record<HoldReason, string>> = {
 
 const reasonLabel = (reason: HoldReason, flagged: boolean) => (flagged ? FLAGGED_REASONS[reason] : undefined) ?? REASONS[reason];
 
-type Decision = { nameKey?: string; scoreId?: string };
+type Decision = { nameKey?: string; scoreId?: string; wholeName?: boolean };
 type Decide = (player: HeldPlayer, count: boolean, target?: Decision) => void;
 
 const plays = (count: number) => (count === 1 ? "1 play" : `${formatNumber(count)} plays`);
@@ -262,6 +265,36 @@ function PlayerLink({ userId, username }: { userId: number; username: string }) 
   );
 }
 
+type OtherName = OtherNames["names"][number];
+
+/** The searched player's names that nothing flagged: their plays count, and rejecting one holds them all. */
+function OtherNamesList({ player, busy, onReject }: { player: OtherNames; busy: boolean; onReject: (name: OtherName) => void }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? player.names : player.names.slice(0, NAMES_SHOWN);
+  return (
+    <section className="pt-5">
+      <h2 className="pb-2 text-[13px] text-osu-f1"><PlayerLink userId={player.userId} username={player.username} />'s other names</h2>
+      {shown.map((name) => (
+        <div key={name.nameKey} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.07] py-2 text-[12px] text-osu-f1">
+          <div className="min-w-0 flex-1 basis-[240px]">
+            <div className="truncate text-[13px] font-semibold text-white">{name.playerName || "no name"}</div>
+            <div className="truncate">{plays(name.plays)}</div>
+          </div>
+          <div className="flex w-full items-center gap-x-4 sm:w-auto">
+            <Best best={name.best} />
+            <button disabled={busy} onClick={() => onReject(name)} className={`${BUTTON} ml-auto min-w-[78px]`}>Reject</button>
+          </div>
+        </div>
+      ))}
+      {shown.length < player.names.length ? (
+        <div className="border-t border-white/[0.07] py-2">
+          <button onClick={() => setAll(true)} className={BUTTON}>Show all {player.names.length} names</button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 /** Plays refused as another player's, with whose they matched. Nothing waits on them. */
 function RefusedImports({ query }: { query: string }) {
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -330,15 +363,22 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [countAsk, setCountAsk] = useState<HeldPlayer | null>(null);
   const [rejectAsk, setRejectAsk] = useState<HeldPlayer | null>(null);
+  const [others, setOthers] = useState<OtherNames | null>(null);
+  const [nameAsk, setNameAsk] = useState<OtherName | null>(null);
   const [error, setError] = useState<string | null>(null);
   const requestRef = useRef(0);
 
   const load = useCallback(async () => {
     const request = ++requestRef.current;
     try {
-      const next = await listHeldPlayers({ data: { limit: PAGE_SIZE, offset: page * PAGE_SIZE, query } });
+      const [next, names] = await Promise.all([
+        listHeldPlayers({ data: { limit: PAGE_SIZE, offset: page * PAGE_SIZE, query } }),
+        // The list above is what the page is for; this one may fail without taking it along.
+        query ? listOtherNames({ data: { query } }).catch(() => null) : null,
+      ]);
       if (request !== requestRef.current) return;
       setHeld(next);
+      setOthers(names);
       setError(null);
       // The last player of the last page was just decided on.
       if (next.entries.length === 0 && page > 0 && next.players > 0) onPageChange(Math.ceil(next.players / PAGE_SIZE) - 1);
@@ -348,9 +388,10 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
   }, [page, query, onPageChange]);
   useEffect(() => { void load(); }, [load]);
 
-  const decide = useCallback(async (player: HeldPlayer, count: boolean, target: Decision = {}) => {
+  const decide = useCallback(async (player: Pick<HeldPlayer, "userId">, count: boolean, target: Decision = {}) => {
     setCountAsk(null);
     setRejectAsk(null);
+    setNameAsk(null);
     setBusyId(player.userId);
     try {
       await decideHeldImports({ data: { userId: player.userId, count, ...target } });
@@ -435,6 +476,18 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
         </>
       )}
 
+      {others ? (
+        <OtherNamesList
+          key={others.userId}
+          player={others}
+          busy={busyId === others.userId}
+          onReject={(name) => {
+            if (name.plays > 1) setNameAsk(name);
+            else void decide(others, false, { nameKey: name.nameKey, wholeName: true });
+          }}
+        />
+      ) : null}
+
       <RefusedImports key={query} query={query} />
 
       {countAsk ? (
@@ -455,6 +508,15 @@ export function ImportHoldsPanel({ page, query, onPageChange, onQueryChange }: {
           confirmLabel="Reject all"
           onConfirm={() => void decide(rejectAsk, false)}
           onClose={() => setRejectAsk(null)}
+        />
+      ) : null}
+      {nameAsk && others ? (
+        <ConfirmModal
+          title={`Reject all ${formatNumber(nameAsk.plays)} plays as ${nameAsk.playerName || "no name"}?`}
+          body={`They stop counting on ${others.username}'s profile, ratings and map boards, and later plays under this name are held.`}
+          confirmLabel="Reject all"
+          onConfirm={() => void decide(others, false, { nameKey: nameAsk.nameKey, wholeName: true })}
+          onClose={() => setNameAsk(null)}
         />
       ) : null}
     </div>

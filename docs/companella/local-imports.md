@@ -150,7 +150,11 @@ An admin rejects or dismisses a flagged play, and counts or keeps hidden a held
 one, for the whole player, one name or one play. A name's decision covers its
 later plays too. Rejecting holds a flagged play; "Keep hidden" leaves a held
 one held. Either takes the plays off the list (`dismissed_at`, or a refused
-name); nobody has to decide for the rest to work. Plays held by name before
+name); nobody has to decide for the rest to work. Searching a player by id or
+whole username also lists the other names their imports count under with
+nothing waiting on them (`listOtherNames`), since a name no rule flagged can
+still be someone else's. Rejecting one there refuses the name and holds every
+play counting under it (`wholeName`). Plays held by name before
 flags existed were let through, flagged, once at startup
 (`name-flag-conversion.ts`).
 

@@ -3,11 +3,12 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const refused = vi.hoisted(() => vi.fn());
-const held = vi.hoisted(() => ({ players: vi.fn(), plays: vi.fn() }));
+const held = vi.hoisted(() => ({ players: vi.fn(), plays: vi.fn(), names: vi.fn(), decide: vi.fn() }));
 vi.mock("../../../lib/companella-import-holds", () => ({
   listHeldPlayers: held.players,
   listHeldPlays: held.plays,
-  decideHeldImports: async () => {},
+  listOtherNames: held.names,
+  decideHeldImports: held.decide,
   listRefusedImports: refused,
 }));
 // Translated, and there is no catalog here.
@@ -22,6 +23,8 @@ import { ImportHoldsPanel } from "./ImportHoldsPanel";
 beforeEach(() => {
   held.players.mockResolvedValue({ players: 0, plays: 0, counting: 0, entries: [] });
   held.plays.mockResolvedValue([]);
+  held.names.mockReset().mockResolvedValue(null);
+  held.decide.mockReset().mockResolvedValue(undefined);
   refused.mockResolvedValue({ total: 0, refusals: [] });
 });
 afterEach(cleanup);
@@ -58,4 +61,30 @@ it("lists refused imports with whose play they matched", async () => {
   expect(container.textContent).toContain("2 plays refused as another player's");
   expect(container.textContent).toContain("Same result as Other");
   expect(container.textContent).toContain("Same key presses as Third (93%)");
+});
+
+it("lists the searched player's other names, and rejects a whole name", async () => {
+  held.names.mockResolvedValue({ userId: 7, username: "Sender", avatarUrl: null, countryCode: null, names: [
+    { nameKey: "offline guy", playerName: "Offline_Guy", plays: 1, best: { keyCount: 4, overall: 33, level: 28.4 } },
+    { nameKey: "second", playerName: "second", plays: 3, best: null },
+  ] });
+  const { container } = render(<ImportHoldsPanel page={0} query="Sender" onPageChange={() => {}} onQueryChange={() => {}} />);
+  expect(await screen.findByText("Offline_Guy")).toBeTruthy();
+  expect(held.names).toHaveBeenCalledWith({ data: { query: "Sender" } });
+  expect(container.textContent).toContain("Sender's other names");
+  expect(container.textContent).toContain("4K 33.0 at level 28.4");
+  const [one, several] = screen.getAllByText("Reject");
+  fireEvent.click(one!);
+  expect(held.decide).toHaveBeenCalledWith({ data: { userId: 7, count: false, nameKey: "offline guy", wholeName: true } });
+  // More than one play asks first.
+  await screen.findByText("Offline_Guy");
+  fireEvent.click(several ?? screen.getAllByText("Reject")[1]!);
+  expect(held.decide).toHaveBeenCalledTimes(1);
+  expect(await screen.findByText("Reject all 3 plays as second?")).toBeTruthy();
+});
+
+it("asks for no names without a search", async () => {
+  render(<ImportHoldsPanel page={0} query="" onPageChange={() => {}} onQueryChange={() => {}} />);
+  await screen.findByText("No imports are flagged or held.");
+  expect(held.names).not.toHaveBeenCalled();
 });
