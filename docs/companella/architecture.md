@@ -91,6 +91,8 @@ Backend, all under `backend/src/integrations/companella/`:
 | `account-blocks.ts` | The admin block: an account caught cheating stops connecting and sending plays, and its connections are revoked. |
 | `skill-overlay.ts` | Public skill ratings (MSD, patterns, Dan) for active osu! accounts: checked imports combined with retained official evidence at read time. |
 | `skill-merge-store.ts` | How the saved merge is stored: the imports' overlay over the official pool, rebuilt on read. |
+| `skill-merge-chunks.ts` | Where a saved merge keeps its import plays with `COMPANELLA_MERGE_CHUNKS` on: chunk rows of heads and bodies, read a keymode or a page at a time. |
+| `skill-merge-results.ts` | Answers the merge job saves beside the row: each keymode's Dan evidence lists, the My data tiles, and the parts of a chunked row no page read wants. |
 | `play-tables.ts` | The one table imported plays are stored in, the views it is read through, and the conversion of the five tables before it (see "How a play is stored"). |
 | `plays.ts` | Every write to that table, and folding a settled play's receipt and replay row into it and back out. |
 | `rating-cell.ts` | The compact form of a play's MSD, SSR, LN skill and chart dan. |

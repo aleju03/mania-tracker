@@ -45,6 +45,64 @@ serving the row stale. Every write is checked to rebuild exactly. Such rows
 carry `:overlay` after the store version; rows from before read as they are
 and the maintenance pass rewrites them a few at a time.
 
+`modes_json` carries the keymodes and, under `summary`, the totals and the
+official pool's stamp when the row was written. A reader that lists no play
+(the Skills summary, `readMergedSummary`) answers from that column while the
+stamp still matches and never opens the payload; a row without a summary, or
+one whose stamp moved, is decoded as before. A read that does take the plays
+fetches the payload only when it has no decoded copy of the row.
+
+### Plays in chunks
+
+With `COMPANELLA_MERGE_CHUNKS` on, a fold saves the plays it holds whole (the
+imports) in `companella_merged_play_chunks` instead of the payload, and the
+payload keeps each one's address there (`skill-merge-chunks.ts`). Such rows
+carry `:chunks` after the store version. A chunk row holds about a hundred
+plays as two cells: `heads`, the fields a list ranks and filters by (chart,
+keymode, rate, ratings, tags, time), and `bodies`, the rest, packed 32 plays
+at a time with the fields that only repeat another left out. Chunks are grouped by keymode and by whether the play is on the
+rated list, and a play goes to the chunk its identity hashes to, so a new
+import rewrites one chunk and a fold that changed nothing writes none. Every
+write is checked to rebuild the fold's plays exactly; one that does not keeps
+its plays in the payload.
+
+Readers then take only what they show, and a chunked row is never kept
+decoded in memory:
+
+- The Skills summary: `modes_json`, as above.
+- A plays list and the farm helper's anchors (`readMergedPlays`): the
+  payload's lists, the official plays, and the heads of one keymode. The list
+  is ranked from those (the payload also saves which rated plays the MSD
+  ratings count, `msd`), and only the page's plays are completed from their
+  bodies.
+- The Dan evidence and the My data tiles: answers the fold saved in
+  `companella_merge_results` (`skill-merge-results.ts`). The job computes each
+  keymode and side's evidence lists, every clear, turned-away and waiting play
+  already rendered but for its play, and the tiles summary; a read cuts its
+  page from the lists and reads the plays that page prints. These show what
+  the last fold saw, as the row's keymode ratings do. An evidence open that
+  finds chart verdicts missing queues them as before, and a merge 15 minutes
+  later that reads them in. A keymode with no saved lists is worked out from
+  the plays as before.
+- A job, and the restricted Unrated tab, read the whole view from the chunks.
+
+The same table holds the parts of a chunked row no page read wants: the
+fallback chart facts and verdicts (`fallbacks`) and a gone account's Activity
+plays (`activity`). Chunks and results are written in the row's batch and
+deleted with it by a trigger. A read that finds the row rewritten between two
+of its statements starts over.
+
+Every build since the switch was added reads both forms. A build from before
+it takes a `:chunks` row for out of date and folds on each read, so the switch
+goes on only once this build has settled, and stays on across a rollback no
+further than it. With it on, `companella_skill_merge_chunks_seed:v1` queues a
+merge for every row still in the old form, behind everything else in the lane;
+rows in the old form keep serving, through the decoded copy, until theirs
+lands. Measured on the local snapshot (`local-notes/merged-plays-rows`): the
+largest view took 4.3 s to decode and held 28 MB; from chunks a plays list for
+it takes about 0.2 s and holds nothing afterwards, and the rows take about 1.7
+times the bytes.
+
 `skill-overlay.ts` reads accepted, completed native imports with clear review
 state, while the integration admits that account. It shares import placement
 and analysis validation with `restricted-profile.ts`: an exact official file,

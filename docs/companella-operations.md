@@ -58,6 +58,15 @@ cannot read what was packed, so going back past it after that needs a backup.
 Turning it off stops the packing and changes nothing already packed. The log
 line is `companella_packed`. The space freed inside the database files is used
 again by new rows; the files themselves shrink only with a vacuum.
+`COMPANELLA_MERGE_CHUNKS` (off) saves a merged rating's import plays in chunk
+rows and the Dan evidence lists beside them, so a page reads only the plays it
+shows ("Plays in chunks" in `companella/skill-credit.md`). Turn it on only once
+the build that reads them has run for a while: an older build takes such a row
+for out of date and folds the merge again on every read. Turning it off makes
+the next fold of each player save the old form again and drop their chunks.
+Rows move over as their merges run; the one-time queue behind them is logged
+by nothing of its own, so count `version like '%:chunks'` in
+`companella_skill_merges` to follow it.
 `COMPANELLA_UPLOAD_TURNS` (4) is how many upload requests the serving
 process works on at once; the rest wait in order and are never refused.
 `COMPANELLA_NATIVE_ANALYSIS` (off) uses the Rust addon without the native
