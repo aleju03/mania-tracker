@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Activity, ArrowLeft, Ban, ChevronDown, ChevronRight, Crosshair, Database, History, RefreshCw, RotateCcw, Search, Server, Signal, Table2, Trash2, Wifi, WifiOff, X } from "lucide-react";
+import { Activity, ArrowLeft, Ban, ChevronDown, ChevronRight, Crosshair, Database, History, ListOrdered, RefreshCw, RotateCcw, Search, Server, Signal, Table2, Trash2, Wifi, WifiOff, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
 import {
@@ -105,6 +105,15 @@ interface LiveBackendStatus {
     newestError: string | null;
     osuApi?: boolean;
   }>;
+  // The Hashi and Companella job types' share of queueDepth and of the parked
+  // jobs, shown on its own card and taken off the general queue card.
+  hashiQueue?: {
+    depth: number;
+    running: number;
+    deferred: number;
+    livePlaysWaiting: number;
+    oldestLivePlayRunAfter: string | null;
+  };
   roster?: Array<{ country: string; users: number; refreshedAt: string | null }>;
   analysis?: {
     version: number;
@@ -629,6 +638,10 @@ function LiveBackendPage() {
   const fallbackFeed = getScoresFallbackStatus(status);
   const osuRateTarget = status?.rate.targetPerMinute ?? status?.rate.hardPerMinute ?? 0;
   const statusLoaded = status !== null;
+  const hashiQueue = status?.hashiQueue;
+  const otherQueueDepth = status?.queueDepth == null ? null : Math.max(0, status.queueDepth - (hashiQueue?.depth ?? 0));
+  const otherParked = Math.max(0, (status?.queuePressure?.deferred ?? 0) - (hashiQueue?.deferred ?? 0));
+  const livePlayWaitMs = hashiQueue?.oldestLivePlayRunAfter ? Math.max(0, Date.now() - Date.parse(hashiQueue.oldestLivePlayRunAfter)) : 0;
 
   return (
     <div className="flex-1">
@@ -667,7 +680,7 @@ function LiveBackendPage() {
           {error ? <ErrorBanner message={error} /> : null}
 
           <Section title="Health" subtitle="Is the server up and ingesting?">
-            <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-7 gap-3">
               <KpiCard
                 label="Backend"
                 value={statusLoaded ? status.ok ? "online" : "offline" : "loading"}
@@ -692,10 +705,17 @@ function LiveBackendPage() {
               />
               <KpiCard
                 label="Queue"
-                value={status?.queueDepth == null ? "—" : formatNumber(status.queueDepth)}
-                hint={status?.queuePressure ? `target ${formatNumber(status.queuePressure.targetDepth)}, parked ${formatNumber(status.queuePressure.deferred ?? 0)}` : "queued / running jobs"}
+                value={otherQueueDepth == null ? "—" : formatNumber(otherQueueDepth)}
+                hint={status?.queuePressure ? `target ${formatNumber(status.queuePressure.targetDepth)}, parked ${formatNumber(otherParked)}` : "queued / running jobs"}
                 tone={status?.queuePressure?.shedding ? "warn" : "neutral"}
                 icon={<Activity className="h-4 w-4" />}
+              />
+              <KpiCard
+                label="Hashi queue"
+                value={hashiQueue ? formatNumber(hashiQueue.depth) : "—"}
+                hint={hashiQueue ? hashiQueueHint(hashiQueue, livePlayWaitMs) : "queued / running Hashi jobs"}
+                tone={livePlayWaitMs >= 30_000 ? "warn" : "neutral"}
+                icon={<ListOrdered className="h-4 w-4" />}
               />
               <KpiCard
                 label="osu! rate"
@@ -1908,6 +1928,16 @@ function formatBytes(bytes: number | null | undefined): string {
     unit++;
   }
   return `${value >= 10 || unit === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[unit]}`;
+}
+
+function hashiQueueHint(queue: NonNullable<LiveBackendStatus["hashiQueue"]>, livePlayWaitMs: number): string {
+  const waitSeconds = Math.round(livePlayWaitMs / 1000);
+  const parts = [queue.livePlaysWaiting > 0
+    ? `${formatNumber(queue.livePlaysWaiting)} live plays, oldest ${waitSeconds < 60 ? `${waitSeconds}s` : `${Math.floor(waitSeconds / 60)}m`}`
+    : "no live plays waiting"];
+  if (queue.running > 0) parts.push(`${formatNumber(queue.running)} running`);
+  if (queue.deferred > 0) parts.push(`parked ${formatNumber(queue.deferred)}`);
+  return parts.join(", ");
 }
 
 function formatStorageHint(status: LiveBackendStatus | null): string {
