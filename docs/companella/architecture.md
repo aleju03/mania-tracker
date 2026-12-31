@@ -286,6 +286,8 @@ the receipt and the replay's registry row, took about 4,080.
   pass over all of one player's plays (My Stats) is answered from it alone, 1.5 ms
   for 8,500 plays against 110 ms through the view; only a play whose receipt is
   not folded yet needs its row. The index is about 24 bytes a play.
+  A feed read of one player's plays also picks its newest from it before
+  joining anything (`newestOfOnePlayer`, `public-feed.ts`).
 - **Nulls.** A null column holds the usual value (`PLAY_DEFAULTS`) or one the row
   gives: accuracies from the counts, the rating OD, the cache key. The view
   fills it in. A play entered without counts stores the accuracy it was given.
