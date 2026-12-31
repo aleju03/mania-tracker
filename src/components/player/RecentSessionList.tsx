@@ -35,7 +35,7 @@ function formatSessionDay(ms: number, timeZone: string, locale: AppLocale): stri
 function lineTimes(line: SessionLine, timeZone: string, locale: AppLocale): string {
   const [first] = line.sessions;
   if (line.sessions.length === 1) {
-    const start = formatClock(first.startMs, timeZone, locale);
+    const start = formatClock(first.beganMs, timeZone, locale);
     const end = formatClock(first.endMs, timeZone, locale);
     return start === end ? start : `${start} - ${end}`;
   }
@@ -54,7 +54,7 @@ function lineFacts(line: SessionLine): { plays: OsuScore[]; playCount: number; c
     notes: stats.every((entry) => entry.notes != null) ? stats.reduce((sum, entry) => sum + entry.notes!, 0) : null,
     bestPp: pps.length > 0 ? Math.max(...pps) : null,
     accuracy: line.sessions.length === 1 ? stats[0].accuracy : null,
-    lengthMs: line.sessions.length === 1 ? line.sessions[0].endMs - line.sessions[0].startMs : 0,
+    lengthMs: line.sessions.length === 1 ? line.sessions[0].endMs - line.sessions[0].beganMs : 0,
   };
 }
 

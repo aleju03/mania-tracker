@@ -48,6 +48,16 @@ describe("buildRecentSessions", () => {
     expect(sessions[1]).toMatchObject({ startMs: BASE, endMs: BASE + 45 * MINUTE, playCount: 2, source: "recent" });
   });
 
+  it("begins a session when its first play began", () => {
+    const began = (overrides: Record<string, unknown>) => buildRecentSessions([play(0, overrides), play(10)], 0)[0].beganMs;
+    const beatmap = { id: 1, cs: 4, total_length: 180 };
+    expect(began({})).toBe(BASE);
+    expect(began({ beatmap })).toBe(BASE - 3 * MINUTE);
+    expect(began({ beatmap, mods: [{ acronym: "DT" }] })).toBe(BASE - 2 * MINUTE);
+    expect(began({ beatmap, passed: false })).toBe(BASE);
+    expect(began({ beatmap, passed: false, started_at: new Date(BASE - MINUTE).toISOString() })).toBe(BASE - MINUTE);
+  });
+
   it("marks a session that may start before the list does", () => {
     const sessions = buildRecentSessions([play(0), play(200)], BASE - 10 * MINUTE);
     expect(sessions.map((session) => session.cut)).toEqual([false, true]);

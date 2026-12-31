@@ -1,6 +1,6 @@
 import type { LivePlayerActivityDay } from "./live-backend";
 import { formatDateTime } from "./intl-formatters";
-import { getBeatmapKeyCount, getManiaJudgementCounts, getScoreDisplayValues, getScoreTimeMs } from "./score";
+import { getBeatmapKeyCount, getManiaJudgementCounts, getScoreDisplayValues, getScoreRate, getScoreTimeMs } from "./score";
 import { buildActivityMapScore, type TrackedPlayViewer } from "./tracked-play-score";
 import type { OsuScore } from "./types";
 
@@ -20,6 +20,9 @@ export interface PlaySession {
   /** The first play's time, which stays put while the session grows. */
   key: string;
   startMs: number;
+  /** When the first play began. A play's time is when it ended, so this is
+   *  `startMs` when that play's length is unknown, as it is from Activity. */
+  beganMs: number;
   endMs: number;
   /** Newest first. */
   plays: OsuScore[];
@@ -58,6 +61,15 @@ function countKeys(plays: OsuScore[]): Map<number | null, number> {
   return counts;
 }
 
+/** How long a play took, or 0 when unknown. */
+function playLengthMs(score: OsuScore): number {
+  const taken = score.started_at ? getScoreTimeMs(score) - Date.parse(score.started_at) : 0;
+  if (taken > 0) return taken;
+  // A failed play stopped somewhere before the map's end.
+  const seconds = score.passed === false ? 0 : score.beatmap?.total_length ?? 0;
+  return seconds > 0 ? (seconds * 1000) / getScoreRate(score.mods) : 0;
+}
+
 /** The recent list cut into sessions, newest first. */
 export function buildRecentSessions(scores: OsuScore[], completeSince: number): PlaySession[] {
   const dated = scores
@@ -76,6 +88,7 @@ export function buildRecentSessions(scores: OsuScore[], completeSince: number): 
     return {
       key: String(startMs),
       startMs,
+      beganMs: startMs - playLengthMs(plays[plays.length - 1]),
       endMs: group[0].at,
       plays,
       playCount: plays.length,
@@ -96,12 +109,13 @@ export function buildActivitySessions(day: LivePlayerActivityDay, viewer: Tracke
     const session = sessions.get(segment.sessionIndex);
     if (!session) {
       sessions.set(segment.sessionIndex, {
-        key: String(startMs), startMs, endMs, plays: [], playCount: segment.playCount,
+        key: String(startMs), startMs, beganMs: startMs, endMs, plays: [], playCount: segment.playCount,
         keyCounts: new Map([[segment.keyCount, segment.playCount]]), source: "activity", cut: false,
       });
       continue;
     }
     session.startMs = Math.min(session.startMs, startMs);
+    session.beganMs = session.startMs;
     session.endMs = Math.max(session.endMs, endMs);
     session.key = String(session.startMs);
     session.playCount += segment.playCount;
@@ -149,6 +163,7 @@ export function joinSessions(recent: PlaySession[], activity: PlaySession[]): Pl
       ...later,
       key: session.key,
       startMs: session.startMs,
+      beganMs: session.beganMs,
       plays: [...later.plays, ...session.plays],
       playCount: later.playCount + session.playCount,
       keyCounts,
