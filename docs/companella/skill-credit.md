@@ -18,8 +18,8 @@ profile's Skills, plays list and Dan evidence, the skill and Dan boards, the
 farm helper, teams and My data. The merge also records `player_skill_history`
 (the skills job leaves history to it for such a player, so the two never
 interleave) and rewrites the player's `unrated_plays` rows from the merged
-plays. It runs as the skills job's last step (after the Node compute, and in
-the follow-up after the native one), 30 minutes after an accepted import
+plays. It runs as the skills job's last step after the Node compute, as a job
+the follow-up queues after the native one, 30 minutes after an accepted import
 (`companella_skill_merge`, player-skills lane), at once after an owner delete
 or a review decision, and when a view finds the row out of date: its inputs
 fingerprint (the official row's version and update time, and the imports'
