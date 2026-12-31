@@ -200,6 +200,8 @@ holds until 2023.908.0, and Invert read the ends of holds as notes until
 2025.316.0, so older plays stay unrated (Invert's only where the chart has
 holds). `mod-recheck.ts` is the one-time pass, seeded at boot, that rates the
 lazer imports stored before their mods counted (`companella_mod_recheck_done:v1`).
+It runs a few seconds at a time and stands aside while players' skill updates are
+behind (`jobs/job-waits.ts`).
 
 A lazer rate mod is rated at the speed it was set to (`speed_change`, 1.01 to
 2.0 for DT and NC, 0.5 to 0.99 for HT and DC, rounded to 0.01), else its
