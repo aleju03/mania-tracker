@@ -15,7 +15,15 @@ it only when it is there. Etterna plays are not taken.
   `played_at` and an optional `online_score_id`, and answers `new`, `tracked`
   (`source` `app` or `osu`), `deleted` or `rejected` (with the receipt's
   error), plus `chart_known`. It reads the player's own rows only, so it never
-  says another account has a play. It is a hint; the receipt decides. A play on
+  says another account has a play. It is a hint; the receipt decides. A play
+  whose replay hash, chart hash or date does not read is answered `rejected`
+  with `invalid_play` on its own and the rest of the batch is still checked
+  (until 2026-12-31 one such play failed the whole request with 400, which
+  stopped a library's look at that page every time); an `online_score_id` that
+  is not a string of digits is left out, since it is only a hint. Both are
+  logged per request as `companella_local_import_check_unreadable` with a
+  count per field, and a body refused outright as
+  `companella_local_import_check_refused`. A play on
   a map that is not mania is `rejected` with `not_mania`, from the map's stored
   mode and convert mark (osu! gives a converted map's mode as mania); a file
   with no map row is left to the reservation.
