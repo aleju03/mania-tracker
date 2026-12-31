@@ -35,6 +35,10 @@ the import's rating of its own file stands in: the merge job then rates up to
 12 of those charts, hardest first, and folds again, and a view of the Dan
 evidence queues the rest a few at a time.
 
+The steps of one merge share what they load (`SkillReads` in `player-skills.ts`):
+each chart's facts and each verdict are read once, and the second fold reads
+again only the verdicts that were missing or stale.
+
 The saved row is the imports' overlay, not the whole merged view
 (`skill-merge-store.ts`): a play the fold took from the official pool is kept
 as its index in that pool plus the fields the fold changed, imports are kept
