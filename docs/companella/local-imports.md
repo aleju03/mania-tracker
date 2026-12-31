@@ -22,7 +22,10 @@ it only when it is there. Etterna plays are not taken.
 - **Key.** The idempotency key is `local:<replay sha256>` and nothing else is
   taken. A receipt that ended without an answer about the play (`expired`,
   `processing_failed`, `installation_revoked`) opens again when reserved again;
-  any other rejection and a deleted play stay closed. Deleting a play writes
+  any other rejection and a deleted play stay closed. A play sent whole and
+  still `queued` under an installation since disconnected would only be
+  refused when its turn came, so the check answers `new` for it and reserving
+  it again moves it, as it is, to the installation asking. Deleting a play writes
   its receipt back out with the replay's hash, so the check still knows it
   after the play's row is gone.
 - **Chart.** Without the map's file the manifest may carry `chart: { md5 }`
