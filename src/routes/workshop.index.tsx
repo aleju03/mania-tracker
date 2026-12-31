@@ -5,15 +5,14 @@ import { useLingui } from "@lingui/react/macro";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { PageHeader } from "../components/layout/PageHeader";
+import { FramedAvatar, FramePreviewModal } from "../components/supporter/FramePreviewModal";
 import { ProfileThemeBackdrop, profileThemeThumb } from "../components/supporter/ProfileThemeBackdrop";
 import { NewThemeChooser } from "../components/supporter/themes/NewThemeChooser";
-import { frameOverhangMargins, SupporterAvatarFrame } from "../components/player/SupporterAvatarFrame";
 import { avatarImageSrc } from "../components/ui/Avatar";
 import { useAuth } from "../lib/auth-context";
 import { hideBrokenImage } from "../lib/custom-themes";
 import { getI18n } from "../lib/i18n";
 import { fetchLiveWorkshopFrames } from "../lib/live-backend";
-import { framedAvatarStyle, type SupporterAvatarFrameId } from "../lib/supporter-avatar-frames";
 import { fetchCustomThemeGallery, type CustomThemeSummary } from "../lib/supporter-custom-themes";
 import type { SupporterProfileThemeId } from "../lib/supporter-profile-themes";
 import type { SubmittedFrame } from "../lib/workshop-frames";
@@ -33,8 +32,9 @@ export const Route = createFileRoute("/workshop/")({
 const SLIDE_MS = 6500;
 /* Built-in theme pictures the frame tiles stand on, so a shelf isn't one flat colour. */
 const BACKDROPS: SupporterProfileThemeId[] = ["synthwave", "inferno", "sakura", "cosmos", "koi", "noir", "aurora", "blackhole", "vaporwave", "frost"];
+const backdropTheme = (index: number) => BACKDROPS[index % BACKDROPS.length];
 // versioned like every theme thumb: the service worker keeps an unversioned one forever
-const backdrop = (index: number) => profileThemeThumb(BACKDROPS[index % BACKDROPS.length]);
+const backdrop = (index: number) => profileThemeThumb(backdropTheme(index));
 
 /* What a slide stands on: a gallery theme's still, or one of the site's themes
    played live (their thumbnails are too small to stretch across the slide). */
@@ -51,6 +51,7 @@ function WorkshopPage() {
   const avatar = viewer ? avatarImageSrc(viewer.avatarUrl, viewer.id) : undefined;
   const [frames, setFrames] = useState<SubmittedFrame[] | null>(null);
   const [themes, setThemes] = useState<CustomThemeSummary[] | null>(null);
+  const [open, setOpen] = useState<{ frame: SubmittedFrame; theme: SupporterProfileThemeId } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -93,12 +94,12 @@ function WorkshopPage() {
           {frames && frames.length > 0 ? (
             <Shelf title={t`New frames`} more={<Link to="/workshop/frames" hash="shared">{frames.length > 5 ? t`See all ${frames.length}` : t`See all`}</Link>}>
               {frames.slice(0, 5).map((frame, index) => (
-                <Link key={frame.id} to="/workshop/frames" hash="shared" className="group overflow-hidden rounded-xl bg-osu-b4 transition hover:brightness-110">
+                <button key={frame.id} type="button" onClick={() => setOpen({ frame, theme: backdropTheme(index) })} className="cursor-pointer overflow-hidden rounded-xl bg-osu-b4 text-left transition hover:brightness-110">
                   <div className="grid h-[150px] place-items-center bg-cover bg-center" style={{ backgroundImage: `url(${backdrop(index)})` }}>
                     <FramedAvatar frame={frame.id} avatar={avatar} size={64} />
                   </div>
                   <Caption name={frame.name} by={shown(frame.submittedBy.id, frame.submittedBy.username)} />
-                </Link>
+                </button>
               ))}
             </Shelf>
           ) : null}
@@ -123,6 +124,7 @@ function WorkshopPage() {
           </section>
         </div>
       </div>
+      {open ? <FramePreviewModal frame={open.frame} theme={open.theme} avatar={avatar} onClose={() => setOpen(null)} /> : null}
     </div>
   );
 }
@@ -279,16 +281,4 @@ function MakeTile({ to, title, body, art }: { to: "frames" | "themes"; title: st
   return to === "frames"
     ? <Link to="/workshop/frames/editor" className={className}>{inner}</Link>
     : <NewThemeChooser trigger={(toggle) => <button type="button" onClick={toggle} className={`${className} h-full w-full cursor-pointer text-left`}>{inner}</button>} />;
-}
-
-/* The viewer's avatar `size` px wide wearing a frame, with room for the frame's art. */
-function FramedAvatar({ frame, avatar, size, live = false }: { frame: SupporterAvatarFrameId; avatar: string | undefined; size: number; live?: boolean }) {
-  return (
-    <div className="relative shrink-0" style={frameOverhangMargins(frame, `${size}px`)}>
-      <div className="overflow-hidden bg-osu-b3 shadow-[0_10px_30px_rgba(0,0,0,0.45)]" style={{ width: size, height: size, ...framedAvatarStyle(frame) }}>
-        {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : null}
-      </div>
-      <SupporterAvatarFrame frame={frame} still={!live} />
-    </div>
-  );
 }
