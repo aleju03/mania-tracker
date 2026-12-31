@@ -1,5 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { Activity, ArrowLeft, Ban, ChevronDown, ChevronRight, Crosshair, Database, History, ListOrdered, RefreshCw, RotateCcw, Search, Server, Signal, Table2, Trash2, Wifi, WifiOff, X } from "lucide-react";
+import { Activity, ArrowLeft, Ban, ChevronDown, ChevronRight, Crosshair, Database, CalendarClock, History, ListOrdered, RefreshCw, RotateCcw, Search, Server, Signal, Table2, Trash2, Wifi, WifiOff, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
 import {
@@ -90,6 +90,10 @@ interface LiveBackendStatus {
   queuePressure?: {
     depth: number;
     deferred?: number;
+    // Parked jobs whose time has come, and every waiting job booked for a later
+    // time. An older backend sends neither.
+    deferredDue?: number;
+    scheduled?: number;
     targetDepth: number;
     softDepth: number;
     recoveryDepth?: number;
@@ -101,6 +105,7 @@ interface LiveBackendStatus {
     status: string;
     type: string;
     count: number;
+    scheduled?: number;
     oldestRunAfter: string | null;
     newestError: string | null;
     osuApi?: boolean;
@@ -111,6 +116,7 @@ interface LiveBackendStatus {
     depth: number;
     running: number;
     deferred: number;
+    deferredDue?: number;
     livePlaysWaiting: number;
     oldestLivePlayRunAfter: string | null;
   };
@@ -640,7 +646,9 @@ function LiveBackendPage() {
   const statusLoaded = status !== null;
   const hashiQueue = status?.hashiQueue;
   const otherQueueDepth = status?.queueDepth == null ? null : Math.max(0, status.queueDepth - (hashiQueue?.depth ?? 0));
-  const otherParked = Math.max(0, (status?.queuePressure?.deferred ?? 0) - (hashiQueue?.deferred ?? 0));
+  // Parked means overdue: jobs booked for a later time have their own card.
+  const otherParked = Math.max(0, parkedDue(status?.queuePressure) - parkedDue(hashiQueue));
+  const scheduledJobs = status?.queuePressure?.scheduled;
   const livePlayWaitMs = hashiQueue?.oldestLivePlayRunAfter ? Math.max(0, Date.now() - Date.parse(hashiQueue.oldestLivePlayRunAfter)) : 0;
 
   return (
@@ -680,7 +688,7 @@ function LiveBackendPage() {
           {error ? <ErrorBanner message={error} /> : null}
 
           <Section title="Health" subtitle="Is the server up and ingesting?">
-            <div className="grid grid-cols-2 lg:grid-cols-7 gap-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-3">
               <KpiCard
                 label="Backend"
                 value={statusLoaded ? status.ok ? "online" : "offline" : "loading"}
@@ -709,6 +717,13 @@ function LiveBackendPage() {
                 hint={status?.queuePressure ? `target ${formatNumber(status.queuePressure.targetDepth)}, parked ${formatNumber(otherParked)}` : "queued / running jobs"}
                 tone={status?.queuePressure?.shedding ? "warn" : "neutral"}
                 icon={<Activity className="h-4 w-4" />}
+              />
+              <KpiCard
+                label="Scheduled"
+                value={scheduledJobs == null ? "—" : formatNumber(scheduledJobs)}
+                hint="booked for later, not a backlog"
+                tone="neutral"
+                icon={<CalendarClock className="h-4 w-4" />}
               />
               <KpiCard
                 label="Hashi queue"
@@ -1936,8 +1951,14 @@ function hashiQueueHint(queue: NonNullable<LiveBackendStatus["hashiQueue"]>, liv
     ? `${formatNumber(queue.livePlaysWaiting)} live plays, oldest ${waitSeconds < 60 ? `${waitSeconds}s` : `${Math.floor(waitSeconds / 60)}m`}`
     : "no live plays waiting"];
   if (queue.running > 0) parts.push(`${formatNumber(queue.running)} running`);
-  if (queue.deferred > 0) parts.push(`parked ${formatNumber(queue.deferred)}`);
+  if (parkedDue(queue) > 0) parts.push(`parked ${formatNumber(parkedDue(queue))}`);
   return parts.join(", ");
+}
+
+/* Parked jobs that are overdue. An older backend only sends the whole parked
+ * count, booked ones included. */
+function parkedDue(counts: { deferred?: number; deferredDue?: number } | null | undefined): number {
+  return counts?.deferredDue ?? counts?.deferred ?? 0;
 }
 
 function formatStorageHint(status: LiveBackendStatus | null): string {
@@ -3820,7 +3841,9 @@ function QueueSummaryCard({ status }: { status: LiveBackendStatus | null }) {
   const rows = status?.queueSummary ?? [];
   const activeRows = rows.filter((row) => row.status !== "deferred_pressure");
   const parkedRows = rows.filter((row) => row.status === "deferred_pressure");
-  const parked = status?.queuePressure?.deferred ?? parkedRows.reduce((sum, row) => sum + row.count, 0);
+  const parked = status?.queuePressure
+    ? parkedDue(status.queuePressure)
+    : parkedRows.reduce((sum, row) => sum + row.count - (row.scheduled ?? 0), 0);
   const pressure = status?.queuePressure;
   const osuApiDepth = activeRows.reduce((sum, row) => sum + (row.osuApi ? row.count : 0), 0);
   const localDepth = activeRows.reduce((sum, row) => sum + (row.osuApi ? 0 : row.count), 0);
@@ -3843,7 +3866,7 @@ function QueueSummaryCard({ status }: { status: LiveBackendStatus | null }) {
           <div className={`rounded-md border px-3 py-2 ${parked > 0 ? "bg-osu-yellow/10 border-osu-yellow/25" : "bg-osu-b5/60 border-osu-b3/20"}`}>
             <div className="text-[9px] uppercase tracking-wider text-osu-f1 font-semibold">Parked</div>
             <div className={parked > 0 ? "mt-1 text-xl font-bold text-osu-yellow" : "mt-1 text-xl font-bold text-white"}>{formatNumber(parked)}</div>
-            <div className="mt-1 text-[10px] text-osu-f1 truncate">saved for later, not deleted</div>
+            <div className="mt-1 text-[10px] text-osu-f1 truncate">overdue, waiting for room</div>
           </div>
         </div>
         {parkedRows.length > 0 ? (
@@ -3867,6 +3890,7 @@ function QueueSummaryCard({ status }: { status: LiveBackendStatus | null }) {
 }
 
 function QueueSummaryRow({ row }: { row: NonNullable<LiveBackendStatus["queueSummary"]>[number] }) {
+  const booked = row.scheduled ?? 0;
   const statusColor = row.status === "done"
     ? "text-osu-green-light"
     : row.status === "failed"
@@ -3886,7 +3910,8 @@ function QueueSummaryRow({ row }: { row: NonNullable<LiveBackendStatus["queueSum
             api
           </span>
         ) : null}
-        <span className="text-[11px] font-bold text-white">{formatNumber(row.count)}</span>
+        {booked > 0 ? <span className="flex-shrink-0 text-[10px] text-osu-f1" title="Booked for a later time">{`+${formatNumber(booked)} later`}</span> : null}
+        <span className="text-[11px] font-bold text-white">{formatNumber(row.count - booked)}</span>
       </div>
       {row.newestError ? <div className="mt-1 text-[10px] font-mono text-osu-red-light/80 truncate">{row.newestError}</div> : null}
     </div>
