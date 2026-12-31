@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, Heart, Loader2, Pencil, Share2, Trash2 } from "lucide-react";
 import { useAuth } from "../../lib/auth-context";
 import { formatNumber, formatTimeAgo } from "../../lib/format";
+import { linkify } from "../../lib/linkify";
 import { useLocale } from "../../lib/locale-context";
 import { avatarImageSrc } from "../ui/Avatar";
 import { MapDetailModal } from "./MapDetailModal";
@@ -183,7 +184,23 @@ export function UserCollectionDetailView({ collection }: { collection: Collectio
               </span>
             </p>
             {detail.description && (
-              <p className="mt-2 max-w-[70ch] whitespace-pre-line text-[12.5px] leading-relaxed text-osu-l2">{detail.description}</p>
+              <p className="mt-2 max-w-[70ch] whitespace-pre-line text-[12.5px] leading-relaxed text-osu-l2 [overflow-wrap:anywhere]">
+                {linkify(detail.description).map((segment, index) =>
+                  segment.kind === "link" ? (
+                    <a
+                      key={index}
+                      href={segment.href}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow ugc"
+                      className="font-semibold text-osu-l2 underline decoration-osu-pink/50 underline-offset-2 transition-colors hover:text-white hover:decoration-osu-pink"
+                    >
+                      {segment.text}
+                    </a>
+                  ) : (
+                    <span key={index}>{segment.text}</span>
+                  ),
+                )}
+              </p>
             )}
             {detail.tags.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
