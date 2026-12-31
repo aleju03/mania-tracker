@@ -340,9 +340,11 @@ An osu!lazer play is judged by lazer's rules, with a hold's head and tail
 judged apart, and its mods are read from the score details lazer writes at the
 end of the replay, so the file has to carry them. A Double Time, Nightcore,
 Half Time or Daycore play is rated at the speed it was set to. The lazer mod
-lists are under `analysis.lazer` in `/capabilities`; Hold Off, No Release,
-Invert, Difficulty Adjust, Wind Up, Wind Down and Adaptive Speed plays are
-stored unrated.
+lists are under `analysis.lazer` in `/capabilities`; Hold Off and Invert plays
+are rated on the chart the mod makes, Difficulty Adjust plays at the OD they
+set, and Random plays on the columns their seed dealt. No Release, Wind Up,
+Wind Down and Adaptive Speed plays are stored unrated, as is a play that
+lowered the OD too far.
 
 A play that passes the checks shows on the tracker
 and on the player's profile, marked as sent through Companella.

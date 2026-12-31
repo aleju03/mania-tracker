@@ -175,9 +175,31 @@ osu!lazer mods, in lazer's own acronyms (`classifyLazerMods`):
 | Class | Mods | Outcome |
 |---|---|---|
 | Rejected | AT, CN | submission refused (`automated_play_mods`) |
-| Contradictory | two of DT, NC, HT, DC; EZ with HR; NF with SD or PF; SD with PF; HD with FI; one mod twice; two key mods | submission refused (`contradictory_mods`) |
-| Stored unrated | RD, DS, a key mod other than the chart's own, HO, NR, IN, DA, WU, WD, AS, any other acronym, a speed outside the rate mod's slider | accepted, explicit reason |
-| Supported | NF, EZ, HD, HR, SD, PF, DT, NC, HT, DC, FL, FI, CO (Cover), MR, CL, CS, AC, MU | analyzed |
+| Contradictory | two of DT, NC, HT, DC; EZ with HR; NF with SD or PF; SD with PF; HD with FI; HO with IN; one mod twice; two key mods | submission refused (`contradictory_mods`) |
+| Stored unrated | what the rules of osu! scores refuse (NR, WU, WD, AS, IN outside 4K and 6K to 8K, HO or IN from before they made the chart they make today, DA under both the chart's OD and the ladder's OD floor), RD without its seed, a speed outside the rate mod's slider | accepted, explicit reason |
+| Supported | NF, EZ, HD, HR, SD, PF, DT, NC, HT, DC, FL, FI, CO (Cover), MR, CL, CS, AC, MU, HO, IN, DA, RD, DS, key mods, any acronym not named above | analyzed |
+
+Which mods count is one rule for osu! scores and imports, `playModRules` in
+`features/player-skills.ts`: change it there and both follow. `validation.ts`
+only adds what the file itself can fail: automated play, mods the game cannot
+combine, and a shuffle the replay judge cannot rebuild (stable's RD and CO
+always, for want of a seed or a second stage). Key mods and Dual Stages do
+nothing on a mania map in lazer.
+
+A Difficulty Adjust play is judged, rated and held to the dan OD floor at the
+OD it set, up to 15 with extended limits, whatever its file says. Its dan is
+the stored verdict at that OD, which the merge computes when it is missing;
+one on a chart osu! does not have credits none, as with Hard Rock.
+
+Hold Off and Invert rewrite the notes, so such a play's completion and rating
+read the chart the mod makes (`played-chart.ts`), the same one an osu! play
+under it is rated on; the replay judge applies the mods to the notes itself.
+The play keeps a slot, a dan verdict and chart facts apart from the plain ones.
+Both mods used to make another chart: Hold Off added notes at the ends of
+holds until 2023.908.0, and Invert read the ends of holds as notes until
+2025.316.0, so older plays stay unrated (Invert's only where the chart has
+holds). `mod-recheck.ts` is the one-time pass, seeded at boot, that rates the
+lazer imports stored before their mods counted (`companella_mod_recheck_done:v1`).
 
 A lazer rate mod is rated at the speed it was set to (`speed_change`, 1.01 to
 2.0 for DT and NC, 0.5 to 0.99 for HT and DC, rounded to 0.01), else its

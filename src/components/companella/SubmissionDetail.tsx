@@ -31,9 +31,10 @@ const UNRATED_TEXT: Record<string, string> = {
   accuracy_below_calc_floor: "The accuracy is too low to rate",
   replay_timing_unavailable: "The key presses could not be judged",
   calculator_returned_nothing: "The calculator gave no rating for this chart",
-  column_rewriting_mod: "Random is not rated",
+  column_rewriting_mod: "This Random play has no seed, so it cannot be judged",
   key_conversion_mod: "Key conversion mods are not rated",
   unsupported_mod: "This mod is not rated",
+  od_lowered: "Difficulty Adjust lowered the OD too far to rate",
   rate_unknown: "Mamestagram doesn't say which rate this play was at",
   unknown_mod_bits: "The replay has mods the site does not know",
 };

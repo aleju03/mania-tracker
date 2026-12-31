@@ -85,6 +85,7 @@ Backend, all under `backend/src/integrations/companella/`:
 | `chart-matching.ts` | Read-only relationship lookup and the directional rate. |
 | `lzma.ts`, `replay-file.ts` | Bounded LZMA1 and `.osr` parsing. |
 | `validation.ts` | Identity, completion and the mod capability matrix. |
+| `played-chart.ts` | The chart a play was made on: the upload, or what Invert or Hold Off makes of it. |
 | `replay-timing.ts` | Judges the replay's key presses: the Wife3 goals the rating runs at, and the header check. |
 | `admin-accounts.ts` | The admin list behind the Players tab on `/admin/bridgers`: every account that has used Companella, and one account's plays. |
 | `usage.ts` | Aggregate usage of the Companella app alone (its own client id, never Hashi or the test client) behind `GET /api/admin/companella/usage`, for `/companella/usage`. Names no player. |
