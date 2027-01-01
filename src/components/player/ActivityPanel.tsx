@@ -795,6 +795,7 @@ function ActivityYearView({
                 <StreakStat
                   days={simDays ?? activity.currentStreak}
                   startDay={simDays != null ? toDateKey(addLocalDays(new Date(), 1 - simDays)) : activity.streakStartDay}
+                  today={getZonedDateKey(new Date(), activity.timezone)}
                   playedToday={simDays != null ? true : activity.playedToday}
                   grownTo={streakGrownTo}
                 />

@@ -12,6 +12,8 @@ export interface StreakStatProps {
   days: number;
   /** First day of the streak (YYYY-MM-DD). */
   startDay?: string | null;
+  /** The player's own date, which can be a year ahead of the viewer's at New Year. */
+  today: string;
   /** Unset when the server doesn't say. */
   playedToday?: boolean;
   /** The streak the flame last grew to, kept by the caller so switching years
@@ -51,7 +53,7 @@ function fillSpark(context: CanvasRenderingContext2D, color: string, x: number, 
   context.fill();
 }
 
-export function StreakStat({ days, startDay, playedToday, grownTo }: StreakStatProps) {
+export function StreakStat({ days, startDay, today, playedToday, grownTo }: StreakStatProps) {
   const { t } = useLingui();
   const rootRef = useRef<HTMLDivElement>(null);
   const numberRef = useRef<HTMLSpanElement>(null);
@@ -197,7 +199,7 @@ export function StreakStat({ days, startDay, playedToday, grownTo }: StreakStatP
     gustRef.current = 1;
   };
   const since = startDay
-    ? formatDateTime(new Date(`${startDay}T00:00:00`), "en-US", { month: "short", day: "numeric", ...(startDay.startsWith(`${new Date().getFullYear()}-`) ? {} : { year: "numeric" }) })
+    ? formatDateTime(new Date(`${startDay}T00:00:00`), "en-US", { month: "short", day: "numeric", ...(startDay.slice(0, 4) === today.slice(0, 4) ? {} : { year: "numeric" }) })
     : null;
   const detail = playedToday === false ? t`no plays yet today` : since ? t`since ${since}` : null;
 
