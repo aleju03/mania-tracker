@@ -117,6 +117,7 @@ Backend, all under `backend/src/integrations/companella/`:
 | `ownership.ts` | Whether a local import is another player's, looks made up, or is past what the player has shown, and the admin's decisions on names. |
 | `timing-match.ts` | The press-timing signature two plays are compared by, and the test for generated presses. |
 | `timing-signature-cell.ts` | That signature packed. |
+| `machine-presses.ts` | Whether a 4K play's presses read as a program's with random errors added. |
 | `lazer-history.ts` | What older osu!lazer releases did differently at a changed speed: hit windows and the replay clock. |
 | `stored-rate-checks.ts` | Gives plays already imported what a new one gets from the speed check, once. |
 | `replay-import.ts` | Admin replay imports: a player's `.osr` files dropped on `/admin/bridgers?tab=import`, staged as ordinary submissions and fed to the lane a few at a time (see "Admin replay imports"). |

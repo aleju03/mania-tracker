@@ -147,6 +147,7 @@ gave it away, beyond the osu! score it matched (below).
 | The same, where either side could be the owner | held; the other copy too when only this replay names its sender |
 | Press timing at 0.6 to 0.8 | flagged: counts until an admin rejects it |
 | Presses dead on (spread under 3 ms) | held |
+| Rated stable 4K presses like a program's (`machine-presses.ts`, below) | flagged, also when the app sent it as it ended |
 | A rated stable play that ran under 0.80 of the speed it claims ("The key presses" in `submissions.md`) | held, also when the app sent it as it ended |
 | Under another name: another site player's username (not `Guest`, osu!'s name for a signed-out player), over 1.3 times the player's level, or no level in that keymode | flagged: counts until an admin rejects it |
 | Under a name an admin refused | held by name |
@@ -159,6 +160,14 @@ own when there was any other to compare it with. A changed name,
 date or score, or a shift of every press, leaves it as it was. Two plays are
 compared with each note read against the median of the notes around it, so two
 players who both run early through the same slow part of a map do not match.
+
+Presses made by a program that adds random errors are not dead on. Three signs
+together flag them: every finger holds its key alike, the notes of a chord are
+off independently of each other, and so is each row from the one before. It
+needs 300 presses a finger, 300 pairs of notes in chords, and a chart with at
+most a fifth of its notes held, since on others the chart sets the hold times. This flag comes
+before one for a name's level, so trusting the name does not clear it. Plays
+imported before the check are not looked at again.
 
 A refused play's match is kept in `companella_import_refusals`
 (`import-refusals.ts`): which check decided, the other player, their osu! score

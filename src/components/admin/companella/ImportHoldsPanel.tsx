@@ -28,6 +28,7 @@ const REASONS: Record<HoldReason, string> = {
   copied_inputs: "Copied key presses",
   generated_inputs: "Made-up key presses",
   slowed_play: "Played slower than claimed",
+  machine_presses: "Key presses like a program's",
 };
 
 /** A flagged play counts and is most often fine, so what caught it is said without accusing anyone. */
