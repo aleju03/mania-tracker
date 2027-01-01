@@ -111,7 +111,7 @@ Backend, all under `backend/src/integrations/companella/`:
 | `live-plays.ts` | Live plays off the job queue: what an accepted one sets off, one player's plays in order, and the switch and slot count of their thread. |
 | `live-play-thread.ts` | The thread live plays run on when switched on, with its own database connection; the worker publishes what it accepts. |
 | `import-progress.ts` | How far a player's import is, and pausing or cancelling it. |
-| `read-ahead.ts` | Fetches the next plays' replays before their turn. |
+| `read-ahead.ts`, `replay-ranges.ts` | Fetch the next plays' replays before their turn, a player's next 100 together, with one request for neighbours in one object. Packing reads its groups the same way. |
 | `import-refusals.ts` | Whose play a refused import was matched with, for the admin. |
 | `native-analysis.ts` | An import's chart work through the Rust addon, and when its numbers may be used. |
 | `ownership.ts` | Whether a local import is another player's, looks made up, or is past what the player has shown, and the admin's decisions on names. |
@@ -325,7 +325,8 @@ paused and the box is not short of CPU or disk. It always folds settled plays
 off slowly: a step that wrote to the database is followed by a rest nine times
 its length (0.5 to 30 s), a group of replays by one as long as itself (1 to
 60 s), and nothing starts while the database's write log is over 256 MB. The
-rest is behind `COMPANELLA_PACKING`, in this order:
+rest is behind `COMPANELLA_PACKING`, in this order, except that charts and
+replays take turns:
 
 - **Press timing**: `companella_timing_signatures.version` 2, about 292 bytes
   instead of 504. Offsets are rounded to 3 ms, misses are exact. A comparison
