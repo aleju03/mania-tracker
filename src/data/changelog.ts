@@ -63,6 +63,8 @@ export const CELEBRATIONS: Record<string, ChangelogCelebration> = {
 };
 
 export const UPDATES: ChangelogUpdate[] = [
+  { date: "2026-12-31", text: "Added a flame to the streak on the Activity tab that grows the longer the streak is." },
+  { date: "2026-12-31", text: "Added Time and Skillset colors to the activity calendar." },
   { date: "2026-12-31", text: "Plays with the Hold Off mod now count toward skill ratings and dan.", kind: "new" },
   { date: "2026-12-30", text: "The Dan filter in map search now works with HT and DT (for 4K, only loved and ranked maps for now).", kind: "new", to: "/maps" },
   { date: "2026-12-29", text: "The new official 17th LN dan is Kyukyoku, Yeehee no longer counts.", kind: "change", reference: { text: "Kyukyoku", href: "https://osu.ppy.sh/beatmapsets/2650035#mania/6062693" } },
