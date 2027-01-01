@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { BEATMAP_MIRRORS } from "./beatmap-mirrors";
+import { BEATMAP_MIRRORS, type BeatmapMirrorName } from "./beatmap-mirrors";
 import { hasOsuFileHeader } from "./osu-file-shape";
 
 const ARCHIVE_CACHE_TTL = 15 * 60 * 1000;
@@ -7,6 +7,9 @@ const ARCHIVE_CACHE_MAX_ENTRIES = 6;
 const ARCHIVE_FETCH_TIMEOUT_MS = 15_000;
 const ARCHIVE_SOURCE_MIN_INTERVAL_MS = 2_500;
 const ARCHIVE_SOURCE_COOLDOWN_MS = 15 * 60 * 1000;
+// A timeout is usually one slow transfer, not an outage.
+const ARCHIVE_SOURCE_TIMEOUT_COOLDOWN_MS = 60 * 1000;
+const MAX_ERROR_BODY_BYTES = 64 * 1024;
 const ZIP_TAIL_BYTES = 128 * 1024;
 const MAX_ZIP_CENTRAL_DIRECTORY_BYTES = 8 * 1024 * 1024;
 const MAX_ARCHIVE_BYTES = 120 * 1024 * 1024;
@@ -19,10 +22,14 @@ type ArchiveSource = {
   wholeArchiveOnly?: boolean;
   // An error status about this one set rather than the mirror, so it does
   // not bench the mirror for every other set.
-  isSetMiss?: (status: number) => boolean;
+  isSetMiss?: (status: number, body: string) => boolean;
 };
 
 type ArchiveSourceName = string;
+
+function beatmapMirror(name: BeatmapMirrorName): ArchiveSource {
+  return BEATMAP_MIRRORS.find((mirror) => mirror.name === name)!;
+}
 
 // Server-side extraction order, unlike the browser download list: the free
 // mirrors first, then osu.direct, whose per-IP 8 GiB/day budget this server
@@ -30,7 +37,16 @@ type ArchiveSourceName = string;
 // spent about half of it on 2026-10-15. catboy drops this server's
 // connections, so it only cost a 15s timeout here.
 const FREE_ARCHIVE_SOURCES: readonly ArchiveSource[] = [
-  ...BEATMAP_MIRRORS.filter((mirror) => mirror.name !== "osu.direct" && mirror.name !== "catboy" && mirror.name !== "sayobot"),
+  {
+    ...beatmapMirror("hinai"),
+    // None of its upstreams has the set: {"error":"mirrors temporarily unavailable for this beatmapset, retry"}.
+    isSetMiss: (status, body) => status === 503 && body.includes("for this beatmapset"),
+  },
+  {
+    ...beatmapMirror("nekoha"),
+    // Without the video, which a download button keeps.
+    url: (beatmapsetId) => `https://mirror.nekoha.moe/d/${encodeURIComponent(beatmapsetId)}?noVideo=1`,
+  },
   {
     // Mirria: per-IP 10 uncached / 50 cached downloads per 5s, no byte
     // budget, no range support (mirror.lisek.cc/docs). A set it cannot get
@@ -40,8 +56,18 @@ const FREE_ARCHIVE_SOURCES: readonly ArchiveSource[] = [
     wholeArchiveOnly: true,
     isSetMiss: (status) => status === 502,
   },
-  ...BEATMAP_MIRRORS.filter((mirror) => mirror.name === "sayobot"),
+  {
+    ...beatmapMirror("sayobot"),
+    // A set it has not cached and cannot pull from osu! is a 503 page with "error code -1".."-4".
+    isSetMiss: (status, body) => status === 503 && /error code -\d/.test(body),
+  },
 ];
+
+// osu.direct is asked only once this many free mirrors answered that they do
+// not have the set. Any failure used to do, a resting mirror included, so a
+// bad quarter of an hour sent ranked sets there and the day's budget went with
+// them (2027-01-01).
+const MISSES_BEFORE_LAST_RESORT = 2;
 
 // Only for a set no free mirror served. noVideo=true is charged the
 // video-less copy (26.1 MB instead of 67.0 MB on a set with a video).
@@ -135,8 +161,9 @@ function isArchiveSourceCoolingDown(source: ArchiveSourceName, now = Date.now())
   return getArchiveSourceState(source).cooldownUntil > now;
 }
 
-function cooldownArchiveSource(source: ArchiveSourceName): void {
-  getArchiveSourceState(source).cooldownUntil = Date.now() + ARCHIVE_SOURCE_COOLDOWN_MS;
+function cooldownArchiveSource(source: ArchiveSourceName, ms = ARCHIVE_SOURCE_COOLDOWN_MS): void {
+  const state = getArchiveSourceState(source);
+  state.cooldownUntil = Math.max(state.cooldownUntil, Date.now() + ms);
 }
 
 function shouldCooldownArchiveSource(status: number): boolean {
@@ -389,6 +416,14 @@ class ArchiveHttpStatusError extends Error {
   }
 }
 
+/** No free mirror served the set; `misses` of them answered that they do not have it. */
+class ArchiveUnavailableError extends Error {
+  constructor(message: string, readonly misses: number) {
+    super(message);
+    this.name = "ArchiveUnavailableError";
+  }
+}
+
 function isRedirectStatus(status: number): boolean {
   return status === 301 || status === 302 || status === 303 || status === 307 || status === 308;
 }
@@ -430,10 +465,9 @@ async function extractArchiveFileByRange(
         extractArchiveFileByRangeFromUrl(await resolveArchiveRangeUrl(source, beatmapsetId, controller.signal), filename, controller.signal)
       ));
     } catch (error) {
-      if (
-        (error instanceof Error && error.name === "AbortError")
-        || (error instanceof ArchiveHttpStatusError && shouldCooldownArchiveSource(error.status))
-      ) {
+      if (error instanceof Error && error.name === "AbortError") {
+        cooldownArchiveSource(source.name, ARCHIVE_SOURCE_TIMEOUT_COOLDOWN_MS);
+      } else if (error instanceof ArchiveHttpStatusError && shouldCooldownArchiveSource(error.status)) {
         cooldownArchiveSource(source.name);
       }
       const message = error instanceof Error ? error.message : String(error);
@@ -464,8 +498,11 @@ export async function getBeatmapArchive(beatmapsetId: string): Promise<JSZip> {
 
   const request = (async () => {
     const errors: string[] = [];
+    let misses = 0;
+    // With every mirror resting they are all asked anyway, rather than failing the set unasked.
+    const allResting = FREE_ARCHIVE_SOURCES.every((source) => isArchiveSourceCoolingDown(source.name));
     for (const source of FREE_ARCHIVE_SOURCES) {
-      if (isArchiveSourceCoolingDown(source.name)) {
+      if (!allResting && isArchiveSourceCoolingDown(source.name)) {
         errors.push(`${source.name}: cooling down`);
         continue;
       }
@@ -475,7 +512,12 @@ export async function getBeatmapArchive(beatmapsetId: string): Promise<JSZip> {
       try {
         const archiveResponse = await withArchiveSourceSlot(source.name, () => fetch(source.url(beatmapsetId), { signal: controller.signal }));
         if (!archiveResponse.ok) {
-          shouldCooldown = shouldCooldownArchiveSource(archiveResponse.status) && !source.isSetMiss?.(archiveResponse.status);
+          const body = source.isSetMiss
+            ? await readResponseBufferWithLimit(archiveResponse, MAX_ERROR_BODY_BYTES).then((bytes) => new TextDecoder().decode(bytes), () => "")
+            : "";
+          const missing = archiveResponse.status === 404 || source.isSetMiss?.(archiveResponse.status, body) === true;
+          if (missing) misses += 1;
+          shouldCooldown = !missing && shouldCooldownArchiveSource(archiveResponse.status);
           throw new Error(`${source.name} returned ${archiveResponse.status}`);
         }
 
@@ -485,8 +527,9 @@ export async function getBeatmapArchive(beatmapsetId: string): Promise<JSZip> {
         }
         return JSZip.loadAsync(archiveBuffer);
       } catch (error) {
-        if (shouldCooldown || (error instanceof Error && error.name === "AbortError")) {
-          cooldownArchiveSource(source.name);
+        if (shouldCooldown) cooldownArchiveSource(source.name);
+        else if (error instanceof Error && error.name === "AbortError") {
+          cooldownArchiveSource(source.name, ARCHIVE_SOURCE_TIMEOUT_COOLDOWN_MS);
         }
         const message = error instanceof Error ? error.message : String(error);
         errors.push(`${source.name}: ${message}`);
@@ -494,7 +537,7 @@ export async function getBeatmapArchive(beatmapsetId: string): Promise<JSZip> {
         clearTimeout(timeout);
       }
     }
-    throw new Error(`Archive fetch failed for beatmapset ${beatmapsetId} (${errors.join("; ")})`);
+    throw new ArchiveUnavailableError(`Archive fetch failed for beatmapset ${beatmapsetId} (${errors.join("; ")})`, misses);
   })();
 
   archiveCache.set(beatmapsetId, {
@@ -538,6 +581,19 @@ export function extractBeatmapArchiveFileByRange(beatmapsetId: string, filename:
   return extractArchiveFileByRange(beatmapsetId, filename, FREE_ARCHIVE_SOURCES);
 }
 
+/** Each one is charged the whole archive, so each leaves a line in the log. */
+async function extractFromLastResort(beatmapsetId: string, filename: string): Promise<Buffer> {
+  const log = (served: boolean) => console.info(JSON.stringify({ message: "osu_direct_archive_read", at: new Date().toISOString(), beatmapset_id: beatmapsetId, served }));
+  try {
+    const file = await extractArchiveFileByRange(beatmapsetId, filename, LAST_RESORT_ARCHIVE_SOURCES);
+    log(true);
+    return file;
+  } catch (error) {
+    log(false);
+    throw error;
+  }
+}
+
 export async function extractBeatmapArchiveFile(beatmapsetId: string, filename: string): Promise<Buffer> {
   try {
     return await extractArchiveFileByRange(beatmapsetId, filename, FREE_ARCHIVE_SOURCES);
@@ -550,10 +606,11 @@ export async function extractBeatmapArchiveFile(beatmapsetId: string, filename: 
   let zip: JSZip;
   try {
     zip = await getBeatmapArchive(beatmapsetId);
-  } catch {
-    // No free mirror carries the set. A copy that merely lacks the file
-    // never gets here, so osu.direct's budget goes only to a real miss.
-    return extractArchiveFileByRange(beatmapsetId, filename, LAST_RESORT_ARCHIVE_SOURCES);
+  } catch (error) {
+    // A copy that merely lacks the file never gets here, and neither may
+    // mirrors that are only resting: osu.direct's budget goes to a real miss.
+    if (!(error instanceof ArchiveUnavailableError) || error.misses < MISSES_BEFORE_LAST_RESORT) throw error;
+    return extractFromLastResort(beatmapsetId, filename);
   }
   const file = findBeatmapArchiveFile(zip, filename);
   if (!file) {

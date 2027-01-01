@@ -3,6 +3,8 @@ import { extractBeatmapArchiveFile } from "#/lib/beatmap-archive";
 import { getCachedBeatmapAssetUrl, isR2ReplayCacheConfigured, putBeatmapAssetAndGetUrl } from "#/lib/r2-cache";
 
 const OSU_COVER_BASE = "https://assets.ppy.sh/beatmaps";
+const INLINE_CACHE_CONTROL = "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800, immutable";
+const STORED_READ_TIMEOUT_MS = 10_000;
 const MAX_IMAGE_FILENAME_LENGTH = 260;
 const ALLOWED_IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif"] as const;
 
@@ -21,6 +23,24 @@ function getMimeType(filename: string): string {
   if (lower.endsWith(".webp")) return "image/webp";
   if (lower.endsWith(".gif")) return "image/gif";
   return "application/octet-stream";
+}
+
+/** A stored object's bytes, or null when it cannot be read, so the mirrors are asked instead. */
+async function readStoredBytes(signedUrl: string): Promise<Buffer | null> {
+  try {
+    const response = await fetch(signedUrl, { signal: AbortSignal.timeout(STORED_READ_TIMEOUT_MS) });
+    const bytes = Buffer.from(await response.arrayBuffer());
+    return response.ok && bytes.length > 0 ? bytes : null;
+  } catch {
+    return null;
+  }
+}
+
+function inlineImageResponse(bytes: Buffer, mimeType: string): Response {
+  return new Response(bytes as unknown as BodyInit, {
+    status: 200,
+    headers: { "Content-Type": mimeType, "Content-Length": String(bytes.length), "Cache-Control": INLINE_CACHE_CONTROL },
+  });
 }
 
 export const Route = createFileRoute("/api/background")({
@@ -77,9 +97,12 @@ export const Route = createFileRoute("/api/background")({
             "public, max-age=300, s-maxage=300, stale-while-revalidate=3600",
         };
 
-        if (!inline && isR2ReplayCacheConfigured()) {
+        if (isR2ReplayCacheConfigured()) {
           const cached = await getCachedBeatmapAssetUrl("background", beatmapsetId, filename);
-          if (cached) {
+          // A canvas or a texture needs the bytes from this origin, so ours are passed on.
+          const stored = cached && inline ? await readStoredBytes(cached.signedUrl) : null;
+          if (stored) return inlineImageResponse(stored, getMimeType(filename));
+          if (cached && !inline) {
             return new Response(null, {
               status: 302,
               headers: {
@@ -99,7 +122,10 @@ export const Route = createFileRoute("/api/background")({
         }
 
         const mimeType = getMimeType(filename);
-        if (!inline && isR2ReplayCacheConfigured()) {
+        if (inline && isR2ReplayCacheConfigured()) {
+          // Kept for the next one without holding this one up.
+          void putBeatmapAssetAndGetUrl("background", beatmapsetId, filename, mimeType, buffer).catch(() => {});
+        } else if (isR2ReplayCacheConfigured()) {
           try {
             const cached = await putBeatmapAssetAndGetUrl("background", beatmapsetId, filename, mimeType, buffer);
             if (cached) {
@@ -116,15 +142,7 @@ export const Route = createFileRoute("/api/background")({
           }
         }
 
-        return new Response(buffer as unknown as BodyInit, {
-          status: 200,
-          headers: {
-            "Content-Type": mimeType,
-            "Content-Length": String(buffer.length),
-            "Cache-Control":
-              "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800, immutable",
-          },
-        });
+        return inlineImageResponse(buffer, mimeType);
       },
     },
   },
