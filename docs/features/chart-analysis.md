@@ -48,7 +48,7 @@ A 4K chart is a hybrid (`isHybridChart`, `secondaryDanFor`, `secondaryDan` on `/
 
 ## Pattern tags for the 6K/7K/8K axes
 
-`loadChartSkillInfo` in `player-skills.ts` reads its own tags, stricter than the `/maps` discovery tags (the analyzer's raw scores at 0.5):
+`load_chart_skill_info` (`backend/native/crates/skills-dan/src/loaders.rs`) reads its own tags, stricter than the `/maps` discovery tags (the analyzer's raw scores at 0.5):
 
 - **tech** follows LeoBlack's headline label (`chartIsTech`, the same read as the dan Tech bucket), falling back to the score-and-jack-veto read when there is no label.
 - **chordstream** also needs Chordstream clusters to carry `CLUSTER_SHARE_MIN` (40%) of the difficulty (`chartIsChordstream`).

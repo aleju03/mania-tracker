@@ -1,6 +1,6 @@
 # Skill ratings
 
-Per-player MSD/SSR ratings, pattern axes and the Skills tab (`backend/src/features/player-skills.ts`). Dan credit built on the same stored plays is in [dan-estimates.md](dan-estimates.md); what gets left out as vibro is in [vibro.md](vibro.md).
+Per-player MSD/SSR ratings, pattern axes and the Skills tab. The ratings are computed in Rust (`backend/native/crates/skills-*`, called through `backend/src/skills/`); the page payloads are in `backend/src/features/player-skills.ts`. Dan credit built on the same stored plays is in [dan-estimates.md](dan-estimates.md); what gets left out as vibro is in [vibro.md](vibro.md).
 
 ## Computing a rating
 

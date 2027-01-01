@@ -7,9 +7,9 @@ import { OsuApiClient } from "../../backend/src/osu/client.js";
 import { JobQueue } from "../../backend/src/jobs/queue.js";
 import {
   PLAYER_SKILLS_VERSION,
-  computePlayerSkillsJob,
   getPlayerSkillPlays,
 } from "../../backend/src/features/player-skills.js";
+import { computePlayerSkillsJob } from "../../backend/tests/helpers/skills-rules.js";
 import { stat } from "node:fs/promises";
 import { resolve } from "node:path";
 

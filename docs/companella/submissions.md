@@ -180,7 +180,7 @@ osu!lazer mods, in lazer's own acronyms (`classifyLazerMods`):
 | Supported | NF, EZ, HD, HR, SD, PF, DT, NC, HT, DC, FL, FI, CO (Cover), MR, CL, CS, AC, MU, HO, IN, DA, RD, DS, key mods, any acronym not named above | analyzed |
 
 Which mods count is one rule for osu! scores and imports, `playModRules` in
-`features/player-skills.ts`: change it there and both follow. `validation.ts`
+`src/skills/rules.ts` (`native/crates/skills-core/src/mods.rs`): change it there and both follow. `validation.ts`
 only adds what the file itself can fail: automated play, mods the game cannot
 combine, and a shuffle the replay judge cannot rebuild (stable's RD and CO
 always, for want of a seed or a second stage). Key mods and Dual Stages do

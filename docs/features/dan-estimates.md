@@ -19,7 +19,7 @@ Chart dan verdicts, and how player clears turn them into a player dan. Classific
 
 ## What a clear credits
 
-`backend/src/dan/dan-credit.ts`; the per-ladder anchors are in `danCreditOptionsFor`.
+`backend/native/crates/skills-dan/src/credit.rs`; the per-ladder anchors are in `dan_credit_options_for`. `backend/src/dan/dan-credit.ts` is the calculator page's copy, held to it by a test.
 
 - The ladder's bar is the zero point: a bare pass credits the chart's full rawDan. Above the bar, accuracy earns a bonus on normalized headroom (+0.35 at half, +1.5 at 100%; the span is never narrower than `DAN_CREDIT_BONUS_MIN_SPAN`). Below it, a pass within the decay window credits a reduced level, continuous from the bar with no step (rice: 5 points, -1.25 at four under, -1.5 at five).
 - **6K/7K LN**: same bonus, a 3-point decay with a knee at a third of the window.

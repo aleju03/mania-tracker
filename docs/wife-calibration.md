@@ -1,6 +1,6 @@
 # Shared osu!mania score-to-Wife calibration
 
-`features/wife-calibration.ts` supplies the accuracy goals for player skills
+`backend/native/crates/skills-core/src/wife.rs` supplies the accuracy goals for player skills
 versions 36 and later. Calibration version 2 (player skills v39) refines the
 lazer hold-share contexts using native 7K LN replay rescores. It replaces
 uniform judgment-band averaging and the old lazer LN blend toward raw osu
@@ -52,7 +52,7 @@ Improving any judgment cannot reduce either prediction. Tap predictions also
 obey the exact range permitted by their judgment bands. Hold share conditions
 the score observation model; it never multiplies chart difficulty.
 
-Coefficients are static TypeScript arrays in `wife-calibration-*-model.ts`.
+Coefficients are static arrays in the same crate.
 There are no runtime fits, player IDs or chart identity overrides. The offline
 fit uses nonnegative least squares, ridge 0.00001, weights 1 for strict exact
 reconstructions and 0.35 for the secondary quantized group, each divided by
