@@ -110,6 +110,7 @@ Backend, all under `backend/src/integrations/companella/`:
 | `imports-aggregate.ts` | The imports' part of a merge's inputs, in a module a read thread can run without loading the merge. |
 | `live-plays.ts` | Live plays off the job queue: what an accepted one sets off, one player's plays in order, and the switch and slot count of their thread. |
 | `live-play-thread.ts` | The thread live plays run on when switched on, with its own database connection; the worker publishes what it accepts. |
+| `skill-merge-thread.ts` | The thread the merge jobs run on, one at a time, with its own database connection. The steps are in `skill-merge-step.ts`. |
 | `import-progress.ts` | How far a player's import is, and pausing or cancelling it. |
 | `read-ahead.ts`, `replay-ranges.ts` | Fetch the next plays' replays before their turn, a player's next 100 together, with one request for neighbours in one object. Packing reads its groups the same way. |
 | `import-refusals.ts` | Whose play a refused import was matched with, for the admin. |
