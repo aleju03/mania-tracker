@@ -147,8 +147,8 @@ export function StreakStat({ days, startDay, playedToday, grownTo }: StreakStatP
       return;
     }
 
-    // First sight burns up from day one; a play landing grows it from where it was.
-    const start = from == null ? 1 : Math.min(from, days);
+    // It opens at its full size; a play landing grows it from where it was.
+    const start = from == null ? days : Math.min(from, days);
     const growMs = start >= days ? 0 : Math.min(1500, 450 + Math.log(days / Math.max(1, start)) * 260);
     // Each visit joins the fire at another moment, and stays with it.
     offsetRef.current ??= Math.random() * 5000;
@@ -197,7 +197,7 @@ export function StreakStat({ days, startDay, playedToday, grownTo }: StreakStatP
     gustRef.current = 1;
   };
   const since = startDay
-    ? formatDateTime(new Date(`${startDay}T00:00:00`), "en-US", { month: "short", day: "numeric", ...(days > 365 ? { year: "numeric" } : {}) })
+    ? formatDateTime(new Date(`${startDay}T00:00:00`), "en-US", { month: "short", day: "numeric", ...(startDay.startsWith(`${new Date().getFullYear()}-`) ? {} : { year: "numeric" }) })
     : null;
   const detail = playedToday === false ? t`no plays yet today` : since ? t`since ${since}` : null;
 
