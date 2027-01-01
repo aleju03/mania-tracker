@@ -121,6 +121,12 @@ contribute; pending, unsupported and vibro-excluded plays cannot. Existing
 OD, EZ, chart eligibility, accuracy, family limits and quorum rules still
 apply.
 
+A merge reads the player's chunks first and keeps each one that gives back
+exactly the plays its new one would hold; only the others are packed, and each
+of those is unpacked and compared before it is saved. The save and the reads
+before it give up the thread between steps (`shared/turns.ts`), and a player's
+merges run one at a time.
+
 ### Charts osu! does not have
 
 An import counts on a "local chart" (a 7K BMS convert, say) when its chart is
