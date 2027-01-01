@@ -6,7 +6,7 @@ import { getServerLiveBackendUrl } from "./live-backend";
 /* Local imports waiting for an admin (/admin/bridgers?tab=holds), one entry
    per player: flagged ones count until rejected, held ones only once counted. */
 
-export type HoldReason = "other_player_name" | "above_level" | "no_level" | "refused_name" | "copied_inputs" | "generated_inputs";
+export type HoldReason = "other_player_name" | "above_level" | "no_level" | "refused_name" | "copied_inputs" | "generated_inputs" | "slowed_play";
 
 export interface HeldName {
   nameKey: string;

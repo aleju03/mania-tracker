@@ -305,7 +305,18 @@ hold-heavy charts), gaps with one unchanged key state are tried instead; key
 repeat makes those read fast, so they may confirm a claim and never count
 against one.
 
-A flag holds nothing back: the play keeps its review state and counts like any
+A rated stable play whose measured rate is under 0.80 of the claim is held for
+the admin (`slowed_play` in `companella_name_holds`, `readsSlowed`). The share
+of slow windows alone does not hold one: that and unrated plays are where honest
+mashes land, as constant presses leave few idle frames (0.82 on a 14 second one).
+A play from before February 2025
+that reads 1.015 to 1.11x is not held either: it may be an osu!lazer play carried
+into stable's files, from when lazer's clock ignored the speed (below). In 459,000
+imports 30 plays were that and nothing else spoke against them; the 18 the rule
+does hold were all held by the other checks already (2027-01-01). A client with custom
+rates writes only DT, so its plays at other speeds are held as well.
+
+Any other flag holds nothing back: the play keeps its review state and counts like any
 other. The verdict is stored on the timing row as `rate_check_json` (with
 `suspicious`), the owner's copy of the timing leaves it out, and no security
 event is written, so the player never sees it. Each flag logs
@@ -328,7 +339,15 @@ osu!lazer records on the same clock, each gap rounded to a whole millisecond,
 so the same check reads a lazer replay against the speed its rate mod was set
 to. The 39 lazer replays above (30 at 1.0x, 9 between 1.05x and 1.5x) all read
 `consistent`, at 1.02 to 1.04 of the claim. A lazer speed moves in steps of
-0.01, and a claim within 10% of the real rate reads as consistent. Rows
+0.01, and a claim within 10% of the real rate reads as consistent.
+
+Older releases differ at a changed speed (`lazer-history.ts`). Before 2025.118.0
+the 60 Hz clock ignored the speed, so the frames read about 1.0x whatever was
+played: the verdict is `unscaled_clock`, never flagged. Before 2023.908.0 the
+hit windows ignored it too, so those plays are judged by the windows of 1.0x.
+Six such DT plays went from 2.2 to 7.7 points off their header to 0.4 at most.
+The replay names its release since December 2023; without one the format number
+decides, and within 30000003 the day of the play. Rows
 checked before 2026-10-01 carry `not_stable` for a lazer header, which the
 check did not read then.
 

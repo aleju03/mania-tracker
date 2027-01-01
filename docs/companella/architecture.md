@@ -117,6 +117,8 @@ Backend, all under `backend/src/integrations/companella/`:
 | `ownership.ts` | Whether a local import is another player's, looks made up, or is past what the player has shown, and the admin's decisions on names. |
 | `timing-match.ts` | The press-timing signature two plays are compared by, and the test for generated presses. |
 | `timing-signature-cell.ts` | That signature packed. |
+| `lazer-history.ts` | What older osu!lazer releases did differently at a changed speed: hit windows and the replay clock. |
+| `stored-rate-checks.ts` | Gives plays already imported what a new one gets from the speed check, once. |
 | `replay-import.ts` | Admin replay imports: a player's `.osr` files dropped on `/admin/bridgers?tab=import`, staged as ordinary submissions and fed to the lane a few at a time (see "Admin replay imports"). |
 | `manual-scores.ts` | Plays an admin enters by hand on `/admin/players?tab=add`, with no replay: staged as submissions the ordinary job rates (see "Admin manual entries"). |
 | `bancho-py.ts` | Plays from a private server that runs bancho.py, in "Add a missing score": the account link, the rate-limited API client, the cached play lists, and staging a play as a manual entry. One `BanchoPyServer` per server, told apart by a spec. |

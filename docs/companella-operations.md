@@ -298,8 +298,13 @@ event), a blocked account's plays, a ban's holds, removed plays, Etterna plays
 and a play whose frames read slower than its mods claim. A play it cannot read
 after five runs of its page is named in `companella_held_play_recheck_gave_up`
 and stays held. It runs once per done key
-(`companella_held_play_recheck_done:v1`): bump the key with the next judge
-change that should reach held plays.
+(`companella_held_play_recheck_done:v2`): bump the key with the next judge
+change that should reach held plays. v2 is for osu!lazer plays at a changed
+speed from before 2023.908.0, which were judged by the wrong windows. Its first
+page also runs `stored-rate-checks.ts` over the plays already imported: it
+holds the rated stable ones that read slower than they claim and takes the flag
+off osu!lazer plays from before its clock followed the speed
+(`companella_stored_rate_checks`: `held`, `players`, `unflagged`).
 
 `stable-copy-sweep.ts` is the one-time pass for stable copies of lazer plays at
 another speed ("The key presses" in `companella/submissions.md`) among the plays stored
@@ -327,11 +332,12 @@ judge, Wife3 or osu! columns were wrong is put right. It never holds a play.
 
 ## Rate flags
 
-A play whose frames do not confirm the speed its mods claim is not held. It
-counts, the player is not told, and `/admin/bridgers?tab=flags` lists it (each
+A play whose frames do not confirm the speed its mods claim is not held, with
+one exception: a rated stable play whose whole reading is under 0.80 of the claim is held
+(`slowed_play`) and waits on `/admin/bridgers?tab=holds`. Any other counts, the player is not told, and `/admin/bridgers?tab=flags` lists it (each
 one also logs `companella_rate_suspicious`). "Frames read slower" is the one to
-act on: `claimed_rate_too_high` never happened on an honest replay in the
-measurement, and a NoMod replay relabelled DT reads about 1.00x against a 1.50x
+act on. Honest plays with that verdict exist, all of them vibro mashes the site does
+not rate, and a NoMod replay relabelled DT reads about 1.00x against a 1.50x
 claim. "Unreadable" is mostly honest: about 6% of honest DT plays have too few
 idle frames to read or come from a game at 60 fps or below. Exclude takes a play
 out of its owner's preview (`quarantined` through the review route); Restore
