@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { RefreshCw, Search, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { ConfirmModal } from "../../ui/ConfirmModal";
 import { Skeleton } from "../../ui/LoadingSkeleton";
@@ -9,6 +9,7 @@ import { Pagination } from "../../ui/Pagination";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { listRateFlags, removeCompanellaPlay, setRateFlagHeld, type RateFlag, type RateFlagFilter } from "../../../lib/companella-rate-flags";
 import { formatNumber, formatTimeAgo } from "../../../lib/format";
+import { useListedPage } from "./use-listed-page";
 
 const PAGE_SIZE = 50;
 
@@ -176,40 +177,28 @@ export function CompanellaFlagsPanel({ filter, page, query, onFilterChange, onPa
     return () => clearTimeout(timer);
   }, [searchInput, query, onQueryChange]);
   const offset = page * PAGE_SIZE;
-  const [entries, setEntries] = useState<RateFlag[] | null>(null);
-  const [total, setTotal] = useState(0);
   // Each tab's last known count, so a tab switch never shows one list's count on another's tab.
   const [totals, setTotals] = useState<Partial<Record<RateFlagFilter, number>>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [removeAsk, setRemoveAsk] = useState<RateFlag | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const requestRef = useRef(0);
 
-  const load = useCallback(async () => {
-    const request = ++requestRef.current;
-    try {
-      const page = await listRateFlags({ data: { filter, limit: PAGE_SIZE, offset, ...(query ? { query } : {}) } });
-      if (request !== requestRef.current) return;
-      setEntries(page.entries);
-      setTotal(page.total);
-      setTotals((current) => ({ ...current, [filter]: page.total }));
-      setError(null);
-    } catch {
-      if (request !== requestRef.current) return;
-      setEntries([]);
-      setError("Could not load flags.");
-    }
-  }, [filter, offset, query]);
-
-  useEffect(() => { void load(); }, [load]);
   // The tab counts are for one search at a time.
   useEffect(() => { setTotals({}); }, [query]);
+  const fetchPage = useCallback(async () => {
+    const page = await listRateFlags({ data: { filter, limit: PAGE_SIZE, offset, ...(query ? { query } : {}) } });
+    setTotals((current) => ({ ...current, [filter]: page.total }));
+    return page;
+  }, [filter, offset, query]);
+  const { page: shown, loading, failed, narrowing, load } = useListedPage(`${filter}:${offset}`, query, fetchPage);
+  const entries = shown?.entries;
+  const total = shown?.total ?? 0;
 
   const hold = useCallback(async (entry: RateFlag, held: boolean) => {
     setBusyId(entry.scoreId);
     try {
       await setRateFlagHeld({ data: { scoreId: entry.scoreId, held } });
-      await load();
+      await load(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "That did not go through.");
     } finally {
@@ -224,10 +213,10 @@ export function CompanellaFlagsPanel({ filter, page, query, onFilterChange, onPa
     try {
       if (entry.reviewState === "clear") await setRateFlagHeld({ data: { scoreId: entry.scoreId, held: true } });
       await removeCompanellaPlay({ data: { scoreId: entry.scoreId } });
-      await load();
+      await load(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "That did not go through.");
-      await load();
+      await load(true);
     } finally {
       setBusyId(null);
     }
@@ -254,9 +243,12 @@ export function CompanellaFlagsPanel({ filter, page, query, onFilterChange, onPa
     <div className="space-y-3">
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <SegmentedControl id="companella-flags-filter" value={filter} options={filterOptions} onChange={changeFilter} />
-          <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-            <div className="relative w-full min-w-0 sm:w-[260px]">
+          {/* Wider than a phone once the counts are in, so it scrolls on its own row. */}
+          <div className="max-w-full overflow-x-auto whitespace-nowrap scrollbar-hide">
+            <SegmentedControl id="companella-flags-filter" value={filter} options={filterOptions} onChange={changeFilter} />
+          </div>
+          <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+            <div className="relative min-w-0 flex-1 sm:w-[260px] sm:flex-none">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-osu-f1" />
               <input
                 value={searchInput}
@@ -277,8 +269,8 @@ export function CompanellaFlagsPanel({ filter, page, query, onFilterChange, onPa
                 </button>
               ) : null}
             </div>
-            <button onClick={() => void load()} disabled={busyId != null} className={ACTION_CLASS} aria-label="Refresh">
-              <RefreshCw size={13} />
+            <button onClick={() => void load()} disabled={busyId != null} className={`${ACTION_CLASS} flex-shrink-0`} aria-label="Refresh">
+              <RefreshCw size={13} className={loading ? "animate-spin" : undefined} />
               <span>Refresh</span>
             </button>
           </div>
@@ -286,6 +278,7 @@ export function CompanellaFlagsPanel({ filter, page, query, onFilterChange, onPa
         <p className="text-[12px] text-osu-f1">{FILTERS.find((option) => option.value === filter)?.hint}</p>
       </div>
 
+      {failed ? <p className="text-[12px] text-osu-red-light">Could not load flags.</p> : null}
       {error ? (
         <div className="flex items-start gap-2 text-[12px] text-osu-red-light">
           <p className="min-w-0 flex-1 pt-0.5">{error}</p>
@@ -295,25 +288,25 @@ export function CompanellaFlagsPanel({ filter, page, query, onFilterChange, onPa
         </div>
       ) : null}
 
-      {entries === null ? (
-        <div className="rounded-md border border-osu-b3/20 bg-osu-b5/60 divide-y divide-osu-b3/20">
-          {Array.from({ length: 4 }, (_, index) => (
+      {entries === undefined ? (loading ? (
+        <div role="status" aria-label="Loading flagged plays" className="rounded-md border border-osu-b3/20 bg-osu-b5/60 divide-y divide-osu-b3/20">
+          {Array.from({ length: 8 }, (_, index) => (
             <div key={index} className="px-3 py-3 flex items-center gap-3">
-              <Skeleton className="h-[34px] w-[64px] rounded" />
-              <div className="flex-1 space-y-2">
+              <Skeleton className="h-[34px] w-[64px] flex-shrink-0 rounded" />
+              <div className="min-w-0 flex-1 space-y-2">
                 <Skeleton className="h-[15px] w-[180px] max-w-[70%] rounded" />
                 <Skeleton className="h-[13px] w-[320px] max-w-[90%] rounded" />
               </div>
             </div>
           ))}
         </div>
-      ) : entries.length === 0 ? (
+      ) : null) : entries.length === 0 ? (
         <div className="rounded-md border border-osu-b3/20 bg-osu-b5/60 px-3 py-6 text-center text-[12px] text-osu-f1">
           {query ? "No flagged plays for that player." : "Nothing flagged."}
         </div>
       ) : (
         <>
-          <div className="rounded-md border border-osu-b3/20 bg-osu-b5/60 overflow-hidden divide-y divide-osu-b3/20">
+          <div aria-busy={loading} className={`rounded-md border border-osu-b3/20 bg-osu-b5/60 overflow-hidden divide-y divide-osu-b3/20 transition-opacity duration-150 ${narrowing ? "opacity-50" : ""}`}>
             {entries.map((entry) => (
               <RateFlagRow
                 key={entry.scoreId}

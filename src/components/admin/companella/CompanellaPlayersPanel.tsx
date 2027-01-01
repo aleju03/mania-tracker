@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, RefreshCw, RotateCcw, Search, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ConfirmModal } from "../../ui/ConfirmModal";
 import { CountryFlag } from "../../ui/CountryFlag";
@@ -10,6 +10,7 @@ import { Pagination } from "../../ui/Pagination";
 import { SegmentedControl } from "../../ui/SegmentedControl";
 import { setCompanellaAccountBlocked } from "../../../lib/banned-users";
 import {
+  listCompanellaAccountFlags,
   listCompanellaAccountPlays,
   listCompanellaAccounts,
   type CompanellaAccount,
@@ -20,6 +21,7 @@ import {
 } from "../../../lib/companella-accounts";
 import { removeCompanellaPlay, setRateFlagHeld } from "../../../lib/companella-rate-flags";
 import { formatAccuracy, formatNumber, formatTimeAgo } from "../../../lib/format";
+import { useListedPage } from "./use-listed-page";
 
 const PAGE_SIZE = 50;
 const PLAYS_PAGE_SIZE = 20;
@@ -121,7 +123,7 @@ function AccountRow({
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-osu-f1">
             <span className="text-osu-l2">{plural(entry.plays, "play")}</span>
             {entry.heldPlays > 0 ? <span className="text-amber-300">{formatNumber(entry.heldPlays)} excluded</span> : null}
-            {entry.flaggedPlays > 0 ? <span className="text-osu-red-light">{formatNumber(entry.flaggedPlays)} rate flagged</span> : null}
+            {entry.flaggedPlays ? <span className="text-osu-red-light">{formatNumber(entry.flaggedPlays)} rate flagged</span> : null}
             <span>{plural(entry.activeConnections, "connection")}</span>
             {entry.lastPlayAt ? <When iso={entry.lastPlayAt} prefix="last play" /> : null}
             {entry.blockedAt ? <When iso={entry.blockedAt} prefix="blocked" /> : null}
@@ -270,8 +272,7 @@ export function CompanellaPlayersPanel({
 }) {
   const [searchInput, setSearchInput] = useState(query);
   const offset = page * PAGE_SIZE;
-  const [entries, setEntries] = useState<CompanellaAccount[] | null>(null);
-  const [total, setTotal] = useState(0);
+  const [flags, setFlags] = useState<Record<string, number>>({});
   const [counts, setCounts] = useState<CompanellaAccountCounts | null>(null);
   const [openId, setOpenId] = useState<number | null>(userId ?? null);
   const [plays, setPlays] = useState<Record<number, Loadable<Paged<CompanellaAccountPlay>>>>({});
@@ -284,7 +285,6 @@ export function CompanellaPlayersPanel({
   const [removeAsk, setRemoveAsk] = useState<{ entry: CompanellaAccount; play: CompanellaAccountPlay } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const requestRef = useRef(0);
 
   useEffect(() => { setSearchInput(query); }, [query]);
 
@@ -294,23 +294,23 @@ export function CompanellaPlayersPanel({
     return () => clearTimeout(timer);
   }, [searchInput, query, onQueryChange]);
 
-  const load = useCallback(async () => {
-    const request = ++requestRef.current;
-    try {
-      const page = await listCompanellaAccounts({ data: { filter, query, limit: PAGE_SIZE, offset } });
-      if (request !== requestRef.current) return;
-      setEntries(page.entries);
-      setTotal(page.total);
-      if (page.counts) setCounts(page.counts);
-      setError(null);
-    } catch {
-      if (request !== requestRef.current) return;
-      setEntries([]);
-      setError("Could not load Companella players.");
+  const fetchPage = useCallback(async () => {
+    const page = await listCompanellaAccounts({ data: { filter, query, limit: PAGE_SIZE, offset } });
+    if (page.counts) setCounts(page.counts);
+    const unread = page.entries.filter((entry) => entry.flaggedPlays == null && entry.plays > 0).map((entry) => entry.userId);
+    if (unread.length > 0) {
+      void listCompanellaAccountFlags({ data: { userIds: unread } })
+        .then((found) => setFlags((current) => ({ ...current, ...Object.fromEntries(unread.map((id) => [id, found[id] ?? 0])) })))
+        .catch(() => {});
     }
+    return page;
   }, [filter, query, offset]);
-
-  useEffect(() => { void load(); }, [load]);
+  const { page: shown, loading, failed, narrowing, load } = useListedPage(`${filter}:${offset}`, query, fetchPage);
+  const entries = useMemo(
+    () => shown?.entries.map((entry) => ({ ...entry, flaggedPlays: entry.flaggedPlays ?? flags[entry.userId] ?? null })),
+    [shown, flags],
+  );
+  const total = shown?.total ?? 0;
 
   const loadPlays = useCallback(async (userId: number, page: number) => {
     try {
@@ -345,7 +345,7 @@ export function CompanellaPlayersPanel({
     try {
       await run();
       if (done) setMessage(done);
-      await load();
+      await load(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "That did not go through.");
     } finally {
@@ -435,25 +435,29 @@ export function CompanellaPlayersPanel({
           ) : null}
         </div>
         <button onClick={refresh} disabled={busyId != null} className={`${ACTION_CLASS} ml-auto sm:ml-0`} aria-label="Refresh">
-          <RefreshCw size={13} />
+          <RefreshCw size={13} className={loading ? "animate-spin" : undefined} />
           <span>Refresh</span>
         </button>
       </div>
       <p className="text-[12px] text-osu-f1">Exclude keeps a play out of the results without deleting it. Restore lets it count again.</p>
 
+      {failed ? <p className="text-[12px] text-osu-red-light">Could not load Companella players.</p> : null}
       {error ? <Notice text={error} tone="error" onDismiss={() => setError(null)} /> : null}
       {message ? <Notice text={message} onDismiss={() => setMessage(null)} /> : null}
 
-      {entries === null ? (
-        <div className="rounded-md border border-osu-b3/20 bg-osu-b5/60 divide-y divide-osu-b3/20">
-          {Array.from({ length: 4 }, (_, index) => (
+      {entries === undefined ? (loading ? (
+        <div role="status" aria-label="Loading players" className="rounded-md border border-osu-b3/20 bg-osu-b5/60 divide-y divide-osu-b3/20">
+          {Array.from({ length: 8 }, (_, index) => (
             <div key={index} className="px-3 py-3 flex items-center gap-3">
-              <Skeleton className="h-9 w-9 rounded-full" />
-              <Skeleton className="h-[15px] w-[220px] max-w-[60%] rounded" />
+              <Skeleton className="h-9 w-9 flex-shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-[15px] w-[180px] max-w-[60%] rounded" />
+                <Skeleton className="h-[11px] w-[260px] max-w-[85%] rounded" />
+              </div>
             </div>
           ))}
         </div>
-      ) : entries.length === 0 ? (
+      ) : null) : entries.length === 0 ? (
         <div className="rounded-md border border-osu-b3/20 bg-osu-b5/60 px-3 py-6 text-center text-[12px] text-osu-f1">
           {query ? "Nobody matches." : filter === "blocked" ? "Nobody is blocked."
             : filter === "hashi" ? "Nobody has connected Hashi yet."
@@ -462,7 +466,7 @@ export function CompanellaPlayersPanel({
         </div>
       ) : (
         <>
-          <div className="rounded-md border border-osu-b3/20 bg-osu-b5/60 overflow-hidden divide-y divide-osu-b3/20">
+          <div aria-busy={loading} className={`rounded-md border border-osu-b3/20 bg-osu-b5/60 overflow-hidden divide-y divide-osu-b3/20 transition-opacity duration-150 ${narrowing ? "opacity-50" : ""}`}>
             {entries.map((entry) => (
               <AccountRow
                 key={entry.userId}

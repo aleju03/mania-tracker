@@ -11,6 +11,7 @@ import { getI18n, loadLocaleCatalog } from "../lib/i18n";
 
 const api = vi.hoisted(() => ({
   listCompanellaAccounts: vi.fn(),
+  listCompanellaAccountFlags: vi.fn(),
   listCompanellaAccountPlays: vi.fn(),
   listRateFlags: vi.fn(),
   setRateFlagHeld: vi.fn(),
@@ -52,6 +53,7 @@ beforeEach(() => {
     rateCheck: { verdict: "claimed_rate_too_high", claimedRate: 1.5, measuredRate: 1, windows: 10 },
   };
   api.listCompanellaAccounts.mockImplementation(async () => ({ total: 1, entries: [{ ...account }] }));
+  api.listCompanellaAccountFlags.mockImplementation(async () => ({}));
   api.listCompanellaAccountPlays.mockImplementation(async () => ({ total: 1, entries: [{ ...play }] }));
   api.listRateFlags.mockImplementation(async () => ({ total: 1, entries: [{ ...flag }] }));
   api.setRateFlagHeld.mockImplementation(async ({ data }: { data: { held: boolean } }) => {
@@ -193,6 +195,34 @@ describe("Companella admin moderation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Unblock Companella" }));
     await screen.findByRole("button", { name: "Block Companella" });
     expect(api.setCompanellaAccountBlocked).toHaveBeenLastCalledWith({ data: { userId: USER_ID, blocked: false } });
+  });
+
+  it("shows loading rows on a new filter, the last list on one opened before, and the rate flags after the list", async () => {
+    let answer: (page: unknown) => void = () => {};
+    let sendFlags: (flags: unknown) => void = () => {};
+    const named = (username: string, userId: number) => ({ total: 1, entries: [{ ...account, username, userId, flaggedPlays: null }] });
+    const wait = () => api.listCompanellaAccounts.mockImplementation(() => new Promise((resolve) => { answer = resolve; }));
+    api.listCompanellaAccounts.mockImplementation(async () => named("Everyone", 1));
+    api.listCompanellaAccountFlags.mockImplementation(() => new Promise((resolve) => { sendFlags = resolve; }));
+    await openPage("/admin/bridgers");
+    await screen.findByText("Everyone");
+    expect(screen.queryByText(/rate flagged/)).toBeNull();
+    await act(async () => { sendFlags({ 1: 3 }); });
+    expect(screen.getByText("3 rate flagged")).toBeTruthy();
+
+    wait();
+    fireEvent.click(screen.getByRole("button", { name: /Hashi/ }));
+    await screen.findByRole("status", { name: "Loading players" });
+    expect(screen.queryByText("Everyone")).toBeNull();
+    await act(async () => { answer(named("OnHashi", 2)); });
+    expect(screen.getByText("OnHashi")).toBeTruthy();
+    expect(screen.queryByRole("status", { name: "Loading players" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /All players/ }));
+    await screen.findByText("Everyone");
+    expect(screen.queryByText("OnHashi")).toBeNull();
+    await act(async () => { answer(named("Newest", 3)); });
+    expect(screen.getByText("Newest")).toBeTruthy();
   });
 
   it("filters players to Hashi and shows how many are on each filter", async () => {

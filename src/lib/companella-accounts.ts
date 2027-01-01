@@ -20,8 +20,9 @@ export interface CompanellaAccount {
   countryCode: string | null;
   plays: number;
   heldPlays: number;
-  /* Plays whose replay frames did not confirm the speed their mods claim. */
-  flaggedPlays: number;
+  /* Plays whose replay frames did not confirm the speed their mods claim.
+     Null until listCompanellaAccountFlags answers. */
+  flaggedPlays: number | null;
   activeConnections: number;
   lastPlayAt: string | null;
   blockedAt: string | null;
@@ -70,10 +71,23 @@ export const listCompanellaAccounts = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<Paged<CompanellaAccount> & { counts?: CompanellaAccountCounts }> => {
     const { requireAdminAccess } = await import("./auth");
     await requireAdminAccess("List Companella players");
-    const query = new URLSearchParams({ filter: data.filter, q: data.query, limit: String(data.limit), offset: String(data.offset) });
+    const query = new URLSearchParams({ filter: data.filter, q: data.query, limit: String(data.limit), offset: String(data.offset), flags: "0" });
     const response = await adminFetch(`/api/admin/companella/accounts?${query.toString()}`);
     if (!response.ok) throw new Error(`Server ${response.status} for /api/admin/companella/accounts`);
     return await response.json() as Paged<CompanellaAccount> & { counts?: CompanellaAccountCounts };
+  });
+
+/* Rate flagged plays by user id, for the accounts on one page: slower than the list, so asked for after it. */
+export const listCompanellaAccountFlags = createServerFn({ method: "GET" })
+  .validator((data: { userIds?: unknown }) => ({
+    userIds: (Array.isArray(data?.userIds) ? data.userIds : []).map(Number).filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, 200),
+  }))
+  .handler(async ({ data }): Promise<Record<string, number>> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("List Companella players");
+    const response = await adminFetch(`/api/admin/companella/accounts/flags?ids=${data.userIds.join(",")}`);
+    if (!response.ok) throw new Error(`Server ${response.status} for /api/admin/companella/accounts/flags`);
+    return (await response.json() as { flagged?: Record<string, number> }).flagged ?? {};
   });
 
 export const listCompanellaAccountPlays = createServerFn({ method: "GET" })
