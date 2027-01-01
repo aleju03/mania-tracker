@@ -803,7 +803,7 @@ export function playBladeRip(blade: SupporterBladeId | null, sound?: { cut: stri
 }
 
 /* The pack run's sounds. Rendered cues, not live synth:
-   scripts/audio/pack-run-sfx.py layers recorded foley with sampled acoustic
+   backend/scripts/audio/pack-run-sfx.py layers recorded foley with sampled acoustic
    instruments for each beat of the run (see public/audio/packs/run/README.md)
    and writes public/audio/packs/run/. A cue that has not decoded yet stays
    silent; prefetchRunSounds() starts every decode ahead of the table.
@@ -855,7 +855,7 @@ const RUN_CUES = {
   "ui-tap": { slot: 0.14, count: 2 },
   /* A 727 on the table: the owner's clip, not rendered by the script. */
   wysi: {},
-  /* Map cards and interest: scripts/audio/run-extra-sfx.sh. */
+  /* Map cards and interest: backend/scripts/audio/run-extra-sfx.sh. */
   played: {},
   interest: {},
 } satisfies Record<string, RunCueShape>;
@@ -865,7 +865,7 @@ export type RunCueName = keyof typeof RUN_CUES;
 /* Takes per scoring step type (the step sprites' slot count). */
 export const RUN_CHAIN_TAKES = 4;
 
-/* Bumped whenever scripts/audio/pack-run-sfx.py re-renders the set, so a
+/* Bumped whenever backend/scripts/audio/pack-run-sfx.py re-renders the set, so a
    cached copy of the old file is never decoded. */
 const RUN_SAMPLES_VERSION = 10;
 
@@ -978,7 +978,7 @@ export function playRunTotal(share: number) {
 }
 
 /* The fire-loop file holds FIRE_LOOP_SECONDS of flame padded on each side
-   with FIRE_LOOP_PAD of its own wrap (scripts/audio/pack-run-sfx.py), so
+   with FIRE_LOOP_PAD of its own wrap (backend/scripts/audio/pack-run-sfx.py), so
    looping between those points is seamless whether or not a decoder trims
    the mp3's encoder delay. */
 const FIRE_LOOP_PAD = 0.1;

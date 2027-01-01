@@ -255,7 +255,7 @@ export function getBeatmapAssetStorageKey(kind: BeatmapAssetKind, beatmapsetId: 
 // lives at blob/{kind}/{sha256}, and the per-set key holds a zero-byte pointer
 // whose `blobkey` metadata names it. Per-set keys written before this scheme
 // still hold the payload directly and are served as-is until the one-off
-// migration script converts them (scripts/migrate-r2-asset-dedup.mjs). The live
+// migration script converts them (backend/scripts/migrate-r2-asset-dedup.mjs). The live
 // backend applies the same scheme to blob/audio/ (backend/src/audio/r2-assets.ts).
 const BLOB_KEY_METADATA = "blobkey";
 

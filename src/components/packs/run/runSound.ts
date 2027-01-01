@@ -1,5 +1,5 @@
 /* Every sound the run table plays, by beat. Components call only these;
-   packSfx.ts owns decoding and playback, scripts/audio/pack-run-sfx.py renders
+   packSfx.ts owns decoding and playback, backend/scripts/audio/pack-run-sfx.py renders
    the cues.
 
    Pitch rules:
