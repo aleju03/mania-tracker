@@ -9407,6 +9407,10 @@ msgstr "No se pudieron leer los votos."
 msgid "Couldn't remove that nominee."
 msgstr "No se pudo eliminar ese nominado."
 
+#: src/components/maps/OwnRemovePlayButton.tsx
+msgid "Couldn't remove this play right now. Try again in a moment."
+msgstr "No se pudo eliminar esta jugada ahora. Intenta de nuevo en un momento."
+
 #: src/components/me/ImportedPlays.tsx
 #: src/components/me/MyDataPanel.tsx
 msgid "Couldn't remove those plays right now. Try again in a moment."
@@ -15580,6 +15584,10 @@ msgstr "No entra a la galería."
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "It stays out of the gallery. Using a theme on your profile is for supporters."
 msgstr "No entra a la galería. Usar un tema en tu perfil es para supporters."
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "It stops counting toward your ratings and dans, and you can't import it again."
+msgstr "Deja de contar para tus ratings y dans, y no la puedes volver a importar."
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "It used to be the 4th best pass across all your skills at once, and in practice that was just whatever you specialise in. Measured across 12,974 4K regular estimates, the old number sat a median of 0.14 levels above the player's single strongest skill, and 84% of players were within half a level of theirs. It was measuring your best pattern and calling that your dan. A real course does not work that way: it makes you clear a mix in one sitting. Averaging asks the same question."
@@ -25395,6 +25403,7 @@ msgid "remove"
 msgstr "eliminar"
 
 #: src/components/discord/FeedPlayersModal.tsx
+#: src/components/maps/OwnRemovePlayButton.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx
 #: src/components/skins/SkinImageRemoveModal.tsx
@@ -25561,6 +25570,10 @@ msgstr "Eliminar la subida: {label}"
 #~ msgid "Remove them"
 #~ msgstr "Eliminarlas"
 
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Remove this play?"
+msgstr "¿Eliminar esta jugada?"
+
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Remove this screenshot"
 msgstr "Eliminar esta captura"
@@ -25573,6 +25586,10 @@ msgstr "Eliminar subida"
 #: src/components/packs/MissingPlayerTile.tsx
 msgid "Remove wish"
 msgstr "Quitar de deseos"
+
+#: src/components/maps/OwnRemovePlayButton.tsx
+msgid "Removed"
+msgstr "Eliminada"
 
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Removed {removedSize} of files osu! never loads."

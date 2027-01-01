@@ -1909,6 +1909,11 @@ export function PlayerProfilePage({
           score={detailScore}
           username={user?.username ?? username}
           onClose={() => setDetailScore(null)}
+          onPlayRemoved={(importId) => {
+            if (user) forgetUserRecent(user.id);
+            setRecent((current) => current.filter((score) => score.companella?.importId !== importId));
+            setDetailScore(null);
+          }}
         />
       )}
 

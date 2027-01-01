@@ -5,6 +5,8 @@ import { getI18n } from "../lib/i18n";
 import { MyDataPanel } from "../components/me/MyDataPanel";
 
 export const Route = createFileRoute("/my-stats")({
+  // ?tab=imports opens the Imported plays tab, for links to it.
+  validateSearch: (search: Record<string, unknown>): { tab?: "imports" } => (search.tab === "imports" ? { tab: "imports" } : {}),
   head: ({ match }) => {
     const i18n = getI18n(match.context.locale);
     return {

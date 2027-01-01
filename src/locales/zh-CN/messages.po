@@ -9419,6 +9419,10 @@ msgstr "无法读取投票。"
 msgid "Couldn't remove that nominee."
 msgstr "无法移除该提名。"
 
+#: src/components/maps/OwnRemovePlayButton.tsx
+msgid "Couldn't remove this play right now. Try again in a moment."
+msgstr "现在无法移除这个成绩，请稍后再试。"
+
 #: src/components/me/ImportedPlays.tsx
 #: src/components/me/MyDataPanel.tsx
 msgid "Couldn't remove those plays right now. Try again in a moment."
@@ -15592,6 +15596,10 @@ msgstr "不会进入画廊。"
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "It stays out of the gallery. Using a theme on your profile is for supporters."
 msgstr "不会进入画廊。在主页上使用主题仅限支持者。"
+
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "It stops counting toward your ratings and dans, and you can't import it again."
+msgstr "它不再计入你的评分和段位，你也无法再次导入。"
 
 #: src/routes/dan-estimates.tsx
 #~ msgid "It used to be the 4th best pass across all your skills at once, and in practice that was just whatever you specialise in. Measured across 12,974 4K regular estimates, the old number sat a median of 0.14 levels above the player's single strongest skill, and 84% of players were within half a level of theirs. It was measuring your best pattern and calling that your dan. A real course does not work that way: it makes you clear a mix in one sitting. Averaging asks the same question."
@@ -25407,6 +25415,7 @@ msgid "remove"
 msgstr "移除"
 
 #: src/components/discord/FeedPlayersModal.tsx
+#: src/components/maps/OwnRemovePlayButton.tsx
 #: src/components/replay/ReplaySkinSettingsModal.tsx
 #: src/components/settings/SettingsPanel.tsx
 #: src/components/skins/SkinImageRemoveModal.tsx
@@ -25573,6 +25582,10 @@ msgstr "移除 {label} 的上传"
 #~ msgid "Remove them"
 #~ msgstr "移除"
 
+#: src/components/me/RemovePlaysSheet.tsx
+msgid "Remove this play?"
+msgstr "移除这个成绩？"
+
 #: src/components/skins/SkinSettingsModal.tsx
 msgid "Remove this screenshot"
 msgstr "移除这张截图"
@@ -25585,6 +25598,10 @@ msgstr "移除此次上传"
 #: src/components/packs/MissingPlayerTile.tsx
 msgid "Remove wish"
 msgstr "移出心愿单"
+
+#: src/components/maps/OwnRemovePlayButton.tsx
+msgid "Removed"
+msgstr "已移除"
 
 #: src/components/skins/SkinUploadForm.tsx
 msgid "Removed {removedSize} of files osu! never loads."

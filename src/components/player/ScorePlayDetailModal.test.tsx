@@ -2,6 +2,8 @@
 import { I18nProvider } from "@lingui/react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { AuthContext } from "#/lib/auth-context";
+import { ANONYMOUS_AUTH_STATE } from "#/lib/auth-shared";
 import { getI18n } from "#/lib/i18n";
 import type { LiveMapSearchEntry } from "#/lib/live-backend";
 import type { OsuScore } from "#/lib/types";
@@ -96,4 +98,20 @@ it("leaves a failed play without the panel", () => {
   render(wrap(<ScorePlayDetailModal score={{ ...importScore({ importId: "failed", replay: false }), passed: false }} username="player" onClose={() => {}} />));
   expect(screen.queryByText("Skill rating")).toBeNull();
   expect(fetchRatings).not.toHaveBeenCalled();
+});
+
+it("offers Remove on an app's play to the player whose play it is, and nobody else", () => {
+  loadLiveMapSearchEntry.mockResolvedValue(null);
+  const card = (viewerId: number | null) => wrap(
+    <AuthContext.Provider value={{ ...ANONYMOUS_AUTH_STATE, viewer: viewerId == null ? null : { id: viewerId, username: "viewer" } } as never}>
+      <ScorePlayDetailModal score={importScore({ importId: "own-import", replay: false })} username="player" onClose={() => {}} />
+    </AuthContext.Provider>,
+  );
+  for (const other of [null, 8]) {
+    render(card(other));
+    expect(screen.queryByRole("button", { name: "Remove" })).toBeNull();
+    cleanup();
+  }
+  render(card(7));
+  expect(screen.getByRole("button", { name: "Remove" })).toBeTruthy();
 });

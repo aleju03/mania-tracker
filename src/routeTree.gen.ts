@@ -105,6 +105,7 @@ import { Route as CompanellaUsageRouteImport } from './routes/companella_.usage'
 import { Route as DevOptInPreviewRouteImport } from './routes/dev.opt-in-preview'
 import { Route as DevOverjoySoundsRouteImport } from './routes/dev.overjoy-sounds'
 import { Route as DevRecentRatingsPreviewRouteImport } from './routes/dev.recent-ratings-preview'
+import { Route as DevRemovePlayPreviewRouteImport } from './routes/dev.remove-play-preview'
 import { Route as FarmHelperSplatRouteImport } from './routes/farm-helper/$'
 import { Route as GiftCodeRouteImport } from './routes/gift.$code'
 import { Route as HashiAuthorizeRouteImport } from './routes/hashi_.authorize'
@@ -654,6 +655,11 @@ const DevRecentRatingsPreviewRoute = DevRecentRatingsPreviewRouteImport.update({
   path: '/dev/recent-ratings-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevRemovePlayPreviewRoute = DevRemovePlayPreviewRouteImport.update({
+  id: '/dev/remove-play-preview',
+  path: '/dev/remove-play-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FarmHelperSplatRoute = FarmHelperSplatRouteImport.update({
   id: '/$',
   path: '/$',
@@ -1116,6 +1122,7 @@ export interface FileRoutesByFullPath {
   '/dev/opt-in-preview': typeof DevOptInPreviewRoute
   '/dev/overjoy-sounds': typeof DevOverjoySoundsRoute
   '/dev/recent-ratings-preview': typeof DevRecentRatingsPreviewRoute
+  '/dev/remove-play-preview': typeof DevRemovePlayPreviewRoute
   '/farm-helper/$': typeof FarmHelperSplatRoute
   '/gift/$code': typeof GiftCodeRoute
   '/hashi/authorize': typeof HashiAuthorizeRoute
@@ -1281,6 +1288,7 @@ export interface FileRoutesByTo {
   '/dev/opt-in-preview': typeof DevOptInPreviewRoute
   '/dev/overjoy-sounds': typeof DevOverjoySoundsRoute
   '/dev/recent-ratings-preview': typeof DevRecentRatingsPreviewRoute
+  '/dev/remove-play-preview': typeof DevRemovePlayPreviewRoute
   '/farm-helper/$': typeof FarmHelperSplatRoute
   '/gift/$code': typeof GiftCodeRoute
   '/hashi/authorize': typeof HashiAuthorizeRoute
@@ -1447,6 +1455,7 @@ export interface FileRoutesById {
   '/dev/opt-in-preview': typeof DevOptInPreviewRoute
   '/dev/overjoy-sounds': typeof DevOverjoySoundsRoute
   '/dev/recent-ratings-preview': typeof DevRecentRatingsPreviewRoute
+  '/dev/remove-play-preview': typeof DevRemovePlayPreviewRoute
   '/farm-helper/$': typeof FarmHelperSplatRoute
   '/gift/$code': typeof GiftCodeRoute
   '/hashi_/authorize': typeof HashiAuthorizeRoute
@@ -1614,6 +1623,7 @@ export interface FileRouteTypes {
     | '/dev/opt-in-preview'
     | '/dev/overjoy-sounds'
     | '/dev/recent-ratings-preview'
+    | '/dev/remove-play-preview'
     | '/farm-helper/$'
     | '/gift/$code'
     | '/hashi/authorize'
@@ -1779,6 +1789,7 @@ export interface FileRouteTypes {
     | '/dev/opt-in-preview'
     | '/dev/overjoy-sounds'
     | '/dev/recent-ratings-preview'
+    | '/dev/remove-play-preview'
     | '/farm-helper/$'
     | '/gift/$code'
     | '/hashi/authorize'
@@ -1944,6 +1955,7 @@ export interface FileRouteTypes {
     | '/dev/opt-in-preview'
     | '/dev/overjoy-sounds'
     | '/dev/recent-ratings-preview'
+    | '/dev/remove-play-preview'
     | '/farm-helper/$'
     | '/gift/$code'
     | '/hashi_/authorize'
@@ -2110,6 +2122,7 @@ export interface RootRouteChildren {
   DevOptInPreviewRoute: typeof DevOptInPreviewRoute
   DevOverjoySoundsRoute: typeof DevOverjoySoundsRoute
   DevRecentRatingsPreviewRoute: typeof DevRecentRatingsPreviewRoute
+  DevRemovePlayPreviewRoute: typeof DevRemovePlayPreviewRoute
   GiftCodeRoute: typeof GiftCodeRoute
   HashiAuthorizeRoute: typeof HashiAuthorizeRoute
   HashiLatestDotjsonRoute: typeof HashiLatestDotjsonRoute
@@ -2832,6 +2845,13 @@ declare module '@tanstack/react-router' {
       path: '/dev/recent-ratings-preview'
       fullPath: '/dev/recent-ratings-preview'
       preLoaderRoute: typeof DevRecentRatingsPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/remove-play-preview': {
+      id: '/dev/remove-play-preview'
+      path: '/dev/remove-play-preview'
+      fullPath: '/dev/remove-play-preview'
+      preLoaderRoute: typeof DevRemovePlayPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/farm-helper/$': {
@@ -3569,6 +3589,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevOptInPreviewRoute: DevOptInPreviewRoute,
   DevOverjoySoundsRoute: DevOverjoySoundsRoute,
   DevRecentRatingsPreviewRoute: DevRecentRatingsPreviewRoute,
+  DevRemovePlayPreviewRoute: DevRemovePlayPreviewRoute,
   GiftCodeRoute: GiftCodeRoute,
   HashiAuthorizeRoute: HashiAuthorizeRoute,
   HashiLatestDotjsonRoute: HashiLatestDotjsonRoute,

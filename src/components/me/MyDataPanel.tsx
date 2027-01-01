@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShownNames } from "../ui/UsernameText";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 
 import { PageHeader } from "../layout/PageHeader";
@@ -206,7 +206,22 @@ export function MyDataPanel() {
   const noDans = useNoDans();
   // Keep the feed tab and its pagination intact while exploring skill plays.
   const [skillPlaysView, setSkillPlaysView] = useState<"msd" | "dan" | "unrated" | null>(null);
-  const [importsOpen, setImportsOpen] = useState(false);
+  // ?tab=imports is the tab's own link. The click switches right away and the address follows.
+  const navigate = useNavigate();
+  const importsLinked = new URLSearchParams(location.searchStr).get("tab") === "imports";
+  const [importsOpen, setImportsShown] = useState(importsLinked);
+  useEffect(() => setImportsShown(importsLinked), [importsLinked]);
+  const setImportsOpen = (open: boolean) => {
+    setImportsShown(open);
+    if (open !== importsLinked) void navigate({ to: "/my-stats", search: open ? { tab: "imports" } : {}, replace: true, resetScroll: false });
+  };
+  // Opened from the link, the page starts at the tab instead of above it.
+  const scrollToTabsRef = useRef(importsLinked);
+  const tabsRef = useCallback((node: HTMLDivElement | null) => {
+    if (!node || !scrollToTabsRef.current) return;
+    scrollToTabsRef.current = false;
+    node.scrollIntoView?.({ block: "start" });
+  }, []);
 
   /* The viewer's supporter frame, name style and name font, as their profile wears them. */
   const [look, setLook] = useState<{ frame: SupporterAvatarFrameId | null; nameStyle: SupporterNameStyleId | null; nameFont: SupporterNameFontId | null; profileTheme: SupporterProfileThemeId | null; customTheme: CustomTheme | null } | null>(null);
@@ -621,7 +636,13 @@ export function MyDataPanel() {
   const showSkillTabs = canExploreSkills || (pending.skills && ratedBefore);
   const activeSkillPlaysView = !importsOpen && showSkillTabs && !(noDans && skillPlaysView === "dan") ? skillPlaysView : null;
   const feedOpen = !importsOpen && !activeSkillPlaysView;
+  // Another account starts at the feed again; the first one keeps the tab its link asked for.
+  const shownViewerRef = useRef(viewer?.id);
   useEffect(() => {
+    if (viewer?.id == null) return;
+    const switched = shownViewerRef.current != null && shownViewerRef.current !== viewer.id;
+    shownViewerRef.current = viewer.id;
+    if (!switched) return;
     setSkillPlaysView(null);
     setImportsOpen(false);
   }, [viewer?.id]);
@@ -909,7 +930,7 @@ export function MyDataPanel() {
         <>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <div className="mb-2 space-y-2">
+              <div ref={tabsRef} className="mb-2 scroll-mt-20 space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <FeedTab active={feedOpen && feedTab === "tracked"} onClick={() => openFeed("tracked")}>{t`Tracked`}</FeedTab>
                   <FeedTab active={feedOpen && feedTab === "top"} onClick={() => openFeed("top")}>{t`Top plays`}</FeedTab>

@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   importUploads: vi.fn(async (): Promise<unknown> => []),
   viewer: { id: 123, username: "player", countryCode: "CR", avatarUrl: null } as { id: number; username: string; countryCode: string; avatarUrl: null } | null,
   noDans: false,
+  searchStr: "",
+  navigate: vi.fn(),
   summary: vi.fn(),
   insights: vi.fn(),
   skills: vi.fn(),
@@ -31,7 +33,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../lib/auth-context", () => ({ useAuth: () => ({ viewer: mocks.viewer }) }));
 vi.mock("../../store", () => ({ useNoDans: () => mocks.noDans }));
 vi.mock("@tanstack/react-router", () => ({
-  useLocation: () => ({ pathname: "/my-stats", searchStr: "" }),
+  useLocation: () => ({ pathname: "/my-stats", searchStr: mocks.searchStr }),
+  useNavigate: () => mocks.navigate,
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }));
 vi.mock("../../lib/my-data", () => ({
@@ -129,6 +132,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.viewer = { id: 123, username: "player", countryCode: "CR", avatarUrl: null };
   mocks.noDans = false;
+  mocks.searchStr = "";
   answer(dashboard);
   mocks.insights.mockResolvedValue(null);
   mocks.imports.mockResolvedValue(noImports);
@@ -445,6 +449,16 @@ it("has the imported plays tab for a player with none and nothing rated", async 
   fireEvent.click(tab);
   expect(await screen.findByText(/No imported plays yet/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Remove all" })).toBeNull();
+});
+
+it("opens on the imported plays from their link, and leaves it with the tab", async () => {
+  mocks.searchStr = "?tab=imports";
+  mocks.imports.mockResolvedValue(imports);
+  render(panel());
+  expect(await screen.findByRole("button", { name: "select companella:a" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Tracked" }));
+  expect(screen.queryByRole("button", { name: "select companella:a" })).toBeNull();
+  expect(mocks.navigate).toHaveBeenCalledWith({ to: "/my-stats", search: {}, replace: true, resetScroll: false });
 });
 
 it("lists imports by upload, opens one, and removes only that one", async () => {

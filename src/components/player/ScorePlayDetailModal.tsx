@@ -134,12 +134,15 @@ export function ScorePlayDetailModal({
   username,
   onClose,
   scoreOnly = false,
+  onPlayRemoved,
 }: {
   score: OsuScore;
   username: string;
   onClose: () => void;
   /** Opened from the map's own Scores tab, which is still open underneath. */
   scoreOnly?: boolean;
+  /** The player removed this play, one an app sent, from the card. */
+  onPlayRemoved?: (importId: string) => void;
 }) {
   const { t, i18n } = useLingui();
   // An import of a local copy (a rate edit) has no id of its own; the card
@@ -240,6 +243,7 @@ export function ScorePlayDetailModal({
       onClose={onClose}
       play={play}
       scoreOnly={scoreOnly}
+      onPlayRemoved={onPlayRemoved}
       actions={canReplay || video ? (
         <>
           {canReplay ? (

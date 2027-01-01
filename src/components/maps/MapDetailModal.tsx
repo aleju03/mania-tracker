@@ -21,6 +21,7 @@ import type { ManiaBeatmap } from "../../lib/beatmap-parser";
 import { calculateManiaStarRating } from "../../lib/mania-star-rating";
 import { AdminRefreshMapButton } from "./AdminRefreshMapButton";
 import { AdminRemovePlayButton } from "./AdminRemovePlayButton";
+import { OwnRemovePlayButton } from "./OwnRemovePlayButton";
 import { danScaleContextFor, formatDanValue, getDanTierImageSrc } from "../../lib/dan-images";
 import { DanProgressRail } from "./DanProgressRail";
 import { PlayResults } from "./PlayResults";
@@ -221,6 +222,8 @@ export function PlayContextBlock({ play, entry }: { play: MapDetailPlayContext; 
   const rejected = play.dan?.rejection != null;
   const showSkills = !play.dan && play.rating != null;
 
+  // Side by side only where the score keeps the width its numbers need: the
+  // card's own width decides, since a window can be wide enough and the card not.
   return (
     <div className="@container flex flex-col gap-2.5">
       <div className={`grid gap-5 @[44rem]:gap-6 ${showRail || showSkills ? "@[44rem]:grid-cols-[minmax(0,1fr)_15rem]" : ""}`}>
@@ -896,6 +899,7 @@ export function MapDetailModal({
   initialRate = 1,
   starScale = "",
   scoreOnly = false,
+  onPlayRemoved,
 }: {
   entry: LiveMapSearchEntry | null;
   onClose: () => void;
@@ -909,6 +913,8 @@ export function MapDetailModal({
   actions?: ReactNode;
   /** Just the play, no tabs: the card was opened from this map's own Scores tab. */
   scoreOnly?: boolean;
+  /** The player removed this play, one an app sent, from the card. */
+  onPlayRemoved?: (importId: string) => void;
   play?: MapDetailPlayContext | null;
   // "pending" means `entry` is the stub a list already had in hand (title,
   // cover, keys) and the catalog entry is still in flight, so the modal opens
@@ -1258,6 +1264,7 @@ export function MapDetailModal({
   const hasBanner = entry != null && (setKnown || Object.keys(entry.covers ?? {}).length > 0);
   // The map's share link opens /maps, which a local chart is not on, so its
   // Share copies the score's link from either tab.
+  const viewerId = useAuth().viewer?.id;
   const shareScore = play != null && (shownTab === "score" || local);
 
   const riceTiles = active ? skillTiles([active]) : [];
@@ -1559,7 +1566,16 @@ export function MapDetailModal({
                   </button>
                   {actions}
                   {setKnown && !local ? <AdminRefreshMapButton beatmapsetId={entry.beatmapsetId} /> : null}
-                  {play?.userId != null ? (
+                  {play?.importId && viewerId != null && play.userId === viewerId ? (
+                    <OwnRemovePlayButton
+                      key={play.importId}
+                      importId={play.importId}
+                      title={`${entry.title} ${!entry.version || entry.version.startsWith("[") ? entry.version : `[${entry.version}]`}`.trim()}
+                      covers={entry.covers}
+                      hidden={!shareScore}
+                      onRemoved={onPlayRemoved}
+                    />
+                  ) : play?.userId != null ? (
                     <AdminRemovePlayButton
                       play={{ userId: play.userId, username: play.username, scoreId: play.scoreId, importId: play.importId }}
                       hidden={!shareScore}

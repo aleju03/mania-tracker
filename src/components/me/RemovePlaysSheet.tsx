@@ -11,7 +11,7 @@ import { FALLBACK_COVER_URL } from "../player/ScoreRows";
 
 const HOLD_MS = 1200;
 
-export type RemovePlaysSheetKind = "all" | "stop" | "skills" | "imports";
+export type RemovePlaysSheetKind = "all" | "stop" | "skills" | "imports" | "play";
 
 type LeaveChoice = "stop" | "profile" | "account";
 
@@ -182,7 +182,7 @@ export function RemovePlaysSheet({
   /** A few plays from the feed, for their covers. */
   plays: MyDataTrackedPlay[];
   count: number;
-  /** The name whose imports are leaving, when it is one name's. */
+  /** The name whose imports are leaving, when it is one name's; the map for a single play. */
   playerName?: string;
   busy: boolean;
   error: string | null;
@@ -221,6 +221,7 @@ export function RemovePlaysSheet({
   const leaving = kind === "stop";
   const resetting = kind === "skills";
   const importing = kind === "imports";
+  const single = kind === "play";
   const deletingScope = leaving && choice !== "stop" ? choice : null;
   const deleting = deletingScope != null;
   const stopping = leaving && !deleting;
@@ -232,6 +233,8 @@ export function RemovePlaysSheet({
     ? t`Stop tracking`
     : resetting
     ? t`Fresh start`
+    : single
+    ? t`Remove this play?`
     : importing
     ? t`${plural(count, { one: "# imported play", other: "# imported plays" })}`
     : t`${plural(count, { one: "# tracked play", other: "# tracked plays" })}`;
@@ -263,7 +266,7 @@ export function RemovePlaysSheet({
         </button>
 
         <div translate="no" className="flex items-center gap-3.5 pr-8">
-          {covers.length > 0 && (kind === "all" || importing) ? (
+          {covers.length > 0 && (kind === "all" || importing || single) ? (
             <div className="flex shrink-0">
               {covers.map((cover, index) => (
                 <img
@@ -326,6 +329,8 @@ export function RemovePlaysSheet({
               : freshStart === "everything"
               ? t`Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your tracked plays, recent plays and activity on this site are deleted too.`
               : t`Your dans, MSD ratings and their history are deleted for good, and only plays you set from now on count. Your old plays stay in your tracked plays.`
+            : single
+            ? t`It stops counting toward your ratings and dans, and you can't import it again.`
             : importing
             ? t`They're deleted for good from this site and stop counting toward your ratings and dans. They can't be imported again.`
             : t`They're deleted for good from your tracked plays, recent plays and activity on this site.`}
