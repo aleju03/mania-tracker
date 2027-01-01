@@ -4,6 +4,7 @@ import { useLingui } from "@lingui/react/macro";
 
 import { removeMyTrackedScores, type MyDataTrackedPlay } from "../../lib/my-data";
 import { RemovePlaysSheet } from "../me/RemovePlaysSheet";
+import { CardIconNote } from "./card-icon-action";
 
 // Lists keep the row until the skill recompute lands, so a card reopened from
 // one still says the play is gone.
@@ -59,8 +60,9 @@ export function OwnRemovePlayButton({ importId, title, covers, hidden, onRemoved
     onRemoved?.(importId);
   };
 
+  const label = removed ? t`Removed` : t`Remove`;
   return (
-    <>
+    <span className="relative">
       <button
         type="button"
         disabled={removed}
@@ -68,15 +70,17 @@ export function OwnRemovePlayButton({ importId, title, covers, hidden, onRemoved
           setError(null);
           setAsking(true);
         }}
-        className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-osu-red/10 px-3 py-2 text-[12px] font-semibold text-osu-red-light hover:bg-osu-red/20 transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50 disabled:hover:bg-osu-red/10 sm:justify-start sm:px-3 ${hidden ? "invisible" : ""}`}
+        title={label}
+        aria-label={label}
+        className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-lg bg-osu-red/10 text-osu-red-light transition-colors cursor-pointer hover:bg-osu-red/20 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-osu-red/10 ${hidden ? "invisible" : ""}`}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
           <path d="M4 7h16" />
           <path d="M9 7V4h6v3" />
           <path d="m6 7 1 13h10l1-13" />
         </svg>
-        {removed ? t`Removed` : t`Remove`}
       </button>
+      {removed && !hidden ? <CardIconNote>{t`Removed`}</CardIconNote> : null}
       {/* Out of the card, whose own layer would trap a fixed sheet, and above it. */}
       {asking ? createPortal(
         <div className="relative z-[140]">
@@ -93,6 +97,6 @@ export function OwnRemovePlayButton({ importId, title, covers, hidden, onRemoved
         </div>,
         document.body,
       ) : null}
-    </>
+    </span>
   );
 }

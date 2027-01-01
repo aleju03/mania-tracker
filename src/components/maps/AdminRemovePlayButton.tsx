@@ -5,6 +5,7 @@ import { useAuth } from "../../lib/auth-context";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
 import { removeCompanellaPlay, setRateFlagHeld } from "../../lib/companella-rate-flags";
 import { ConfirmModal } from "../ui/ConfirmModal";
+import { CardIconNote } from "./card-icon-action";
 
 /** Which stored play the card shows: an import by its import id, an osu! play by its score id. */
 export interface RemovablePlay {
@@ -68,22 +69,25 @@ function RemoveButton({ playKey, play, hidden }: { playKey: string; play: Remova
     }
   };
 
+  const label = state === "done" ? "Removed" : state === "busy" ? "Removing..." : "Remove";
   return (
-    <>
+    <span className="relative">
       <button
         type="button"
         disabled={state !== "idle"}
         onClick={() => setAsking(true)}
-        className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-osu-red/10 px-3 py-2 text-[12px] font-semibold text-osu-red-light hover:bg-osu-red/20 transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50 disabled:hover:bg-osu-red/10 sm:justify-start sm:px-3 ${hidden ? "invisible" : ""}`}
+        title={label}
+        aria-label={label}
+        className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-lg bg-osu-red/10 text-osu-red-light transition-colors cursor-pointer hover:bg-osu-red/20 disabled:cursor-default disabled:opacity-50 disabled:hover:bg-osu-red/10 ${hidden ? "invisible" : ""}`}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4" aria-hidden="true">
           <path d="M4 7h16" />
           <path d="M9 7V4h6v3" />
           <path d="m6 7 1 13h10l1-13" />
         </svg>
-        {state === "done" ? "Removed" : state === "busy" ? "Removing..." : "Remove"}
       </button>
-      {error && !hidden ? <span role="alert" className="col-span-2 self-center text-[12px] text-osu-red-light">{error}</span> : null}
+      {error && !hidden ? <CardIconNote error>{error}</CardIconNote>
+        : state === "done" && !hidden ? <CardIconNote>Removed</CardIconNote> : null}
       {asking ? (
         <ConfirmModal
           title={play.importId ? `Remove this Hashi play from ${play.username}?` : `Remove this play from ${play.username}?`}
@@ -96,6 +100,6 @@ function RemoveButton({ playKey, play, hidden }: { playKey: string; play: Remova
           onClose={() => setAsking(false)}
         />
       ) : null}
-    </>
+    </span>
   );
 }

@@ -19,6 +19,7 @@ import { getBeatmapFile } from "../../lib/osu";
 import { parseCachedManiaBeatmap } from "../../lib/parsed-beatmap-cache";
 import type { ManiaBeatmap } from "../../lib/beatmap-parser";
 import { calculateManiaStarRating } from "../../lib/mania-star-rating";
+import { CARD_ICON_ACTION } from "./card-icon-action";
 import { AdminRefreshMapButton } from "./AdminRefreshMapButton";
 import { AdminRemovePlayButton } from "./AdminRemovePlayButton";
 import { OwnRemovePlayButton } from "./OwnRemovePlayButton";
@@ -1489,6 +1490,10 @@ export function MapDetailModal({
                   moves the links. */}
               <div className="shrink-0 border-t border-white/5 p-3.5">
                 <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
+                {/* One row from sm up: what the card is for keeps its label, and
+                    the rest are icons at the far end. On phones those sit
+                    beside Share, which takes the whole row when it would be
+                    alone on it. */}
                   {/* A local chart nobody matched has no osu! page to open. */}
                   {!local && (setKnown || active.beatmapId > 0) ? (
                   <a
@@ -1505,29 +1510,20 @@ export function MapDetailModal({
                     </svg>
                   </a>
                   ) : null}
-                  {/* Both need the set id, which a chart outside the catalog
+                  {/* Needs the set id, which a chart outside the catalog
                       does not have; the osu! link above resolves it instead. */}
                   {setKnown ? (
-                    <>
-                      <a
-                        href={oszDownloadUrl(entry.beatmapsetId)}
-                        className="order-first inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-osu-pink px-3.5 py-2 text-[12px] font-bold text-white hover:bg-osu-pink-light transition-colors sm:justify-start"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                          <path d="M12 3v10" />
-                          <path d="m7 10 5 4 5-4" />
-                          <path d="M5 20h14" />
-                        </svg>
-                        {t`Download .osz`}
-                      </a>
-                      <a
-                        href={osuDirectUrl(entry.beatmapsetId)}
-                        className={`hidden items-center gap-1.5 whitespace-nowrap rounded-lg bg-white/[0.07] px-3 py-2 text-[12px] font-semibold text-osu-l2 hover:bg-white/[0.12] hover:text-white transition-colors sm:inline-flex`}
-                      >
-                        <OsuLogo className="h-3.5 w-3.5" />
-                        {t`Open in osu!`}
-                      </a>
-                    </>
+                    <a
+                      href={oszDownloadUrl(entry.beatmapsetId)}
+                      className="order-first inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-osu-pink px-3.5 py-2 text-[12px] font-bold text-white hover:bg-osu-pink-light transition-colors sm:justify-start"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+                        <path d="M12 3v10" />
+                        <path d="m7 10 5 4 5-4" />
+                        <path d="M5 20h14" />
+                      </svg>
+                      {t`Download .osz`}
+                    </a>
                   ) : null}
                   {play?.replayImportId != null || (play?.scoreId != null && play.score?.hasReplay === true) ? (
                     <Link
@@ -1541,46 +1537,60 @@ export function MapDetailModal({
                       {t`Watch replay`}
                     </Link>
                   ) : null}
-                  <button
-                    type="button"
-                    disabled={shareScore ? !play?.sharePath && !play?.score?.scoreUrl : local}
-                    title={shareScore ? t`Share score` : t`Share map`}
-                    onClick={() => {
-                      const url = play && shareScore
-                        ? (play.sharePath ? `${window.location.origin}${play.sharePath}` : play.score?.scoreUrl)
-                        : `${window.location.origin}/maps?map=${active.beatmapId}`;
-                      if (!url) return;
-                      void copyTextToClipboard(url).then((copied) => {
-                        if (!copied) return;
-                        setShareCopied(true);
-                        window.setTimeout(() => setShareCopied(false), 1600);
-                      });
-                    }}
-                    className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white/[0.07] px-3 py-2 text-[12px] font-semibold text-osu-l2 hover:bg-white/[0.12] hover:text-white transition-colors cursor-pointer disabled:cursor-default disabled:opacity-40 sm:justify-start sm:px-3`}
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                    </svg>
-                    {shareCopied ? t`Link copied!` : t`Share`}
-                  </button>
                   {actions}
-                  {setKnown && !local ? <AdminRefreshMapButton beatmapsetId={entry.beatmapsetId} /> : null}
-                  {play?.importId && viewerId != null && play.userId === viewerId ? (
-                    <OwnRemovePlayButton
-                      key={play.importId}
-                      importId={play.importId}
-                      title={`${entry.title} ${!entry.version || entry.version.startsWith("[") ? entry.version : `[${entry.version}]`}`.trim()}
-                      covers={entry.covers}
-                      hidden={!shareScore}
-                      onRemoved={onPlayRemoved}
-                    />
-                  ) : play?.userId != null ? (
-                    <AdminRemovePlayButton
-                      play={{ userId: play.userId, username: play.username, scoreId: play.scoreId, importId: play.importId }}
-                      hidden={!shareScore}
-                    />
-                  ) : null}
+                  <div className="flex items-center gap-2 max-sm:[&:nth-child(odd)]:col-span-2 sm:contents">
+                    <button
+                      type="button"
+                      disabled={shareScore ? !play?.sharePath && !play?.score?.scoreUrl : local}
+                      title={shareScore ? t`Share score` : t`Share map`}
+                      onClick={() => {
+                        const url = play && shareScore
+                          ? (play.sharePath ? `${window.location.origin}${play.sharePath}` : play.score?.scoreUrl)
+                          : `${window.location.origin}/maps?map=${active.beatmapId}`;
+                        if (!url) return;
+                        void copyTextToClipboard(url).then((copied) => {
+                          if (!copied) return;
+                          setShareCopied(true);
+                          window.setTimeout(() => setShareCopied(false), 1600);
+                        });
+                      }}
+                      className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white/[0.07] px-3 py-2 text-[12px] font-semibold text-osu-l2 hover:bg-white/[0.12] hover:text-white transition-colors cursor-pointer disabled:cursor-default disabled:opacity-40 max-sm:flex-1`}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                      </svg>
+                      {shareCopied ? t`Link copied!` : t`Share`}
+                    </button>
+                    <div className="flex shrink-0 items-center gap-2 empty:hidden sm:ml-auto">
+                      {setKnown ? (
+                        <a
+                          href={osuDirectUrl(entry.beatmapsetId)}
+                          title={t`Open in osu!`}
+                          aria-label={t`Open in osu!`}
+                          className={`hidden sm:grid ${CARD_ICON_ACTION}`}
+                        >
+                          <OsuLogo className="h-4 w-4" />
+                        </a>
+                      ) : null}
+                      {setKnown && !local ? <AdminRefreshMapButton beatmapsetId={entry.beatmapsetId} /> : null}
+                      {play?.importId && viewerId != null && play.userId === viewerId ? (
+                        <OwnRemovePlayButton
+                          key={play.importId}
+                          importId={play.importId}
+                          title={`${entry.title} ${!entry.version || entry.version.startsWith("[") ? entry.version : `[${entry.version}]`}`.trim()}
+                          covers={entry.covers}
+                          hidden={!shareScore}
+                          onRemoved={onPlayRemoved}
+                        />
+                      ) : play?.userId != null ? (
+                        <AdminRemovePlayButton
+                          play={{ userId: play.userId, username: play.username, scoreId: play.scoreId, importId: play.importId }}
+                          hidden={!shareScore}
+                        />
+                      ) : null}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

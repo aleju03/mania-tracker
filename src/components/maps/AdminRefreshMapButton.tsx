@@ -3,6 +3,7 @@ import { useState } from "react";
 import { refreshAdminMapSet, type AdminMapSetRefresh } from "../../lib/admin-map-refresh";
 import { useAuth } from "../../lib/auth-context";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
+import { CARD_ICON_ACTION, CardIconNote } from "./card-icon-action";
 
 /** The map card's "Update from osu!", for admins: takes the set as osu! has it now. */
 export function AdminRefreshMapButton({ beatmapsetId }: { beatmapsetId: number }) {
@@ -33,23 +34,25 @@ function RefreshButton({ beatmapsetId }: { beatmapsetId: number }) {
     }
   };
 
+  const label = busy ? "Updating..." : result ? resultLabel(result) : "Update from osu!";
   return (
-    <>
+    <span className="relative">
       <button
         type="button"
         disabled={busy || result != null}
         onClick={() => void refresh()}
-        className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white/[0.07] px-3 py-2 text-[12px] font-semibold text-osu-l2 hover:bg-white/[0.12] hover:text-white transition-colors cursor-pointer disabled:cursor-default disabled:opacity-60 sm:justify-start"
+        title={label}
+        aria-label={label}
+        className={`grid ${CARD_ICON_ACTION}`}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} aria-hidden="true">
           <path d="M20 11a8 8 0 0 0-14.3-4L3 9.5" />
           <path d="M3 4v5.5h5.5" />
           <path d="M4 13a8 8 0 0 0 14.3 4l2.7-2.5" />
           <path d="M21 20v-5.5h-5.5" />
         </svg>
-        {busy ? "Updating..." : result ? resultLabel(result) : "Update from osu!"}
       </button>
-      {error ? <span role="alert" className="col-span-2 self-center text-[12px] text-osu-red-light">{error}</span> : null}
-    </>
+      {error ? <CardIconNote error>{error}</CardIconNote> : result ? <CardIconNote>{resultLabel(result)}</CardIconNote> : null}
+    </span>
   );
 }
