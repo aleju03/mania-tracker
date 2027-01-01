@@ -63,6 +63,7 @@ export const CELEBRATIONS: Record<string, ChangelogCelebration> = {
 };
 
 export const UPDATES: ChangelogUpdate[] = [
+  { date: "2026-12-31", text: "Plays with the Hold Off mod now count toward skill ratings and dan.", kind: "new" },
   { date: "2026-12-30", text: "The Dan filter in map search now works with HT and DT (for 4K, only loved and ranked maps for now).", kind: "new", to: "/maps" },
   { date: "2026-12-29", text: "The new official 17th LN dan is Kyukyoku, Yeehee no longer counts.", kind: "change", reference: { text: "Kyukyoku", href: "https://osu.ppy.sh/beatmapsets/2650035#mania/6062693" } },
   { date: "2026-12-28", text: "Added a keymode filter to the Maniacard tab on profiles." },
