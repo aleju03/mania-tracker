@@ -651,26 +651,17 @@ export interface LivePlayerAboutPayload {
  * families (stream, jumpstream, handstream, jack, chordjack, stamina, tech)
  * plus ln and its 7K subtypes; the record stays open so new backend families
  * render without frontend changes. */
-export type LivePlayerActivityPatterns = Record<string, number>;
-
 export interface LivePlayerActivitySkillReadout {
-  patterns: LivePlayerActivityPatterns;
-  analyzedPlays: number;
+  /** How many plays were on charts of each skillset (a dan tile id, or ln); unset
+      from an older server. */
+  skillsetPlays?: Record<string, number>;
   totalPlays: number;
   keyModes: LivePlayerActivityKeyModeSkillReadout[];
 }
 
-export type LivePlayerActivityPrimarySkill = string;
-
-export interface LivePlayerActivitySkillVector {
-  primary: LivePlayerActivityPrimarySkill;
-  patterns: LivePlayerActivityPatterns;
-}
-
 export interface LivePlayerActivityKeyModeSkillReadout {
   keyCount: number | null;
-  patterns: LivePlayerActivityPatterns;
-  analyzedPlays: number;
+  skillsetPlays?: Record<string, number>;
   totalPlays: number;
 }
 
@@ -689,7 +680,8 @@ export interface LivePlayerActivityMap {
   /** The mods of the day's best play on the map, as osu! sends them. */
   mods?: OsuMod[];
   keyCount: number | null;
-  skills: LivePlayerActivitySkillVector | null;
+  /** The skillsets the map files under, its main one first; unset from an older server. */
+  skillsets?: string[];
   /** What the day's best play's details card reads; absent where no play was kept. */
   play?: LivePlayerActivityMapPlay | null;
 }
@@ -715,8 +707,8 @@ export interface LivePlayerActivityTimelineSegment {
   endAt: string;
   playCount: number;
   keyCount: number | null;
-  primarySkill: LivePlayerActivityPrimarySkill;
-  patterns: LivePlayerActivityPatterns;
+  /** The skillset these plays' charts file under, or "unknown". */
+  primarySkill: string;
 }
 
 export interface LivePlayerActivityDay {
@@ -724,6 +716,8 @@ export interface LivePlayerActivityDay {
   scoreCount: number;
   passedCount: number;
   sessionCount: number;
+  /** First to last play of each session, summed; unset from an older server. */
+  playedMs?: number;
   mapCount: number;
   maps: LivePlayerActivityMap[];
   skills: LivePlayerActivitySkillReadout | null;
@@ -746,6 +740,9 @@ export interface LivePlayerActivitySnapshot {
   totalSessions: number;
   typicalSession: number;
   currentStreak: number;
+  /** Unset from a server older than the field. */
+  streakStartDay?: string | null;
+  playedToday?: boolean;
   generatedAt: string;
   days: LivePlayerActivityDay[];
 }
@@ -2746,6 +2743,9 @@ export interface LiveTeamActivitySnapshot {
   totalSessions: number;
   typicalSession: number;
   currentStreak: number;
+  /** Unset from a server older than the field. */
+  streakStartDay?: string | null;
+  playedToday?: boolean;
   activeMembers: number;
   memberCount: number;
   generatedAt: string;

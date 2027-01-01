@@ -141,11 +141,11 @@ msgid "{0, plural, one {{1} note} other {{2} notes}}"
 msgstr "{0, plural, other {{2} 音符}}"
 
 #. placeholder {0}: bucket.count
-#. placeholder {0}: keyMode.analyzedPlays
+#. placeholder {0}: keyMode.totalPlays
 #. placeholder {1}: formatNumber(bucket.count)
-#. placeholder {1}: formatNumber(keyMode.analyzedPlays)
+#. placeholder {1}: formatNumber(keyMode.totalPlays)
 #. placeholder {2}: formatNumber(bucket.count)
-#. placeholder {2}: formatNumber(keyMode.analyzedPlays)
+#. placeholder {2}: formatNumber(keyMode.totalPlays)
 #: src/components/player/ActivityPanel.tsx
 #: src/components/player/PlayerProfilePage.tsx
 msgid "{0, plural, one {{1} play} other {{2} plays}}"
@@ -870,8 +870,8 @@ msgstr "{1} 次游玩中的 {0} 次"
 #. placeholder {0}: formatNumber(activeKeyMode.analyzedPlays)
 #. placeholder {1}: formatNumber(activeKeyMode.totalPlays)
 #: src/components/player/ActivityPanel.tsx
-msgid "{0} of {1} plays analyzed"
-msgstr "已分析 {1} 次游玩中的 {0} 次"
+#~ msgid "{0} of {1} plays analyzed"
+#~ msgstr "已分析 {1} 次游玩中的 {0} 次"
 
 #. placeholder {0}: formatOrdinal(mint.serial, locale)
 #. placeholder {1}: mint.mintedTotal.toLocaleString("en-US")
@@ -1333,8 +1333,8 @@ msgstr "加权 {0}%"
 
 #. placeholder {0}: activity.currentStreak
 #: src/components/player/ActivityPanel.tsx
-msgid "{0}d"
-msgstr "{0} 天"
+#~ msgid "{0}d"
+#~ msgstr "{0} 天"
 
 #. placeholder {0}: formatNumber(Math.floor(entry.play_time / 3600))
 #. placeholder {0}: formatNumber(Math.floor(railTotals.playTime / 3600))
@@ -1608,6 +1608,10 @@ msgstr "{date}：{rating} 点"
 #: src/routes/snipes.tsx
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, other {# 天}}"
+
+#: src/components/player/StreakStat.tsx
+msgid "{days, plural, one {day streak} other {day streak}}"
+msgstr "{days, plural, other {天连续}}"
 
 #: src/lib/changelog.ts
 msgid "{days} days ago"
@@ -2210,6 +2214,12 @@ msgstr "{playerName} 的回放已加载，但对应谱面不在 osu! 上(未提�
 msgid "{playerName}'s replay loaded, but the chart file for {mapLabel} can't be downloaded right now."
 msgstr "{playerName} 的回放已加载，但现在无法下载 {mapLabel} 的谱面文件。"
 
+#. placeholder {0}: formatNumber(plays)
+#. placeholder {1}: formatNumber(plays)
+#: src/components/player/ActivityPanel.tsx
+msgid "{plays, plural, one {{0} play} other {{1} plays}}"
+msgstr "{plays, plural, other {{1} 次游玩}}"
+
 #: src/components/player/SkillBreakdown.tsx
 #~ msgid "{plays} play"
 #~ msgstr "{plays} 次游玩"
@@ -2458,6 +2468,12 @@ msgstr "{typeName} 卡包"
 msgid "{typeName} pack, {typeBlurb}"
 msgstr "{typeName} 卡包，{typeBlurb}"
 
+#. placeholder {0}: formatNumber(unfiled)
+#. placeholder {1}: formatNumber(unfiled)
+#: src/components/player/ActivityPanel.tsx
+msgid "{unfiled, plural, one {{0} play on a map with no skillset} other {{1} plays on maps with no skillset}}"
+msgstr "{unfiled, plural, one {{0} 次游玩的谱面没有技能组} other {{1} 次游玩的谱面没有技能组}}"
+
 #: src/routes/developers.tsx
 msgid "{used} of {maxKeys} keys used. Each key can make {rate} requests a minute."
 msgstr "已使用 {used}/{maxKeys} 个密钥。每个密钥每分钟可发送 {rate} 次请求。"
@@ -2510,8 +2526,8 @@ msgid "{username}'s top <0>{label}</0> plays"
 msgstr "{username} 的 <0>{label}</0> 最佳成绩"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "{value, plural, one {# map} other {# maps}}"
-msgstr "{value, plural, other {# 张谱面}}"
+#~ msgid "{value, plural, one {# map} other {# maps}}"
+#~ msgstr "{value, plural, other {# 张谱面}}"
 
 #: src/components/supporter/SupportCheckout.tsx
 msgid "{value, plural, one {# month} other {# months}}"
@@ -5884,8 +5900,8 @@ msgid "Avg duration"
 msgstr "平均时长"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "avg intensity, 0-100"
-msgstr "平均强度，0-100"
+#~ msgid "avg intensity, 0-100"
+#~ msgstr "平均强度，0-100"
 
 #: src/components/me/MyStatsInsights.tsx
 #~ msgid "Avg length"
@@ -6676,7 +6692,6 @@ msgid "BPM Breakdown"
 msgstr "BPM 分布"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/components/prism/PrismUpdates.tsx
 #: src/components/prism/PrismVisualizer.tsx
 #: src/lib/pattern-labels.ts
@@ -6893,6 +6908,7 @@ msgstr "购买"
 #. placeholder {0}: entry.by
 #. placeholder {0}: nameOf(by.id, by.username) || by.id
 #. placeholder {0}: shown(frame.submittedBy.id, frame.submittedBy.username)
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/SupporterExtras.tsx
 #: src/components/supporter/WorkshopFrames.tsx
@@ -7657,7 +7673,6 @@ msgid "Chord"
 msgstr "五押"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/components/supporter/loadout.ts
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -8115,6 +8130,7 @@ msgstr "钟表机芯"
 #: src/components/skins/SkinUpdateModal.tsx
 #: src/components/skins/SkinUploadForm.tsx
 #: src/components/skins/SkinUploadModal.tsx
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/GiftCodeReminder.tsx
 #: src/components/supporter/SupportWindow.tsx
@@ -13945,7 +13961,6 @@ msgid "Handjack"
 msgstr "三押叠"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pack-run.ts
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -14873,7 +14888,6 @@ msgid "hybrid"
 msgstr "混合"
 
 #: src/components/maps/ChartLabelReport.tsx
-#: src/components/player/ActivityPanel.tsx
 msgid "Hybrid"
 msgstr "混合"
 
@@ -15664,7 +15678,6 @@ msgid "Its name"
 msgstr "名字"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/components/prism/PrismVisualizer.tsx
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -15833,7 +15846,6 @@ msgid "Jump to a page"
 msgstr "跳转到某一页"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
 #: src/routes/maps.tsx
@@ -16908,7 +16920,6 @@ msgstr "实时更新已开启"
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/me/dynamic-renders/controls.tsx
 #: src/components/me/GoalsPanel.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/components/player/DanEvidenceModal.tsx
 #: src/components/player/ProfileStatCards.tsx
 #: src/components/player/SkillBreakdown.tsx
@@ -16982,7 +16993,6 @@ msgstr "LN 段位估计"
 #~ msgid "LN Density"
 #~ msgstr "LN 密度"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 msgid "LN General"
 msgstr "LN 综合"
@@ -17011,7 +17021,6 @@ msgstr "LN 长按"
 #~ msgid "LN Hybrid"
 #~ msgstr "混合长条"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 msgid "LN Inverse"
 msgstr "LN 反键"
@@ -17032,7 +17041,6 @@ msgstr "LN 等级"
 msgid "LN on hybrids"
 msgstr "混合谱面的 LN"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 msgid "LN Release"
 msgstr "LN 放手"
@@ -17066,7 +17074,6 @@ msgstr "LN 速度"
 msgid "LN tail"
 msgstr "长条尾部"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 msgid "LN Tech"
 msgstr "LN 技"
@@ -18003,7 +18010,6 @@ msgid "Mapper"
 msgstr "谱师"
 
 #: src/components/layout/Nav.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/routes/recommendations.tsx
 msgid "maps"
 msgstr "谱面"
@@ -18408,6 +18414,10 @@ msgstr "计入段位所需的最低准确率为 {floorText} {currency}。这次�
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "Minimum required for dan credit is {floorText}. This play got {accText}."
 msgstr "计入段位所需的最低准确率为 {floorText}。这次成绩为 {accText}。"
+
+#: src/components/player/ActivityPanel.tsx
+msgid "minutes"
+msgstr "分钟"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/frames/FrameTools.tsx
@@ -19889,8 +19899,8 @@ msgid "No osu! player named \"{trimmedQuery}\""
 msgstr "osu! 上没有名为“{trimmedQuery}”的玩家"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "No pattern signal for this keymode yet."
-msgstr "这个键数还没有可用的键型数据。"
+#~ msgid "No pattern signal for this keymode yet."
+#~ msgstr "这个键数还没有可用的键型数据。"
 
 #: src/routes/skins.tsx
 msgid "no Percy"
@@ -19955,6 +19965,10 @@ msgstr "这一天没有成绩"
 #: src/components/player/SkillBreakdown.tsx
 msgid "No plays to rate yet."
 msgstr "还没有可评分的成绩。"
+
+#: src/components/player/StreakStat.tsx
+msgid "no plays yet today"
+msgstr "今天还没有游玩"
 
 #: src/components/player/FeaturedPlays.tsx
 msgid "No pp on this play"
@@ -20918,8 +20932,8 @@ msgstr "已开启通知"
 #~ msgstr "2026 年 11 月 9 日"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "now"
-msgstr "当前"
+#~ msgid "now"
+#~ msgstr "当前"
 
 #: src/components/me/GoalsPanel.tsx
 #~ msgid "Now"
@@ -22633,8 +22647,8 @@ msgstr "键型"
 #~ msgstr "键型证据"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "Pattern mix"
-msgstr "键型构成"
+#~ msgid "Pattern mix"
+#~ msgstr "键型构成"
 
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "Pattern profile"
@@ -23292,6 +23306,10 @@ msgstr "单个成绩至少"
 msgid "playback"
 msgstr "回放"
 
+#: src/components/player/ActivityPanel.tsx
+msgid "played"
+msgstr "游玩"
+
 #: src/components/replay/ReplayInfo.tsx
 msgid "Played"
 msgstr "游玩于"
@@ -23945,6 +23963,7 @@ msgstr "预览"
 msgid "Preview {0} [{1}]"
 msgstr "预览 {0} [{1}]"
 
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/routes/supporter.tsx
 msgid "Preview on my profile"
@@ -25794,6 +25813,7 @@ msgid "Replies to score posts and beatmap links in the channel with the chart's 
 msgstr "回复频道中的成绩和谱面链接，告诉大家这张谱面的段位。"
 
 #: src/components/packs/collections/board/CardBoard.tsx
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Report"
 msgstr "举报"
@@ -25852,6 +25872,7 @@ msgid "Report this card to the admins"
 msgstr "向管理员举报这张卡牌"
 
 #: src/components/player/PlayerProfilePage.tsx
+#: src/components/supporter/FramePreviewModal.tsx
 msgid "Report this frame"
 msgstr "举报此头像框"
 
@@ -28560,6 +28581,10 @@ msgstr "根据回放的按键模拟得出；分数和连击仍然是真实成绩
 msgid "since {0}"
 msgstr "自 {0} 起"
 
+#: src/components/player/StreakStat.tsx
+msgid "since {since}"
+msgstr "自 {since} 起"
+
 #: src/lib/pack-run.ts
 #: src/lib/signature-shared.ts
 msgid "Single"
@@ -28652,8 +28677,8 @@ msgid "Skill"
 msgstr "技能"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "Skill analysis is queued for the maps played on this day."
-msgstr "这一天打过的谱面已排队等待技能分析。"
+#~ msgid "Skill analysis is queued for the maps played on this day."
+#~ msgstr "这一天打过的谱面已排队等待技能分析。"
 
 #: src/components/maps/MapDetailModal.tsx
 msgid "Skill breakdown"
@@ -28797,6 +28822,7 @@ msgstr "通过少于四次的技能不参与平均，而不是按零计算。到
 #: src/components/me/GoalsPanel.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
+#: src/components/player/ActivityPanel.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/lib/chain-run.ts
 msgid "Skillset"
@@ -28822,6 +28848,7 @@ msgstr "技能练习谱面对单个技能也是一样。以通过线通过 <0>Vo
 msgid "Skillset radar"
 msgstr "技能雷达"
 
+#: src/components/player/ActivityPanel.tsx
 #: src/lib/signature-shared.ts
 #: src/routes/news_.prism.tsx
 msgid "Skillsets"
@@ -29694,7 +29721,6 @@ msgstr "楼梯"
 #~ msgstr "耐力"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pack-run.ts
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -30042,13 +30068,11 @@ msgstr "拉直"
 msgid "streak"
 msgstr "连胜"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Streak"
 msgstr "连续天数"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/chain-run.ts
 #: src/lib/pack-run.ts
 #: src/lib/pattern-labels.ts
@@ -30561,6 +30585,7 @@ msgstr "减去"
 msgid "Take it down for good?"
 msgstr "确定要永久下架吗？"
 
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "Take off"
 msgstr "取下"
@@ -30753,7 +30778,6 @@ msgstr "仅限战队，新战队优先"
 msgid "Tear open booster packs of maniacards: random osu!mania players minted as collectible cards with skill stats and rarity tiers."
 msgstr "撕开 maniacard 补充包：随机的 osu!mania 玩家被制成收藏卡，带有技能数据和稀有度等级。"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
 #: src/routes/maps.tsx
@@ -30908,6 +30932,7 @@ msgid "Thanks, noted. Tap the flag to change your answer."
 msgstr "谢谢，已记录。点击旗帜可修改你的回答。"
 
 #: src/components/player/PlayerProfilePage.tsx
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Thanks, the report was sent."
 msgstr "谢谢，举报已发送。"
@@ -33669,6 +33694,7 @@ msgstr "稀有度颜色"
 msgid "Tier list"
 msgstr "排行梯队"
 
+#: src/components/player/ActivityPanel.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Time"
@@ -34646,7 +34672,6 @@ msgstr "发送时的 Unix 秒数。请拒绝过旧的请求，以免被复制的
 msgid "unknown"
 msgstr "未知"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/replay/ReplaySideBySidePicker.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
@@ -35088,6 +35113,7 @@ msgstr "链接"
 #~ msgid "USDT and other coins"
 #~ msgstr "USDT 和其他币种"
 
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Use"
 msgstr "使用"

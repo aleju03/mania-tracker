@@ -129,11 +129,11 @@ msgid "{0, plural, one {{1} note} other {{2} notes}}"
 msgstr "{0, plural, one {{1} note} other {{2} notes}}"
 
 #. placeholder {0}: bucket.count
-#. placeholder {0}: keyMode.analyzedPlays
+#. placeholder {0}: keyMode.totalPlays
 #. placeholder {1}: formatNumber(bucket.count)
-#. placeholder {1}: formatNumber(keyMode.analyzedPlays)
+#. placeholder {1}: formatNumber(keyMode.totalPlays)
 #. placeholder {2}: formatNumber(bucket.count)
-#. placeholder {2}: formatNumber(keyMode.analyzedPlays)
+#. placeholder {2}: formatNumber(keyMode.totalPlays)
 #: src/components/player/ActivityPanel.tsx
 #: src/components/player/PlayerProfilePage.tsx
 msgid "{0, plural, one {{1} play} other {{2} plays}}"
@@ -858,8 +858,8 @@ msgstr "{0} of {1} plays"
 #. placeholder {0}: formatNumber(activeKeyMode.analyzedPlays)
 #. placeholder {1}: formatNumber(activeKeyMode.totalPlays)
 #: src/components/player/ActivityPanel.tsx
-msgid "{0} of {1} plays analyzed"
-msgstr "{0} of {1} plays analyzed"
+#~ msgid "{0} of {1} plays analyzed"
+#~ msgstr "{0} of {1} plays analyzed"
 
 #. placeholder {0}: formatOrdinal(mint.serial, locale)
 #. placeholder {1}: mint.mintedTotal.toLocaleString("en-US")
@@ -1344,8 +1344,8 @@ msgstr "{0}% weighted"
 
 #. placeholder {0}: activity.currentStreak
 #: src/components/player/ActivityPanel.tsx
-msgid "{0}d"
-msgstr "{0}d"
+#~ msgid "{0}d"
+#~ msgstr "{0}d"
 
 #. placeholder {0}: formatNumber(Math.floor(entry.play_time / 3600))
 #. placeholder {0}: formatNumber(Math.floor(railTotals.playTime / 3600))
@@ -1619,6 +1619,10 @@ msgstr "{date}: {rating} points"
 #: src/routes/snipes.tsx
 msgid "{days, plural, one {# day} other {# days}}"
 msgstr "{days, plural, one {# day} other {# days}}"
+
+#: src/components/player/StreakStat.tsx
+msgid "{days, plural, one {day streak} other {day streak}}"
+msgstr "{days, plural, one {day streak} other {day streak}}"
 
 #: src/lib/changelog.ts
 msgid "{days} days ago"
@@ -2221,6 +2225,12 @@ msgstr "{playerName}'s replay loaded, but its beatmap isn't on osu! (unsubmitted
 msgid "{playerName}'s replay loaded, but the chart file for {mapLabel} can't be downloaded right now."
 msgstr "{playerName}'s replay loaded, but the chart file for {mapLabel} can't be downloaded right now."
 
+#. placeholder {0}: formatNumber(plays)
+#. placeholder {1}: formatNumber(plays)
+#: src/components/player/ActivityPanel.tsx
+msgid "{plays, plural, one {{0} play} other {{1} plays}}"
+msgstr "{plays, plural, one {{0} play} other {{1} plays}}"
+
 #: src/components/player/SkillBreakdown.tsx
 #~ msgid "{plays} play"
 #~ msgstr "{plays} play"
@@ -2469,6 +2479,12 @@ msgstr "{typeName} pack"
 msgid "{typeName} pack, {typeBlurb}"
 msgstr "{typeName} pack, {typeBlurb}"
 
+#. placeholder {0}: formatNumber(unfiled)
+#. placeholder {1}: formatNumber(unfiled)
+#: src/components/player/ActivityPanel.tsx
+msgid "{unfiled, plural, one {{0} play on a map with no skillset} other {{1} plays on maps with no skillset}}"
+msgstr "{unfiled, plural, one {{0} play on a map with no skillset} other {{1} plays on maps with no skillset}}"
+
 #: src/routes/developers.tsx
 msgid "{used} of {maxKeys} keys used. Each key can make {rate} requests a minute."
 msgstr "{used} of {maxKeys} keys used. Each key can make {rate} requests a minute."
@@ -2521,8 +2537,8 @@ msgid "{username}'s top <0>{label}</0> plays"
 msgstr "{username}'s top <0>{label}</0> plays"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "{value, plural, one {# map} other {# maps}}"
-msgstr "{value, plural, one {# map} other {# maps}}"
+#~ msgid "{value, plural, one {# map} other {# maps}}"
+#~ msgstr "{value, plural, one {# map} other {# maps}}"
 
 #: src/components/supporter/SupportCheckout.tsx
 msgid "{value, plural, one {# month} other {# months}}"
@@ -5899,8 +5915,8 @@ msgid "Avg duration"
 msgstr "Avg duration"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "avg intensity, 0-100"
-msgstr "avg intensity, 0-100"
+#~ msgid "avg intensity, 0-100"
+#~ msgstr "avg intensity, 0-100"
 
 #: src/components/me/MyStatsInsights.tsx
 #~ msgid "Avg length"
@@ -6691,7 +6707,6 @@ msgid "BPM Breakdown"
 msgstr "BPM Breakdown"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/components/prism/PrismUpdates.tsx
 #: src/components/prism/PrismVisualizer.tsx
 #: src/lib/pattern-labels.ts
@@ -6908,6 +6923,7 @@ msgstr "Buy"
 #. placeholder {0}: entry.by
 #. placeholder {0}: nameOf(by.id, by.username) || by.id
 #. placeholder {0}: shown(frame.submittedBy.id, frame.submittedBy.username)
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/SupporterExtras.tsx
 #: src/components/supporter/WorkshopFrames.tsx
@@ -7672,7 +7688,6 @@ msgid "Chord"
 msgstr "Chord"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/components/supporter/loadout.ts
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -8130,6 +8145,7 @@ msgstr "Clockwork"
 #: src/components/skins/SkinUpdateModal.tsx
 #: src/components/skins/SkinUploadForm.tsx
 #: src/components/skins/SkinUploadModal.tsx
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/GiftCodeReminder.tsx
 #: src/components/supporter/SupportWindow.tsx
@@ -13971,7 +13987,6 @@ msgid "Handjack"
 msgstr "Handjack"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pack-run.ts
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -14903,7 +14918,6 @@ msgid "hybrid"
 msgstr "hybrid"
 
 #: src/components/maps/ChartLabelReport.tsx
-#: src/components/player/ActivityPanel.tsx
 msgid "Hybrid"
 msgstr "Hybrid"
 
@@ -15702,7 +15716,6 @@ msgid "Its name"
 msgstr "Its name"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/components/prism/PrismVisualizer.tsx
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -15871,7 +15884,6 @@ msgid "Jump to a page"
 msgstr "Jump to a page"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
 #: src/routes/maps.tsx
@@ -16946,7 +16958,6 @@ msgstr "Live updates on"
 #: src/components/maps/MapDetailModal.tsx
 #: src/components/me/dynamic-renders/controls.tsx
 #: src/components/me/GoalsPanel.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/components/player/DanEvidenceModal.tsx
 #: src/components/player/ProfileStatCards.tsx
 #: src/components/player/SkillBreakdown.tsx
@@ -17020,7 +17031,6 @@ msgstr "LN dan est."
 #~ msgid "LN Density"
 #~ msgstr "LN Density"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 msgid "LN General"
 msgstr "LN General"
@@ -17049,7 +17059,6 @@ msgstr "LN hold"
 #~ msgid "LN Hybrid"
 #~ msgstr "LN Hybrid"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 msgid "LN Inverse"
 msgstr "LN Inverse"
@@ -17070,7 +17079,6 @@ msgstr "LN level"
 msgid "LN on hybrids"
 msgstr "LN on hybrids"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 msgid "LN Release"
 msgstr "LN Release"
@@ -17104,7 +17112,6 @@ msgstr "LN Speed"
 msgid "LN tail"
 msgstr "LN tail"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 msgid "LN Tech"
 msgstr "LN Tech"
@@ -18041,7 +18048,6 @@ msgid "Mapper"
 msgstr "Mapper"
 
 #: src/components/layout/Nav.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/routes/recommendations.tsx
 msgid "maps"
 msgstr "maps"
@@ -18446,6 +18452,10 @@ msgstr "Minimum required for dan credit is {floorText} {currency}. This play got
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "Minimum required for dan credit is {floorText}. This play got {accText}."
 msgstr "Minimum required for dan credit is {floorText}. This play got {accText}."
+
+#: src/components/player/ActivityPanel.tsx
+msgid "minutes"
+msgstr "minutes"
 
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/frames/FrameTools.tsx
@@ -19927,8 +19937,8 @@ msgid "No osu! player named \"{trimmedQuery}\""
 msgstr "No osu! player named \"{trimmedQuery}\""
 
 #: src/components/player/ActivityPanel.tsx
-msgid "No pattern signal for this keymode yet."
-msgstr "No pattern signal for this keymode yet."
+#~ msgid "No pattern signal for this keymode yet."
+#~ msgstr "No pattern signal for this keymode yet."
 
 #: src/routes/skins.tsx
 msgid "no Percy"
@@ -19993,6 +20003,10 @@ msgstr "No plays on this day"
 #: src/components/player/SkillBreakdown.tsx
 msgid "No plays to rate yet."
 msgstr "No plays to rate yet."
+
+#: src/components/player/StreakStat.tsx
+msgid "no plays yet today"
+msgstr "no plays yet today"
 
 #: src/components/player/FeaturedPlays.tsx
 msgid "No pp on this play"
@@ -20956,8 +20970,8 @@ msgstr "Notifying"
 #~ msgstr "November 9, 2026"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "now"
-msgstr "now"
+#~ msgid "now"
+#~ msgstr "now"
 
 #: src/components/me/GoalsPanel.tsx
 #~ msgid "Now"
@@ -22671,8 +22685,8 @@ msgstr "pattern"
 #~ msgstr "Pattern evidence"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "Pattern mix"
-msgstr "Pattern mix"
+#~ msgid "Pattern mix"
+#~ msgstr "Pattern mix"
 
 #: src/components/maps/MapDetailModal.tsx
 #~ msgid "Pattern profile"
@@ -23330,6 +23344,10 @@ msgstr "Play worth at least"
 msgid "playback"
 msgstr "playback"
 
+#: src/components/player/ActivityPanel.tsx
+msgid "played"
+msgstr "played"
+
 #: src/components/replay/ReplayInfo.tsx
 msgid "Played"
 msgstr "Played"
@@ -23983,6 +24001,7 @@ msgstr "Preview"
 msgid "Preview {0} [{1}]"
 msgstr "Preview {0} [{1}]"
 
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/routes/supporter.tsx
 msgid "Preview on my profile"
@@ -25832,6 +25851,7 @@ msgid "Replies to score posts and beatmap links in the channel with the chart's 
 msgstr "Replies to score posts and beatmap links in the channel with the chart's dan."
 
 #: src/components/packs/collections/board/CardBoard.tsx
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Report"
 msgstr "Report"
@@ -25890,6 +25910,7 @@ msgid "Report this card to the admins"
 msgstr "Report this card to the admins"
 
 #: src/components/player/PlayerProfilePage.tsx
+#: src/components/supporter/FramePreviewModal.tsx
 msgid "Report this frame"
 msgstr "Report this frame"
 
@@ -28606,6 +28627,10 @@ msgstr "Simulated from the replay's keypresses; score and combo still show the r
 msgid "since {0}"
 msgstr "since {0}"
 
+#: src/components/player/StreakStat.tsx
+msgid "since {since}"
+msgstr "since {since}"
+
 #: src/lib/pack-run.ts
 #: src/lib/signature-shared.ts
 msgid "Single"
@@ -28698,8 +28723,8 @@ msgid "Skill"
 msgstr "Skill"
 
 #: src/components/player/ActivityPanel.tsx
-msgid "Skill analysis is queued for the maps played on this day."
-msgstr "Skill analysis is queued for the maps played on this day."
+#~ msgid "Skill analysis is queued for the maps played on this day."
+#~ msgstr "Skill analysis is queued for the maps played on this day."
 
 #: src/components/maps/MapDetailModal.tsx
 msgid "Skill breakdown"
@@ -28843,6 +28868,7 @@ msgstr "Skills with fewer than four passes are left out rather than counted as z
 #: src/components/me/GoalsPanel.tsx
 #: src/components/packs/run/chain/ChainDetails.tsx
 #: src/components/packs/run/chain/ChainHowTo.tsx
+#: src/components/player/ActivityPanel.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/lib/chain-run.ts
 msgid "Skillset"
@@ -28868,6 +28894,7 @@ msgstr "Skillset practice charts do the same for one skill. Clearing <0>Volcanic
 msgid "Skillset radar"
 msgstr "Skillset radar"
 
+#: src/components/player/ActivityPanel.tsx
 #: src/lib/signature-shared.ts
 #: src/routes/news_.prism.tsx
 msgid "Skillsets"
@@ -29740,7 +29767,6 @@ msgstr "Stairs"
 #~ msgstr "STAM"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pack-run.ts
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
@@ -30088,13 +30114,11 @@ msgstr "Straighten"
 msgid "streak"
 msgstr "streak"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 msgid "Streak"
 msgstr "Streak"
 
 #: src/components/maps/MapDetailModal.tsx
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/chain-run.ts
 #: src/lib/pack-run.ts
 #: src/lib/pattern-labels.ts
@@ -30607,6 +30631,7 @@ msgstr "Take away from it"
 msgid "Take it down for good?"
 msgstr "Take it down for good?"
 
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 msgid "Take off"
 msgstr "Take off"
@@ -30799,7 +30824,6 @@ msgstr "Teams only, new teams first"
 msgid "Tear open booster packs of maniacards: random osu!mania players minted as collectible cards with skill stats and rarity tiers."
 msgstr "Tear open booster packs of maniacards: random osu!mania players minted as collectible cards with skill stats and rarity tiers."
 
-#: src/components/player/ActivityPanel.tsx
 #: src/lib/pattern-labels.ts
 #: src/lib/skill-axes.ts
 #: src/routes/maps.tsx
@@ -30954,6 +30978,7 @@ msgid "Thanks, noted. Tap the flag to change your answer."
 msgstr "Thanks, noted. Tap the flag to change your answer."
 
 #: src/components/player/PlayerProfilePage.tsx
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/routes/workshop.themes.gallery.tsx
 msgid "Thanks, the report was sent."
 msgstr "Thanks, the report was sent."
@@ -33731,6 +33756,7 @@ msgstr "Tier colour"
 msgid "Tier list"
 msgstr "Tier list"
 
+#: src/components/player/ActivityPanel.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 msgid "Time"
@@ -34712,7 +34738,6 @@ msgstr "Unix seconds when it was sent. Refuse old ones, so a copied request can'
 msgid "unknown"
 msgstr "unknown"
 
-#: src/components/player/ActivityPanel.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/replay/ReplaySideBySidePicker.tsx
 #: src/components/replay/ReplaySideBySideView.tsx
@@ -35154,6 +35179,7 @@ msgstr "URL"
 #~ msgid "USDT and other coins"
 #~ msgstr "USDT and other coins"
 
+#: src/components/supporter/FramePreviewModal.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Use"
 msgstr "Use"

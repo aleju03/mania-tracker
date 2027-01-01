@@ -149,7 +149,6 @@ describe("buildActivityMapScore", () => {
     rank: "S",
     mods: [{ acronym: "DT", settings: { speed_change: 1.2 } }],
     keyCount: 7,
-    skills: null,
     play: {
       soloScoreId: 900,
       legacyScoreId: null,

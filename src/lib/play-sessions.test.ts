@@ -22,7 +22,7 @@ function play(minutes: number, overrides: Record<string, unknown> = {}): OsuScor
 function dayMap(beatmapId: number, playedAt: number, keyCount = 4): LivePlayerActivityMap {
   return {
     key: String(beatmapId), beatmapId, beatmapsetId: 5, title: "t", artist: "a", version: "v", coverUrl: "https://cover/list.jpg",
-    plays: 1, accuracy: 0.95, pp: 200, rank: "S", mods: [], keyCount, skills: null,
+    plays: 1, accuracy: 0.95, pp: 200, rank: "S", mods: [], keyCount,
     play: {
       soloScoreId: beatmapId, legacyScoreId: null, isLazer: true, hasReplay: false, maxCombo: 10, totalScore: 1,
       statistics: { perfect: 10 }, playedAt: new Date(playedAt).toISOString(),
@@ -33,7 +33,7 @@ function dayMap(beatmapId: number, playedAt: number, keyCount = 4): LivePlayerAc
 function segment(sessionIndex: number, startAt: number, endAt: number, playCount: number, keyCount: number | null = 4) {
   return {
     key: `${sessionIndex}:${startAt}`, sessionIndex, startAt: new Date(startAt).toISOString(), endAt: new Date(endAt).toISOString(),
-    playCount, keyCount, primarySkill: "stream", patterns: null,
+    playCount, keyCount, primarySkill: "stream",
   } as unknown as LivePlayerActivityDay["timeline"][number];
 }
 

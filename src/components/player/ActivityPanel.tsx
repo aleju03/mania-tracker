@@ -3,7 +3,7 @@ import { loadTeamView, peekTeamView } from "../../lib/team-view-cache";
    a player and for a team. */
 
 import { useLocation } from "@tanstack/react-router";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
@@ -19,11 +19,8 @@ import {
   type LiveTeamActivitySnapshot,
   type LiveTeamMember,
   type LivePlayerActivityMapPlay,
-  type LivePlayerActivityPatterns,
-  type LivePlayerActivityPrimarySkill,
   type LivePlayerActivitySnapshot,
   type LivePlayerActivitySkillReadout,
-  type LivePlayerActivitySkillVector,
   type LivePlayerActivityTimelineSegment,
 } from "../../lib/live-backend";
 import {
@@ -39,6 +36,8 @@ import { showTrackingStartedToast } from "../me/TrackingToasts";
 import { OsuLogo } from "../ui/OsuLogo";
 import { Skeleton } from "../ui/LoadingSkeleton";
 import { UsernameText } from "../ui/UsernameText";
+import { StreakStat } from "./StreakStat";
+import { DAN_SKILLSET_META } from "../../lib/skill-axes";
 import type { OsuMod, OsuScore, OsuUser } from "../../lib/types";
 import { buildActivityMapScore, type TrackedPlayViewer } from "../../lib/tracked-play-score";
 import { ScorePlayDetailModal } from "./ScorePlayDetailModal";
@@ -51,6 +50,7 @@ type ActivityDay = {
   scoreCount: number;
   passedCount: number;
   sessionCount: number;
+  playedMs?: number;
   mapCount: number;
   level: 0 | 1 | 2 | 3 | 4;
   /** Team days only: how many members played. */
@@ -74,7 +74,7 @@ type ActivityPlayedMap = {
   rank: string | null;
   mods?: OsuMod[];
   keyCount: number | null;
-  skills: LivePlayerActivitySkillVector | null;
+  skillsets?: string[];
   play?: LivePlayerActivityMapPlay | null;
 };
 
@@ -94,15 +94,17 @@ type ActivitySummary = {
   activeDays: number;
   totalSessions: number;
   currentStreak: number;
+  streakStartDay: string | null;
+  playedToday?: boolean;
   typicalSession: number;
   availableYears: number[];
   timezone: string;
 };
 
-type ActivityColorMetric = "plays" | "sessions" | "maps" | "players";
+type ActivityColorMetric = "plays" | "time" | "skillset" | "sessions" | "players";
 
 const ACTIVITY_EMPTY_CELL_CLASS = "bg-osu-b4/45 border-osu-b3/25";
-const PLAYER_ACTIVITY_METRICS: ActivityColorMetric[] = ["plays", "sessions", "maps"];
+const PLAYER_ACTIVITY_METRICS: ActivityColorMetric[] = ["plays", "time", "skillset"];
 const TEAM_ACTIVITY_METRICS: ActivityColorMetric[] = ["plays", "players", "sessions"];
 const PLAYER_ACTIVITY_COUNTRY_SCOPE = "GLOBAL";
 
@@ -135,7 +137,7 @@ export function PlayerActivityPanel({ user }: { user: OsuUser }) {
   }, [activity.availableYears, currentYear, requestedYear, selectedYear]);
   const selectedDayDate = selectedDay?.date;
   const modalDay = devDay ?? (selectedDayDetail?.date === selectedDayDate ? selectedDayDetail : selectedDay);
-  const modalPlayedLabel = modalDay ? formatActivityDuration(getActivityDayPlayedMs(modalDay)) : null;
+  const modalPlayedLabel = modalDay ? formatActivityDuration(modalDay.playedMs ?? getActivityDayPlayedMs(modalDay)) : null;
   const closeDayModal = useCallback(() => {
     setSelectedDay(null);
     setDevDay(null);
@@ -299,20 +301,16 @@ export function PlayerActivityPanel({ user }: { user: OsuUser }) {
                 <ActivitySessionFlow day={modalDay} timezone={activity.timezone} />
 
                 <div className="mt-5 border-t border-white/[0.07] pt-4">
-                  <div className="text-[11px] font-bold uppercase text-osu-f1">{t`Pattern mix`}</div>
-                  {modalDay.skills && modalDay.skills.analyzedPlays > 0 ? (
-                    <ActivityPatternMix key={modalDay.date} skills={modalDay.skills} />
+                  <div className="text-[11px] font-bold uppercase text-osu-f1">{t`Skillsets`}</div>
+                  {modalDay.skills ? (
+                    <ActivitySkillsetPlays key={modalDay.date} skills={modalDay.skills} />
                   ) : dayDetailLoading ? (
                     <div className="mt-3 space-y-3">
                       <Skeleton className="h-2 rounded-full" />
                       <Skeleton className="h-2 rounded-full" />
                       <Skeleton className="h-2 rounded-full" />
                     </div>
-                  ) : (
-                    <div className="mt-3 text-[11px] text-osu-f1">
-                      {t`Skill analysis is queued for the maps played on this day.`}
-                    </div>
-                  )}
+                  ) : null}
                 </div>
               </div>
 
@@ -542,21 +540,14 @@ export function TeamActivityPanel({ teamId, members, onReady }: {
                 </div>
 
                 <div className="mt-4 rounded-lg border border-osu-b3/20 bg-osu-b5/35 p-3 sm:mt-5 sm:p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="text-[11px] font-bold uppercase text-osu-f1 sm:text-xs">{t`Pattern mix`}</div>
-                    <div className="text-[10px] text-osu-f1 sm:text-[11px]">{t`avg intensity, 0-100`}</div>
-                  </div>
-                  {daySkills && daySkills.analyzedPlays > 0 ? (
-                    <ActivityPatternMix key={selectedDay.date} skills={daySkills} />
+                  <div className="text-[11px] font-bold uppercase text-osu-f1 sm:text-xs">{t`Skillsets`}</div>
+                  {daySkills ? (
+                    <ActivitySkillsetPlays key={selectedDay.date} skills={daySkills} />
                   ) : dayLoading ? (
                     <div className="mt-3 space-y-3">
                       <Skeleton className="h-2 rounded-full" />
                       <Skeleton className="h-2 rounded-full" />
                       <Skeleton className="h-2 rounded-full" />
-                    </div>
-                  ) : detail ? (
-                    <div className="mt-3 text-[11px] text-osu-f1">
-                      {t`Skill analysis is queued for the maps played on this day.`}
                     </div>
                   ) : null}
                 </div>
@@ -631,6 +622,8 @@ function teamToActivitySnapshot(snapshot: LiveTeamActivitySnapshot): LivePlayerA
     totalSessions: snapshot.totalSessions,
     typicalSession: snapshot.typicalSession,
     currentStreak: snapshot.currentStreak,
+    streakStartDay: snapshot.streakStartDay,
+    playedToday: snapshot.playedToday,
     generatedAt: snapshot.generatedAt,
     days: snapshot.days.map((day) => ({
       date: day.date,
@@ -687,14 +680,35 @@ function ActivityYearView({
     setColorPrefs(next);
     writeActivityColorPrefs(scaleKey, next);
   };
+  const streakGrownTo = useRef<number | null>(null);
+  // Dev only: local data is usually days old, which leaves every streak at 0.
+  const [simDays, setSimDays] = useState<number | null>(null);
+  const [simPlaying, setSimPlaying] = useState(false);
+  const showSimDay = (days: number | null) => {
+    // Already grown: the slider is the growth.
+    streakGrownTo.current = days;
+    setSimDays(days);
+  };
+  useEffect(() => {
+    if (!simPlaying) return;
+    if (simDays != null && simDays >= DEV_STREAK_MAX) {
+      setSimPlaying(false);
+      return;
+    }
+    // Slow through the first weeks, where each day shows the most.
+    const day = simDays ?? 0;
+    const timer = setTimeout(() => showSimDay(day + 1), day < 14 ? 450 : day < 60 ? 130 : 30);
+    return () => clearTimeout(timer);
+  }, [simDays, simPlaying]);
   const keyCounts = useMemo(() => getActivityYearKeyCounts(activity.days), [activity.days]);
   const activeKeyCount = keyCountFilter != null && keyCounts.includes(keyCountFilter) ? keyCountFilter : null;
-  const metric = activeKeyCount != null ? "plays" : metrics.includes(colorPrefs.metric) ? colorPrefs.metric : "plays";
+  // Time is only known for a whole day, so a keymode shows its plays instead.
+  const metric = activeKeyCount != null && colorPrefs.metric !== "skillset" ? "plays" : metrics.includes(colorPrefs.metric) ? colorPrefs.metric : "plays";
   const metricValue = (day: ActivityDay) => getActivityMetricValue(day, metric, activeKeyCount);
   // A player's plays keep the typical-session scale; every other count, and a
   // team's plays, scale from the year's own busy days.
   const autoFullAt = useMemo(
-    () => (scaleKey === "player" && metric === "plays" && activeKeyCount == null
+    () => (scaleKey === "player" && (metric === "plays" || metric === "skillset") && activeKeyCount == null
       ? Math.max(1, Math.round(activity.typicalSession * 2.4))
       : getActivityBusyDayValue(activity.days.map((day) => getActivityMetricValue(day, metric, activeKeyCount)))),
     [activeKeyCount, activity.days, activity.typicalSession, metric, scaleKey],
@@ -704,15 +718,16 @@ function ActivityYearView({
   const formatMetricCount = (value: number, countMetric: ActivityColorMetric) => {
     switch (countMetric) {
       case "sessions": return t`${plural(value, { one: "# session", other: "# sessions" })}`;
-      case "maps": return t`${plural(value, { one: "# map", other: "# maps" })}`;
       case "players": return t`${plural(value, { one: "# player", other: "# players" })}`;
+      case "time": return formatActivityDuration(value * 60_000) ?? "<1m";
       default: return t`${plural(value, { one: "# play", other: "# plays" })}`;
     }
   };
   const metricUnits: Record<ActivityColorMetric, string> = {
     plays: t`plays`,
+    time: t`minutes`,
+    skillset: t`plays`,
     sessions: t`sessions`,
-    maps: t`maps`,
     players: t`players`,
   };
   const metricValues = activity.days.map(metricValue).filter((value) => value > 0);
@@ -729,15 +744,22 @@ function ActivityYearView({
   };
   const metricLabels: Record<ActivityColorMetric, string> = {
     plays: t`Plays`,
+    time: t`Time`,
+    skillset: t`Skillset`,
     sessions: t`Sessions`,
-    maps: t`Maps`,
     players: t`Players`,
   };
-  const [hoveredCell, setHoveredCell] = useState<{ date: string; label: string; left: number; top: number } | null>(null);
-  const showCellTooltip = (event: ReactPointerEvent<HTMLElement>, date: string, label: string) => {
+  const daySkillset = (day: ActivityDay) => (metric === "skillset" ? getActivityDaySkillset(day, activeKeyCount) : null);
+  const yearSkillsets = metric === "skillset"
+    ? ACTIVITY_SKILLSETS.filter(({ id }) => activity.days.some((day) => daySkillset(day)?.id === id))
+    : [];
+  const [pickedSkillset, setPickedSkillset] = useState<string | null>(null);
+  const litSkillset = yearSkillsets.some(({ id }) => id === pickedSkillset) ? pickedSkillset : null;
+  const [hoveredCell, setHoveredCell] = useState<{ date: string; label: string; skillset?: string; left: number; top: number } | null>(null);
+  const showCellTooltip = (event: ReactPointerEvent<HTMLElement>, date: string, label: string, skillset?: string) => {
     if (event.pointerType !== "mouse") return;
     const rect = event.currentTarget.getBoundingClientRect();
-    setHoveredCell({ date, label, left: rect.left + rect.width / 2, top: rect.top });
+    setHoveredCell({ date, label, skillset, left: rect.left + rect.width / 2, top: rect.top });
   };
   useEffect(() => {
     if (!hoveredCell) return;
@@ -768,9 +790,14 @@ function ActivityYearView({
                 </h2>
                 {subtitle ? <div className="mt-1 text-[11px] text-osu-f1">{subtitle}</div> : null}
               </div>
-              <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                <ActivityInlineMetric label={t`Avg active day`} value={formatNumber(averageActiveDay)} detail={metricUnits[metric]} />
-                <ActivityInlineMetric label={t`Streak`} value={t`${activity.currentStreak}d`} detail={t`now`} />
+              <div className="flex flex-wrap items-end gap-x-5 gap-y-2 text-sm">
+                <ActivityInlineMetric label={t`Avg active day`} value={metric === "time" ? formatActivityDuration(averageActiveDay * 60_000) ?? "0m" : formatNumber(averageActiveDay)} detail={metric === "time" ? t`played` : metricUnits[metric]} />
+                <StreakStat
+                  days={simDays ?? activity.currentStreak}
+                  startDay={simDays != null ? toDateKey(addLocalDays(new Date(), 1 - simDays)) : activity.streakStartDay}
+                  playedToday={simDays != null ? true : activity.playedToday}
+                  grownTo={streakGrownTo}
+                />
               </div>
             </div>
 
@@ -779,7 +806,7 @@ function ActivityYearView({
                 options={metrics.map((value) => ({ key: value, label: metricLabels[value] }))}
                 selected={metric}
                 onSelect={(value) => {
-                  setKeyCountFilter(null);
+                  if (value !== "skillset") setKeyCountFilter(null);
                   updateColorPrefs({ ...colorPrefs, metric: value });
                 }}
               />
@@ -831,10 +858,13 @@ function ActivityYearView({
                                     activeKeyCount != null
                                       ? `${formatMetricCount(metricValue(day), "plays")} (${formatActivityKeyCount(activeKeyCount)})`
                                       : formatMetricCount(metricValue(day), metric),
+                                    daySkillset(day)?.id,
                                   )}
                                   onClick={() => onSelectDay(day)}
-                                  className="aspect-square w-full min-w-0 rounded-[3px] border transition-transform hover:scale-125 hover:ring-2 hover:ring-osu-pink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-osu-pink/90"
-                                  style={getActivityCellStyle(metricValue(day), fullAt)}
+                                  className="aspect-square w-full min-w-0 rounded-[3px] border transition-[transform,opacity] hover:scale-125 hover:ring-2 hover:ring-osu-pink/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-osu-pink/90"
+                                  style={metric === "skillset"
+                                    ? getActivitySkillsetCellStyle(daySkillset(day), metricValue(day), fullAt, litSkillset)
+                                    : getActivityCellStyle(metricValue(day), fullAt)}
                                 />
                               ) : (
                                 <span
@@ -860,13 +890,69 @@ function ActivityYearView({
               <span className="text-[11px] text-osu-f1">
                 <Trans>Typical session <span className="font-semibold text-osu-l2">{activity.typicalSession} plays</span></Trans>
               </span>
-              <ActivityScaleLegend
-                fullAt={fullAt}
-                autoFullAt={autoFullAt}
-                custom={customFullAt != null}
-                unit={metricUnits[metric]}
-                onChange={setCustomFullAt}
-              />
+              {metric === "skillset" ? (
+                <div className="flex flex-wrap gap-x-1 gap-y-1">
+                  {yearSkillsets.map(({ id, label, color }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={litSkillset === id}
+                      onClick={() => setPickedSkillset(litSkillset === id ? null : id)}
+                      className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${litSkillset === id ? "bg-osu-b3 text-white" : "text-osu-l2 hover:text-white"}`}
+                    >
+                      <span className="h-3 w-3 rounded-[3px]" style={{ backgroundColor: color }} />
+                      {i18n._(label)}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <ActivityScaleLegend
+                  fullAt={fullAt}
+                  autoFullAt={autoFullAt}
+                  custom={customFullAt != null}
+                  unit={metricUnits[metric]}
+                  minutes={metric === "time"}
+                  onChange={setCustomFullAt}
+                />
+              )}
+              {import.meta.env.DEV && (
+                <div className="flex w-full items-center gap-3 text-[11px] font-semibold text-osu-pink-light">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!simPlaying) showSimDay(simDays == null || simDays >= DEV_STREAK_MAX ? 1 : simDays);
+                      setSimPlaying(!simPlaying);
+                    }}
+                    className="w-24 shrink-0 rounded-lg bg-osu-pink/10 py-1.5 hover:bg-osu-pink/20"
+                  >
+                    {simPlaying ? "Pause" : "Play streak"}
+                  </button>
+                  {/* Square-rooted, so the first weeks get most of the track. */}
+                  <input
+                    type="range"
+                    min={1}
+                    max={Math.sqrt(DEV_STREAK_MAX)}
+                    step={0.01}
+                    value={Math.sqrt(simDays ?? 1)}
+                    aria-label="Simulated streak"
+                    onChange={(event) => {
+                      setSimPlaying(false);
+                      showSimDay(Math.round(Number(event.target.value) ** 2));
+                    }}
+                    className="h-8 min-w-0 flex-1 accent-osu-pink"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSimPlaying(false);
+                      showSimDay(null);
+                    }}
+                    className="shrink-0 py-1.5"
+                  >
+                    Real
+                  </button>
+                </div>
+              )}
               {import.meta.env.DEV && onSimulateDay && (
                 <button
                   type="button"
@@ -903,7 +989,13 @@ function ActivityYearView({
           className="pointer-events-none fixed z-[60] -translate-x-1/2 -translate-y-full rounded-lg bg-osu-b3 px-3 py-1.5 text-center shadow-xl shadow-black/50"
           style={{ left: hoveredCell.left, top: hoveredCell.top - 6 }}
         >
-          <div className="whitespace-nowrap text-sm font-semibold text-white">{hoveredCell.label}</div>
+          {hoveredCell.skillset ? (
+            <div className="flex items-center justify-center gap-1.5 whitespace-nowrap text-sm font-semibold text-white">
+              <span className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: ACTIVITY_SKILLSETS.find(({ id }) => id === hoveredCell.skillset)?.color }} />
+              {i18n._(ACTIVITY_SKILLSETS.find(({ id }) => id === hoveredCell.skillset)!.label)}
+            </div>
+          ) : null}
+          <div className={hoveredCell.skillset ? "whitespace-nowrap text-[11px] text-osu-l2" : "whitespace-nowrap text-sm font-semibold text-white"}>{hoveredCell.label}</div>
           <div className="whitespace-nowrap text-[11px] text-osu-f1">{formatShortActivityDate(hoveredCell.date)}</div>
         </div>,
         document.body,
@@ -939,11 +1031,13 @@ function ActivityChoiceRow<T extends string>({ options, selected, onSelect }: {
 
 /* What the colors mean: the dimmest cell is one, the brightest is the full-color
    count, and that count can be clicked to set it by hand. */
-function ActivityScaleLegend({ fullAt, autoFullAt, custom, unit, onChange }: {
+function ActivityScaleLegend({ fullAt, autoFullAt, custom, unit, minutes = false, onChange }: {
   fullAt: number;
   autoFullAt: number;
   custom: boolean;
   unit: string;
+  /** The counts are minutes: shown as hours, typed as minutes. */
+  minutes?: boolean;
   onChange: (value: number | null) => void;
 }) {
   const { t } = useLingui();
@@ -956,7 +1050,7 @@ function ActivityScaleLegend({ fullAt, autoFullAt, custom, unit, onChange }: {
   };
   return (
     <div className="flex items-center gap-1.5 text-[11px] text-osu-f1">
-      <span className="tabular-nums">1</span>
+      <span className="tabular-nums">{minutes ? "1m" : 1}</span>
       <span className="flex gap-[3px]">
         {ACTIVITY_LEGEND_STEPS.map((step) => (
           <span
@@ -988,10 +1082,10 @@ function ActivityScaleLegend({ fullAt, autoFullAt, custom, unit, onChange }: {
           title={t`Set the count for the brightest color`}
           className="font-bold tabular-nums text-osu-l2 underline decoration-osu-f1/50 decoration-dashed underline-offset-2 hover:text-white"
         >
-          {formatNumber(fullAt)}+
+          {minutes ? formatActivityDuration(fullAt * 60_000) : formatNumber(fullAt)}+
         </button>
       )}
-      <span>{unit}</span>
+      {minutes && !editing ? null : <span>{unit}</span>}
       {custom && !editing ? (
         <button type="button" onClick={() => onChange(null)} className="ml-1 font-semibold text-osu-f1 hover:text-osu-l2">
           {t`Auto`}
@@ -1000,6 +1094,8 @@ function ActivityScaleLegend({ fullAt, autoFullAt, custom, unit, onChange }: {
     </div>
   );
 }
+
+const DEV_STREAK_MAX = 400;
 
 const ACTIVITY_LEGEND_STEPS = [0.04, 0.2, 0.42, 0.68, 1];
 
@@ -1012,20 +1108,20 @@ function ActivityDetailMetric({ label, value }: { label: string; value: string }
   );
 }
 
-function ActivityPatternMix({ skills }: { skills: ActivitySkillReadout }) {
+/* The day's plays by skillset, colored as on the Skillset calendar. */
+function ActivitySkillsetPlays({ skills }: { skills: ActivitySkillReadout }) {
   const keyModes = skills.keyModes.length > 0
     ? skills.keyModes
-    : [{
-      keyCount: null,
-      patterns: skills.patterns,
-      analyzedPlays: skills.analyzedPlays,
-      totalPlays: skills.totalPlays,
-    }];
+    : [{ keyCount: null, skillsetPlays: skills.skillsetPlays, totalPlays: skills.totalPlays }];
   const { t, i18n } = useLingui();
   const [selectedKeyModeIndex, setSelectedKeyModeIndex] = useState(0);
   const activeIndex = Math.min(selectedKeyModeIndex, keyModes.length - 1);
-  const activeKeyMode = keyModes[activeIndex];
-  const entries = getActivityPatternEntries(activeKeyMode.patterns, activeKeyMode.keyCount, i18n).slice(0, 6);
+  const { skillsetPlays, totalPlays } = keyModes[activeIndex];
+  const entries = ACTIVITY_SKILLSETS
+    .map((skillset) => ({ ...skillset, plays: skillsetPlays?.[skillset.id] ?? 0 }))
+    .filter(({ plays }) => plays > 0)
+    .sort((left, right) => right.plays - left.plays);
+  const unfiled = totalPlays - entries.reduce((sum, { plays }) => sum + plays, 0);
   return (
     <div className="mt-3">
       {keyModes.length > 1 && (
@@ -1044,7 +1140,7 @@ function ActivityPatternMix({ skills }: { skills: ActivitySkillReadout }) {
               >
                 {formatActivityKeyCount(keyMode.keyCount) ?? t`Other`}
                 <span className={`ml-1 font-semibold ${selected ? "text-osu-pink-light/70" : "text-osu-f1/80"}`}>
-                  <Plural value={keyMode.analyzedPlays} one={`${formatNumber(keyMode.analyzedPlays)} play`} other={`${formatNumber(keyMode.analyzedPlays)} plays`} />
+                  <Plural value={keyMode.totalPlays} one={`${formatNumber(keyMode.totalPlays)} play`} other={`${formatNumber(keyMode.totalPlays)} plays`} />
                 </span>
               </button>
             );
@@ -1053,29 +1149,26 @@ function ActivityPatternMix({ skills }: { skills: ActivitySkillReadout }) {
       )}
       {entries.length > 0 ? (
         <div className="space-y-2.5">
-          {entries.map(({ key, label, value }) => (
-            <div key={key}>
+          {entries.map(({ id, label, color, plays }) => (
+            <div key={id}>
               <div className="mb-1 flex items-baseline justify-between gap-3">
-                <span className="text-xs font-semibold text-osu-l2">{label}</span>
-                <span className="text-xs font-black tabular-nums text-white">{value}</span>
+                <span className="text-xs font-semibold text-osu-l2">{i18n._(label)}</span>
+                <span className="text-xs font-semibold tabular-nums text-osu-f1">
+                  <Plural value={plays} one={`${formatNumber(plays)} play`} other={`${formatNumber(plays)} plays`} />
+                </span>
               </div>
               <div className="h-1.5 rounded-full bg-osu-b5/60">
-                <div
-                  className="h-full rounded-full"
-                  style={{ width: `${value}%`, backgroundColor: getActivitySkillColor(key) }}
-                />
+                <div className="h-full rounded-full" style={{ width: `${(plays / totalPlays) * 100}%`, backgroundColor: color }} />
               </div>
             </div>
           ))}
         </div>
-      ) : (
-        <div className="text-[11px] text-osu-f1">{t`No pattern signal for this keymode yet.`}</div>
-      )}
-      {activeKeyMode.analyzedPlays < activeKeyMode.totalPlays && (
-        <div className="mt-2.5 text-[11px] text-osu-f1">
-          <Trans>{formatNumber(activeKeyMode.analyzedPlays)} of {formatNumber(activeKeyMode.totalPlays)} plays analyzed</Trans>
+      ) : null}
+      {unfiled > 0 ? (
+        <div className={`text-[11px] text-osu-f1 ${entries.length > 0 ? "mt-2.5" : ""}`}>
+          <Plural value={unfiled} one={`${formatNumber(unfiled)} play on a map with no skillset`} other={`${formatNumber(unfiled)} plays on maps with no skillset`} />
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -1102,11 +1195,11 @@ function ActivitySessionFlow({ day, timezone }: { day: ActivityDay; timezone: st
           const elapsed = Date.parse(last.endAt) - Date.parse(first.startAt);
           const durationLabel = formatActivityDuration(Number.isFinite(elapsed) ? elapsed : 0);
           const skillsLabel = aggregateActivitySessionBreakdown(session)
-            .filter((entry) => entry.skill !== "unknown")
+            .filter((entry) => getActivitySkillset(entry.skill) != null)
             .slice(0, 3)
             .map((entry) => {
               const keyLabel = multiKeymode ? formatActivityKeyCount(entry.keyCount) : null;
-              const label = getActivitySkillLabel(entry.skill, entry.keyCount, i18n);
+              const label = getActivitySkillsetLabel(entry.skill, i18n);
               return keyLabel ? `${label} ${keyLabel}` : label;
             })
             .join(", ");
@@ -1131,7 +1224,7 @@ function ActivitySessionFlow({ day, timezone }: { day: ActivityDay; timezone: st
                     style={{
                       flexBasis: 0,
                       flexGrow: Math.max(1, segment.playCount),
-                      backgroundColor: getActivityTimelineSegmentColor(segment),
+                      backgroundColor: getActivitySkillset(segment.primarySkill)?.color ?? ACTIVITY_NO_SKILLSET_COLOR,
                     }}
                   />
                 ))}
@@ -1320,7 +1413,7 @@ function ActivityMapRow({ map, onOpen }: { map: ActivityPlayedMap; onOpen?: () =
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-osu-f1">
           {map.keyCount ? <span className="font-semibold text-osu-l2">{map.keyCount}K</span> : null}
           {mods ? <span className="sm:hidden">{mods}</span> : null}
-          <ActivityMapPatternTag skills={map.skills} keyCount={map.keyCount} />
+          <ActivityMapSkillsets skillsets={map.skillsets} />
         </div>
       </div>
       <div className="flex items-center gap-3">
@@ -1345,29 +1438,15 @@ function ActivityMapRow({ map, onOpen }: { map: ActivityPlayedMap; onOpen?: () =
   );
 }
 
-// One clear primary-pattern tag instead of a row of abbreviated score pills;
-// the full breakdown stays reachable via the tooltip.
-function ActivityMapPatternTag({ skills, keyCount }: { skills: LivePlayerActivitySkillVector | null; keyCount: number | null }) {
+function ActivityMapSkillsets({ skillsets }: { skillsets: string[] | undefined }) {
   const { i18n } = useLingui();
-  if (!skills) return null;
-  const primary = getActivityPrimarySkill(skills);
-  if (primary === "unknown") return null;
-  const entries = getActivityPatternEntries(skills.patterns, keyCount, i18n);
-  const secondary = entries.filter(({ key }) => key !== primary).slice(0, 2);
-  const tooltip = entries.slice(0, 5).map(({ label, value }) => `${label} ${value}`).join(", ");
-  return (
-    <span className="flex min-w-0 items-center gap-1.5" title={tooltip}>
-      <span
-        className="rounded px-1.5 py-0.5 text-[11px] font-bold leading-none text-white"
-        style={{ backgroundColor: primary === "mixed" ? "rgba(255,255,255,0.14)" : getActivitySkillColor(primary) }}
-      >
-        {getActivitySkillLabel(primary, keyCount, i18n)}
-      </span>
-      {secondary.length > 0 ? (
-        <span className="truncate">+ {secondary.map(({ label }) => label).join(", ")}</span>
-      ) : null}
+  const known = (skillsets ?? []).map(getActivitySkillset).filter((skillset) => skillset != null);
+  return known.map(({ id, label, color }) => (
+    <span key={id} className="flex items-center gap-1.5 font-semibold text-osu-l2">
+      <span className="h-2.5 w-2.5 rounded-[3px]" style={{ backgroundColor: color }} />
+      {i18n._(label)}
     </span>
-  );
+  ));
 }
 
 function ActivityInlineMetric({ label, value, detail }: { label: string; value: string; detail: string }) {
@@ -1423,6 +1502,7 @@ function buildActivityFromSnapshot(
       scoreCount,
       passedCount: active?.passedCount ?? 0,
       sessionCount: active?.sessionCount ?? 0,
+      playedMs: active?.playedMs,
       mapCount: active?.mapCount ?? active?.maps.length ?? 0,
       maps: active?.maps ?? [],
       skills: active?.skills ?? null,
@@ -1440,6 +1520,8 @@ function buildActivityFromSnapshot(
     activeDays: snapshot?.activeDays ?? 0,
     totalSessions: snapshot?.totalSessions ?? 0,
     currentStreak: snapshot?.currentStreak ?? 0,
+    streakStartDay: snapshot?.streakStartDay ?? null,
+    playedToday: snapshot?.playedToday,
     typicalSession,
     availableYears: snapshot?.availableYears ?? [today.getFullYear()],
     timezone: snapshot?.timezone ?? "UTC",
@@ -1509,7 +1591,7 @@ type ActivityColorPrefs = {
 };
 
 const DEFAULT_ACTIVITY_COLOR_PREFS: ActivityColorPrefs = { metric: "plays", fullAt: {} };
-const ACTIVITY_COLOR_METRICS: ActivityColorMetric[] = ["plays", "sessions", "maps", "players"];
+const ACTIVITY_COLOR_METRICS: ActivityColorMetric[] = ["plays", "time", "skillset", "sessions", "players"];
 
 function activityColorPrefsKey(scaleKey: string): string {
   return `mania-hub-activity-colors:${scaleKey}`;
@@ -1543,10 +1625,55 @@ function getActivityMetricValue(day: ActivityDay, metric: ActivityColorMetric, k
   if (keyCount != null) return day.skills?.keyModes.find((mode) => mode.keyCount === keyCount)?.totalPlays ?? 0;
   switch (metric) {
     case "sessions": return day.sessionCount;
-    case "maps": return day.mapCount;
+    case "time": return Math.round((day.playedMs ?? 0) / 60_000);
     case "players": return day.playerCount ?? 0;
     default: return day.scoreCount;
   }
+}
+
+/* A day's color on the Skillset calendar: the site's own skillsets, as the
+   /maps skill filter files charts. Stamina is a 4K skillset and Stream a 6K/7K
+   one. The colors are not the Skills tab's, where Jack and LN are too close to
+   tell apart in a cell this small; these hold up for color-blind players too. */
+const ACTIVITY_SKILLSETS: { id: string; label: MessageDescriptor; color: string }[] = [
+  { id: "jack", label: DAN_SKILLSET_META.jack.labelMsg, color: "#d63a86" },
+  { id: "speed", label: DAN_SKILLSET_META.speed.labelMsg, color: "#3f93f5" },
+  { id: "tech", label: DAN_SKILLSET_META.tech.labelMsg, color: "#a2d43a" },
+  { id: "stamina", label: DAN_SKILLSET_META.stamina.labelMsg, color: "#b87512" },
+  { id: "stream", label: DAN_SKILLSET_META.stream.labelMsg, color: "#7c45d6" },
+  { id: "ln", label: DAN_SKILLSET_META.ln.labelMsg, color: "#2fd0c0" },
+];
+
+const ACTIVITY_NO_SKILLSET_COLOR = "#5f596b";
+
+function getActivitySkillset(id: string) {
+  return ACTIVITY_SKILLSETS.find((skillset) => skillset.id === id) ?? null;
+}
+
+function getActivitySkillsetLabel(id: string, i18n: I18n): string | null {
+  const skillset = getActivitySkillset(id);
+  return skillset ? i18n._(skillset.label) : null;
+}
+
+/** The skillset most of the day's plays were on. */
+function getActivityDaySkillset(day: ActivityDay, keyCount: number | null) {
+  const plays = (keyCount == null ? day.skills : day.skills?.keyModes.find((mode) => mode.keyCount === keyCount))?.skillsetPlays;
+  if (!plays) return null;
+  let best: (typeof ACTIVITY_SKILLSETS)[number] | null = null;
+  for (const skillset of ACTIVITY_SKILLSETS) {
+    if ((plays[skillset.id] ?? 0) > (best ? plays[best.id] : 0)) best = skillset;
+  }
+  return best;
+}
+
+function getActivitySkillsetCellStyle(skillset: { id: string; color: string } | null, value: number, fullAt: number, lit: string | null) {
+  const strength = Math.round(48 + Math.sqrt(Math.min(1, value / Math.max(1, fullAt))) * 52);
+  const color = skillset?.color ?? "var(--color-osu-b1)";
+  return {
+    backgroundColor: `color-mix(in srgb, ${color} ${strength}%, var(--color-osu-b5))`,
+    borderColor: "rgb(255 255 255 / 0.08)",
+    opacity: lit == null || lit === skillset?.id ? 1 : 0.16,
+  };
 }
 
 /** The keymodes played this year, from each day's pattern readout. */
@@ -1603,11 +1730,11 @@ function getActivityDayPlayedMs(day: ActivityDay): number {
 // carries the chronology, so the chip list reads as "what was played",
 // most-played first, instead of one chip per timeline segment.
 function aggregateActivitySessionBreakdown(session: ActivityTimelineSegment[]): {
-  skill: LivePlayerActivityPrimarySkill;
+  skill: string;
   keyCount: number | null;
   playCount: number;
 }[] {
-  const groups = new Map<string, { skill: LivePlayerActivityPrimarySkill; keyCount: number | null; playCount: number }>();
+  const groups = new Map<string, { skill: string; keyCount: number | null; playCount: number }>();
   for (const segment of session) {
     const key = `${segment.primarySkill}:${segment.keyCount ?? "x"}`;
     const existing = groups.get(key);
@@ -1620,28 +1747,6 @@ function aggregateActivitySessionBreakdown(session: ActivityTimelineSegment[]): 
   return [...groups.values()].sort((left, right) => right.playCount - left.playCount);
 }
 
-function getActivityPrimarySkill(skills: LivePlayerActivitySkillVector | null): LivePlayerActivityPrimarySkill {
-  return skills?.primary ?? "unknown";
-}
-
-// Pattern ids come from the backend's dan estimator families; unknown ids get
-// a derived label and a palette color so future families render unchanged.
-const ACTIVITY_PATTERN_META: Record<string, { label: MessageDescriptor; shortLabel: string; color: string }> = {
-  stream: { label: msg`Stream`, shortLabel: "S", color: "#8f6bd8" },
-  jumpstream: { label: msg`Jumpstream`, shortLabel: "JS", color: "#6f87d8" },
-  handstream: { label: msg`Handstream`, shortLabel: "HS", color: "#b06bc0" },
-  jack: { label: msg`Jack`, shortLabel: "J", color: "#c66f84" },
-  chordjack: { label: msg`Chordjack`, shortLabel: "CJ", color: "#c59a5c" },
-  stamina: { label: msg`Stamina`, shortLabel: "ST", color: "#ad6b5d" },
-  tech: { label: msg`Tech`, shortLabel: "T", color: "#83a86f" },
-  ln: { label: msg`LN`, shortLabel: "LN", color: "#57aeba" },
-  lnGeneral: { label: msg`LN General`, shortLabel: "LNG", color: "#63bf98" },
-  lnRelease: { label: msg`LN Release`, shortLabel: "LNR", color: "#58b7d9" },
-  lnInverse: { label: msg`LN Inverse`, shortLabel: "LNI", color: "#7fbed2" },
-  lnTech: { label: msg`LN Tech`, shortLabel: "LNT", color: "#9f78df" },
-  unknown: { label: msg`Unknown`, shortLabel: "", color: "#5f596b" },
-};
-
 const ACTIVITY_WEEKDAY_LABELS: MessageDescriptor[] = [
   msg`Sun`,
   msg`Mon`,
@@ -1651,54 +1756,6 @@ const ACTIVITY_WEEKDAY_LABELS: MessageDescriptor[] = [
   msg`Fri`,
   msg`Sat`,
 ];
-
-const ACTIVITY_PATTERN_FALLBACK_COLORS = ["#8c7fb8", "#b88a7f", "#7fb89a", "#b8a87f", "#7f9ab8"];
-
-function getActivityPatternColor(patternId: string): string {
-  const meta = ACTIVITY_PATTERN_META[patternId];
-  if (meta) return meta.color;
-  let hash = 0;
-  for (let index = 0; index < patternId.length; index++) hash = (hash * 31 + patternId.charCodeAt(index)) | 0;
-  return ACTIVITY_PATTERN_FALLBACK_COLORS[Math.abs(hash) % ACTIVITY_PATTERN_FALLBACK_COLORS.length];
-}
-
-function getActivityPatternMeta(patternId: string, keyCount: number | null, i18n: I18n): { label: string; shortLabel: string; color: string } {
-  // The estimator's handstream family reads as brackets in 7K+ vocabulary;
-  // the score is the same, only the label follows the keymode.
-  if (patternId === "handstream" && keyCount != null && keyCount >= 7) {
-    return { label: i18n._(msg`Bracket`), shortLabel: "B", color: ACTIVITY_PATTERN_META.handstream.color };
-  }
-  const meta = ACTIVITY_PATTERN_META[patternId];
-  if (meta) return { label: i18n._(meta.label), shortLabel: meta.shortLabel, color: meta.color };
-  return {
-    label: patternId.charAt(0).toUpperCase() + patternId.slice(1),
-    shortLabel: patternId.slice(0, 2).toUpperCase(),
-    color: getActivityPatternColor(patternId),
-  };
-}
-
-function getActivityPatternEntries(patterns: LivePlayerActivityPatterns | null | undefined, keyCount: number | null, i18n: I18n) {
-  return Object.entries(patterns ?? {})
-    .map(([key, raw]) => {
-      const meta = getActivityPatternMeta(key, keyCount, i18n);
-      return { key, label: meta.label, shortLabel: meta.shortLabel, value: Math.round(clamp01(Number(raw)) * 100) };
-    })
-    .filter(({ value }) => value >= 5)
-    .sort((left, right) => right.value - left.value);
-}
-
-function getActivitySkillColor(skill: LivePlayerActivityPrimarySkill): string {
-  return getActivityPatternColor(skill);
-}
-
-function getActivityTimelineSegmentColor(segment: ActivityTimelineSegment): string {
-  return getActivitySkillColor(segment.primarySkill);
-}
-
-function getActivitySkillLabel(skill: LivePlayerActivityPrimarySkill, keyCount: number | null, i18n: I18n): string {
-  if (skill === "mixed") return i18n._(msg`Hybrid`);
-  return getActivityPatternMeta(skill, keyCount, i18n).label;
-}
 
 // Adjacent same-keymode same-skill segments read as one block; merging them
 // frees enough width for the survivors' labels.
@@ -1711,36 +1768,12 @@ function mergeActivitySessionSegments(session: ActivityTimelineSegment[]): Activ
         ...prev,
         endAt: segment.endAt,
         playCount: prev.playCount + segment.playCount,
-        patterns: mergeActivityPatterns(prev.patterns, prev.playCount, segment.patterns, segment.playCount),
       };
     } else {
       merged.push(segment);
     }
   }
   return merged;
-}
-
-function mergeActivityPatterns(
-  left: LivePlayerActivityPatterns,
-  leftPlays: number,
-  right: LivePlayerActivityPatterns,
-  rightPlays: number,
-): LivePlayerActivityPatterns {
-  const total = Math.max(1, leftPlays + rightPlays);
-  const out: LivePlayerActivityPatterns = {};
-  for (const key of new Set([...Object.keys(left ?? {}), ...Object.keys(right ?? {})])) {
-    out[key] = ((Number(left?.[key]) || 0) * leftPlays + (Number(right?.[key]) || 0) * rightPlays) / total;
-  }
-  return out;
-}
-
-function createDevActivityPatterns(skill: LivePlayerActivityPrimarySkill, keyCount: number | null): LivePlayerActivityPatterns {
-  if (skill === "unknown") return {};
-  const base: LivePlayerActivityPatterns = keyCount != null && keyCount >= 7
-    ? { ln: 0.46, lnRelease: 0.34, handstream: 0.3, stream: 0.36, tech: 0.32 }
-    : { stream: 0.42, jumpstream: 0.31, tech: 0.38, jack: 0.26, chordjack: 0.24, stamina: 0.45 };
-  if (skill === "mixed") return { ...base, stream: 0.64, chordjack: 0.6, tech: 0.58 };
-  return { ...base, [skill]: 0.88 };
 }
 
 function createDevActivityMap(
@@ -1752,7 +1785,7 @@ function createDevActivityMap(
   plays: number,
   accuracy: number,
   pp: number,
-  primary: LivePlayerActivityPrimarySkill | null,
+  skillsets: string[],
 ): ActivityPlayedMap {
   return {
     key: `dev-map-${index}`,
@@ -1767,37 +1800,37 @@ function createDevActivityMap(
     pp,
     rank: "S",
     keyCount,
-    skills: primary ? { primary, patterns: createDevActivityPatterns(primary, keyCount) } : null,
+    skillsets,
   };
 }
 
 // Dev-only fixture for previewing the day modal with a busy multi-keymode day;
 // local setups usually run without osu! API jobs, so real days stay sparse.
-// Covers: adjacent merge candidates, sub-threshold segments, unanalyzed
-// segments, 7K bracket relabeling, hybrid, partial analysis, map overflow.
+// Covers: adjacent merge candidates, short segments, plays with no skillset,
+// maps with two skillsets, map overflow.
 function createDevActivityDay(timezone: string): ActivityDay {
-  const sessionSpecs: { keyCount: number | null; skill: LivePlayerActivityPrimarySkill; plays: number; minutes: number }[][] = [
+  const sessionSpecs: { keyCount: number | null; skill: string; plays: number; minutes: number }[][] = [
     [
-      { keyCount: 4, skill: "chordjack", plays: 5, minutes: 14 },
-      { keyCount: 4, skill: "stream", plays: 1, minutes: 3 },
-      { keyCount: 4, skill: "stream", plays: 3, minutes: 9 },
+      { keyCount: 4, skill: "jack", plays: 5, minutes: 14 },
+      { keyCount: 4, skill: "speed", plays: 1, minutes: 3 },
+      { keyCount: 4, skill: "speed", plays: 3, minutes: 9 },
       { keyCount: 4, skill: "tech", plays: 2, minutes: 6 },
       { keyCount: 4, skill: "unknown", plays: 1, minutes: 3 },
       { keyCount: 4, skill: "jack", plays: 1, minutes: 2 },
-      { keyCount: 4, skill: "chordjack", plays: 6, minutes: 16 },
-      { keyCount: 4, skill: "mixed", plays: 4, minutes: 11 },
-      { keyCount: 7, skill: "jumpstream", plays: 3, minutes: 8 },
+      { keyCount: 4, skill: "jack", plays: 6, minutes: 16 },
+      { keyCount: 4, skill: "stamina", plays: 4, minutes: 11 },
+      { keyCount: 7, skill: "stream", plays: 3, minutes: 8 },
     ],
     [
       { keyCount: 7, skill: "ln", plays: 6, minutes: 18 },
-      { keyCount: 7, skill: "handstream", plays: 2, minutes: 7 },
+      { keyCount: 7, skill: "stream", plays: 2, minutes: 7 },
       { keyCount: 7, skill: "unknown", plays: 1, minutes: 3 },
-      { keyCount: 7, skill: "lnRelease", plays: 4, minutes: 12 },
-      { keyCount: 7, skill: "mixed", plays: 5, minutes: 13 },
+      { keyCount: 7, skill: "tech", plays: 4, minutes: 12 },
+      { keyCount: 7, skill: "speed", plays: 5, minutes: 13 },
     ],
     [
       { keyCount: 4, skill: "stamina", plays: 7, minutes: 19 },
-      { keyCount: 4, skill: "stream", plays: 2, minutes: 5 },
+      { keyCount: 4, skill: "speed", plays: 2, minutes: 5 },
     ],
   ];
   const start = new Date();
@@ -1816,26 +1849,29 @@ function createDevActivityDay(timezone: string): ActivityDay {
         playCount: spec.plays,
         keyCount: spec.keyCount,
         primarySkill: spec.skill,
-        patterns: createDevActivityPatterns(spec.skill, spec.keyCount),
       });
     });
     cursor += 75 * 60_000;
   });
   const scoreCount = timeline.reduce((sum, segment) => sum + segment.playCount, 0);
-  const playsForKeyCount = (keyCount: number) => timeline
-    .filter((segment) => segment.keyCount === keyCount)
-    .reduce((sum, segment) => sum + segment.playCount, 0);
+  const skillsetPlaysOf = (segments: ActivityTimelineSegment[]) => {
+    const plays: Record<string, number> = {};
+    for (const { primarySkill, playCount } of segments) {
+      if (primarySkill !== "unknown") plays[primarySkill] = (plays[primarySkill] ?? 0) + playCount;
+    }
+    return plays;
+  };
   const maps = [
-    createDevActivityMap(1, "Quantum Surgery", "Camellia", "[4K] Lasersweep", 4, 6, 0.9641, 412, "chordjack"),
-    { ...createDevActivityMap(2, "Snow Crystals", "yuki.", "[4K] Hyper", 4, 5, 0.9893, 121, "stream"), mods: [{ acronym: "DT" }] },
-    createDevActivityMap(3, "Lights of Muse", "xi", "[7K] LN Master", 7, 4, 0.9712, 287, "ln"),
-    createDevActivityMap(4, "Backbeat Maniac", "Eternal", "[4K] SHD", 4, 4, 0.9534, 198, "stamina"),
-    createDevActivityMap(5, "Brain Power", "NOMA", "[4K] Another", 4, 3, 0.9477, 233, "mixed"),
-    createDevActivityMap(6, "Future Dominators", "technoplanet", "[7K] 4 Dimensions", 7, 3, 0.9588, 305, "handstream"),
-    { ...createDevActivityMap(7, "Grand Thaw", "Aoi", "[7K] Release", 7, 3, 0.9821, 176, "lnRelease"), mods: [{ acronym: "HT", settings: { speed_change: 0.85 } }] },
-    createDevActivityMap(8, "Pure Ruby", "DJ Sharpnel", "[4K] Lunatic", 4, 2, 0.9312, 264, "jack"),
-    createDevActivityMap(9, "Cicadidae", "t+pazolite", "[4K] Extra", 4, 2, 0.9665, 209, "tech"),
-    createDevActivityMap(10, "Unknown Signal", "Various Artists", "[4K] ???", 4, 1, 0.9402, 88, null),
+    createDevActivityMap(1, "Quantum Surgery", "Camellia", "[4K] Lasersweep", 4, 6, 0.9641, 412, ["jack"]),
+    { ...createDevActivityMap(2, "Snow Crystals", "yuki.", "[4K] Hyper", 4, 5, 0.9893, 121, ["speed", "tech"]), mods: [{ acronym: "DT" }] },
+    createDevActivityMap(3, "Lights of Muse", "xi", "[7K] LN Master", 7, 4, 0.9712, 287, ["ln"]),
+    createDevActivityMap(4, "Backbeat Maniac", "Eternal", "[4K] SHD", 4, 4, 0.9534, 198, ["stamina"]),
+    createDevActivityMap(5, "Brain Power", "NOMA", "[4K] Another", 4, 3, 0.9477, 233, ["stamina", "tech"]),
+    createDevActivityMap(6, "Future Dominators", "technoplanet", "[7K] 4 Dimensions", 7, 3, 0.9588, 305, ["stream"]),
+    { ...createDevActivityMap(7, "Grand Thaw", "Aoi", "[7K] Release", 7, 3, 0.9821, 176, ["ln"]), mods: [{ acronym: "HT", settings: { speed_change: 0.85 } }] },
+    createDevActivityMap(8, "Pure Ruby", "DJ Sharpnel", "[4K] Lunatic", 4, 2, 0.9312, 264, ["jack"]),
+    createDevActivityMap(9, "Cicadidae", "t+pazolite", "[4K] Extra", 4, 2, 0.9665, 209, ["tech"]),
+    createDevActivityMap(10, "Unknown Signal", "Various Artists", "[4K] ???", 4, 1, 0.9402, 88, []),
   ];
   return {
     date: getZonedDateKey(start, timezone),
@@ -1846,41 +1882,25 @@ function createDevActivityDay(timezone: string): ActivityDay {
     level: 4,
     maps,
     skills: {
-      patterns: { stream: 0.74, chordjack: 0.72, tech: 0.66, stamina: 0.62, jack: 0.48 },
-      analyzedPlays: scoreCount - 2,
+      skillsetPlays: skillsetPlaysOf(timeline),
       totalPlays: scoreCount,
-      keyModes: [
-        {
-          keyCount: 4,
-          patterns: { stream: 0.86, chordjack: 0.72, tech: 0.71, stamina: 0.7, jack: 0.61 },
-          analyzedPlays: playsForKeyCount(4) - 1,
-          totalPlays: playsForKeyCount(4),
-        },
-        {
-          keyCount: 7,
-          patterns: { ln: 0.82, lnRelease: 0.66, handstream: 0.58, stream: 0.4 },
-          analyzedPlays: playsForKeyCount(7) - 1,
-          totalPlays: playsForKeyCount(7),
-        },
-      ],
+      keyModes: [4, 7].map((keyCount) => {
+        const segments = timeline.filter((segment) => segment.keyCount === keyCount);
+        return { keyCount, skillsetPlays: skillsetPlaysOf(segments), totalPlays: segments.reduce((sum, segment) => sum + segment.playCount, 0) };
+      }),
     },
     timeline,
   };
 }
 
 function formatActivitySegmentTitle(segment: ActivityTimelineSegment, timeZone: string, i18n: I18n): string {
-  const scores = getActivityPatternEntries(segment.patterns, segment.keyCount, i18n)
-    .slice(0, 4)
-    .map(({ shortLabel, value }) => `${shortLabel} ${value}%`)
-    .join(" / ");
   return [
     `${formatActivityTime(segment.startAt, timeZone)} - ${formatActivityTime(segment.endAt, timeZone)}`,
     segment.playCount === 1
       ? i18n._(msg`${formatNumber(segment.playCount)} play`)
       : i18n._(msg`${formatNumber(segment.playCount)} plays`),
     formatActivityKeyCount(segment.keyCount),
-    getActivitySkillLabel(segment.primarySkill, segment.keyCount, i18n),
-    scores,
+    getActivitySkillsetLabel(segment.primarySkill, i18n),
   ].filter(Boolean).join(" • ");
 }
 
@@ -1971,10 +1991,6 @@ function getActivityTimezoneHint(timeZone: string, referenceIso: string | undefi
   }
 }
 
-function clamp01(value: number): number {
-  if (!Number.isFinite(value)) return 0;
-  return Math.max(0, Math.min(1, value));
-}
 
 function startOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());

@@ -21,7 +21,7 @@ const score = (id: number, endedAt: string) => ({
 }) as unknown as OsuScore;
 const activityDay = (date: string, plays = 3) => ({
   date, scoreCount: plays, passedCount: plays, sessionCount: 1, mapCount: plays, maps: [], skills: null,
-  timeline: [{ key: date, sessionIndex: 1, startAt: at(date), endAt: at(date, "12:30"), playCount: plays, keyCount: 4, primarySkill: "stream", patterns: null }],
+  timeline: [{ key: date, sessionIndex: 1, startAt: at(date), endAt: at(date, "12:30"), playCount: plays, keyCount: 4, primarySkill: "stream" }],
 });
 const year = (value: number, days: string[]) => ({ year: value, timezone: "UTC", availableYears: [2026, 2024], days: days.map((date) => activityDay(date)) });
 
