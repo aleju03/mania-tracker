@@ -2,7 +2,7 @@
 // run through the lazer/stable convert algorithm in mania-convert.ts so the
 // resulting chart matches what a player actually plays in mania.
 
-import { legacyManiaSliderEndTime } from "#dan/beatmap-parser.ts";
+import { legacyManiaSliderEndTime } from "#dan/slider-end.ts";
 import {
   convertStdBeatmapToMania,
   getConvertColumnCount,

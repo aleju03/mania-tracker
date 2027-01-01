@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Loader2, Pause, Play, Search, Volume2, VolumeX } from "lucide-react";
-import { explainPrism, type PrismExplanation, type PrismExplainSection } from "#dan/prism/explain";
-import type { PrismPattern } from "#dan/prism/workload";
+import { explainPrism, type PrismExplanation, type PrismExplainSection, type PrismPattern } from "#dan/prism/explain";
+import { loadCalc } from "#dan/calc/runtime";
 import { parseManiaBeatmap } from "#dan/beatmap-parser";
 import { drawFiltered } from "../../lib/canvas";
 import { getBeatmapFile } from "../../lib/osu";
@@ -154,6 +154,7 @@ export function PrismVisualizer({ beatmapId, rate, onChange }: PrismVisualizerPr
           if (!text?.trim()) throw new Error("empty");
           textRef.current.set(beatmapId, text);
         }
+        await loadCalc();
         const map = parseManiaBeatmap(text);
         const explanation = explainPrism(map, { rate });
         if (cancelled) return;

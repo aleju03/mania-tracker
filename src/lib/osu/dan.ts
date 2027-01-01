@@ -44,6 +44,7 @@ async function computeDanEstimate(
     const map = parseCachedManiaBeatmap(req.beatmapId, osuFile);
     if (map.keyCount !== 4) return null;
 
+    await (await import("../calc-server")).loadServerCalc();
     const estimate = estimateDan(map, {
       starRating: req.starRating,
       rate: rate !== 1 ? rate : undefined,

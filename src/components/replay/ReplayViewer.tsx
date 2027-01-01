@@ -2983,16 +2983,16 @@ export function ReplayViewer({
     const { stats } = etternaResults;
     void (async () => {
       try {
-        const { analyzeEtternaFromText } = await import("#leoblack/ett/index.js");
+        const { etternaMsd, minaCalcAtGoal } = await import("#dan/calc/etterna-msd");
         const chartText = etternaHasMirror(etterna?.modifiers) ? mirrorManiaOsuText(beatmapFileContent, stats.keyCount) : beatmapFileContent;
-        const options = { keyOverride: stats.keyCount, etternaVersion: "0.75.0", etterna: true };
+        const options = { keyCount: stats.keyCount, etternaVersion: "0.75.0" } as const;
         const msd = await etternaMsdAtRate(stats.rate, async (rate) => {
-          const overall = (await analyzeEtternaFromText(chartText, { ...options, musicRate: rate })).values.Overall;
+          const overall = (await etternaMsd(chartText, { ...options, rate })).values.Overall;
           if (overall == null) throw new Error("no overall MSD");
           return overall;
         });
-        const ssr = await analyzeEtternaFromText(chartText, {
-          ...options, musicRate: stats.rate, scoreGoal: Math.min(0.965, Math.max(0, stats.wifeJ4 / 100)),
+        const ssr = await minaCalcAtGoal(chartText, {
+          ...options, etterna: true, rate: stats.rate, scoreGoal: Math.min(0.965, Math.max(0, stats.wifeJ4 / 100)),
         });
         if (cancelled) return;
         setEtternaResults((current) => current && `${current.playedAt.getTime()}` === etternaResultsKey

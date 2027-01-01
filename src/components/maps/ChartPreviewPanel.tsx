@@ -6,6 +6,7 @@ import { fetchLiveLocalChartFile, isLocalChartId } from "../../lib/live-backend"
 import { loadReplayRenderer } from "../../lib/replay-renderer-loader";
 import { getBeatmapAudioUrl } from "../../lib/audio-url";
 import { parseCachedManiaBeatmap } from "../../lib/parsed-beatmap-cache";
+import { loadCalc } from "#dan/calc/runtime";
 import { invertManiaOsuText } from "#dan/invert-mod";
 import { REPLAY_SCROLL_SPEED_CHANGE_EVENT, normalizeReplayScrollSpeed, readReplayScrollSpeed, writeReplayScrollSpeed } from "../../lib/replay-scroll-speed";
 import type { ReplaySkinSettings } from "../../lib/replay-skin";
@@ -302,8 +303,8 @@ export function ChartPreviewPanel({
     audioClockAnchorRef.current = null;
     silentClockRef.current = null;
 
-    getBeatmapFileWithRetry(selectedBeatmap.id, metadataBeatmapsetId)
-      .then((selectedResult) => {
+    Promise.all([getBeatmapFileWithRetry(selectedBeatmap.id, metadataBeatmapsetId), inverse ? loadCalc() : null])
+      .then(([selectedResult]) => {
         if (cancelled) return;
         const plan = getChartPreviewPlaybackPlan({
           selectedBeatmap: parseCachedManiaBeatmap(

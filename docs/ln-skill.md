@@ -24,10 +24,10 @@ and taps inside a same-lane hold make difficulty unavailable. The model does
 not repair them. The analysis input contains notes, keycount and OD; titles,
 chart/player ids, filenames, Dan verdicts, pp and native MSD are not inputs.
 
-`ln-workload.ts` owns the required-action pass. `ln-skill.ts` solves overall
-and component difficulty. `ln-skillset-classifier.ts` decides which of the four
-course skillsets a chart reads as; `ln-skillsets.ts` and `ln-skill.ts` publish
-its result.
+In `backend/native/crates/ln-skill`, `workload.rs` owns the required-action pass
+and the solver rates overall and component difficulty. A separate classifier
+decides which of the four course skillsets a chart reads as. `dan/ln-skill.ts`
+and `dan/ln-skillsets.ts` publish the result.
 
 ## Effective holds and chart identity
 

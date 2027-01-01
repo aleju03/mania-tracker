@@ -43,12 +43,14 @@ Client state: one Zustand store persisted to localStorage as `mania-hub-cache-v5
 
 ## Shared code under backend/
 
-The dan estimator (`backend/src/dan/`, including the chart classifier), the vendored LeoBlack engine (`backend/vendor/leoblack`), the replay judge (`backend/src/replay-judge/`) and the custom theme checker (`backend/src/custom-themes/`) exist once, under `backend/` (it compiles with `rootDir: "src"` to the flat `dist/` prod runs). The frontend imports them as `#dan/*`, `#leoblack/*`, `#replay-judge/*` and `#custom-themes/*`.
+The chart calculators (dan, MSD, LN, Prism, LeoBlack, vibro, patterns; typed entry points in `backend/src/dan/`), the replay judge (`backend/src/replay-judge/`) and the custom theme checker (`backend/src/custom-themes/`) exist once, under `backend/` (it compiles with `rootDir: "src"` to the flat `dist/` prod runs). The frontend imports them as `#dan/*`, `#leoblack/*` (constants and the MinaCalc builds), `#replay-judge/*` and `#custom-themes/*`.
 
 - Each alias lives in `tsconfig.json` `paths`, `package.json` `imports` and `vitest.config.ts` (which deliberately skips `vite.config.ts`); change all three together.
 - Their tests are in `backend/tests/` (`dan-*`, `replay-judge`): run the backend suite and the root `npx tsc --noEmit`.
 - Keep the replay judge's imports type-only: the root `replay:*` scripts load it under plain node, which doesn't map `.js` to `.ts`.
-- `companella.ts` is the one hand-synced pair (the backend routes MSD through `msd.ts` to serialize MinaCalc against the job lanes).
+- The calculators are written once, in Rust (`backend/native/crates`). `src/dan/*.ts` calls them through `backend/native/wasm/calc.wasm`, which is committed; the native worker and addon compile the same crates. To change one, edit the Rust, run `npm run build:calc` in `backend/` (about 50 s, needs `rustup target add wasm32-unknown-unknown`), run the tests, and commit the `.wasm` and `calc.sources` with it. `backend/tests/calc-module.test.ts` fails on a stale module, and `calc-ratings.test.ts` on any rating of its written charts that moved: check that the moves are the ones you meant, then `npm run ratings:accept` and commit the file.
+- Never write a calculation in TypeScript beside the Rust one. The few formulas a page needs without the module are pinned to the Rust by `backend/tests/calc-twins.test.ts`; add any new one there.
+- In Node the module loads by itself. A page awaits `loadCalc()` (and `loadMinaCalc()` for MSD) before its first call; the site's server awaits `loadServerCalc()` (`src/lib/calc-server.ts`).
 
 ## Hard rules
 

@@ -11,6 +11,7 @@ import { PlayGlyph } from "../ui/PlayGlyph";
 import { Link } from "@tanstack/react-router";
 import { EDITED_OD_COLOR, ModBadge } from "../ui/ModBadge";
 import { ChartPreviewPanel } from "./ChartPreviewPanel";
+import { loadCalc } from "#dan/calc/runtime";
 import { invertManiaOsuText } from "#dan/invert-mod";
 import { MapScoresBoard, mapScoreEntryScore, pendingFriendsBoard } from "./MapScoresBoard";
 import { ScorePlayDetailModal } from "../player/ScorePlayDetailModal";
@@ -1178,8 +1179,8 @@ export function MapDetailModal({
   useEffect(() => {
     if (starsKey == null || rateStarsByKey[starsKey] !== undefined) return;
     const [beatmapId, beatmapsetId, rate, inverse] = starsKey.split(":").map(Number);
-    getBeatmapFile({ data: { beatmapId, beatmapsetId } })
-      .then((result) => {
+    Promise.all([getBeatmapFile({ data: { beatmapId, beatmapsetId } }), inverse ? loadCalc() : null])
+      .then(([result]) => {
         const inverted = inverse ? invertManiaOsuText(result.content) : null;
         const beatmap = parseCachedManiaBeatmap(beatmapId, inverted ?? result.content);
         const stars = calculateManiaStarRating(beatmap.notes, beatmap.keyCount, rate);

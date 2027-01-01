@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { useLingui } from "@lingui/react/macro";
-import type { PrismExplanation } from "#dan/prism/explain";
-import type { PrismPattern } from "#dan/prism/workload";
+import type { PrismExplanation, PrismPattern } from "#dan/prism/explain";
 import { usePrismExplanation } from "./use-prism-explanation";
 
 /*
@@ -16,7 +15,7 @@ const PX_PER_MS = 0.24;
 const PAD = 12;
 const GAP = 40;
 const LABEL_H = 24;
-// Same as motion's MOTION_MAX_GAP_MS in prism/workload.ts.
+// Same as motion's MOTION_MAX_GAP_MS in native/crates/prism/src/workload.rs.
 const CLOSE_MS = 250;
 const COLOR: Record<PrismPattern, string> = {
   stream: "#f2c899",

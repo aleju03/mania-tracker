@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { explainPrism, type PrismExplanation } from "#dan/prism/explain";
+import { loadCalc } from "#dan/calc/runtime";
 import { parseManiaBeatmap } from "#dan/beatmap-parser";
 import { getBeatmapFile } from "../../lib/osu";
 
@@ -16,8 +17,8 @@ export function usePrismExplanation(beatmapId: number): { explanation: PrismExpl
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    getBeatmapFile({ data: { beatmapId } })
-      .then((result) => {
+    Promise.all([getBeatmapFile({ data: { beatmapId } }), loadCalc()])
+      .then(([result]) => {
         if (cancelled) return;
         const e = explainPrism(parseManiaBeatmap(result.content));
         if (e) setExplanation(e); else setFailed(true);

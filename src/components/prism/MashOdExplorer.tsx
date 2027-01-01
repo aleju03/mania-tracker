@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { explainPrism, type PrismExplanation } from "#dan/prism/explain";
+import { loadCalc } from "#dan/calc/runtime";
 import { parseManiaBeatmap } from "#dan/beatmap-parser";
 import { getBeatmapFile } from "../../lib/osu";
 import { loadReplayRenderer } from "../../lib/replay-renderer-loader";
@@ -73,8 +74,8 @@ export function MashOdExplorer({ beatmapId, fromMs, toMs }: { beatmapId: number;
 
   useEffect(() => {
     let cancelled = false;
-    getBeatmapFile({ data: { beatmapId } })
-      .then((result) => {
+    Promise.all([getBeatmapFile({ data: { beatmapId } }), loadCalc()])
+      .then(([result]) => {
         if (cancelled) return;
         const explanation = explainPrism(parseManiaBeatmap(result.content));
         if (!explanation) { setFailed(true); return; }

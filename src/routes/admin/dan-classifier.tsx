@@ -1087,7 +1087,7 @@ function AnalysisPanel({ selected, onFetchFromOsu }: AnalysisPanelProps) {
               const share = duration > 0 ? Math.min(100, (cluster.Amount / duration) * 100) : 0;
               return (
                 <div key={index} className="flex items-baseline justify-between gap-3 text-[11px]">
-                  <span className="min-w-0 truncate text-osu-c1">{cluster.format(selected.rateUsed)}</span>
+                  <span className="min-w-0 truncate text-osu-c1">{cluster.label.replace(/\d+(?=BPM)/, String(Math.round(cluster.BPM * selected.rateUsed)))}</span>
                   <span className="shrink-0 tabular-nums text-osu-f1">{share.toFixed(0)}%</span>
                 </div>
               );
@@ -1150,8 +1150,8 @@ function MsdSection({ beatmapId, osuText, keyCount, rate }: {
     setState({ status: "loading", values: null, version: null, error: null });
     (async () => {
       try {
-        const { analyzeEtternaFromText } = await import("#leoblack/ett/index.js");
-        const result = await analyzeEtternaFromText(osuText, { musicRate: rate, keyOverride: keyCount });
+        const { minaCalcAtGoal } = await import("#dan/calc/etterna-msd");
+        const result = await minaCalcAtGoal(osuText, { rate, keyCount });
         if (cancelled) return;
         setState({ status: "ready", values: result.values, version: result.etternaVersion ?? null, error: null });
       } catch (err) {
