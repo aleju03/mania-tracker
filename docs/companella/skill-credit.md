@@ -35,6 +35,10 @@ the import's rating of its own file stands in: the merge job then rates up to
 12 of those charts, hardest first, and folds again, and a view of the Dan
 evidence queues the rest a few at a time.
 
+The steps of one merge share what they load (`SkillReads` in `player-skills.ts`):
+each chart's facts and each verdict are read once, and the second fold reads
+again only the verdicts that were missing or stale.
+
 The saved row is the imports' overlay, not the whole merged view
 (`skill-merge-store.ts`): a play the fold took from the official pool is kept
 as its index in that pool plus the fields the fold changed, imports are kept
@@ -116,6 +120,12 @@ a verified clean rate copy, or a chart osu! does not have at all (below) can
 contribute; pending, unsupported and vibro-excluded plays cannot. Existing
 OD, EZ, chart eligibility, accuracy, family limits and quorum rules still
 apply.
+
+A merge reads the player's chunks first and keeps each one that gives back
+exactly the plays its new one would hold; only the others are packed, and each
+of those is unpacked and compared before it is saved. The save and the reads
+before it give up the thread between steps (`shared/turns.ts`), and a player's
+merges run one at a time.
 
 ### Charts osu! does not have
 
