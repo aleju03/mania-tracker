@@ -19,8 +19,8 @@ import { BanDialog } from "./BanDialog";
 import { HistoryChart } from "./HistoryChart";
 
 const PLAYS_SHOWN = 10;
-const ACTION = "flex-1 cursor-pointer whitespace-nowrap rounded-[10px] px-2 py-3.5 text-[15px] font-semibold transition-[filter] duration-[120ms] hover:brightness-110 disabled:cursor-default disabled:opacity-50 sm:py-4 sm:text-[16px]";
-const STEP = "grid h-9 w-9 cursor-pointer place-items-center rounded-full text-osu-c2 hover:bg-white/10 disabled:cursor-default disabled:opacity-30";
+export const ACTION = "flex-1 cursor-pointer whitespace-nowrap rounded-[10px] px-2 py-3.5 text-[15px] font-semibold transition-[filter] duration-[120ms] hover:brightness-110 disabled:cursor-default disabled:opacity-50 sm:py-4 sm:text-[16px]";
+export const STEP = "grid h-9 w-9 cursor-pointer place-items-center rounded-full text-osu-c2 hover:bg-white/10 disabled:cursor-default disabled:opacity-30";
 
 const showDan = (value: number) => value + DAN_DISPLAY_OFFSET;
 

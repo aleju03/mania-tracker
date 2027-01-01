@@ -988,11 +988,10 @@ msgstr "{0} people have your card"
 #~ msgid "{0} person to pull this card"
 #~ msgstr "{0} person to pull this card"
 
-#. placeholder {0}: added.length + excluded.length
-#. placeholder {0}: counts.added
-#: src/components/discord/FeedPlayersModal.tsx
-#~ msgid "{0} picked"
-#~ msgstr "{0} picked"
+#. placeholder {0}: picked.size
+#: src/components/player/PlayerReportModal.tsx
+msgid "{0} picked"
+msgstr "{0} picked"
 
 #. placeholder {0}: formatNumber(plays, locale)
 #. placeholder {0}: formatNumber(segment.playCount)
@@ -5474,6 +5473,10 @@ msgstr "Any picture, GIF or video, from a link or a file."
 msgid "Any play the site tracked of you, under a title of your own, in place of your {slotLabel}."
 msgstr "Any play the site tracked of you, under a title of your own, in place of your {slotLabel}."
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Any specific play(s)?"
+msgstr "Any specific play(s)?"
+
 #: src/routes/discord.tsx
 msgid "Any stars"
 msgstr "Any stars"
@@ -7580,6 +7583,10 @@ msgstr "Charts where only some of the notes are long notes, and slow charts of l
 msgid "chasing your first {chaseTarget}pp play"
 msgstr "chasing your first {chaseTarget}pp play"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Cheating"
+msgstr "Cheating"
+
 #: src/components/supporter/SupportCheckout.tsx
 msgid "Check"
 msgstr "Check"
@@ -7882,6 +7889,7 @@ msgstr "Clear player filter"
 #: src/components/layout/ChangelogModal.tsx
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/me/feed-controls.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/components/settings/SettingsPanel.tsx
@@ -8127,6 +8135,7 @@ msgstr "Clockwork"
 #: src/components/player/InsightModals.tsx
 #: src/components/player/maniacard3d/RatingExplainerModal.tsx
 #: src/components/player/PlayerProfilePage.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/rankings/SubmitClearModal.tsx
@@ -8977,6 +8986,10 @@ msgstr "Could not load the map details."
 msgid "Could not load the pack stats."
 msgstr "Could not load the pack stats."
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Could not load the plays."
+msgstr "Could not load the plays."
+
 #: src/components/maps/MapScoresBoard.tsx
 msgid "Could not load the scores."
 msgstr "Could not load the scores."
@@ -9006,6 +9019,7 @@ msgstr "Could not load these plays."
 msgid "Could not load this leaderboard."
 msgstr "Could not load this leaderboard."
 
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/SharedRecentPlay.tsx
 #: src/components/player/SharedScorePlay.tsx
 #: src/components/player/SharedSkillPlay.tsx
@@ -10758,6 +10772,7 @@ msgstr "done"
 #: src/components/packs/CollectionPanel.tsx
 #: src/components/packs/GiftSpareDialog.tsx
 #: src/components/packs/ReleaseCopyDialog.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/ProfileStatCards.tsx
 #: src/components/settings/CompanellaGroup.tsx
 #: src/components/skins/SkinReportModal.tsx
@@ -16964,6 +16979,7 @@ msgstr "Live updates on"
 #: src/components/me/GoalsPanel.tsx
 #: src/components/player/DanEvidenceModal.tsx
 #: src/components/player/ProfileStatCards.tsx
+#: src/components/player/RecentPlayRatingCells.tsx
 #: src/components/player/SkillBreakdown.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/prism/PrismVisualizer.tsx
@@ -19978,6 +19994,10 @@ msgstr "No players match."
 #: src/routes/discord.tsx
 msgid "No players yet"
 msgstr "No players yet"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "No plays found. Try pasting the score's link."
+msgstr "No plays found. Try pasting the score's link."
 
 #: src/components/player/AddScoreModal.tsx
 msgid "No plays here."
@@ -23630,6 +23650,10 @@ msgstr "Plays on unranked maps can post late or not at all. Plays sent through H
 #~ msgid "Plays sent through Companella"
 #~ msgstr "Plays sent through Companella"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Plays that aren't theirs"
+msgstr "Plays that aren't theirs"
+
 #: src/routes/developers.tsx
 msgid "Plays the ratings are built from."
 msgstr "Plays the ratings are built from."
@@ -25047,6 +25071,10 @@ msgstr "ready"
 msgid "Ready to download"
 msgstr "Ready to download"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Reason"
+msgstr "Reason"
+
 #: src/components/maps/MapCollectionsSection.tsx
 msgid "Rebuild failed."
 msgstr "Rebuild failed."
@@ -25867,17 +25895,25 @@ msgid "Replies to score posts and beatmap links in the channel with the chart's 
 msgstr "Replies to score posts and beatmap links in the channel with the chart's dan."
 
 #: src/components/packs/collections/board/CardBoard.tsx
+#: src/components/player/PlayerProfilePage.tsx
+#: src/components/replay/ReplayInfo.tsx
 #: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/GalleryThemeModal.tsx
 msgid "Report"
 msgstr "Report"
 
 #. placeholder {0}: community.name
+#. placeholder {0}: rest.name
 #. placeholder {0}: skin.name
 #: src/components/communities/CommunityReportModal.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 msgid "Report {0}"
 msgstr "Report {0}"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "Report {name}"
+msgstr "Report {name}"
 
 #: src/routes/__root.tsx
 #~ msgid "report a bug"
@@ -25905,6 +25941,7 @@ msgstr "Report avatar frame"
 msgid "Report sent"
 msgstr "Report sent"
 
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 msgid "Report sent."
 msgstr "Report sent."
@@ -26121,6 +26158,7 @@ msgstr "Retro script"
 #: src/components/packs/run/RunTable.tsx
 #: src/components/packs/SetsView.tsx
 #: src/components/player/AddScoreModal.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/RecentDateButton.tsx
 #: src/components/player/RecentPlayRatingCells.tsx
 #: src/components/player/SharedRecentPlay.tsx
@@ -27084,6 +27122,10 @@ msgstr "Search name styles"
 msgid "Search on the right, then tap a difficulty to drop it in. Three maps minimum"
 msgstr "Search on the right, then tap a difficulty to drop it in. Three maps minimum"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Search or paste a score link"
+msgstr "Search or paste a score link"
+
 #: src/components/communities/AccessScopePicker.tsx
 msgid "Search places"
 msgstr "Search places"
@@ -27372,6 +27414,7 @@ msgid "Send feedback"
 msgstr "Send feedback"
 
 #: src/components/communities/CommunityReportModal.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/settings/TranslationReportForm.tsx
 #: src/components/skins/SkinReportModal.tsx
 #: src/components/supporter/CustomThemeCredit.tsx
@@ -27419,6 +27462,7 @@ msgid "Sending..."
 msgstr "Sending..."
 
 #: src/components/packs/GiftSpareDialog.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/rankings/SubmitClearModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 msgid "Sending…"
@@ -28114,6 +28158,10 @@ msgstr "show more"
 msgid "Show more"
 msgstr "Show more"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Show more plays"
+msgstr "Show more plays"
+
 #: src/components/player/ServerLinks.tsx
 msgid "Show my {name} name"
 msgstr "Show my {name} name"
@@ -28416,6 +28464,7 @@ msgstr "Sightread"
 msgid "Sign for the next round"
 msgstr "Sign for the next round"
 
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/workshop.themes.index.tsx
@@ -28562,6 +28611,10 @@ msgstr "Sign in with osu! to make a key."
 #: src/components/packs/StreakGame.tsx
 msgid "Sign in with osu! to play blitz."
 msgstr "Sign in with osu! to play blitz."
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "Sign in with osu! to report a player."
+msgstr "Sign in with osu! to report a player."
 
 #: src/routes/developers.tsx
 #~ msgid "Sign in with osu! to request access."
@@ -32585,6 +32638,7 @@ msgstr "The replays you have uploaded to Mania Tracker, with their share links a
 msgid "The report could not be sent. Try again in a bit."
 msgstr "The report could not be sent. Try again in a bit."
 
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 msgid "The report could not be sent. Try again."
 msgstr "The report could not be sent. Try again."
@@ -33421,6 +33475,10 @@ msgstr "This key can't be shown again. Revoke it and make a new one."
 msgid "This layer is locked. Unlock it in the layer list to paint or move it."
 msgstr "This layer is locked. Unlock it in the layer list to paint or move it."
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "This link doesn't open a play."
+msgstr "This link doesn't open a play."
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "This list"
 msgstr "This list"
@@ -33505,6 +33563,10 @@ msgstr "This play is under the accuracy that credits a dan on this chart."
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "This play is under the minimum accuracy required for dan credit."
 msgstr "This play is under the minimum accuracy required for dan credit."
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "This play isn't on {name}'s profile."
+msgstr "This play isn't on {name}'s profile."
 
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "This play was judged at a lower OD than a dan clear has to be played at."
@@ -36182,6 +36244,10 @@ msgid "When you play"
 msgstr "When you play"
 
 #: src/routes/privacy.tsx
+msgid "When you report a player, the site stores the reason, the plays you picked, your note, and your osu! account."
+msgstr "When you report a player, the site stores the reason, the plays you picked, your note, and your osu! account."
+
+#: src/routes/privacy.tsx
 msgid "When you send a bug report, feedback, or a translation report, the site stores your message, the page you were on, any screenshots, replies in the thread, and your osu! account if you are signed in. Bug reports also include your browser user agent, screen size, language, and country."
 msgstr "When you send a bug report, feedback, or a translation report, the site stores your message, the page you were on, any screenshots, replies in the thread, and your osu! account if you are signed in. Bug reports also include your browser user agent, screen size, language, and country."
 
@@ -36330,6 +36396,10 @@ msgstr "Whole pool, new cards first"
 #: src/routes/recommendations.tsx
 msgid "why a map shows up"
 msgstr "why a map shows up"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "Why are you reporting this player?"
+msgstr "Why are you reporting this player?"
 
 #: src/routes/developers.tsx
 msgid "Why the play doesn't count toward the rating, when it doesn't."
@@ -37667,6 +37737,10 @@ msgstr "Your server shows up here once it is approved. Until then you can see it
 #: src/routes/discord.tsx
 msgid "Your servers"
 msgstr "Your servers"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "Your session ended. Sign in again to send this."
+msgstr "Your session ended. Sign in again to send this."
 
 #: src/components/companella/AuthorizePage.tsx
 msgid "Your session ended. Sign in again, then approve."

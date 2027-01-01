@@ -94,6 +94,43 @@ export interface BanhammerDetail {
   playedTo: string | null;
 }
 
+/** Players' reports about one player (backend features/player-reports.ts). */
+export interface BanhammerReportPlay {
+  playKey: string;
+  keyCount: number | null;
+  beatmapId: number | null;
+  beatmapsetId: number | null;
+  title: string | null;
+  version: string | null;
+  rating: number | null;
+  accuracy: number | null;
+  replay: boolean;
+  /** The score id an osu! play's replay opens by. */
+  watchId?: number;
+  /** osu! could not say whose play this is, so it cannot be removed from here. */
+  unchecked?: true;
+  /** Players who named it. */
+  reports: number;
+  /** Removed, held or deleted since. */
+  gone: boolean;
+}
+
+export interface BanhammerReportCase {
+  userId: number;
+  username: string;
+  avatarUrl: string | null;
+  countryCode: string | null;
+  active: boolean;
+  hasImports: boolean;
+  /** Players who reported them, and how many of those said which. */
+  reporters: number;
+  cheating: number;
+  notTheirs: number;
+  plays: BanhammerReportPlay[];
+  notes: Array<{ id: string; reporterId: number; username: string | null; reason: "cheating" | "not_theirs"; note: string; at: string }>;
+  reportedAt: string;
+}
+
 export interface BanhammerDecision {
   decisionId: string;
   /** Set for a chart called fine, which has no player. */
@@ -104,6 +141,8 @@ export interface BanhammerDecision {
   countryCode: string | null;
   decision: "fine" | "removed" | "ban_imports" | "ban";
   plays: number;
+  /** Reports it closed, when it was made on those; a backend from before reports leaves it out. */
+  reports?: number;
   decidedAt: string;
 }
 
@@ -213,6 +252,28 @@ export const fineBanhammerChart = createServerFn({ method: "POST" })
     const { requireAdminAccess } = await import("./auth");
     await requireAdminAccess("Decide a Banhammer chart");
     return read(await adminFetch("/fine-chart", { method: "POST", body: JSON.stringify(data) }));
+  });
+
+export const listBanhammerReports = createServerFn({ method: "GET" }).handler(async (): Promise<BanhammerReportCase[]> => {
+  const { requireAdminAccess } = await import("./auth");
+  await requireAdminAccess("Read the player reports");
+  return (await read<{ cases: BanhammerReportCase[] }>(await adminFetch("/reports"))).cases;
+});
+
+export const decideBanhammerReports = createServerFn({ method: "POST" })
+  .validator((data: { userId: number; action: BanhammerAction; playKeys?: string[]; reports: Array<{ id: string; at: string }> }) => {
+    const userId = Number(data?.userId);
+    if (!Number.isSafeInteger(userId) || userId <= 0) throw new Error("Invalid player.");
+    if (!["fine", "remove", "ban_imports", "ban"].includes(data.action)) throw new Error("Invalid decision.");
+    const playKeys = Array.isArray(data.playKeys) ? data.playKeys.filter((key) => typeof key === "string").slice(0, 5_000) : [];
+    // The reports on screen: one filed since keeps waiting.
+    const reports = (Array.isArray(data.reports) ? data.reports : []).map(({ id, at }) => ({ id: String(id), at: String(at) }));
+    return { userId, action: data.action, playKeys, reports };
+  })
+  .handler(async ({ data }): Promise<{ decisionId: string; removed: number }> => {
+    const { requireAdminAccess } = await import("./auth");
+    await requireAdminAccess("Decide on player reports");
+    return read(await adminFetch("/decide-reports", { method: "POST", body: JSON.stringify(data) }));
   });
 
 export const undoBanhammerDecision = createServerFn({ method: "POST" })

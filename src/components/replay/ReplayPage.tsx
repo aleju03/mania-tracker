@@ -18,6 +18,8 @@ import type { ReplayBrowseMode } from "./ReplayBrowseView";
 import { ReplaySideBySideView } from "./ReplaySideBySideView";
 import { ReplayInfo } from "./ReplayInfo";
 import type { ReplayPlayerProfile } from "./ReplayInfo";
+import { PlayerReportModal, type ReportablePlay } from "../player/PlayerReportModal";
+import { useAuth } from "../../lib/auth-context";
 import { track } from "../../lib/analytics";
 import { withTimeout } from "../../lib/promise-timeout";
 import { normalizeReplayPlayerParam, shouldStartReplayPlayerLoad } from "../../lib/replay-player-autoload";
@@ -1652,6 +1654,30 @@ export function ReplayPage() {
     return buildReplayDownloadUrl({ scoreId, filename });
   }, [replay, importId, loadedUploadId, uploadId, scoreId, scoreInfo, beatmap]);
 
+  // Somebody else's play the site can name: an osu! score, or an import. An
+  // uploaded file only says who it is by, so there is nobody to report.
+  const viewerId = useAuth().viewer?.id;
+  const [reportOpen, setReportOpen] = useState(false);
+  const reportPlay = useMemo<ReportablePlay | null>(() => {
+    if (!replay || loadedUploadId != null || uploadId != null || scoreUserId == null || scoreUserId === viewerId) return null;
+    const source = importId ? { importId } : typeof scoreId === "number" ? { scoreId } : null;
+    if (!source) return null;
+    const played = importId ? loaderData.importScore : scoreInfo;
+    const setId = played?.beatmapset?.id && played.beatmapset.id > 0 ? played.beatmapset.id : null;
+    return {
+      ...source,
+      title: played?.beatmapset?.title ?? beatmap?.title ?? t`Unknown beatmap`,
+      version: played?.beatmap?.version ?? beatmap?.version ?? null,
+      beatmapsetId: setId,
+      coverUrl: played?.beatmapset?.covers?.list ?? null,
+      rating: null,
+    };
+  }, [replay, loadedUploadId, uploadId, scoreUserId, viewerId, importId, scoreId, loaderData.importScore, scoreInfo, beatmap, t]);
+
+  // A form left open belongs to the replay it was opened on.
+  const reportKey = reportPlay ? `${scoreUserId}:${reportPlay.importId ?? reportPlay.scoreId}` : null;
+  useEffect(() => setReportOpen(false), [reportKey]);
+
   // For uploaded files, uploader identity wins even when the embedded score id
   // happens to resolve to a different osu! player. Ordinary score replays keep
   // using the player returned by the score API.
@@ -1676,6 +1702,7 @@ export function ReplayPage() {
       downloadUrl={replayDownloadUrl}
       onDeleteUpload={canDeleteLoadedUpload ? handleDeleteLoadedUpload : undefined}
       deletingUpload={deletingUpload}
+      onReport={reportPlay ? () => setReportOpen(true) : undefined}
       playerProfile={playerProfile}
       judgeAsLazer={judgeAsLazer}
       onSelectClient={setClientJudgeAsLazer}
@@ -1697,6 +1724,17 @@ export function ReplayPage() {
           title={i18n._(REPLAY_LANDING_SEO_TITLE)}
         />
       </div>
+      {reportPlay && scoreUserId != null ? (
+        <PlayerReportModal
+          key={reportKey}
+          userId={scoreUserId}
+          name={scoreUserName ?? ""}
+          avatarUrl={scoreUserAvatar}
+          play={reportPlay}
+          open={reportOpen}
+          onClose={() => setReportOpen(false)}
+        />
+      ) : null}
 
       <div className="bg-osu-b5 min-h-[80vh]">
         <div className={`mx-auto ${stageActive ? "max-w-none" : "max-w-[1200px] px-3 py-3 sm:px-5 sm:py-6"}`}>

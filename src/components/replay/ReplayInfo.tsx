@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeftRight, Check, Download, Share2, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Check, Download, Flag, Share2, Trash2 } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
 import { StarRatingBadge } from "#/components/maps/SearchCard";
 import { avatarImageSrc } from "#/components/ui/Avatar";
@@ -41,6 +41,8 @@ interface ReplayInfoProps {
   /** Present only on an uploaded replay the viewer owns (or an admin's view). */
   onDeleteUpload?: () => void;
   deletingUpload?: boolean;
+  /** Opens the report form, on somebody else's play. */
+  onReport?: () => void;
   playerProfile?: ReplayPlayerProfile | null;
   /** A play still being streamed: no score or combo to show yet. */
   live?: boolean;
@@ -51,7 +53,7 @@ interface ReplayInfoProps {
   onClear: () => void;
 }
 
-export function ReplayInfo({ replay, score, beatmap, stars, mods, fallbackBeatmapsetId, shareUrl, downloadUrl, onDeleteUpload, deletingUpload = false, playerProfile, judgeAsLazer, onSelectClient, onClear, live = false }: ReplayInfoProps) {
+export function ReplayInfo({ replay, score, beatmap, stars, mods, fallbackBeatmapsetId, shareUrl, downloadUrl, onDeleteUpload, deletingUpload = false, onReport, playerProfile, judgeAsLazer, onSelectClient, onClear, live = false }: ReplayInfoProps) {
   const shown = useShownNames();
   const h = replay.header;
   const viewerTimeZone = useViewerTimeZone();
@@ -241,6 +243,7 @@ export function ReplayInfo({ replay, score, beatmap, stars, mods, fallbackBeatma
           )}
         </div>
         <div className="mt-2 flex items-center justify-end gap-1.5">
+          {onReport && <ReportButton onReport={onReport} compact />}
           {shareUrl && <ShareReplayButton shareUrl={shareUrl} />}
           {downloadUrl && <DownloadReplayButton href={downloadUrl} />}
           {onDeleteUpload && <DeleteUploadButton onDelete={onDeleteUpload} busy={deletingUpload} compact />}
@@ -328,6 +331,7 @@ export function ReplayInfo({ replay, score, beatmap, stars, mods, fallbackBeatma
           {/* No Share here: the Visual Settings playbar inside the stage already
               carries the share panel on desktop. */}
           <div className="flex shrink-0 items-center gap-2 self-start pt-1.5">
+            {onReport && <ReportButton onReport={onReport} />}
             {downloadUrl && <DownloadReplayButton href={downloadUrl} />}
             {onDeleteUpload && <DeleteUploadButton onDelete={onDeleteUpload} busy={deletingUpload} />}
             <BackButton onClear={onClear} />
@@ -495,6 +499,20 @@ function BackButton({ onClear }: { onClear: () => void }) {
       className="rounded-lg border border-white/20 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-white/30 hover:bg-white/25 [text-shadow:0_1px_2px_rgba(0,0,0,0.8)] cursor-pointer"
     >
       {t`Back`}
+    </button>
+  );
+}
+
+function ReportButton({ onReport, compact = false }: { onReport: () => void; compact?: boolean }) {
+  const { t } = useLingui();
+  return (
+    <button
+      type="button"
+      onClick={onReport}
+      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg font-semibold text-white/80 transition-colors hover:text-white ${compact ? "mr-auto py-1.5 pr-2.5 text-[11px]" : "px-2 py-1.5 text-xs [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]"}`}
+    >
+      <Flag className="h-3.5 w-3.5" strokeWidth={2.3} aria-hidden="true" />
+      {t`Report`}
     </button>
   );
 }

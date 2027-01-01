@@ -6,21 +6,23 @@ import { CaseList } from "../../components/admin/banhammer/CaseList";
 import { ChartList, ChartView } from "../../components/admin/banhammer/ChartList";
 import { CaseView } from "../../components/admin/banhammer/CaseView";
 import { DecisionsList } from "../../components/admin/banhammer/DecisionsList";
+import { ReportList, ReportView } from "../../components/admin/banhammer/ReportCases";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { PageTabs } from "../../components/layout/PageTabs";
 import { Skeleton } from "../../components/ui/LoadingSkeleton";
 import { canUseAdminFeatures } from "../../lib/auth-shared";
 import { Pagination } from "../../components/ui/Pagination";
 import {
-  BANHAMMER_PAGE, decideBanhammerCase, fineBanhammerChart, getBanhammerChart, listBanhammerCases, listBanhammerCharts,
-  type BanhammerAction, type BanhammerCase, type BanhammerCaseKey, type BanhammerChart,
+  BANHAMMER_PAGE, decideBanhammerCase, decideBanhammerReports, fineBanhammerChart, getBanhammerChart, listBanhammerCases, listBanhammerCharts,
+  listBanhammerReports, type BanhammerAction, type BanhammerCase, type BanhammerCaseKey, type BanhammerChart, type BanhammerReportCase,
 } from "../../lib/banhammer";
 
 /* Plays far above their player's level: a list of players or of the charts
  * they were on to skim, and one player at a time once a row is opened (backend
- * features/banhammer.ts). A flagged play counts until it is decided on. */
+ * features/banhammer.ts). A flagged play counts until it is decided on. The
+ * Reports tab has the players other players reported, decided the same way. */
 
-type BanhammerTab = "waiting" | "charts" | "decided";
+type BanhammerTab = "waiting" | "reports" | "charts" | "decided";
 /** The players list opens on the backend's order: the most lift on the profile first. */
 type BanhammerSort = "priority" | "newest" | "plays";
 
@@ -31,14 +33,16 @@ const SORTS: Array<{ id: BanhammerSort; label: string }> = [
 ];
 
 export const Route = createFileRoute("/admin/banhammer")({
-  validateSearch: (search: Record<string, unknown>): { tab?: "charts" | "decided"; sort?: "newest" | "plays"; page?: number; case?: string; chart?: string } => ({
-    tab: search.tab === "decided" || search.tab === "charts" ? search.tab : undefined,
+  validateSearch: (search: Record<string, unknown>): { tab?: "reports" | "charts" | "decided"; sort?: "newest" | "plays"; page?: number; case?: string; chart?: string; player?: number } => ({
+    tab: search.tab === "decided" || search.tab === "charts" || search.tab === "reports" ? search.tab : undefined,
     sort: search.sort === "newest" || search.sort === "plays" ? search.sort : undefined,
     // From 1, on the players and charts lists.
     page: Number.isSafeInteger(Number(search.page)) && Number(search.page) > 1 ? Number(search.page) : undefined,
     // The open player or chart, in the address so the phone's back button returns to the list.
     case: typeof search.case === "string" && /^\d+:(import|osu):\d+:(rc|ln|all)$/.test(search.case) ? search.case : undefined,
     chart: typeof search.chart === "string" && /^(b:\d+|s:[0-9a-f]{64})$/.test(search.chart) ? search.chart : undefined,
+    // The reported player that is open, on the Reports tab.
+    player: Number.isSafeInteger(Number(search.player)) && Number(search.player) > 0 ? Number(search.player) : undefined,
   }),
   head: () => ({
     meta: [
@@ -56,13 +60,15 @@ export const Route = createFileRoute("/admin/banhammer")({
 const caseId = (entry: BanhammerCaseKey) => `${entry.userId}:${entry.source}:${entry.keyCount}:${entry.side}`;
 
 function BanhammerPage() {
-  const { tab = "waiting", sort = "priority", page: pageParam, case: openId, chart: openChart } = Route.useSearch();
+  const { tab = "waiting", sort = "priority", page: pageParam, case: openId, chart: openChart, player: openPlayer } = Route.useSearch();
   const page = (pageParam ?? 1) - 1;
   const navigate = Route.useNavigate();
   const [unsorted, setCases] = useState<BanhammerCase[] | null>(null);
   // One page of charts at a time, read when the tab opens and again after a decision.
   const [charts, setCharts] = useState<{ page: number; charts: BanhammerChart[]; total: number } | null>(null);
   const [linkedChart, setLinkedChart] = useState<BanhammerChart | null>(null);
+  const [reports, setReports] = useState<BanhammerReportCase[] | null>(null);
+  const [reportsError, setReportsError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,6 +82,15 @@ function BanhammerPage() {
     }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  const loadReports = useCallback(async () => {
+    try {
+      setReports(await listBanhammerReports());
+      setReportsError(null);
+    } catch (cause) {
+      setReportsError(cause instanceof Error ? cause.message : String(cause));
+    }
+  }, []);
+  useEffect(() => { void loadReports(); }, [loadReports]);
 
   const cases = useMemo(() => {
     if (!unsorted || sort === "priority") return unsorted;
@@ -138,12 +153,48 @@ function BanhammerPage() {
       setCases((all) => all?.filter((entry) => left.includes(entry)) ?? null);
       setCharts(null);
       setLinkedChart(null);
+      // A ban closes the reports about them, and a removal can take out a reported play.
+      if (action !== "fine") void loadReports();
       open(next, true);
       showAdminToast(action === "fine" ? `${username} is fine.`
         : action === "remove" ? `Removed ${removed} ${removed === 1 ? "play" : "plays"} from ${username}.`
         : action === "ban" ? `Banned ${username}.` : `Banned ${username}'s imports.`);
     } catch (cause) {
       showAdminToast(cause instanceof Error ? cause.message : String(cause), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reported = openPlayer ? reports?.find((entry) => entry.userId === openPlayer) : undefined;
+  const openReport = (entry: BanhammerReportCase | undefined, replace = false) => {
+    void navigate({ search: { tab: "reports", player: entry?.userId }, replace });
+    window.scrollTo({ top: 0 });
+  };
+  const decideReported = async (action: BanhammerAction, playKeys?: string[]) => {
+    if (!reported || !reports) return;
+    setBusy(true);
+    try {
+      const { userId, username } = reported;
+      const { removed } = await decideBanhammerReports({
+        data: { userId, action, playKeys, reports: reported.notes.map(({ id, at }) => ({ id, at })) },
+      });
+      const left = reports.filter((entry) => entry.userId !== userId);
+      setReports(left);
+      openReport(left[reports.indexOf(reported)] ?? left[left.length - 1], true);
+      // Brings back a player somebody reported while this was open.
+      void loadReports();
+      if (action !== "fine") {
+        setCharts(null);
+        setLinkedChart(null);
+        void load();
+      }
+      showAdminToast(action === "fine" ? `${username} is fine.`
+        : action === "remove" ? `Removed ${removed} ${removed === 1 ? "play" : "plays"} from ${username}.`
+        : action === "ban" ? `Banned ${username}.` : `Banned ${username}'s imports.`);
+    } catch (cause) {
+      showAdminToast(cause instanceof Error ? cause.message : String(cause), "error");
+      void loadReports();
     } finally {
       setBusy(false);
     }
@@ -170,13 +221,37 @@ function BanhammerPage() {
       <PageTabs<BanhammerTab>
         items={[
           { id: "waiting", label: <>Players{cases?.length ? <span className="ml-1.5 tabular-nums text-osu-pink">{cases.length}</span> : null}</> },
+          { id: "reports", label: <>Reports{reports?.length ? <span className="ml-1.5 tabular-nums text-osu-pink">{reports.length}</span> : null}</> },
           { id: "charts", label: <>Charts{charts?.total ? <span className="ml-1.5 tabular-nums text-osu-pink">{charts.total}</span> : null}</> },
           { id: "decided", label: "Decided" },
         ]}
         value={current ? "waiting" : tab}
         onChange={(next) => void navigate({ search: (prev) => ({ tab: next === "waiting" ? undefined : next, sort: prev.sort }) })}
       />
-      {tab === "decided" ? <DecisionsList onUndone={() => { void load(); setCharts(null); }} /> : error ? (
+      {tab === "decided" ? <DecisionsList onUndone={() => { void load(); void loadReports(); setCharts(null); }} /> : tab === "reports" ? (
+        reportsError ? (
+          <div className="flex items-center justify-center gap-3 py-16 text-[14px] text-osu-red-light">
+            {reportsError}
+            <button type="button" onClick={() => void loadReports()} className="cursor-pointer font-semibold text-osu-l2 hover:text-white">Retry</button>
+          </div>
+        ) : !reports ? (
+          <div className="mx-auto w-full max-w-[1000px] space-y-4 px-4 py-6 sm:px-5">
+            <Skeleton className="h-12 w-60 rounded-lg" />
+            <Skeleton className="h-12 w-48 rounded-lg" />
+          </div>
+        ) : reported ? (
+          <ReportView
+            key={reported.userId}
+            entry={reported}
+            position={reports.indexOf(reported) + 1}
+            total={reports.length}
+            busy={busy}
+            onStep={(by) => openReport(reports[reports.indexOf(reported) + by], true)}
+            onList={() => openReport(undefined)}
+            onDecide={(action, playKeys) => void decideReported(action, playKeys)}
+          />
+        ) : <ReportList cases={reports} onOpen={(entry) => openReport(entry)} />
+      ) : error ? (
         <div className="flex items-center justify-center gap-3 py-16 text-[14px] text-osu-red-light">
           {error}
           <button type="button" onClick={() => void load()} className="cursor-pointer font-semibold text-osu-l2 hover:text-white">Retry</button>

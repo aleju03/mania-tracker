@@ -15,6 +15,7 @@ function describe(entry: BanhammerDecision): string {
   if (entry.decision === "removed") return `Removed ${plays}`;
   if (entry.decision === "ban") return "Banned";
   if (entry.decision === "ban_imports") return "Imports banned";
+  if (entry.reports) return `Fine, ${entry.reports === 1 ? "1 report" : `${entry.reports} reports`}`;
   return `Fine, ${plays}`;
 }
 

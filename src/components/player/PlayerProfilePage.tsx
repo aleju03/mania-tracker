@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { Suspense, lazy, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Pencil, Plus, RefreshCw } from "lucide-react";
+import { Check, Flag, Pencil, Plus, RefreshCw } from "lucide-react";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
   fetchLivePlayerKeymodePpDirect,
@@ -55,6 +55,7 @@ import { RecentDateButton } from "./RecentDateButton";
 import { useRecentSessions } from "./use-recent-sessions";
 import { SharedScorePlay } from "./SharedScorePlay";
 import { DisplayNameButton, DisplayNameForm, pendingRenameDate } from "./DisplayNameEditor";
+import { PlayerReportModal } from "./PlayerReportModal";
 import { ServerLinkPill, ServerLinksButton } from "./ServerLinks";
 import { BBCodePreview } from "./bbcode/BBCodePreview";
 import { setMyOwnAbout } from "../../lib/own-profile";
@@ -1391,6 +1392,8 @@ export function PlayerProfilePage({
   const heroNameRef = useRef<HTMLHeadingElement>(null);
   const heroMetaRef = useRef<HTMLDivElement>(null);
   const [presenceBelow, setPresenceBelow] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  useEffect(() => setReportOpen(false), [user?.id]);
   const heroHasPresence = Boolean(livePresence || isStreaming);
   useLayoutEffect(() => {
     const avatar = heroAvatarRef.current;
@@ -1645,6 +1648,19 @@ export function PlayerProfilePage({
       </span>,
     );
   }
+  if (auth.viewer?.id !== user.id) {
+    heroMeta.push(
+      <button
+        key="report"
+        type="button"
+        onClick={() => setReportOpen(true)}
+        className="inline-flex cursor-pointer items-center gap-1 font-semibold text-white/75 transition-colors duration-150 hover:text-white"
+      >
+        <Flag className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
+        <Trans>Report</Trans>
+      </button>,
+    );
+  }
   // The join date is a static profile fact, not live status, so it sits on
   // the stat rail with the other facts instead of trailing the name
   // alongside a link and a presence readout.
@@ -1739,6 +1755,15 @@ export function PlayerProfilePage({
           }}
         />
       ) : null}
+
+      <PlayerReportModal
+        key={user.id}
+        userId={user.id}
+        name={heroName}
+        avatarUrl={user.avatar_url}
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+      />
 
       {/* Mod breakdown modal */}
       <AnimatePresence>

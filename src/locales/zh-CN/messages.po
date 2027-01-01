@@ -982,11 +982,10 @@ msgstr "有 {0} 人持有你的卡片"
 #~ msgid "{0} person to pull this card"
 #~ msgstr "{0} 位抽到这张卡片的人"
 
-#. placeholder {0}: added.length + excluded.length
-#. placeholder {0}: counts.added
-#: src/components/discord/FeedPlayersModal.tsx
-#~ msgid "{0} picked"
-#~ msgstr "已选 {0}"
+#. placeholder {0}: picked.size
+#: src/components/player/PlayerReportModal.tsx
+msgid "{0} picked"
+msgstr "已选 {0}"
 
 #. placeholder {0}: formatNumber(plays, locale)
 #. placeholder {0}: formatNumber(segment.playCount)
@@ -5459,6 +5458,10 @@ msgstr "任意图片、GIF 或视频，来自链接或文件。"
 msgid "Any play the site tracked of you, under a title of your own, in place of your {slotLabel}."
 msgstr "用本站记录过的任意一次游玩，配上你自己的标题，替换你的{slotLabel}。"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Any specific play(s)?"
+msgstr "有具体的成绩吗？"
+
 #: src/routes/discord.tsx
 msgid "Any stars"
 msgstr "任意星数"
@@ -7565,6 +7568,10 @@ msgstr "只有部分音符是长条的谱面，以及由长条组成的慢速谱
 msgid "chasing your first {chaseTarget}pp play"
 msgstr "正在冲击你的第一个 {chaseTarget}pp 成绩"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Cheating"
+msgstr "作弊"
+
 #: src/components/supporter/SupportCheckout.tsx
 msgid "Check"
 msgstr "检查"
@@ -7867,6 +7874,7 @@ msgstr "清除玩家筛选"
 #: src/components/layout/ChangelogModal.tsx
 #: src/components/maps/MapSearchSection.tsx
 #: src/components/me/feed-controls.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/replay/ReplayBrowseView.tsx
 #: src/components/settings/SettingsPanel.tsx
@@ -8112,6 +8120,7 @@ msgstr "钟表机芯"
 #: src/components/player/InsightModals.tsx
 #: src/components/player/maniacard3d/RatingExplainerModal.tsx
 #: src/components/player/PlayerProfilePage.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/ScoreRows.tsx
 #: src/components/player/SkillHistoryModal.tsx
 #: src/components/rankings/SubmitClearModal.tsx
@@ -8962,6 +8971,10 @@ msgstr "无法加载谱面详情。"
 msgid "Could not load the pack stats."
 msgstr "无法加载卡包统计。"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Could not load the plays."
+msgstr "无法加载成绩。"
+
 #: src/components/maps/MapScoresBoard.tsx
 msgid "Could not load the scores."
 msgstr "无法加载成绩。"
@@ -8991,6 +9004,7 @@ msgstr "无法加载这些成绩。"
 msgid "Could not load this leaderboard."
 msgstr "无法加载该排行榜。"
 
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/SharedRecentPlay.tsx
 #: src/components/player/SharedScorePlay.tsx
 #: src/components/player/SharedSkillPlay.tsx
@@ -10743,6 +10757,7 @@ msgstr "刷够"
 #: src/components/packs/CollectionPanel.tsx
 #: src/components/packs/GiftSpareDialog.tsx
 #: src/components/packs/ReleaseCopyDialog.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/ProfileStatCards.tsx
 #: src/components/settings/CompanellaGroup.tsx
 #: src/components/skins/SkinReportModal.tsx
@@ -16926,6 +16941,7 @@ msgstr "实时更新已开启"
 #: src/components/me/GoalsPanel.tsx
 #: src/components/player/DanEvidenceModal.tsx
 #: src/components/player/ProfileStatCards.tsx
+#: src/components/player/RecentPlayRatingCells.tsx
 #: src/components/player/SkillBreakdown.tsx
 #: src/components/player/SkillPlaysExplorer.tsx
 #: src/components/prism/PrismVisualizer.tsx
@@ -19940,6 +19956,10 @@ msgstr "没有匹配的玩家。"
 #: src/routes/discord.tsx
 msgid "No players yet"
 msgstr "还没有玩家"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "No plays found. Try pasting the score's link."
+msgstr "未找到成绩。可以试试粘贴成绩链接。"
 
 #: src/components/player/AddScoreModal.tsx
 msgid "No plays here."
@@ -23592,6 +23612,10 @@ msgstr "非 Ranked 谱面上的成绩可能会延迟发布或不发布。通过 
 #~ msgid "Plays sent through Companella"
 #~ msgstr "通过 Companella 提交的成绩"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Plays that aren't theirs"
+msgstr "不是本人打的成绩"
+
 #: src/routes/developers.tsx
 msgid "Plays the ratings are built from."
 msgstr "用于计算评分的成绩数。"
@@ -25009,6 +25033,10 @@ msgstr "已就绪"
 msgid "Ready to download"
 msgstr "可以下载了"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Reason"
+msgstr "原因"
+
 #: src/components/maps/MapCollectionsSection.tsx
 msgid "Rebuild failed."
 msgstr "重建失败。"
@@ -25829,17 +25857,25 @@ msgid "Replies to score posts and beatmap links in the channel with the chart's 
 msgstr "回复频道中的成绩和谱面链接，告诉大家这张谱面的段位。"
 
 #: src/components/packs/collections/board/CardBoard.tsx
+#: src/components/player/PlayerProfilePage.tsx
+#: src/components/replay/ReplayInfo.tsx
 #: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/GalleryThemeModal.tsx
 msgid "Report"
 msgstr "举报"
 
 #. placeholder {0}: community.name
+#. placeholder {0}: rest.name
 #. placeholder {0}: skin.name
 #: src/components/communities/CommunityReportModal.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 msgid "Report {0}"
 msgstr "举报 {0}"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "Report {name}"
+msgstr "举报 {name}"
 
 #: src/routes/__root.tsx
 #~ msgid "report a bug"
@@ -25867,6 +25903,7 @@ msgstr "举报头像框"
 msgid "Report sent"
 msgstr "举报已发送"
 
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 msgid "Report sent."
 msgstr "举报已发送。"
@@ -26083,6 +26120,7 @@ msgstr "复古手写体"
 #: src/components/packs/run/RunTable.tsx
 #: src/components/packs/SetsView.tsx
 #: src/components/player/AddScoreModal.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/player/RecentDateButton.tsx
 #: src/components/player/RecentPlayRatingCells.tsx
 #: src/components/player/SharedRecentPlay.tsx
@@ -27046,6 +27084,10 @@ msgstr "搜索名字样式"
 msgid "Search on the right, then tap a difficulty to drop it in. Three maps minimum"
 msgstr "在右侧搜索，点一个难度就能加进来。至少三张谱面"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Search or paste a score link"
+msgstr "搜索或粘贴成绩链接"
+
 #: src/components/communities/AccessScopePicker.tsx
 msgid "Search places"
 msgstr "搜索地区"
@@ -27334,6 +27376,7 @@ msgid "Send feedback"
 msgstr "发送建议"
 
 #: src/components/communities/CommunityReportModal.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/settings/TranslationReportForm.tsx
 #: src/components/skins/SkinReportModal.tsx
 #: src/components/supporter/CustomThemeCredit.tsx
@@ -27381,6 +27424,7 @@ msgid "Sending..."
 msgstr "正在发送..."
 
 #: src/components/packs/GiftSpareDialog.tsx
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/rankings/SubmitClearModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 msgid "Sending…"
@@ -28076,6 +28120,10 @@ msgstr "显示更多"
 msgid "Show more"
 msgstr "显示更多"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "Show more plays"
+msgstr "显示更多成绩"
+
 #: src/components/player/ServerLinks.tsx
 msgid "Show my {name} name"
 msgstr "显示我的 {name} 名字"
@@ -28370,6 +28418,7 @@ msgstr "视奏"
 msgid "Sign for the next round"
 msgstr "为下一轮签约"
 
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/workshop.themes.index.tsx
@@ -28516,6 +28565,10 @@ msgstr "使用 osu! 登录以创建密钥。"
 #: src/components/packs/StreakGame.tsx
 msgid "Sign in with osu! to play blitz."
 msgstr "用 osu! 登录后即可玩闪电战。"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "Sign in with osu! to report a player."
+msgstr "使用 osu! 登录后才能举报玩家。"
 
 #: src/routes/developers.tsx
 #~ msgid "Sign in with osu! to request access."
@@ -32523,6 +32576,7 @@ msgstr "你上传到 Mania Tracker 的回放，附带分享链接和删除操作
 msgid "The report could not be sent. Try again in a bit."
 msgstr "举报未能发送，请稍后再试。"
 
+#: src/components/player/PlayerReportModal.tsx
 #: src/components/skins/SkinReportModal.tsx
 msgid "The report could not be sent. Try again."
 msgstr "举报发送失败，请重试。"
@@ -33359,6 +33413,10 @@ msgstr "此密钥无法再次显示。请撤销后重新创建。"
 msgid "This layer is locked. Unlock it in the layer list to paint or move it."
 msgstr "该图层已锁定。在图层列表中解锁后才能绘制或移动。"
 
+#: src/components/player/PlayerReportModal.tsx
+msgid "This link doesn't open a play."
+msgstr "此链接没有对应的成绩。"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 msgid "This list"
 msgstr "本列表"
@@ -33443,6 +33501,10 @@ msgstr "这个成绩低于这张谱面计入段位所需的准确率。"
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "This play is under the minimum accuracy required for dan credit."
 msgstr "这次成绩低于计入段位所需的最低准确率。"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "This play isn't on {name}'s profile."
+msgstr "此成绩不在 {name} 的主页上。"
 
 #: src/components/player/SkillPlaysExplorer.tsx
 msgid "This play was judged at a lower OD than a dan clear has to be played at."
@@ -36116,6 +36178,10 @@ msgid "When you play"
 msgstr "你什么时候打图"
 
 #: src/routes/privacy.tsx
+msgid "When you report a player, the site stores the reason, the plays you picked, your note, and your osu! account."
+msgstr "当你举报玩家时，网站会保存原因、你选择的成绩、你的备注以及你的 osu! 账号。"
+
+#: src/routes/privacy.tsx
 msgid "When you send a bug report, feedback, or a translation report, the site stores your message, the page you were on, any screenshots, replies in the thread, and your osu! account if you are signed in. Bug reports also include your browser user agent, screen size, language, and country."
 msgstr "当你发送错误报告、反馈或翻译报告时，本站会保存你的消息、你当时所在的页面、截图、该讨论串中的回复，以及你登录时的 osu! 账户。错误报告还会包含你的浏览器 User Agent、屏幕尺寸、语言和国家/地区。"
 
@@ -36264,6 +36330,10 @@ msgstr "整个卡池，新卡优先"
 #: src/routes/recommendations.tsx
 msgid "why a map shows up"
 msgstr "谱面为何出现在这里"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "Why are you reporting this player?"
+msgstr "你为什么举报这位玩家？"
 
 #: src/routes/developers.tsx
 msgid "Why the play doesn't count toward the rating, when it doesn't."
@@ -37601,6 +37671,10 @@ msgstr "审核通过后你的服务器就会出现在这里。在那之前，你
 #: src/routes/discord.tsx
 msgid "Your servers"
 msgstr "你的服务器"
+
+#: src/components/player/PlayerReportModal.tsx
+msgid "Your session ended. Sign in again to send this."
+msgstr "登录已过期，请重新登录后再发送。"
 
 #: src/components/companella/AuthorizePage.tsx
 msgid "Your session ended. Sign in again, then approve."

@@ -83,6 +83,12 @@ function PrivacyPage() {
         </LegalParagraph>
         <LegalParagraph>
           <Trans>
+            When you report a player, the site stores the reason, the plays you picked, your note,
+            and your osu! account.
+          </Trans>
+        </LegalParagraph>
+        <LegalParagraph>
+          <Trans>
             If you pay through Ko-fi, lava.top or Patreon, the site receives the amount, currency, and
             date of the payment, the name and message you gave, and a code made from your email
             address (never the address itself), used to recognise a repeat payment or a refund. An
