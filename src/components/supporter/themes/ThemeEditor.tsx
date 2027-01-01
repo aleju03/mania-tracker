@@ -1019,7 +1019,7 @@ export function ThemeEditor({ start, onCreated }: { start: ThemeEditorStart; onC
             ...(narrow ? [{ label: overlay ? t`Hide the profile on top` : t`Show the profile on top`, onClick: () => setOverlay((value) => !value) }] : []),
             ...(mode === "layers" ? [{ label: t`Open as code`, onClick: () => setToCode(true) }] : [{ label: copied === "spec" ? t`Copied` : t`Copy the theme spec`, onClick: () => copy(customThemeSpec(i18n.locale as AppLocale), "spec") }]),
             { label: t`Theme spec`, href: "/workshop/themes/spec" },
-            { label: t`Gallery`, href: "/workshop/themes/gallery" },
+            { label: t`Gallery`, href: "/workshop?show=themes" },
             ...(themeId !== null && draftAt !== null ? [{ label: t`Discard draft`, onClick: () => setDiscarding(true) }] : []),
           ]}
         />

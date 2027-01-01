@@ -11,7 +11,7 @@ import { ConfirmModal } from "../ui/ConfirmModal";
 import { blockAdminCustomThemeAuthor, unblockAdminCustomThemeAuthor } from "../../lib/admin-custom-themes";
 import { startSupporterProfilePreview } from "../../lib/supporter-preview";
 import { deleteAdminFrame, loadAdminFrames, setAdminFrameListed, setAdminFrameReviewed } from "../../lib/admin-supporters";
-import { fetchLiveWorkshopFrames, forgetLiveSupporterLook, setSupporterFrameLocally } from "../../lib/live-backend";
+import { forgetLiveSupporterLook, setSupporterFrameLocally } from "../../lib/live-backend";
 import {
   framedAvatarStyle,
   registerWorkshopFrames,
@@ -29,7 +29,8 @@ import {
 import { FRAME_NAME_MAX, registerSubmittedFrames, uploadFramePart as upload, type AdminWorkshopFrame, type SubmittedFrame } from "../../lib/workshop-frames";
 import { useShownNames } from "../ui/UsernameText";
 
-/* The workshop's frame maker (/workshop/frames). A player draws on the
+/* The viewer's own frames and the upload maker (/workshop/frames); everyone's
+   are browsed on the workshop page. A player draws on the
    template, picks the still (and, if they like, a looping WebM and a round
    version with its own loop), sees it on their own avatar at the sizes the site draws it, names
    it and submits it, which uploads the files. Anyone signed in can; wearing a
@@ -108,7 +109,6 @@ export function WorkshopFrames() {
   const [supporter, setSupporter] = useState<boolean | null>(null);
   const [worn, setWorn] = useState<SupporterAvatarFrameId | null>(null);
   const [own, setOwn] = useState<SubmittedFrame[]>([]);
-  const [shared, setShared] = useState<SubmittedFrame[]>([]);
   const [review, setReview] = useState<AdminWorkshopFrame[] | null>(null);
   const [blocking, setBlocking] = useState<{ frame: AdminWorkshopFrame; all: boolean } | null>(null);
   const navigate = useNavigate();
@@ -118,12 +118,10 @@ export function WorkshopFrames() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const load = async () => {
-    const [list, mine, state] = await Promise.all([
-      fetchLiveWorkshopFrames().catch(() => []),
+    const [mine, state] = await Promise.all([
       viewer ? fetchOwnWorkshopFrames().catch(() => []) : Promise.resolve([]),
       viewer ? fetchSupporterLookState().catch(() => null) : Promise.resolve(null),
     ]);
-    setShared(list);
     setOwn([...registerSubmittedFrames(mine)]);
     if (state) {
       registerWorkshopFrames(state.frameArt ?? {});
@@ -278,6 +276,23 @@ export function WorkshopFrames() {
   return (
     <div className="space-y-10">
       <EditorEntry />
+      {own.length > 0 ? (
+        <section>
+          <h2 className="mb-3 text-[15px] font-semibold text-white">{t`Your frames`}</h2>
+          <div className={GRID}>
+            {own.map((frame) => card(
+              frame,
+              <>
+                {supporter === false ? <button type="button" onClick={() => preview(frame)} className={BUTTON}>{t`Preview`}</button> : wearButton(frame)}
+                <Link to="/workshop/frames/editor" search={{ frame: frame.id }} className={BUTTON}>{t`Edit`}</Link>
+                <button type="button" disabled={busy !== null} onClick={() => void remove(frame)} className={BUTTON}>{t`Delete`}</button>
+              </>,
+              frame.listed ? t`In everyone's picker` : t`Taken off the list`,
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <h2 className="text-[15px] font-semibold text-white lg:col-span-2">{t`Or upload one you drew elsewhere`}</h2>
         <div className="space-y-5">
@@ -353,32 +368,6 @@ export function WorkshopFrames() {
             <p className="py-16 text-center text-[12.5px] text-osu-f1">{t`Upload a picture to see it on your avatar at profile, card and list sizes.`}</p>
           )}
         </div>
-      </section>
-
-      {own.length > 0 ? (
-        <section id="yours">
-          <h2 className="mb-3 text-[15px] font-semibold text-white">{t`Your frames`}</h2>
-          <div className={GRID}>
-            {own.map((frame) => card(
-              frame,
-              <>
-                {supporter === false ? <button type="button" onClick={() => preview(frame)} className={BUTTON}>{t`Preview`}</button> : wearButton(frame)}
-                <Link to="/workshop/frames/editor" search={{ frame: frame.id }} className={BUTTON}>{t`Edit`}</Link>
-                <button type="button" disabled={busy !== null} onClick={() => void remove(frame)} className={BUTTON}>{t`Delete`}</button>
-              </>,
-              frame.listed ? t`In everyone's picker` : t`Taken off the list`,
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      <section id="shared">
-        <h2 className="mb-3 text-[15px] font-semibold text-white">{t`Made by players`}</h2>
-        {shared.length === 0 ? (
-          <p className="text-[12.5px] text-osu-f1">{t`None yet. Yours could be the first.`}</p>
-        ) : (
-          <div className={GRID}>{shared.map((frame) => card(frame, wearButton(frame)))}</div>
-        )}
       </section>
 
       {review ? (

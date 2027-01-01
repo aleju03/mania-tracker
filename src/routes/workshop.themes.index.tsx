@@ -91,7 +91,7 @@ function OwnThemesPage() {
       title={<WorkshopTitle>{t`your themes`}</WorkshopTitle>}
       right={
         <span className="flex items-center gap-3">
-          <Link to="/workshop/themes/gallery" className="text-[12px] font-semibold text-osu-f1 hover:text-white">{t`Gallery`}</Link>
+          <Link to="/workshop" search={{ show: "themes" }} className="text-[12px] font-semibold text-osu-f1 hover:text-white">{t`Gallery`}</Link>
           <Link to="/workshop/themes/spec" className="text-[12px] font-semibold text-osu-f1 hover:text-white">{t`Spec`}</Link>
           <NewThemeButton />
         </span>
@@ -131,7 +131,7 @@ function OwnThemesPage() {
             <p className="mt-1 text-[12px] text-osu-f1">
               <Link to="/workshop/themes/$themeId" params={{ themeId: "new" }} search={{ mode: "layers" }} className="font-semibold text-osu-pink-light hover:underline">{t`Start one`}</Link>
               {" "}{t`or`}{" "}
-              <Link to="/workshop/themes/gallery" className="font-semibold text-osu-pink-light hover:underline">{t`remix one from the gallery`}</Link>
+              <Link to="/workshop" search={{ show: "themes" }} className="font-semibold text-osu-pink-light hover:underline">{t`remix one from the gallery`}</Link>
             </p>
           </div>
         ) : (

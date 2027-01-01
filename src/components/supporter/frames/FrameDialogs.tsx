@@ -211,7 +211,7 @@ export function SubmitDialog({ name, onName, still, round, issues, supporter, an
                 {worn ? t`Wearing it` : t`Wear it`}
               </button>
             )}
-            <Link to="/workshop/frames" hash="yours" className="inline-flex h-9 items-center rounded-lg px-3.5 text-[12.5px] font-semibold text-osu-l2 ring-1 ring-inset ring-white/[0.12] hover:bg-white/[0.06] hover:text-white">{t`Your frames`}</Link>
+            <Link to="/workshop/frames" className="inline-flex h-9 items-center rounded-lg px-3.5 text-[12.5px] font-semibold text-osu-l2 ring-1 ring-inset ring-white/[0.12] hover:bg-white/[0.06] hover:text-white">{t`Your frames`}</Link>
             <button type="button" onClick={onClose} className="h-9 cursor-pointer rounded-lg px-3.5 text-[12.5px] font-semibold text-osu-l2 hover:bg-white/[0.06] hover:text-white">{t`Keep editing`}</button>
           </div>
         </div>

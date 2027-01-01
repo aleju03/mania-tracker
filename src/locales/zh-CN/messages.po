@@ -1182,7 +1182,6 @@ msgstr "{0} 赞成 · {1} 反对"
 
 #. placeholder {0}: theme.wearers
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "{0} using it"
 msgstr "{0} 人在用"
@@ -3314,7 +3313,6 @@ msgstr "每张谱面 1 个倍速"
 #~ msgstr ""
 
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "1 using it"
 msgstr "1 人在用"
@@ -4124,7 +4122,7 @@ msgstr "正式挑战从三个卡包中挑卡开始，一共 12 个回合，回�
 msgid "A refund, whether made on request, through the platform itself or by a chargeback, removes the supporter time the payment bought."
 msgstr "无论是应请求退款、通过支付平台本身退款还是拒付，都会扣除该笔付款购买的支持者时长。"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "a remix"
 msgstr "改编作品"
 
@@ -5862,12 +5860,11 @@ msgid "Avatar frame"
 msgstr "头像框"
 
 #: src/routes/workshop.frames.index.tsx
-msgid "avatar frames"
-msgstr "头像框"
+#~ msgid "avatar frames"
+#~ msgstr "头像框"
 
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/SupportPerks.tsx
-#: src/routes/workshop.frames.index.tsx
 msgid "Avatar frames"
 msgstr "头像框"
 
@@ -6909,11 +6906,11 @@ msgstr "购买"
 #. placeholder {0}: nameOf(by.id, by.username) || by.id
 #. placeholder {0}: shown(frame.submittedBy.id, frame.submittedBy.username)
 #: src/components/supporter/FramePreviewModal.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/SupporterExtras.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 msgid "by {0}"
 msgstr "来自 {0}"
 
@@ -6990,11 +6987,11 @@ msgstr "暂时无法连接机器人，请稍后刷新。"
 #: src/components/supporter/CustomArtDialog.tsx
 #: src/components/supporter/CustomThemeCredit.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/developers.tsx
 #: src/routes/report.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Cancel"
 msgstr "取消"
@@ -8132,13 +8129,13 @@ msgstr "钟表机芯"
 #: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/GiftCodeReminder.tsx
 #: src/components/supporter/SupportWindow.tsx
 #: src/components/ui/ImageLightbox.tsx
 #: src/routes/discord.tsx
 #: src/routes/maps.tsx
 #: src/routes/skins.tsx
-#: src/routes/workshop.themes.gallery.tsx
 msgid "Close"
 msgstr "关闭"
 
@@ -10267,17 +10264,17 @@ msgstr "延迟"
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/frames/FrameLayersPanel.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/developers.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Delete"
 msgstr "删除"
 
 #. placeholder {0}: deleting.name
 #. placeholder {0}: summary.name
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Delete {0}?"
 msgstr "要删除「{0}」吗？"
@@ -10358,7 +10355,7 @@ msgstr "删除这个草稿？"
 msgid "Delete this imported play? Its replay is removed and the preview is recalculated."
 msgstr "删除这条导入的成绩？它的回放会被移除，预览会重新计算。"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Delete this theme?"
 msgstr "删除这个主题？"
@@ -11370,10 +11367,10 @@ msgstr "回声"
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/communities_.$id.tsx
 #: src/routes/discord.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Edit"
 msgstr "编辑"
@@ -12328,8 +12325,8 @@ msgid "Feather wings"
 msgstr "羽翼"
 
 #: src/routes/workshop.index.tsx
-msgid "Featured"
-msgstr "精选"
+#~ msgid "Featured"
+#~ msgstr "精选"
 
 #: src/routes/recommendations.tsx
 msgid "Featured Artist"
@@ -13406,7 +13403,6 @@ msgstr "疾风"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/lib/pack-run.ts
-#: src/routes/workshop.index.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Gallery"
 msgstr "画廊"
@@ -15544,7 +15540,7 @@ msgstr "你使用时会显示在你的主页上，不会进入画廊。"
 msgid "It leaves your list and your profile."
 msgstr "它会从你的列表和个人资料中移除。"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "It leaves your list, your profile and the gallery. Anyone already using it keeps it."
 msgstr "它会从你的列表、主页和画廊中移除。已在使用的人会保留它。"
@@ -15638,7 +15634,7 @@ msgstr "它的开销超出了上限。"
 msgid "It's on the skins page and anyone can download it"
 msgstr "显示在皮肤页面，任何人都可以下载"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "It's on your profile now."
 msgstr "已应用到你的个人资料。"
 
@@ -17345,7 +17341,7 @@ msgstr "加载中…"
 #: src/routes/replay_.community.tsx
 #: src/routes/replay_.uploads.tsx
 #: src/routes/snipes.tsx
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Loading..."
 msgstr "加载中..."
@@ -17619,8 +17615,8 @@ msgstr "作者"
 #~ msgstr "作者 <0>(取自 skin.ini，会署名在卡片上)</0>"
 
 #: src/components/supporter/WorkshopFrames.tsx
-msgid "Made by players"
-msgstr "玩家作品"
+#~ msgid "Made by players"
+#~ msgstr "玩家作品"
 
 #: src/routes/skins_.$id.tsx
 msgid "Made for"
@@ -18608,7 +18604,6 @@ msgid "More followers"
 msgstr "更多关注者"
 
 #: src/components/supporter/SupportShowcase.tsx
-#: src/routes/workshop.index.tsx
 msgid "More frames"
 msgstr "更多头像框"
 
@@ -18761,7 +18756,7 @@ msgstr "最常用模组"
 msgid "Most Used Mod"
 msgstr "最常用模组"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 msgid "Most worn"
 msgstr "最多人用"
 
@@ -19203,8 +19198,8 @@ msgid "New frame..."
 msgstr "新头像框..."
 
 #: src/routes/workshop.index.tsx
-msgid "New frames"
-msgstr "新头像框"
+#~ msgid "New frames"
+#~ msgstr "新头像框"
 
 #: src/components/me/GoalsPanel.tsx
 msgid "New goal"
@@ -19313,7 +19308,7 @@ msgstr "最新"
 #: src/components/packs/CollectionPanel.tsx
 #: src/components/player/FeaturedPlays.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 msgid "Newest"
 msgstr "最新"
 
@@ -20335,7 +20330,11 @@ msgstr "还没有人挑选卡片，你可以是第一个。"
 msgid "Nobody has pulled your card yet."
 msgstr "还没有人抽到你的卡片。"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
+msgid "Nobody has shared a frame yet."
+msgstr "还没有人分享头像框。"
+
+#: src/routes/workshop.index.tsx
 msgid "Nobody has shared a theme yet."
 msgstr "还没有人分享主题。"
 
@@ -20465,8 +20464,8 @@ msgid "None set. <0>Pick one from the skins page</0>."
 msgstr "尚未设置。<0>去皮肤页面挑一个</0>。"
 
 #: src/components/supporter/WorkshopFrames.tsx
-msgid "None yet. Yours could be the first."
-msgstr "还没有作品。你的可能是第一个。"
+#~ msgid "None yet. Yours could be the first."
+#~ msgstr "还没有作品。你的可能是第一个。"
 
 #: src/components/supporter/loadout.ts
 msgid "Noodle bowl"
@@ -23679,8 +23678,8 @@ msgid "popular nearby, you haven't played it"
 msgstr "附近很热门，你还没打过"
 
 #: src/routes/workshop.index.tsx
-msgid "Popular themes"
-msgstr "热门主题"
+#~ msgid "Popular themes"
+#~ msgstr "热门主题"
 
 #: src/routes/recommendations.tsx
 msgid "Popular with the players around you, and you have no top play on it with these mods."
@@ -24189,7 +24188,7 @@ msgstr "个人资料主题规范"
 msgid "Profile themes"
 msgstr "个人资料主题"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 msgid "Profile themes made by players."
 msgstr "由玩家制作的个人资料主题。"
 
@@ -25382,8 +25381,8 @@ msgstr "重新载入"
 msgid "Reload page"
 msgstr "重新加载页面"
 
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 msgid "Remix it"
 msgstr "改编"
 
@@ -25814,7 +25813,7 @@ msgstr "回复频道中的成绩和谱面链接，告诉大家这张谱面的段
 
 #: src/components/packs/collections/board/CardBoard.tsx
 #: src/components/supporter/FramePreviewModal.tsx
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Report"
 msgstr "举报"
 
@@ -25880,7 +25879,7 @@ msgstr "举报此头像框"
 msgid "report this server"
 msgstr "举报这个服务器"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Report this theme"
 msgstr "举报此主题"
 
@@ -27147,13 +27146,13 @@ msgid "Sections"
 msgstr "章节"
 
 #: src/routes/workshop.index.tsx
-msgid "See all"
-msgstr "查看全部"
+#~ msgid "See all"
+#~ msgstr "查看全部"
 
 #. placeholder {0}: frames.length
 #: src/routes/workshop.index.tsx
-msgid "See all {0}"
-msgstr "查看全部 {0} 个"
+#~ msgid "See all {0}"
+#~ msgstr "查看全部 {0} 个"
 
 #: src/components/discord/CommandShowcase.tsx
 #~ msgid "See every command"
@@ -28056,6 +28055,7 @@ msgstr "显示更多"
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/routes/replay_.uploads.tsx
+#: src/routes/workshop.index.tsx
 msgid "Show more"
 msgstr "显示更多"
 
@@ -30933,7 +30933,7 @@ msgstr "谢谢，已记录。点击旗帜可修改你的回答。"
 
 #: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/FramePreviewModal.tsx
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Thanks, the report was sent."
 msgstr "谢谢，举报已发送。"
 
@@ -32911,10 +32911,10 @@ msgid "Theme editor"
 msgstr "主题编辑器"
 
 #: src/routes/workshop.themes.gallery.tsx
-msgid "theme gallery"
-msgstr "主题画廊"
+#~ msgid "theme gallery"
+#~ msgstr "主题画廊"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 msgid "Theme gallery"
 msgstr "主题画廊"
 
@@ -33590,7 +33590,7 @@ msgstr "这个战队没有简介。"
 msgid "This theme does too much work per pixel to run on most devices. Simplify its loops or calls."
 msgstr "这个主题每个像素的计算量太大，多数设备无法运行。请简化它的循环或调用。"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "This theme isn't in the gallery anymore."
 msgstr "这个主题已不在画廊中。"
 
@@ -35153,7 +35153,7 @@ msgstr "使用基础色"
 msgid "Use for my replays"
 msgstr "用于我的回放"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Use it"
 msgstr "使用"
 
@@ -35218,7 +35218,7 @@ msgstr "用户名"
 msgid "username..."
 msgstr "用户名…"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Using a theme from the gallery is for supporters. Anyone can remix one to try it in the editor."
 msgstr "使用画廊中的主题仅限支持者。任何人都可以改编一个主题，在编辑器里试试。"
 
@@ -37252,8 +37252,13 @@ msgstr "第一次断连变成连线。"
 #~ msgid "Your first forge"
 #~ msgstr "你的第一次锻造"
 
+#: src/routes/workshop.frames.index.tsx
+msgid "your frames"
+msgstr "你的头像框"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/WorkshopFrames.tsx
+#: src/routes/workshop.frames.index.tsx
 #: src/routes/workshop.index.tsx
 msgid "Your frames"
 msgstr "你的头像框"
@@ -37652,7 +37657,6 @@ msgstr "你的主题"
 
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 #: src/routes/workshop.themes.spec.tsx
 msgid "Your themes"

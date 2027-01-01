@@ -1170,7 +1170,6 @@ msgstr "{0} a favor · {1} en contra"
 
 #. placeholder {0}: theme.wearers
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "{0} using it"
 msgstr "{0} lo usan"
@@ -3302,7 +3301,6 @@ msgstr "1 velocidad por mapa"
 #~ msgstr ""
 
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "1 using it"
 msgstr "1 lo usa"
@@ -4112,7 +4110,7 @@ msgstr "Una partida de verdad empieza eligiendo cartas de tres packs y sigue por
 msgid "A refund, whether made on request, through the platform itself or by a chargeback, removes the supporter time the payment bought."
 msgstr "Un reembolso, ya sea a pedido, desde la propia plataforma o por un contracargo, quita el tiempo de supporter que compró el pago."
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "a remix"
 msgstr "un remix"
 
@@ -5850,12 +5848,11 @@ msgid "Avatar frame"
 msgstr "Marco de avatar"
 
 #: src/routes/workshop.frames.index.tsx
-msgid "avatar frames"
-msgstr "marcos de avatar"
+#~ msgid "avatar frames"
+#~ msgstr "marcos de avatar"
 
 #: src/components/supporter/frames/FrameEditor.tsx
 #: src/components/supporter/SupportPerks.tsx
-#: src/routes/workshop.frames.index.tsx
 msgid "Avatar frames"
 msgstr "Marcos de avatar"
 
@@ -6897,11 +6894,11 @@ msgstr "Comprar"
 #. placeholder {0}: nameOf(by.id, by.username) || by.id
 #. placeholder {0}: shown(frame.submittedBy.id, frame.submittedBy.username)
 #: src/components/supporter/FramePreviewModal.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/components/supporter/SupporterExtras.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 msgid "by {0}"
 msgstr "por {0}"
 
@@ -6978,11 +6975,11 @@ msgstr "No se puede conectar con el bot ahora. Recarga en un momento."
 #: src/components/supporter/CustomArtDialog.tsx
 #: src/components/supporter/CustomThemeCredit.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/developers.tsx
 #: src/routes/report.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Cancel"
 msgstr "Cancelar"
@@ -8120,13 +8117,13 @@ msgstr "Engranajes"
 #: src/components/skins/SkinUploadModal.tsx
 #: src/components/supporter/FramePreviewModal.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/GiftCodeReminder.tsx
 #: src/components/supporter/SupportWindow.tsx
 #: src/components/ui/ImageLightbox.tsx
 #: src/routes/discord.tsx
 #: src/routes/maps.tsx
 #: src/routes/skins.tsx
-#: src/routes/workshop.themes.gallery.tsx
 msgid "Close"
 msgstr "Cerrar"
 
@@ -10255,17 +10252,17 @@ msgstr "Delay"
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/frames/FrameInspector.tsx
 #: src/components/supporter/frames/FrameLayersPanel.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/themes/LayerPanel.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/developers.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Delete"
 msgstr "Eliminar"
 
 #. placeholder {0}: deleting.name
 #. placeholder {0}: summary.name
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Delete {0}?"
 msgstr "¿Eliminar {0}?"
@@ -10346,7 +10343,7 @@ msgstr "¿Eliminar este borrador?"
 msgid "Delete this imported play? Its replay is removed and the preview is recalculated."
 msgstr "¿Borrar esta play importada? Se elimina su replay y la vista previa se recalcula."
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Delete this theme?"
 msgstr "¿Borrar este tema?"
@@ -11358,10 +11355,10 @@ msgstr "Eco"
 #: src/components/maps/UserCollectionDetail.tsx
 #: src/components/packs/collections/ShowcaseTab.tsx
 #: src/components/supporter/frames/FrameDialogs.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/components/supporter/WorkshopFrames.tsx
 #: src/routes/communities_.$id.tsx
 #: src/routes/discord.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Edit"
 msgstr "Editar"
@@ -12316,8 +12313,8 @@ msgid "Feather wings"
 msgstr "Alas de plumas"
 
 #: src/routes/workshop.index.tsx
-msgid "Featured"
-msgstr "Destacados"
+#~ msgid "Featured"
+#~ msgstr "Destacados"
 
 #: src/routes/recommendations.tsx
 msgid "Featured Artist"
@@ -13394,7 +13391,6 @@ msgstr "Vendaval"
 
 #: src/components/supporter/themes/ThemeEditor.tsx
 #: src/lib/pack-run.ts
-#: src/routes/workshop.index.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Gallery"
 msgstr "Galería"
@@ -15532,7 +15528,7 @@ msgstr "Aparece en tu perfil cuando lo usas, y no entra a la galería."
 msgid "It leaves your list and your profile."
 msgstr "Sale de tu lista y de tu perfil."
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "It leaves your list, your profile and the gallery. Anyone already using it keeps it."
 msgstr "Sale de tu lista, tu perfil y la galería. Quienes ya lo usan lo conservan."
@@ -15626,7 +15622,7 @@ msgstr "Pesa más de lo permitido."
 msgid "It's on the skins page and anyone can download it"
 msgstr "Sale en la página de skins y cualquiera puede descargarla"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "It's on your profile now."
 msgstr "Ya está en tu perfil."
 
@@ -17333,7 +17329,7 @@ msgstr "cargando..."
 #: src/routes/replay_.community.tsx
 #: src/routes/replay_.uploads.tsx
 #: src/routes/snipes.tsx
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 #: src/routes/workshop.themes.index.tsx
 msgid "Loading..."
 msgstr "Cargando..."
@@ -17607,8 +17603,8 @@ msgstr "creado por"
 #~ msgstr "Creado por <0>(desde skin.ini, con crédito en la carta)</0>"
 
 #: src/components/supporter/WorkshopFrames.tsx
-msgid "Made by players"
-msgstr "Hechos por jugadores"
+#~ msgid "Made by players"
+#~ msgstr "Hechos por jugadores"
 
 #: src/routes/skins_.$id.tsx
 msgid "Made for"
@@ -18596,7 +18592,6 @@ msgid "More followers"
 msgstr "Más seguidores"
 
 #: src/components/supporter/SupportShowcase.tsx
-#: src/routes/workshop.index.tsx
 msgid "More frames"
 msgstr "Más marcos"
 
@@ -18749,7 +18744,7 @@ msgstr "Mod más usado"
 msgid "Most Used Mod"
 msgstr "Mod más usado"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 msgid "Most worn"
 msgstr "Más usados"
 
@@ -19191,8 +19186,8 @@ msgid "New frame..."
 msgstr "Nuevo marco..."
 
 #: src/routes/workshop.index.tsx
-msgid "New frames"
-msgstr "Marcos nuevos"
+#~ msgid "New frames"
+#~ msgstr "Marcos nuevos"
 
 #: src/components/me/GoalsPanel.tsx
 msgid "New goal"
@@ -19301,7 +19296,7 @@ msgstr "más recientes"
 #: src/components/packs/CollectionPanel.tsx
 #: src/components/player/FeaturedPlays.tsx
 #: src/components/player/PlayerFirstPlacesPanel.tsx
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 msgid "Newest"
 msgstr "Más recientes"
 
@@ -20323,7 +20318,11 @@ msgstr "Nadie ha elegido cartas todavía. La tuya sería la primera."
 msgid "Nobody has pulled your card yet."
 msgstr "Nadie ha sacado tu carta todavía."
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
+msgid "Nobody has shared a frame yet."
+msgstr "Nadie ha compartido un marco todavía."
+
+#: src/routes/workshop.index.tsx
 msgid "Nobody has shared a theme yet."
 msgstr "Nadie ha compartido un tema todavía."
 
@@ -20453,8 +20452,8 @@ msgid "None set. <0>Pick one from the skins page</0>."
 msgstr "Sin establecer. <0>Elige una desde la página de skins</0>."
 
 #: src/components/supporter/WorkshopFrames.tsx
-msgid "None yet. Yours could be the first."
-msgstr "Todavía no hay ninguno. El tuyo podría ser el primero."
+#~ msgid "None yet. Yours could be the first."
+#~ msgstr "Todavía no hay ninguno. El tuyo podría ser el primero."
 
 #: src/components/supporter/loadout.ts
 msgid "Noodle bowl"
@@ -23667,8 +23666,8 @@ msgid "popular nearby, you haven't played it"
 msgstr "popular cerca, no lo has jugado"
 
 #: src/routes/workshop.index.tsx
-msgid "Popular themes"
-msgstr "Temas populares"
+#~ msgid "Popular themes"
+#~ msgstr "Temas populares"
 
 #: src/routes/recommendations.tsx
 msgid "Popular with the players around you, and you have no top play on it with these mods."
@@ -24177,7 +24176,7 @@ msgstr "Especificación de temas de perfil"
 msgid "Profile themes"
 msgstr "Temas de perfil"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 msgid "Profile themes made by players."
 msgstr "Temas de perfil hechos por jugadores."
 
@@ -25370,8 +25369,8 @@ msgstr "Recargar"
 msgid "Reload page"
 msgstr "Recargar página"
 
+#: src/components/supporter/GalleryThemeModal.tsx
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 msgid "Remix it"
 msgstr "Remezclarlo"
 
@@ -25802,7 +25801,7 @@ msgstr "Responde a los scores y links de mapas del canal con el dan del chart."
 
 #: src/components/packs/collections/board/CardBoard.tsx
 #: src/components/supporter/FramePreviewModal.tsx
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Report"
 msgstr "Reportar"
 
@@ -25868,7 +25867,7 @@ msgstr "Reportar este marco"
 msgid "report this server"
 msgstr "reportar este servidor"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Report this theme"
 msgstr "Reportar este tema"
 
@@ -27135,13 +27134,13 @@ msgid "Sections"
 msgstr "Secciones"
 
 #: src/routes/workshop.index.tsx
-msgid "See all"
-msgstr "Ver todos"
+#~ msgid "See all"
+#~ msgstr "Ver todos"
 
 #. placeholder {0}: frames.length
 #: src/routes/workshop.index.tsx
-msgid "See all {0}"
-msgstr "Ver los {0}"
+#~ msgid "See all {0}"
+#~ msgstr "Ver los {0}"
 
 #: src/components/discord/CommandShowcase.tsx
 #~ msgid "See every command"
@@ -28044,6 +28043,7 @@ msgstr "mostrar más"
 #: src/components/player/SkillPlaysModal.tsx
 #: src/components/team/TeamProfilePage.tsx
 #: src/routes/replay_.uploads.tsx
+#: src/routes/workshop.index.tsx
 msgid "Show more"
 msgstr "Mostrar más"
 
@@ -30921,7 +30921,7 @@ msgstr "Gracias, anotado. Toca la bandera para cambiar tu respuesta."
 
 #: src/components/player/PlayerProfilePage.tsx
 #: src/components/supporter/FramePreviewModal.tsx
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Thanks, the report was sent."
 msgstr "Gracias, el reporte fue enviado."
 
@@ -32899,10 +32899,10 @@ msgid "Theme editor"
 msgstr "Editor de temas"
 
 #: src/routes/workshop.themes.gallery.tsx
-msgid "theme gallery"
-msgstr "galería de temas"
+#~ msgid "theme gallery"
+#~ msgstr "galería de temas"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/routes/workshop.index.tsx
 msgid "Theme gallery"
 msgstr "Galería de temas"
 
@@ -33578,7 +33578,7 @@ msgstr "Este equipo no tiene descripción."
 msgid "This theme does too much work per pixel to run on most devices. Simplify its loops or calls."
 msgstr "Este tema hace demasiado trabajo por píxel para correr en la mayoría de dispositivos. Simplifica sus loops o llamadas."
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "This theme isn't in the gallery anymore."
 msgstr "Este tema ya no está en la galería."
 
@@ -35141,7 +35141,7 @@ msgstr "Usar base"
 msgid "Use for my replays"
 msgstr "Usar en mis replays"
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Use it"
 msgstr "Usarlo"
 
@@ -35206,7 +35206,7 @@ msgstr "Nombre de usuario"
 msgid "username..."
 msgstr "usuario..."
 
-#: src/routes/workshop.themes.gallery.tsx
+#: src/components/supporter/GalleryThemeModal.tsx
 msgid "Using a theme from the gallery is for supporters. Anyone can remix one to try it in the editor."
 msgstr "Usar un tema de la galería es para supporters. Cualquiera puede remixear uno para probarlo en el editor."
 
@@ -37240,8 +37240,13 @@ msgstr "Tu primer break se vuelve un enlace."
 #~ msgid "Your first forge"
 #~ msgstr "Tu primera forja"
 
+#: src/routes/workshop.frames.index.tsx
+msgid "your frames"
+msgstr "tus marcos"
+
 #: src/components/supporter/frames/FrameDialogs.tsx
 #: src/components/supporter/WorkshopFrames.tsx
+#: src/routes/workshop.frames.index.tsx
 #: src/routes/workshop.index.tsx
 msgid "Your frames"
 msgstr "Tus marcos"
@@ -37640,7 +37645,6 @@ msgstr "tus temas"
 
 #: src/components/supporter/LoadoutSlots.tsx
 #: src/routes/workshop.index.tsx
-#: src/routes/workshop.themes.gallery.tsx
 #: src/routes/workshop.themes.index.tsx
 #: src/routes/workshop.themes.spec.tsx
 msgid "Your themes"
