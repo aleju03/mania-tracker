@@ -40,9 +40,9 @@ function ResultStat({ label, value, className = "" }: { label: string; value: st
   );
 }
 
-function Hairline() {
-  return <span className="h-3 w-px bg-white/15" aria-hidden="true" />;
-}
+// Each fact draws the line before it, and the row clips the one a line starts
+// with, so a wrapped line neither begins nor ends on a loose line.
+const FACT_CLASS = "relative pl-2 before:absolute before:left-0 before:top-1/2 before:h-3 before:w-px before:-translate-y-1/2 before:bg-white/15";
 
 // The score as a results screen: grade and accuracy first, and one bar for the
 // spread of judgements.
@@ -69,45 +69,41 @@ export function PlayResults({ play }: { play: MapDetailPlayContext }) {
       : `1 : ${(count300 / countMax).toFixed(2)}`;
 
   return (
-    <div className="min-w-0">
-      <div className="flex flex-col gap-6 px-3 pb-2 pt-4 sm:px-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-            {grade ? <GradeImg grade={grade} size={84} className="size-16 shrink-0 sm:size-[84px]" /> : null}
+    <div className="@container min-w-0">
+      <div className="flex flex-col gap-6 px-3 pb-2 pt-4 @[27rem]:px-6">
+        <div className="flex flex-col gap-4 @[27rem]:flex-row @[27rem]:items-start @[27rem]:justify-between">
+          <div className="flex min-w-0 items-center gap-3 @[27rem]:gap-4">
+            {grade ? <GradeImg grade={grade} size={84} className="size-16 shrink-0 @[27rem]:size-[84px]" /> : null}
             <div className="flex min-w-0 flex-col">
-              <span className="text-[40px] font-black leading-none tabular-nums text-white sm:text-[52px]">{accuracy ?? "—"}</span>
+              <span className="text-[40px] font-black leading-none tabular-nums text-white @[27rem]:text-[52px]">{accuracy ?? "—"}</span>
               <span
-                className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-osu-l2"
+                className="mt-2 block overflow-hidden text-[12px] text-osu-l2"
                 title={play.playedAt ? formatTimeAgoTooltip(play.playedAt, locale) : undefined}
               >
-                <span className="font-semibold text-white">{shownName}</span>
-                <Hairline />
-                <span>{play.playedAt ? formatTimeAgo(play.playedAt, locale) : "—"}</span>
-                <Hairline />
-                <span>{play.sourceLabel ?? (play.source === "top" ? t`profile top play` : t`tracked history`)}</span>
-                {play.etterna && play.etterna.judge !== 4 ? (
-                  <>
-                    <Hairline />
-                    <span>J{play.etterna.judge}</span>
-                  </>
-                ) : null}
-                {play.sentThrough ? (
-                  <>
-                    <Hairline />
-                    {play.sentThrough.to ? (
-                      <Link to={play.sentThrough.to} className="hover:text-white hover:underline">{play.sentThrough.later ? t`imported via ${play.sentThrough.name}` : t`via ${play.sentThrough.name}`}</Link>
-                    ) : (
-                      <span>{t`via ${play.sentThrough.name}`}</span>
-                    )}
-                  </>
-                ) : null}
+                <span className="-ml-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className={`${FACT_CLASS} font-semibold text-white`}>{shownName}</span>
+                  <span className={FACT_CLASS}>{play.playedAt ? formatTimeAgo(play.playedAt, locale) : "—"}</span>
+                  <span className={FACT_CLASS}>{play.sourceLabel ?? (play.source === "top" ? t`profile top play` : t`tracked history`)}</span>
+                  {play.etterna && play.etterna.judge !== 4 ? (
+                    <span className={FACT_CLASS}>J{play.etterna.judge}</span>
+                  ) : null}
+                  {play.sentThrough ? (
+                    <span className={FACT_CLASS}>
+                      {play.sentThrough.to ? (
+                        <Link to={play.sentThrough.to} className="hover:text-white hover:underline">{play.sentThrough.later ? t`imported via ${play.sentThrough.name}` : t`via ${play.sentThrough.name}`}</Link>
+                      ) : (
+                        t`via ${play.sentThrough.name}`
+                      )}
+                    </span>
+                  ) : null}
+                </span>
               </span>
             </div>
           </div>
-          <div className="flex empty:hidden sm:hidden">
+          <div className="flex empty:hidden @[27rem]:hidden">
             <PlayModRow play={play} />
           </div>
-          <div className="hidden shrink-0 flex-col items-end gap-3 sm:flex">
+          <div className="hidden shrink-0 flex-col items-end gap-3 @[27rem]:flex">
             <PlayModRow play={play} />
             {ratio ? (
               <div className="flex flex-col items-end">
@@ -117,14 +113,14 @@ export function PlayResults({ play }: { play: MapDetailPlayContext }) {
             ) : null}
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-6" aria-label={available ? t`Judgments` : t`Judgments unavailable`}>
+        <div className="grid grid-cols-3 gap-x-2 gap-y-4 @[27rem]:grid-cols-[repeat(6,auto)] @[27rem]:justify-between @[27rem]:gap-x-3" aria-label={available ? t`Judgments` : t`Judgments unavailable`}>
           {judgements.map(({ label, value }) => (
             <JudgementCount key={label} label={label} value={value} available={available} locale={locale} />
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-5 border-t border-white/[0.07] pt-5 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none">
-          {/* On a phone the ratio joins this row instead of taking a header row of its own. */}
-          {ratio ? <ResultStat label="MAX:300" value={ratio} className="sm:hidden" /> : null}
+        <div className="grid grid-cols-2 gap-x-3 gap-y-5 border-t border-white/[0.07] pt-5 @[27rem]:grid-flow-col @[27rem]:auto-cols-fr @[27rem]:grid-cols-none">
+          {/* Where it is narrow the ratio joins this row instead of taking a header row of its own. */}
+          {ratio ? <ResultStat label="MAX:300" value={ratio} className="@[27rem]:hidden" /> : null}
           <ResultStat label={t`Max combo`} value={score?.maxCombo != null ? `${formatNumber(score.maxCombo, locale)}x` : "—"} />
           {/* An Etterna play has no osu! score; the osu! accuracy of its presses stands there instead. */}
           {play.etterna ? (

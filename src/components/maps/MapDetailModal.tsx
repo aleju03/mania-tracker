@@ -222,11 +222,11 @@ export function PlayContextBlock({ play, entry }: { play: MapDetailPlayContext; 
   const showSkills = !play.dan && play.rating != null;
 
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className={`grid gap-5 sm:gap-6 ${showRail || showSkills ? "sm:grid-cols-[minmax(0,1fr)_15rem]" : ""}`}>
+    <div className="@container flex flex-col gap-2.5">
+      <div className={`grid gap-5 @[44rem]:gap-6 ${showRail || showSkills ? "@[44rem]:grid-cols-[minmax(0,1fr)_15rem]" : ""}`}>
         <PlayResults play={play} />
         {showRail && play.dan ? (
-          <div className="border-t border-white/[0.07] pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <div className="border-t border-white/[0.07] pt-5 @[44rem]:border-l @[44rem]:border-t-0 @[44rem]:pl-6 @[44rem]:pt-0">
             <DanProgressRail
               context={danScaleContextFor(entry?.keyCount, play.dan.family)}
               chart={play.dan.chartRating}
@@ -273,7 +273,7 @@ function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyC
   // Nothing to show at all: the message takes the label's place under the title.
   const unavailable = !play.ratingExcluded && !loading && rows.length === 0 && !(headline.value > 0);
   return (
-    <div className="flex flex-col gap-4 border-t border-white/[0.07] pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+    <div className="flex flex-col gap-4 border-t border-white/[0.07] pt-5 @[44rem]:border-l @[44rem]:border-t-0 @[44rem]:pl-6 @[44rem]:pt-0">
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-[10px] font-bold uppercase tracking-wide text-osu-f1/60"><Trans>Skill rating</Trans></div>
