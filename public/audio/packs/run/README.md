@@ -1,7 +1,7 @@
 # Pack run audio
 
 Every beat of the pack run (`runSound` in `src/components/packs/run/runSound.ts`, played through
-`playRunCue` in `src/components/packs/packSfx.ts`), rendered by `scripts/audio/pack-run-sfx.py`:
+`playRunCue` in `src/components/packs/packSfx.ts`), rendered by `backend/scripts/audio/pack-run-sfx.py`:
 recorded foley layered with sampled acoustic instruments, sequenced as MIDI and played through
 FluidSynth, then mixed with numpy (trims, filters, envelopes, light saturation) and finished with
 pedalboard's reverb, compression and limiting. No tone is generated in code. To change one, edit
@@ -83,7 +83,7 @@ Unzip everything into one folder and pass it as `--kenney`.
 
 ## played, interest
 
-Rendered by `scripts/audio/run-extra-sfx.sh` with ffmpeg alone (trims, fades, reversing,
+Rendered by `backend/scripts/audio/run-extra-sfx.sh` with ffmpeg alone (trims, fades, reversing,
 pitch by resampling, delays, filters, a short room, a fixed gain into a limiter), from CC0
 instrument recordings:
 

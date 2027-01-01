@@ -998,7 +998,7 @@ function echoes(pl: Plate) {
 
 // ---------- printed from artwork ----------
 
-/** Cards with a print made from the real artwork (scripts/art/linocut.py). */
+/** Cards with a print made from the real artwork (backend/scripts/art/linocut.py). */
 /* Full colour: a square crop of each map's background, shown round inside
    the gold medallion (local-notes/scene-bgs/color.py). */
 const SCENE_IMAGE: Partial<Record<SceneId, string>> = {

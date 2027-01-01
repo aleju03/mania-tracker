@@ -17,7 +17,7 @@ describe("drawn name tags", () => {
     expect([...OG_SHADER_NAME_STYLES].sort()).toEqual([...SHADER_NAME_STYLES].sort());
   });
 
-  it("has every name font the site has (scripts/build-name-font-ttf.mjs)", () => {
+  it("has every name font the site has (backend/scripts/build-name-font-ttf.mjs)", () => {
     expect(Object.keys(OG_NAME_FONTS).sort()).toEqual([...SUPPORTER_NAME_FONTS].sort());
   });
 });

@@ -373,7 +373,7 @@ export function skinPreviewBackgroundThumbUrl(setId: number): string {
 
 // Loads one set's cover for the canvas. The baked ids come from the pre-shrunk
 // static copies in public/images/skin-preview-backdrops (~50-190 KB each,
-// built by scripts/build-skin-preview-backdrops.mjs; rerun it when the list
+// built by backend/scripts/build-skin-preview-backdrops.mjs; rerun it when the list
 // changes) - same-origin, so the canvas stays clean. Anything drawn from the
 // live catalog has no static copy, so it proxies the original through
 // /api/background instead (assets.ppy.sh sends no CORS headers, so a direct

@@ -1,6 +1,6 @@
 /* The doodles a supporter's cards can float, drawn the way the supporter
    welcome's heart is (wobbly ink ribbons over an off-register marker fill) by
-   scripts/dev/card-doodles.html, one 320x320 transparent PNG each.
+   backend/scripts/dev/card-doodles.html, one 320x320 transparent PNG each.
 
    A leaf module on purpose: card-motif.ts resolves these for the canvas and
    the overlay shader, and maniacard-art.ts for the share image.

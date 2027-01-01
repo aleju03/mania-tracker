@@ -23,7 +23,7 @@ msgid " · top {0} shown"
 msgstr " · 仅显示前 {0} 名"
 
 # Machine-drafted zh-CN catalog, pending community review.
-# Glossary (keep consistent when reviewing; full list in scripts/i18n-zh/STYLE-GUIDE.md,
+# Glossary (keep consistent when reviewing; full list in backend/scripts/i18n-zh/STYLE-GUIDE.md,
 # aligned with github.com/inuiyumegan/vsrg-en-to-zh-localization-reference):
 # pp / PP -> pp (unchanged) | star rating -> 星级 | beatmap/map -> 谱面
 # mapper -> 谱师 | keymode/keys -> 键数 | ranked -> 上架 | pending -> 待定

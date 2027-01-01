@@ -18,7 +18,7 @@ One-off audits and investigation notes go in `local-notes/` (gitignored), never 
 - `src/routes/`: `__root.tsx` holds the shell, auth, country context and theme/live-backend bootstrap. Search params are validated per route and drive country scope, pagination and filters. `api/` holds API and proxy routes (`/api/sync` proxies analytics capture; it is not a live-data fallback), `admin/` the admin pages. Files prefixed `-` are tests, not routes; don't delete them as stale.
 - `src/components/` (feature folders), `src/store.ts` (Zustand), `src/lib/` (server/data utilities; `osu.ts` is a facade over `osu/`).
 - `backend/src/`: `server.ts`, `ingest/`, `osc/`, `jobs/` + `workers.ts`, `features/`, `http/`, `live/` (SSE), `discord/`, `dan/`, `replay-video/`. Schema in `migrations/001_initial.sql`, later tables in `db.ts`.
-- `scripts/`: replay capture/validation, bug-report export, i18n generators, `dev/` helpers. Static assets in `public/`.
+- `scripts/`: only what installing, building and running the site needs, plus the Companella reference client. Everything else (production tools, dan and replay research, migrations, art/audio/i18n generators) is in `backend/scripts/`, which is private; new scripts go there. Run them from the repo root, most through the root `npm run` commands. Static assets in `public/`.
 
 ## Commands
 

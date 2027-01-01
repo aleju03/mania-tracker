@@ -178,7 +178,7 @@ zlib-wrapped DEFLATE with a dictionary identifier and Adler-32 checksum. Diction
 bytes and their pinned SHA-256 are stored in `codec_dictionaries` as well as the
 code, so a database backup contains what an offline decoder needs. Never modify a
 shipped dictionary: add a new version and keep the old decoder. The synthetic
-fixture generator is `scripts/generate-score-dictionary.mjs`; it refuses to change
+fixture generator is `backend/scripts/generate-score-dictionary.mjs`; it refuses to change
 v1. New-format corruption throws rather than becoming a fallback score.
 
 Score compression rollout:

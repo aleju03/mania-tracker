@@ -68,7 +68,7 @@ export function emojiUrl(id: string, animated: boolean): string {
 }
 
 // public/sw.js serves /images/ cache-first by full URL, so rebuilt emoji PNGs
-// (scripts/build-discord-emojis.mjs) need a bump here or browsers keep the old art.
+// (backend/scripts/build-discord-emojis.mjs) need a bump here or browsers keep the old art.
 const EMOJI_ART_VERSION = 3;
 const localEmojiUrl = (name: string) => `/images/discord/emojis/${name}.png?v=${EMOJI_ART_VERSION}`;
 
