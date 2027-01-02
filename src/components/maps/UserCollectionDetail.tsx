@@ -125,7 +125,9 @@ export function UserCollectionDetailView({ collection }: { collection: Collectio
   // knows how to show several difficulties of one set.
   const cards = useMemo(() => groupCollectionItemsBySet(detail.items), [detail]);
   const previewTracks = useMemo(() => cards.map(toPreviewTrack), [cards]);
-  const canEdit = auth.viewer?.id === detail.owner.userId || auth.isAdmin;
+  // Admins can edit anyone's collection, but only its owner gets Delete.
+  const isOwner = auth.viewer?.id === detail.owner.userId;
+  const canEdit = isOwner || auth.isAdmin;
   const handleDelete = async () => {
     if (deleting) return;
     setDeleting(true);
@@ -219,47 +221,47 @@ export function UserCollectionDetailView({ collection }: { collection: Collectio
             />
             <ShareCollectionButton path={collectionPath(detail)} />
             {canEdit && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setEditorOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-osu-b4 px-3 py-1.5 text-[12px] font-semibold text-osu-l2 transition-colors cursor-pointer hover:bg-osu-b3 hover:text-white"
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  <Trans>Edit</Trans>
-                </button>
-                <button
-                  type="button"
-                  {...hold.handlers}
-                  disabled={deleting}
-                  // Holding on a phone is a press, not the start of a scroll.
-                  style={{ touchAction: "none" }}
-                  aria-label={t`Hold to delete this collection`}
-                  className="relative overflow-hidden inline-flex items-center gap-1.5 rounded-lg border border-osu-red/30 bg-osu-red/15 px-3 py-1.5 text-[12px] font-semibold text-osu-red transition-colors select-none cursor-pointer hover:bg-osu-red/25 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {/* The hold itself: sweeps across on press, drains fast on an
-                      early release so an aborted hold reads as aborted. */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-0 left-0 bg-osu-red/35"
-                    style={{
-                      width: hold.holding ? "100%" : "0%",
-                      transition: `width ${hold.holding ? hold.holdMs : 160}ms linear`,
-                    }}
-                  />
-                  <span className="relative inline-flex items-center gap-1.5">
-                    {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {/* The hint rides an invisible copy of the label as a sizer,
-                        so an aborted hold does not resize the button row. */}
-                    <span className="grid place-items-center">
-                      <span aria-hidden="true" className="col-start-1 row-start-1 invisible"><Trans>hold to delete</Trans></span>
-                      <span className="col-start-1 row-start-1 whitespace-nowrap">
-                        {hold.hint ? t`hold to delete` : t`Delete`}
-                      </span>
+              <button
+                type="button"
+                onClick={() => setEditorOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-osu-b4 px-3 py-1.5 text-[12px] font-semibold text-osu-l2 transition-colors cursor-pointer hover:bg-osu-b3 hover:text-white"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                <Trans>Edit</Trans>
+              </button>
+            )}
+            {isOwner && (
+              <button
+                type="button"
+                {...hold.handlers}
+                disabled={deleting}
+                // Holding on a phone is a press, not the start of a scroll.
+                style={{ touchAction: "none" }}
+                aria-label={t`Hold to delete this collection`}
+                className="relative overflow-hidden inline-flex items-center gap-1.5 rounded-lg border border-osu-red/30 bg-osu-red/15 px-3 py-1.5 text-[12px] font-semibold text-osu-red transition-colors select-none cursor-pointer hover:bg-osu-red/25 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {/* The hold itself: sweeps across on press, drains fast on an
+                    early release so an aborted hold reads as aborted. */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 bg-osu-red/35"
+                  style={{
+                    width: hold.holding ? "100%" : "0%",
+                    transition: `width ${hold.holding ? hold.holdMs : 160}ms linear`,
+                  }}
+                />
+                <span className="relative inline-flex items-center gap-1.5">
+                  {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {/* The hint rides an invisible copy of the label as a sizer,
+                      so an aborted hold does not resize the button row. */}
+                  <span className="grid place-items-center">
+                    <span aria-hidden="true" className="col-start-1 row-start-1 invisible"><Trans>hold to delete</Trans></span>
+                    <span className="col-start-1 row-start-1 whitespace-nowrap">
+                      {hold.hint ? t`hold to delete` : t`Delete`}
                     </span>
                   </span>
-                </button>
-              </>
+                </span>
+              </button>
             )}
           </div>
         </div>
