@@ -63,6 +63,7 @@ export const CELEBRATIONS: Record<string, ChangelogCelebration> = {
 };
 
 export const UPDATES: ChangelogUpdate[] = [
+  { date: "2027-01-01", text: "Added a player report system." },
   { date: "2026-12-31", text: "Added a flame to the streak on the Activity tab that grows the longer the streak is." },
   { date: "2026-12-31", text: "Added Time and Skillset colors to the activity calendar." },
   { date: "2026-12-31", text: "Plays with the Hold Off mod now count toward skill ratings and dan.", kind: "new" },
