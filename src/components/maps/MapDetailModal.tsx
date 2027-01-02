@@ -1490,11 +1490,11 @@ export function MapDetailModal({
               {/* Actions: one footer under both tabs, so switching tabs never
                   moves the links. */}
               <div className="shrink-0 border-t border-white/5 p-3.5">
-                <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
                 {/* One row from sm up: what the card is for keeps its label, and
                     the rest are icons at the far end. On phones those sit
                     beside Share, which takes the whole row when it would be
                     alone on it. */}
+                <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
                   {/* A local chart nobody matched has no osu! page to open. */}
                   {!local && (setKnown || active.beatmapId > 0) ? (
                   <a
