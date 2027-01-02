@@ -20063,6 +20063,10 @@ msgstr "评分系统暂无更新。"
 msgid "no ratings"
 msgstr "没有评分"
 
+#: src/components/player/RecentPlayRatingCells.tsx
+msgid "No ratings"
+msgstr "没有评分"
+
 #: src/components/player/RecentSessionList.tsx
 msgid "No recent plays"
 msgstr "没有最近成绩"

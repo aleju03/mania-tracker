@@ -20051,6 +20051,10 @@ msgstr "Aún no hay cambios en el sistema de valoración."
 msgid "no ratings"
 msgstr "sin ratings"
 
+#: src/components/player/RecentPlayRatingCells.tsx
+msgid "No ratings"
+msgstr "Sin ratings"
+
 #: src/components/player/RecentSessionList.tsx
 msgid "No recent plays"
 msgstr "No hay plays recientes"

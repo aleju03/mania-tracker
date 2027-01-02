@@ -31,7 +31,7 @@ it("keeps an available dan beside pending MSD and explains the wait on tap", () 
 
 it("explains unavailable repeats without promising they will be analyzed", () => {
   draw({ msd: null, dan: null, missing: { msd: "not_retained", dan: "not_analyzed" } }, { compact: true });
-  fireEvent.click(screen.getByRole("button", { name: "Rating: Unavailable" }));
+  fireEvent.click(screen.getByRole("button", { name: "No ratings" }));
   expect(screen.getByRole("tooltip").textContent).toContain("weaker repeat");
   expect(screen.queryByText("Pending")).toBeNull();
 });
@@ -97,5 +97,25 @@ it("shows the calculated rating of a play the ratings do not hold instead of Una
   expect(screen.queryByLabelText("Rating: Unavailable")).toBeNull();
   cleanup();
   draw(retry);
-  expect(screen.getByLabelText("Rating: Unavailable")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "No ratings" })).toBeTruthy();
+});
+
+it("says No ratings once when the dan and the rating are both missing, with both reasons on tap", () => {
+  draw({ msd: null, dan: null, missing: { msd: "below_floor", dan: "below_bar" } }, { compact: true });
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  expect(screen.queryByText(/Unavailable/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "No ratings" }));
+  const tip = screen.getByRole("tooltip").textContent;
+  expect(tip).toContain("credits a dan on this chart");
+  expect(tip).toContain("below the accuracy needed for a rating");
+  cleanup();
+  // One reason behind both is said once.
+  draw({ msd: null, dan: null, missing: { msd: "failed_play", dan: "failed_play" } });
+  fireEvent.click(screen.getByRole("button", { name: "No ratings" }));
+  expect(screen.getByRole("tooltip").textContent).toBe("Failed plays do not receive a rating.");
+  cleanup();
+  // A value still on its way keeps its own cell.
+  draw({ msd: null, dan: null, pending: true, missing: { msd: "pending", dan: "unsupported" } });
+  expect(screen.getByRole("button", { name: "Rating: Pending" })).toBeTruthy();
+  expect(screen.queryByText("No ratings")).toBeNull();
 });
