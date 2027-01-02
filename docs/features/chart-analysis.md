@@ -25,7 +25,7 @@ A 4K chart files LN only when it passes **both** gates (`chartIsLn` is the singl
 The second gate can demote a nominal LN chart but never promote one under 45% holds.
 
 - **Identity OD floor**: identity reads the release window at no less than `LN_IDENTITY_MIN_OD` (5), since at OD 0 most short holds would count as free. Effective-hold counts, the LN rating and the tail pass keep the played OD.
-- **Rating tiebreak** (`dan/ln-identity.ts`): a chart past the hold line but short on effective share is still LN when its LN rating at that rate beats native Overall by a point (`lnRatingIdentity`, `lnStructuralRatio`). It does not apply when the heaviest sections pin no finger, or when only same-lane chains lift the chart and it has almost no holds kept down through other presses (`LN_HELD_THROUGH_MIN_SHARE`).
+- **Rating tiebreak** (`dan/ln-identity.ts`): a chart past the hold line but short on effective share is still LN when its LN rating at that rate beats native Overall by a point (`lnRatingIdentity`, `lnStructuralRatio`). It does not apply when the heaviest sections pin no finger, or when only same-lane chains lift the chart and it has almost no holds kept down through other presses (`LN_HELD_THROUGH_MIN_SHARE`). The chart row stores the answer at 1.0x, 1.5x and 0.75x; a play at any other rate takes it from its chart's dan at that rate (`play_tags`, `skills-dan/src/patterns.rs`), and has no LN tag from it until that dan is stored.
 - **LN vibro** (`detectLnVibro`): staggered hold spam forms no same-lane chains at any rate.
 - Two shapes are deliberately not discounted because the LN courses are built from them: a release landing on another head, and a tail just past the window.
 - `lnWorkShare` stores the share of holds carrying identity work.
