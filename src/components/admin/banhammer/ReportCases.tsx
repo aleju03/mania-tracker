@@ -7,6 +7,7 @@ import { formatAccuracy, formatTimeAgo } from "../../../lib/format";
 import { CountryFlag } from "../../ui/CountryFlag";
 import { BanDialog } from "./BanDialog";
 import { ACTION, STEP } from "./CaseView";
+import { usePlayScore } from "./use-play-score";
 
 /* What players reported about other players: everyone with reports waiting, and
    one of them at a time with the same decisions as a flagged case. */
@@ -60,6 +61,7 @@ export function ReportView({ entry, position, total, busy, onStep, onList, onDec
   const [unpicked, setUnpicked] = useState<Set<string>>(new Set());
   const [showAll, setShowAll] = useState(false);
   const [banning, setBanning] = useState(false);
+  const { opening, openScore, modal } = usePlayScore(entry.userId, entry.username);
   const picked = entry.plays.filter((play) => !play.gone && !play.unchecked && !unpicked.has(play.playKey)).map((play) => play.playKey);
   const cover = entry.plays.find((play) => play.beatmapsetId)?.beatmapsetId;
   const notes = entry.notes.filter((report) => report.note);
@@ -106,7 +108,7 @@ export function ReportView({ entry, position, total, busy, onStep, onList, onDec
 
       <div className="mx-auto w-full max-w-[1000px] flex-1 px-4 pb-5 pt-1 sm:px-5">
         {(showAll ? entry.plays : entry.plays.slice(0, PLAYS_SHOWN)).map((play) => (
-          <PlayRow key={play.playKey} play={play} checked={!play.gone && !play.unchecked && !unpicked.has(play.playKey)} onToggle={() => toggle(play.playKey)} />
+          <PlayRow key={play.playKey} play={play} checked={!play.gone && !play.unchecked && !unpicked.has(play.playKey)} onToggle={() => toggle(play.playKey)} opening={opening === play.playKey} onOpen={() => openScore({ playKey: play.playKey, scoreId: play.watchId })} />
         ))}
         {!showAll && entry.plays.length > PLAYS_SHOWN ? (
           <button type="button" onClick={() => setShowAll(true)} className="w-full cursor-pointer border-t border-white/[0.07] py-3 text-[13px] font-semibold text-osu-l2 hover:text-white">
@@ -136,6 +138,7 @@ export function ReportView({ entry, position, total, busy, onStep, onList, onDec
         </div>
       </div>
 
+      {modal}
       {banning ? (
         <BanDialog
           username={entry.username}
@@ -158,28 +161,34 @@ function Count({ title, value, large = false }: { title: string; value: number; 
   );
 }
 
-function PlayRow({ play, checked, onToggle }: { play: BanhammerReportPlay; checked: boolean; onToggle: () => void }) {
+function PlayRow({ play, checked, opening, onToggle, onOpen }: {
+  play: BanhammerReportPlay;
+  checked: boolean;
+  opening: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+}) {
   const title = play.title ?? "Unknown map";
   const id = play.playKey.slice(play.playKey.indexOf(":") + 1);
   const replay = play.playKey.startsWith("import:") ? { importId: id } : { scoreId: play.watchId ?? Number(id) };
   return (
     <div className={`flex items-center gap-3 border-t border-white/[0.07] py-2.5 ${play.gone ? "opacity-50" : ""}`}>
       <input type="checkbox" checked={checked} disabled={play.gone || play.unchecked} onChange={onToggle} aria-label={`Remove ${title}`} className="h-[18px] w-[18px] flex-shrink-0 cursor-pointer accent-[#ed7887] disabled:cursor-default" />
-      <div className="h-10 w-16 flex-shrink-0 overflow-hidden rounded-[5px] bg-osu-b3/40">
-        {play.beatmapsetId ? <img src={`https://assets.ppy.sh/beatmaps/${play.beatmapsetId}/covers/list.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
-      </div>
-      <div className="min-w-0 flex-1">
-        {play.beatmapId ? (
-          <a href={`/maps?map=${play.beatmapId}`} target="_blank" rel="noreferrer" className="block truncate text-[14px] font-semibold text-white hover:underline">{title}</a>
-        ) : <div className="truncate text-[14px] font-semibold text-white">{title}</div>}
-        {play.version ? <div className="truncate text-[12px] text-osu-f1">{play.version}</div> : null}
-        <div className="flex flex-wrap items-center gap-x-2 text-[12px] tabular-nums text-osu-l2">
-          {play.gone ? <span>Already removed</span> : <span>{play.reports === 1 ? "1 report" : `${play.reports} reports`}</span>}
-          {play.unchecked ? <span className="text-osu-red-light">Not checked whose play it is</span> : null}
-          {play.keyCount ? <span>{play.keyCount}K</span> : null}
-          {play.accuracy != null ? <span>{formatAccuracy(play.accuracy)}</span> : null}
-        </div>
-      </div>
+      <button type="button" onClick={onOpen} disabled={opening} className={`group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left disabled:cursor-default ${opening ? "animate-pulse" : ""}`}>
+        <span className="block h-10 w-16 flex-shrink-0 overflow-hidden rounded-[5px] bg-osu-b3/40">
+          {play.beatmapsetId ? <img src={`https://assets.ppy.sh/beatmaps/${play.beatmapsetId}/covers/list.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
+        </span>
+        <span className="block min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-semibold text-white group-hover:underline">{title}</span>
+          {play.version ? <span className="block truncate text-[12px] text-osu-f1">{play.version}</span> : null}
+          <span className="flex flex-wrap items-center gap-x-2 text-[12px] tabular-nums text-osu-l2">
+            {play.gone ? <span>Already removed</span> : <span>{play.reports === 1 ? "1 report" : `${play.reports} reports`}</span>}
+            {play.unchecked ? <span className="text-osu-red-light">Not checked whose play it is</span> : null}
+            {play.keyCount ? <span>{play.keyCount}K</span> : null}
+            {play.accuracy != null ? <span>{formatAccuracy(play.accuracy)}</span> : null}
+          </span>
+        </span>
+      </button>
       {play.replay && !play.gone ? (
         <Link to="/replay" search={replay} target="_blank" rel="noreferrer" className="flex-shrink-0 px-1 py-2 text-[13px] font-semibold text-osu-pink-light hover:underline">Watch</Link>
       ) : null}

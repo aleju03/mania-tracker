@@ -17,6 +17,7 @@ import { Skeleton } from "../../ui/LoadingSkeleton";
 import { ModBadge } from "../../ui/ModBadge";
 import { BanDialog } from "./BanDialog";
 import { HistoryChart } from "./HistoryChart";
+import { usePlayScore } from "./use-play-score";
 
 const PLAYS_SHOWN = 10;
 export const ACTION = "flex-1 cursor-pointer whitespace-nowrap rounded-[10px] px-2 py-3.5 text-[15px] font-semibold transition-[filter] duration-[120ms] hover:brightness-110 disabled:cursor-default disabled:opacity-50 sm:py-4 sm:text-[16px]";
@@ -60,6 +61,7 @@ export function CaseView({ entry, position, total, next, busy, onStep, onList, o
   const [showAll, setShowAll] = useState(false);
   const [banning, setBanning] = useState(false);
   const { userId, source, keyCount, side } = entry;
+  const { opening, openScore, modal } = usePlayScore(userId, entry.username);
 
   const load = useCallback(() => {
     let cancelled = false;
@@ -164,6 +166,8 @@ export function CaseView({ entry, position, total, next, busy, onStep, onList, o
                   checked={!unpicked.has(play.playKey)}
                   selectable={detail.plays.length > 1}
                   onToggle={() => toggle(play.playKey)}
+                  opening={opening === play.playKey}
+                  onOpen={() => openScore(play)}
                 />
               ))}
               {!showAll && detail.plays.length > PLAYS_SHOWN ? (
@@ -186,6 +190,7 @@ export function CaseView({ entry, position, total, next, busy, onStep, onList, o
         </div>
       </div>
 
+      {modal}
       {banning ? (
         <BanDialog
           username={entry.username}
@@ -215,13 +220,15 @@ function BigNumber({ title, value, label, large = false }: { title: string; valu
 /** As the backend compares names: case, underscores and spacing aside. */
 const nameKey = (name: string) => name.trim().replace(/_/g, " ").replace(/\s+/g, " ").toLowerCase();
 
-function PlayRow({ play, username, value, checked, selectable, onToggle }: {
+function PlayRow({ play, username, value, checked, selectable, opening, onToggle, onOpen }: {
   play: BanhammerPlay;
   username: string;
   value: number;
   checked: boolean;
   selectable: boolean;
+  opening: boolean;
   onToggle: () => void;
+  onOpen: () => void;
 }) {
   const title = play.title ?? "Unknown map";
   const mods = play.mods.filter((mod) => mod !== "CL");
@@ -231,27 +238,27 @@ function PlayRow({ play, username, value, checked, selectable, onToggle }: {
       {selectable ? (
         <input type="checkbox" checked={checked} onChange={onToggle} aria-label={`Remove ${title}`} className="h-[18px] w-[18px] flex-shrink-0 cursor-pointer accent-[#ed7887]" />
       ) : null}
-      <div className="h-10 w-16 flex-shrink-0 overflow-hidden rounded-[5px] bg-osu-b3/40">
-        {play.beatmapsetId ? (
-          <img src={`https://assets.ppy.sh/beatmaps/${play.beatmapsetId}/covers/list.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : null}
-      </div>
-      <div className="min-w-0 flex-1">
-        {play.beatmapId ? (
-          <a href={`/maps?map=${play.beatmapId}`} target="_blank" rel="noreferrer" className="block truncate text-[14px] font-semibold text-white hover:underline">{title}</a>
-        ) : <div className="truncate text-[14px] font-semibold text-white">{title}</div>}
-        {play.version ? <div className="truncate text-[12px] text-osu-f1">{play.version}</div> : null}
-        <div className="flex flex-wrap items-center gap-x-2 text-[12px] tabular-nums text-osu-l2">
-          {play.accuracy != null ? <span>{formatAccuracy(play.accuracy)}</span> : null}
-          {mods.map((mod) => <ModBadge key={mod} mod={mod} size={0.6} />)}
-          {play.playedAt ? <span className="text-osu-f1">{formatTimeAgo(play.playedAt)}</span> : null}
-          {play.playerName ? (
-            <span className="min-w-0 truncate text-osu-f1">
-              as <span className={nameKey(play.playerName) === nameKey(username) ? "" : "font-semibold text-white"}>{play.playerName}</span>
-            </span>
+      <button type="button" onClick={onOpen} disabled={opening} className={`group flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left disabled:cursor-default ${opening ? "animate-pulse" : ""}`}>
+        <span className="block h-10 w-16 flex-shrink-0 overflow-hidden rounded-[5px] bg-osu-b3/40">
+          {play.beatmapsetId ? (
+            <img src={`https://assets.ppy.sh/beatmaps/${play.beatmapsetId}/covers/list.jpg`} alt="" loading="lazy" className="h-full w-full object-cover" />
           ) : null}
-        </div>
-      </div>
+        </span>
+        <span className="block min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-semibold text-white group-hover:underline">{title}</span>
+          {play.version ? <span className="block truncate text-[12px] text-osu-f1">{play.version}</span> : null}
+          <span className="flex flex-wrap items-center gap-x-2 text-[12px] tabular-nums text-osu-l2">
+            {play.accuracy != null ? <span>{formatAccuracy(play.accuracy)}</span> : null}
+            {mods.map((mod) => <ModBadge key={mod} mod={mod} size={0.6} />)}
+            {play.playedAt ? <span className="text-osu-f1">{formatTimeAgo(play.playedAt)}</span> : null}
+            {play.playerName ? (
+              <span className="min-w-0 truncate text-osu-f1">
+                as <span className={nameKey(play.playerName) === nameKey(username) ? "" : "font-semibold text-white"}>{play.playerName}</span>
+              </span>
+            ) : null}
+          </span>
+        </span>
+      </button>
       {replay ? (
         <Link to="/replay" search={replay} target="_blank" rel="noreferrer" className="flex-shrink-0 px-1 py-2 text-[13px] font-semibold text-osu-pink-light hover:underline">Watch</Link>
       ) : null}
