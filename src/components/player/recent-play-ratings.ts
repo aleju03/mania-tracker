@@ -2,17 +2,44 @@ import { useEffect, useState } from "react";
 import {
   fetchLiveRecentPlayRatingsDirect,
   fetchLivePlayRating,
+  fetchLivePlayRatings,
   isLiveBackendConfigured,
+  LIVE_PLAY_RATINGS_MAX,
   openLiveEventSource,
   type LiveRecentPlayRating,
   type LiveRecentPlayRatingRequest,
   type LiveCalculatedPlayRating,
 } from "#/lib/live-backend";
+import { msdHeadline } from "#dan/msd-headline";
 import { DEFAULT_COUNTRY_CODE } from "#/lib/country";
 import { getScoreRate, getScoreTimeMs } from "#/lib/score";
 import type { OsuScore } from "#/lib/types";
 
-export type RecentPlayRatingView = LiveRecentPlayRating & { loadError?: true; onRetry?: () => void };
+export type RecentPlayRatingView = LiveRecentPlayRating & {
+  loadError?: true;
+  onRetry?: () => void;
+  /** The rating of a play marked `onRequest`, calculated for the row. */
+  calculated?: LiveCalculatedPlayRating;
+  /** That rating is on its way. */
+  calculating?: true;
+};
+/**
+ * The one number a play shows: on an LN chart the higher of Overall and LN, as
+ * the chart's own rating is headed (shown-msd.ts). Overall alone rates an LN
+ * chart's presses and never its holds. `ln` says which of the two it is.
+ */
+export function playHeadlineRating(
+  rating: RecentPlayRatingView | null | undefined,
+  keyCount: number,
+  calculated: LiveCalculatedPlayRating | null | undefined = rating?.calculated,
+): { value: number; ln: boolean } | null {
+  const own = rating?.msd != null ? { msd: rating.msd, skills: rating.skills } : calculated;
+  if (!own) return null;
+  const isLn = rating?.lnPlay ?? (rating?.dan == null || rating.dan.side === "ln");
+  const value = msdHeadline({ Overall: own.msd, LN: own.skills?.LN ?? 0 }, keyCount, isLn);
+  return { value, ln: value > own.msd };
+}
+
 type Entry = { rating: LiveRecentPlayRating; at: number };
 // Answers with and without the rating gain are kept apart, so the dialog
 // never reuses a Recent tab answer that lacks it.
@@ -110,6 +137,11 @@ export function peekCalculatedRating(userId: number, score: OsuScore): LiveCalcu
   return calculatedRatings.get(`${userId}:${recentPlayRatingKey(score)}`);
 }
 
+function keepCalculated(slot: string, rating: LiveCalculatedPlayRating | null): void {
+  calculatedRatings.set(slot, rating);
+  while (calculatedRatings.size > MAX_RATINGS_PER_USER) calculatedRatings.delete(calculatedRatings.keys().next().value!);
+}
+
 /** Asks the backend to rate a play its batch marked `onRequest`. */
 export async function loadCalculatedRating(userId: number, score: OsuScore, signal?: AbortSignal): Promise<LiveCalculatedPlayRating | null> {
   const known = peekCalculatedRating(userId, score);
@@ -117,8 +149,7 @@ export async function loadCalculatedRating(userId: number, score: OsuScore, sign
   const ask = toAsk(score);
   if (!("play" in ask)) return null;
   const rating = await fetchLivePlayRating(userId, ask.play, signal);
-  calculatedRatings.set(`${userId}:${ask.key}`, rating);
-  while (calculatedRatings.size > MAX_RATINGS_PER_USER) calculatedRatings.delete(calculatedRatings.keys().next().value!);
+  keepCalculated(`${userId}:${ask.key}`, rating);
   return rating;
 }
 
@@ -153,6 +184,9 @@ export function useRecentPlayRatingLookup(
     let timer: ReturnType<typeof setTimeout> | undefined;
     let source: ReturnType<typeof openLiveEventSource> = null;
     let running = false;
+    // Plays whose rating is being calculated, and the ones already asked for.
+    const calculating = new Set<string>();
+    const calculationAsked = new Set<string>();
 
     const publish = () => {
       const lookup = new Map<string, RecentPlayRatingView>();
@@ -160,9 +194,39 @@ export function useRecentPlayRatingLookup(
         if ("unavailable" in ask) lookup.set(ask.key, UNSUPPORTED);
         else if (!isLiveBackendConfigured()) lookup.set(ask.key, UNAVAILABLE);
         else if (errors.has(ask.key)) lookup.set(ask.key, { ...(known.get(ask.key)?.rating ?? UNAVAILABLE), loadError: true, onRetry: () => void read("retry") });
-        else if (known.has(ask.key)) lookup.set(ask.key, known.get(ask.key)!.rating);
+        else if (known.has(ask.key)) {
+          const rating = known.get(ask.key)!.rating;
+          const calculated = rating.msd == null && rating.onRequest ? calculatedRatings.get(`${userId}:${ask.key}`) : null;
+          lookup.set(ask.key, calculated ? { ...rating, calculated } : calculating.has(ask.key) ? { ...rating, calculating: true } : rating);
+        }
       }
       setResult({ userId, lookup });
+    };
+
+    // The plays the pool does not hold, rated for their rows. Only where the
+    // ratings are on screen: anywhere else a card asks for its own.
+    const calculate = async () => {
+      if (!follow || gain || controller.signal.aborted) return;
+      const plays = asks.flatMap((ask) => {
+        const rating = known.get(ask.key)?.rating;
+        return "play" in ask && rating?.msd == null && rating?.onRequest && !calculationAsked.has(ask.key)
+          && !calculatedRatings.has(`${userId}:${ask.key}`) ? [ask] : [];
+      });
+      if (plays.length === 0) return;
+      for (const { key } of plays) { calculationAsked.add(key); calculating.add(key); }
+      publish();
+      for (let start = 0; start < plays.length; start += LIVE_PLAY_RATINGS_MAX) {
+        const batch = plays.slice(start, start + LIVE_PLAY_RATINGS_MAX);
+        // No answer leaves the row's own reason up.
+        const found = await fetchLivePlayRatings(userId, batch.map(({ play }) => play), controller.signal)
+          .catch((): Record<string, LiveCalculatedPlayRating | null> => ({}));
+        if (controller.signal.aborted) return;
+        for (const { key } of batch) {
+          calculating.delete(key);
+          if (found[key] !== undefined) keepCalculated(`${userId}:${key}`, found[key]);
+        }
+        publish();
+      }
     };
 
     const nextCheck = (entry: Entry, key: string) => {
@@ -240,6 +304,7 @@ export function useRecentPlayRatingLookup(
       } finally {
         running = false;
         schedule();
+        void calculate();
       }
     };
 

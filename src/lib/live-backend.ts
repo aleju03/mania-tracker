@@ -2511,6 +2511,8 @@ export interface LiveRecentPlayRating {
   /** Beside a missing MSD: the play can be rated on its own (fetchLivePlayRating). "new" has not been
    *  folded into the ratings yet, "retry" never counts (a play at least as good holds its chart and rate). */
   onRequest?: "new" | "retry";
+  /** The play reads as LN at its rate. Absent from an older backend. */
+  lnPlay?: boolean;
   /** What the play adds to its keymode's Overall rating, present with `msd`. */
   gain?: number;
   dan: { rawDan: number; side: "rc" | "ln"; label: string | null } | null;
@@ -2549,6 +2551,23 @@ export async function fetchLivePlayRating(
   const query = new URLSearchParams({ plays: recentPlayRatingParam(play), calc: "1" });
   const page = await fetchLiveJson<{ rating?: LiveCalculatedPlayRating | null }>(`/api/profiles/${userId}/recent-ratings?${query.toString()}`, signal ? { signal } : {});
   return page.rating ?? null;
+}
+
+/** Most plays one fetchLivePlayRatings call may ask for. */
+export const LIVE_PLAY_RATINGS_MAX = 10;
+
+/** fetchLivePlayRating for a list's rows, by score id: null where a play cannot be rated, absent where there was no answer. */
+export async function fetchLivePlayRatings(
+  userId: number,
+  plays: LiveRecentPlayRatingRequest[],
+  signal?: AbortSignal,
+): Promise<Record<string, LiveCalculatedPlayRating | null>> {
+  const asked = plays.slice(0, LIVE_PLAY_RATINGS_MAX);
+  // A single play is the card's own read, and answers in its shape.
+  if (asked.length === 1) return { [asked[0].scoreId]: await fetchLivePlayRating(userId, asked[0], signal) };
+  const query = new URLSearchParams({ plays: asked.map(recentPlayRatingParam).join(","), calc: "1" });
+  const page = await fetchLiveJson<{ ratings?: Record<string, LiveCalculatedPlayRating | null> }>(`/api/profiles/${userId}/recent-ratings?${query.toString()}`, signal ? { signal } : {});
+  return page.ratings ?? {};
 }
 
 /** `items` keyed by the requested score id, `imports` by Companella import id; at most 100 of each per call. */

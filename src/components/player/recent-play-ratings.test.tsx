@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { fetchLiveRecentPlayRatingsDirect, isLiveBackendConfigured, openLiveEventSource } from "#/lib/live-backend";
+import { fetchLivePlayRatings, fetchLiveRecentPlayRatingsDirect, isLiveBackendConfigured, openLiveEventSource } from "#/lib/live-backend";
 import type { OsuScore } from "#/lib/types";
 import { useRecentPlayRatingLookup } from "./recent-play-ratings";
 
 vi.mock("#/lib/live-backend", () => ({
+  fetchLivePlayRatings: vi.fn(),
   fetchLiveRecentPlayRatingsDirect: vi.fn(),
+  LIVE_PLAY_RATINGS_MAX: 10,
   isLiveBackendConfigured: vi.fn(() => true),
   openLiveEventSource: vi.fn(),
 }));
@@ -257,4 +259,26 @@ it("evicts older profiles instead of retaining every visited user's scores", asy
   hook.rerender({ id: firstUser });
   await flush();
   expect(fetchRatings).toHaveBeenCalledTimes(22);
+});
+
+it("rates the plays marked onRequest in batches of ten, once, and keeps the reason where there is no answer", async () => {
+  const calculate = vi.mocked(fetchLivePlayRatings).mockReset();
+  const retry = { msd: null, dan: null, missing: { msd: "not_retained" as const }, onRequest: "retry" as const };
+  fetchRatings.mockImplementation(async (_user, plays) => ({
+    items: Object.fromEntries(plays.map((play) => [play.scoreId, play.scoreId === 1 ? rated : retry])), imports: {},
+  }));
+  const own = { msd: 22.44, skills: { LN: 26.79 } };
+  calculate.mockResolvedValueOnce(Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 2, own]))).mockRejectedValueOnce(new Error("busy"));
+  const scores = Array.from({ length: 12 }, (_, i) => score(i + 1));
+  const hook = renderHook(() => useRecentPlayRatingLookup(userId, scores, true));
+  await flush();
+  await flush();
+  expect(calculate.mock.calls.map((call) => call[1].map((play) => play.scoreId))).toEqual([[2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [12]]);
+  expect(hook.result.current.get("1")).toEqual(rated);
+  expect(hook.result.current.get("2")?.calculated).toEqual(own);
+  expect(hook.result.current.get("12")).toEqual(retry);
+  // Nothing on screen shows the numbers: the cards ask for their own.
+  renderHook(() => useRecentPlayRatingLookup(userId + 1000, scores, true, { follow: false }));
+  await flush();
+  expect(calculate).toHaveBeenCalledTimes(2);
 });

@@ -85,6 +85,8 @@ export const PATTERN_RATING_META: SkillAxisMeta[] = [
   { key: "ln", label: "LN", labelMsg: msg`LN`, color: "#f07474" },
 ];
 
+export const LN_AXIS_META: SkillAxisMeta = PATTERN_RATING_META.find((meta) => meta.key === "ln")!;
+
 // The dan-evidence skillset buckets (the backend's danSkillsetBuckets): the
 // four skills each keymode's scene actually names, not the analyzer's 18-id
 // pattern vocabulary. Label and color only - which pattern tags fold into

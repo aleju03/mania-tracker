@@ -115,3 +115,14 @@ it("offers Remove on an app's play to the player whose play it is, and nobody el
   render(card(7));
   expect(screen.getByRole("button", { name: "Remove" })).toBeTruthy();
 });
+
+it("heads an LN play with its LN rating, as the map's own Overall is", async () => {
+  backend.on = true;
+  loadLiveMapSearchEntry.mockResolvedValue(null);
+  const score = importScore({ importId: "ln-play", replay: false });
+  fetchRatings.mockResolvedValue({ items: {}, imports: { "ln-play": { msd: 23.2, skills: { Stream: 20.65, LN: 27.14 }, dan: { rawDan: 8.62, side: "ln", label: "9--" } } } });
+  render(wrap(<ScorePlayDetailModal score={{ ...score, beatmap: { ...score.beatmap!, cs: 4 } }} username="player" onClose={() => {}} />));
+  // The headline and the LN bar.
+  expect(await screen.findAllByText("27.14")).toHaveLength(2);
+  expect(screen.queryByText("23.20")).toBeNull();
+});

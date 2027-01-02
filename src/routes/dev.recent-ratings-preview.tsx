@@ -15,6 +15,7 @@ export const Route = createFileRoute("/dev/recent-ratings-preview")({
 });
 
 const READY: RecentPlayRatingView = { msd: 27.52, dan: { rawDan: 9.2, label: "9", side: "rc" } };
+const LN_READY: RecentPlayRatingView = { msd: 24.18, skills: { Stream: 21.4, LN: 27.93 }, dan: { rawDan: 8.1, label: "8", side: "ln" } };
 const PENDING: RecentPlayRatingView = { msd: null, dan: null, pending: true, missing: { msd: "pending", dan: "pending" } };
 const PARTIAL: RecentPlayRatingView = { ...PENDING, dan: READY.dan, missing: { msd: "pending" } };
 const UNAVAILABLE: RecentPlayRatingView = { msd: null, dan: null, missing: { msd: "not_retained", dan: "not_analyzed" } };
@@ -141,6 +142,10 @@ function RecentRatingsPreview() {
             {retryStage !== "error" && <button type="button" className={BUTTON} onClick={() => setRetryStage("error")}>Reset error</button>}
           </div>
           {row(7, retry, "Try Once More")}
+        </section>
+        <section className="space-y-2" data-case="ln">
+          <h2 className="text-xs font-semibold text-osu-f1">8 · LN play, headed by its LN rating</h2>
+          {row(8, LN_READY, "Long Way Down")}
         </section>
       </div>
       <p className="text-xs text-osu-f1">Resize your browser or open this page on your phone to try the mobile layout. Clicking a song opens its usual score details.</p>

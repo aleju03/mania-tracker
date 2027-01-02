@@ -36,7 +36,7 @@ import { hasLnAxis } from "#dan/ln-axis-keymodes";
 import { usesPrism } from "#dan/prism/switch";
 import { useNoDans, useWholeMapDans } from "../../store";
 import { useMapDanLabel } from "../../lib/use-map-dan-label";
-import { DAN_SKILLSET_META, collapseLnSkillsets, msdSkillsetMeta } from "../../lib/skill-axes";
+import { DAN_SKILLSET_META, LN_AXIS_META, collapseLnSkillsets, msdSkillsetMeta } from "../../lib/skill-axes";
 import { FamilyPatternChip, SubPatternChip, entryDiffs, osuBeatmapUrl, osuDirectUrl, oszDownloadUrl, subPatternTags, chartFamily, isLnSkillsetTag, lnSkillTiles, skillTiles, mapBannerUrl } from "./SearchCard";
 import { HoverTip } from "../ui/HoverTip";
 import { ChartLabelSection } from "./ChartLabelReport";
@@ -257,18 +257,19 @@ export function PlayContextBlock({ play, entry }: { play: MapDetailPlayContext; 
 
 function PlaySkillRatings({ play, keyCount }: { play: MapDetailPlayContext; keyCount?: number }) {
   const { t, i18n } = useLingui();
-  const skills = msdSkillsetsFor(keyCount).map((name) => ({ name, value: play.skillRatings?.[name] ?? 0 }))
+  const skills = [...msdSkillsetsFor(keyCount), ...(hasLnAxis(keyCount) ? ["LN"] : [])].map((name) => ({ name, value: play.skillRatings?.[name] ?? 0 }))
     .filter(({ value }) => Number.isFinite(value) && value >= 1)
     .sort((a, b) => b.value - a.value);
   const max = Math.max(1, ...skills.map(({ value }) => value));
   const floored = prismFlooredSkillsets(keyCount, skills);
   // Opened from one skillset's list, the play is still headed by its own
   // strongest skillset: every play sits in every list, so a stream play
-  // opened from Jack would otherwise read as a jack play.
-  const fromSkillset = skills.some(({ name }) => skillsetLabel(i18n, name, keyCount) === play.ratingLabel);
+  // opened from Jack would otherwise read as a jack play. The LN list holds
+  // LN plays only, so there the LN rating stays the headline.
+  const fromSkillset = skills.some(({ name }) => name !== "LN" && skillsetLabel(i18n, name, keyCount) === play.ratingLabel);
   const top = fromSkillset ? skills[0] : null;
   const headline = top
-    ? { label: skillsetLabel(i18n, top.name, keyCount), value: top.value, color: msdSkillsetMeta(keyCount).find(({ key }) => key === top.name)?.color ?? play.ratingColor }
+    ? { label: skillsetLabel(i18n, top.name, keyCount), value: top.value, color: (top.name === "LN" ? LN_AXIS_META : msdSkillsetMeta(keyCount).find(({ key }) => key === top.name))?.color ?? play.ratingColor }
     : { label: play.ratingLabel, value: play.rating ?? 0, color: play.ratingColor };
   const uncounted = play.uncounted === true;
   const loading = play.ratingLoading === true;

@@ -53,3 +53,42 @@ it("shows a ready MSD even while the dan is unavailable", () => {
   expect(screen.getByText("24.50")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Dan: Unavailable" })).toBeTruthy();
 });
+
+it("heads an LN play with its LN rating when that is higher, and shows that number alone", () => {
+  const skills = { Stream: 21.4, LN: 27.14 };
+  draw({ msd: 23.2, skills, dan: { rawDan: 8.62, label: "9--", side: "ln" } });
+  expect(screen.getByText("27.14")).toBeTruthy();
+  expect(screen.getByText("LN")).toBeTruthy();
+  expect(screen.queryByText("Rating")).toBeNull();
+  expect(screen.queryByText("23.20")).toBeNull();
+  cleanup();
+  // No dan to say which side the chart is on: it has an LN rating, so it reads as LN.
+  draw({ msd: 23.2, skills, dan: null, missing: { dan: "low_od" } });
+  expect(screen.getByText("27.14")).toBeTruthy();
+  cleanup();
+  // A rice chart with holds carries an LN number too, and never shows it.
+  draw({ msd: 23.2, skills, dan: { rawDan: 8, label: "8", side: "rc" } });
+  expect(screen.getByText("23.20")).toBeTruthy();
+  expect(screen.getByText("Rating")).toBeTruthy();
+  cleanup();
+  // The backend's own reading wins over the dan's side.
+  draw({ msd: 23.2, skills, lnPlay: true, dan: { rawDan: 8, label: "8", side: "rc" } });
+  expect(screen.getByText("27.14")).toBeTruthy();
+  cleanup();
+  draw({ msd: 28.3, skills, dan: { rawDan: 8, label: "8", side: "ln" } });
+  expect(screen.getByText("28.30")).toBeTruthy();
+});
+
+it("shows the calculated rating of a play the ratings do not hold instead of Unavailable", () => {
+  const retry = { msd: null, dan: null, missing: { msd: "not_retained" as const, dan: "below_bar" as const }, onRequest: "retry" as const };
+  draw({ ...retry, calculating: true });
+  expect(screen.getByLabelText("Rating: Loading…")).toBeTruthy();
+  cleanup();
+  draw({ ...retry, calculated: { msd: 22.44, skills: { Stream: 20, LN: 26.79 } } });
+  expect(screen.getByText("26.79")).toBeTruthy();
+  expect(screen.queryByText("22.44")).toBeNull();
+  expect(screen.queryByLabelText("Rating: Unavailable")).toBeNull();
+  cleanup();
+  draw(retry);
+  expect(screen.getByLabelText("Rating: Unavailable")).toBeTruthy();
+});

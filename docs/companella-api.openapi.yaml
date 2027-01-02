@@ -979,8 +979,8 @@ components:
               description: Why `msd` is null on an `unsupported` play, for example `replay_timing_unavailable` or `accuracy_below_calc_floor`. Codes may be added.
             keys: { type: [integer, "null"] }
             rate: { type: number, description: The speed the play ran at. }
-            msd: { type: [number, "null"], description: "The play's Overall SSR, 2 decimals. Null unless `analysis_state` is `supported`." }
-            chart_msd: { type: [number, "null"], description: "The chart's Overall MSD at `rate`, 2 decimals." }
+            msd: { type: [number, "null"], description: "The play's rating as the site shows it, 2 decimals: its Overall, or on an LN play its LN rating when that is higher. Null unless `analysis_state` is `supported`." }
+            chart_msd: { type: [number, "null"], description: "The chart's rating at `rate` by the same rule, 2 decimals." }
             dan:
               type: [object, "null"]
               description: The chart's dan at `rate`. Null when the play is not rated or the chart has none.

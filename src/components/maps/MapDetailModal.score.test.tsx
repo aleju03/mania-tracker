@@ -54,6 +54,17 @@ it("opens with stored judgments and the play's own MSD vector, without a dan rai
   expect(getScore).not.toHaveBeenCalled();
 });
 
+it("lists an LN play's LN rating, and heads the card with it only from the LN list", () => {
+  const skillRatings = { Stream: 23.62, Stamina: 28.54, LN: 31.07 };
+  render(wrap(<PlayContextBlock play={{ ...play, skillRatings }} entry={entry} />));
+  expect(screen.getByText("LN")).toBeTruthy();
+  expect(screen.getAllByText("31.07")).toHaveLength(1);
+  expect(screen.getByText("29.44")).toBeTruthy();
+  cleanup();
+  render(wrap(<PlayContextBlock play={{ ...play, skillRatings, rating: 31.07, ratingLabel: "LN" }} entry={entry} />));
+  expect(screen.getAllByText("31.07")).toHaveLength(2);
+});
+
 it("leaves unknown judgments and score values absent instead of inventing zero counts", () => {
   render(wrap(<PlayContextBlock play={{ ...play, score: null }} entry={entry} />));
   expect(screen.getByLabelText("Judgments unavailable")).toBeTruthy();

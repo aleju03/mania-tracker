@@ -1,10 +1,10 @@
 import { useId, useState } from "react";
 import { useLingui } from "@lingui/react/macro";
 import type { LiveRecentRatingMissingReason } from "#/lib/live-backend";
-import { OVERALL_AXIS_META } from "#/lib/skill-axes";
+import { LN_AXIS_META, OVERALL_AXIS_META } from "#/lib/skill-axes";
 import { formatDanValue } from "#/lib/dan-images";
 import { DanMark } from "./DanMark";
-import type { RecentPlayRatingView } from "./recent-play-ratings";
+import { playHeadlineRating, type RecentPlayRatingView } from "./recent-play-ratings";
 
 export function RecentPlayRatingCells({ rating, keyCount, hideDan, compact = false }: {
   rating?: RecentPlayRatingView | null;
@@ -14,6 +14,9 @@ export function RecentPlayRatingCells({ rating, keyCount, hideDan, compact = fal
 }) {
   const { t } = useLingui();
   const dan = rating?.dan;
+  const headline = playHeadlineRating(rating, keyCount);
+  // Grey, as on the play's card: a play at least as good holds its place.
+  const uncounted = rating?.msd == null && rating?.onRequest === "retry";
   const cell = compact ? "inline-flex items-center gap-1" : "flex w-[4.5rem] flex-col items-end justify-center gap-1 text-right";
   return <>
     {!hideDan && <div className={cell}>
@@ -21,10 +24,10 @@ export function RecentPlayRatingCells({ rating, keyCount, hideDan, compact = fal
         : <RatingStatus axis={t`Dan`} dan reason={rating?.missing?.dan} rating={rating} compact={compact} />}
     </div>}
     <div className={cell}>
-      {rating?.msd != null ? <>
-        <span className={`${compact ? "text-xs" : "text-sm"} font-bold leading-none tabular-nums`} style={{ color: OVERALL_AXIS_META.color }}>{rating.msd.toFixed(2)}</span>
-        <span className="text-[10px] font-semibold leading-none text-osu-f1">{t`Rating`}</span>
-      </> : <RatingStatus axis={t`Rating`} reason={rating?.missing?.msd} rating={rating} compact={compact} />}
+      {headline ? <>
+        <span className={`${compact ? "text-xs" : "text-sm"} font-bold leading-none tabular-nums ${uncounted ? "text-osu-f1" : ""}`} style={{ color: uncounted ? undefined : (headline.ln ? LN_AXIS_META : OVERALL_AXIS_META).color }}>{headline.value.toFixed(2)}</span>
+        <span className="text-[10px] font-semibold leading-none text-osu-f1">{headline.ln ? t`LN` : t`Rating`}</span>
+      </> : <RatingStatus axis={t`Rating`} reason={rating?.missing?.msd} rating={rating?.calculating ? undefined : rating} compact={compact} />}
     </div>
   </>;
 }

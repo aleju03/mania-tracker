@@ -19,8 +19,8 @@ import type { OsuScore } from "../../lib/types";
 import { MapDetailModal, type MapDetailPlayContext } from "../maps/MapDetailModal";
 import { rateModFor } from "./SkillPlaysModal";
 import { sentThrough as sentThroughOf } from "../ui/CompanellaMark";
-import { canAskPlayRating, loadRecentPlayRating, loadCalculatedRating, peekRecentPlayRating, peekCalculatedRating, recentPlayRatingKey } from "./recent-play-ratings";
-import { OVERALL_AXIS_META } from "../../lib/skill-axes";
+import { canAskPlayRating, loadRecentPlayRating, loadCalculatedRating, peekRecentPlayRating, peekCalculatedRating, playHeadlineRating, recentPlayRatingKey } from "./recent-play-ratings";
+import { LN_AXIS_META, OVERALL_AXIS_META } from "../../lib/skill-axes";
 
 type MapStatus = "ready" | "pending" | "missing" | "error";
 
@@ -196,6 +196,9 @@ export function ScorePlayDetailModal({
   const onRequest = rating?.msd == null && rating?.onRequest != null;
   const calculated = useCalculatedRating(score, onRequest);
 
+  const headline = playHeadlineRating(rating, Math.round(Number(score.beatmap?.cs)) || 4, onRequest ? calculated : null);
+  const headlineMeta = headline?.ln ? LN_AXIS_META : OVERALL_AXIS_META;
+
   const play: MapDetailPlayContext = {
     beatmapId,
     username: score.user?.username ?? username,
@@ -227,13 +230,13 @@ export function ScorePlayDetailModal({
     },
     ...(rated ? {
       skillRatings: onRequest ? calculated?.skills : rating?.skills,
-      rating: (onRequest ? calculated?.msd : rating?.msd) ?? 0,
+      rating: headline?.value ?? 0,
       ...(exclusion ? { ratingExcluded: true, ratingExclusionReason: exclusion } : {}),
       ratingLoading: rating === undefined || (onRequest && calculated === undefined),
       ...(onRequest ? { uncounted: rating?.onRequest === "retry" } : {}),
     } : {}),
-    ratingLabel: rated ? i18n._(OVERALL_AXIS_META.labelMsg) : "",
-    ratingColor: rated ? OVERALL_AXIS_META.color : "",
+    ratingLabel: rated ? i18n._(headlineMeta.labelMsg) : "",
+    ratingColor: rated ? headlineMeta.color : "",
   };
 
   return (
