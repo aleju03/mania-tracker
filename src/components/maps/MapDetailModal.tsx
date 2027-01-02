@@ -1539,7 +1539,7 @@ export function MapDetailModal({
                     </Link>
                   ) : null}
                   {actions}
-                  <div className="flex items-center gap-2 max-sm:[&:nth-child(odd)]:col-span-2 sm:contents">
+                  <div className="flex items-center max-sm:[&:nth-child(odd)]:col-span-2 sm:contents">
                     <button
                       type="button"
                       disabled={shareScore ? !play?.sharePath && !play?.score?.scoreUrl : local}
@@ -1563,7 +1563,9 @@ export function MapDetailModal({
                       </svg>
                       {shareCopied ? t`Link copied!` : t`Share`}
                     </button>
-                    <div className="flex shrink-0 items-center gap-2 empty:hidden sm:ml-auto">
+                    {/* On phones each icon brings its own space, so with none
+                        showing Share ends level with the button above it. */}
+                    <div className="flex shrink-0 items-center empty:hidden max-sm:[&>*]:ml-2 sm:ml-auto sm:gap-2">
                       {setKnown ? (
                         <a
                           href={osuDirectUrl(entry.beatmapsetId)}
