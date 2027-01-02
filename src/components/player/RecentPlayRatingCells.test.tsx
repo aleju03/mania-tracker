@@ -71,7 +71,14 @@ it("heads an LN play with its LN rating when that is higher, and shows that numb
   expect(screen.getByText("23.20")).toBeTruthy();
   expect(screen.getByText("Rating")).toBeTruthy();
   cleanup();
-  // The backend's own reading wins over the dan's side.
+  // Tagged rice at its speed, but its dan there is LN: it reads LN, as its map does.
+  draw({ msd: 23.2, skills, lnPlay: false, dan: { rawDan: 9.18, label: "9+", side: "ln" } });
+  expect(screen.getByText("27.14")).toBeTruthy();
+  cleanup();
+  draw({ msd: 23.2, skills, lnPlay: false, dan: null, missing: { dan: "low_od" } });
+  expect(screen.getByText("23.20")).toBeTruthy();
+  cleanup();
+  // The LN tag is enough on its own.
   draw({ msd: 23.2, skills, lnPlay: true, dan: { rawDan: 8, label: "8", side: "rc" } });
   expect(screen.getByText("27.14")).toBeTruthy();
   cleanup();

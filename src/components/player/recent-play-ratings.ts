@@ -35,7 +35,9 @@ export function playHeadlineRating(
 ): { value: number; ln: boolean } | null {
   const own = rating?.msd != null ? { msd: rating.msd, skills: rating.skills } : calculated;
   if (!own) return null;
-  const isLn = rating?.lnPlay ?? (rating?.dan == null || rating.dan.side === "ln");
+  // The LN skill's tag or the dan's side, either one: at speeds other than
+  // 0.75x, 1x and 1.5x the tag can miss a chart whose dan there is LN.
+  const isLn = rating?.lnPlay === true || rating?.dan?.side === "ln" || (rating?.lnPlay == null && rating?.dan == null);
   const value = msdHeadline({ Overall: own.msd, LN: own.skills?.LN ?? 0 }, keyCount, isLn);
   return { value, ln: value > own.msd };
 }
